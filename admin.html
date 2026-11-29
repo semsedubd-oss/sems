@@ -623,6 +623,14 @@ a.btn{text-decoration:none;display:inline-block}
         <div><label>ক্লাস</label><select id="pay_class" onchange="renderPay()" style="min-width:150px"></select></div>
         <div><label>সবার ফি</label><input id="pay_allfee" inputmode="numeric" placeholder="যেমন 1000" style="width:110px"></div>
         <button class="btn ghost" onclick="fillAllFee()">সবার ফি বসান</button>
+        <button class="btn ghost" onclick="toggleFees()">⚙ স্থায়ী মাসিক ফি ঠিক করুন</button>
+      </div>
+      <div id="feeBox" style="display:none;margin-top:10px;border-top:1px solid #e3e6f5;padding-top:10px">
+        <div class="help">এখানে প্রতি student-এর মাসিক ফি একবার লিখে রাখলে প্রতি মাসে "Fee" ঘরে নিজে থেকে বসে যাবে। নির্দিষ্ট কোনো মাসে ফি বদলাতে চাইলে ওই মাসের টেবিলে Fee ঘর বদলান — স্থায়ী ফি বদলাবে না।</div>
+        <div class="row" style="align-items:flex-end"><div><label>বর্তমান ক্লাসের সবার ফি</label><input id="fee_all" inputmode="numeric" placeholder="যেমন 1000" style="width:110px"></div>
+          <button class="btn ghost" onclick="feeFillAll()">সবার ঘরে বসান</button></div>
+        <div class="scroll"><table class="tbl" id="feeTbl"></table></div>
+        <div class="row"><button class="btn" id="feeSave" onclick="saveFees()">স্থায়ী ফি সংরক্ষণ</button><span id="feeMsg"></span></div>
       </div>
       <div class="help">মাস বেছে নিলে আগের মাসের ফি নিজে থেকে বসে যায় (সেই মাসে আগে এন্ট্রি থাকলে সেটাই আসে)। শুধু যারা পরিশোধ করেছে তাদের "Paid" ঘরে টাকা লিখুন বা <b>✓</b> চাপুন। Due ও Status নিজে থেকে হিসাব হয়। যে ক্লাস দেখছেন শুধু সেটাই সংরক্ষণ হবে।</div>
     </div>
@@ -981,7 +989,7 @@ function pv(id, f) {
   const e = PAY.edit[id]; if (e && e[f] !== undefined) return e[f];
   const ex = PAY.rows[id];
   if (ex) { if (f === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(ex.Date) ? ex.Date : ''; const mp = { status: 'Status', fee: 'Fee', paid: 'Paid', note: 'Note', method: 'Method', trxid: 'TrxID' }; return ex[mp[f]] === undefined || ex[mp[f]] === null ? '' : ex[mp[f]]; }
-  if (f === 'fee') { const pr = PAY.prev[id]; return pr ? pr.Fee : ''; }
+  if (f === 'fee') { const st = STU.filter(x => x.id === id)[0]; if (st && +st.fee > 0) return st.fee; const pr = PAY.prev[id]; return pr ? pr.Fee : ''; }
   return '';
 }
 const dueTxt = (fee, paid) => (fee === '' && paid === '') ? '—' : Math.max(0, (+fee || 0) - (+paid || 0));
@@ -1004,6 +1012,27 @@ function payRowDue(tr) { const id = tr.dataset.id; tr.querySelector('.due').text
 function fillAllFee() {
   const v = $('pay_allfee').value.trim(); if (v === '') return;
   shown('pay_class').forEach(s => payEdit(s.id, 'fee', v)); renderPay();
+}
+let FEES = {};
+function toggleFees() { const b = $('feeBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') { FEES = {}; renderFees(); } }
+function renderFees() {
+  $('feeTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>মাসিক ফি</th></tr>' + shown('pay_class').map(s => {
+    const v = FEES[s.id] !== undefined ? FEES[s.id] : (+s.fee > 0 ? s.fee : '');
+    return '<tr><td>' + esc(s.id) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.cls) + '</td><td><input inputmode="numeric" data-fid="' + esc(s.id) + '" value="' + esc(v) + '" style="width:100px"></td></tr>';
+  }).join('');
+}
+function feeFillAll() { const v = $('fee_all').value.trim(); if (v === '') return; shown('pay_class').forEach(s => { FEES[s.id] = v; }); renderFees(); }
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.fid && el.closest('#feeTbl')) FEES[el.dataset.fid] = el.value; });
+async function saveFees() {
+  const m = {}; shown('pay_class').forEach(s => { if (FEES[s.id] !== undefined) m[s.id] = FEES[s.id]; });
+  if (!Object.keys(m).length) return say('feeMsg', 'কোনো পরিবর্তন নেই', 1);
+  $('feeSave').disabled = true;
+  try {
+    const r = await call('adminSetFees', TOKEN, m);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); say('feeMsg', r.error, 1); }
+    else { say('feeMsg', 'সংরক্ষিত ✓ (' + r.saved + ' জন)'); await loadPay(); $('feeBox').style.display = 'block'; FEES = {}; renderFees(); }
+  } catch (e) { say('feeMsg', 'সংরক্ষণ করা যায়নি', 1); }
+  $('feeSave').disabled = false;
 }
 async function savePay() {
   const ym = $('pay_month').value; if (!ym) return say('payMsg', 'মাস বেছে নিন', 1);
