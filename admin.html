@@ -1043,7 +1043,8 @@ async function savePay() {
   const ym = $('pay_month').value; if (!ym) return say('payMsg', 'মাস বেছে নিন', 1);
   const entries = shown('pay_class').map(s => {
     const paid = pv(s.id, 'paid'); let date = pv(s.id, 'date');
-    if (!date && String(paid).trim() !== '' && +paid > 0) date = todayISO();
+    // আজকের তারিখ শুধু তখনই বসবে যখন এই সেশনে Paid বদলানো/✓ চাপা হয়েছে; আগের সারি আবার সংরক্ষণে পুরোনো তারিখ বদলায় না
+    if (!date && PAY.edit[s.id] && PAY.edit[s.id].paid !== undefined && String(paid).trim() !== '' && +paid > 0) date = todayISO();
     return { id: s.id, fee: pv(s.id, 'fee'), paid: paid, date: date, status: pv(s.id, 'status'), note: pv(s.id, 'note'), method: pv(s.id, 'method'), trxid: pv(s.id, 'trxid') };
   });
   $('paySave').disabled = true;
