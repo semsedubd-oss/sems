@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="config.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEMS Academy - Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0009b5;--blue2:#00067f;--ink:#101223;--mut:#5b6078;--bg:#f2f3fa;--card:#fff;--line:#e3e5f2;--ok:#0a7d3b;--okbg:#e4f6ea;--bad:#c62828;--badbg:#fdeaea;--warn:#a55f00;--warnbg:#fff3df}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Hind Siliguri','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+.top{background:#fff;border-bottom:3px solid var(--blue);padding:8px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.top img{height:46px;width:auto;display:block}
+.brand{font-family:'Times New Roman',Georgia,serif;font-weight:700;letter-spacing:1px;font-size:19px;text-transform:uppercase;line-height:1.1}
+.brand small{display:block;font:500 11px 'Hind Siliguri',sans-serif;color:var(--mut);letter-spacing:0;text-transform:none;margin-top:2px}
+.sp{flex:1}
+.btn{border:0;border-radius:10px;padding:9px 16px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{background:var(--blue2)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.ghost:hover{background:#eceeff}
+.btn.danger{background:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,9,181,.04)}
+.card h2,.card h3{margin:0 0 10px;font-size:17px;color:var(--blue)}
+.login{max-width:380px;margin:36px auto}
+.login .logo{text-align:center;margin-bottom:12px}
+.login .logo img{max-height:130px;max-width:70%}
+.login h1{text-align:center;font-family:'Times New Roman',Georgia,serif;font-size:22px;margin:0 0 4px;letter-spacing:1px}
+.login p.sub{text-align:center;color:var(--mut);margin:0 0 16px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px;color:var(--mut)}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 15px 'Hind Siliguri',sans-serif;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.err{background:var(--badbg);color:var(--bad);padding:9px 12px;border-radius:10px;margin-top:12px;font-weight:600;font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.hello{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:0}
+.hello h2{color:#fff;margin:0;font-size:20px}
+.hello .meta{opacity:.9;font-size:14px;margin-top:2px}
+.notice{background:#eef0ff;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#f7f8ff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px;color:var(--blue)}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.bad b{color:var(--bad)} .stat.ok b{color:var(--ok)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{background:#f0f1fb;color:var(--blue2);text-align:left;padding:8px 10px;font-weight:700;white-space:nowrap}
+.tbl td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;background:#eceeff;color:var(--blue2)}
+.badge.ok{background:var(--okbg);color:var(--ok)} .badge.bad{background:var(--badbg);color:var(--bad)} .badge.warn{background:var(--warnbg);color:var(--warn)}
+.month{font-weight:700;color:var(--blue2);margin:14px 0 6px;font-size:15px}
+.item{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.item:first-of-type{border-top:0}
+.item .t{font-weight:600}
+.item .s{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:18px 0}
+.today{background:#fffbe6}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:16px}
+a.btn{text-decoration:none;display:inline-block}
+.modal{position:fixed;inset:0;background:rgba(10,12,40,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:520px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.help{font-size:13px;color:var(--mut);background:#f7f8ff;border-radius:8px;padding:8px 10px;margin:8px 0}
+</style>
+
+<!-- SEMS Academy: মাসিক রিপোর্ট ও মার্কশিট সার্টিফিকেটের ডিজাইন ইঞ্জিন (Index ও Admin দুই পেজেই ব্যবহার হয়) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&family=Montserrat:ital,wght@0,400;0,500;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+/* ---------- viewer ---------- */
+#dcModal{position:fixed;inset:0;background:rgba(10,12,40,.72);z-index:200;display:none;flex-direction:column}
+#dcModal.show{display:flex}
+#dcBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;padding:8px 12px;border-bottom:3px solid #0009b5}
+#dcBar b{flex:1 1 140px;color:#00067f;font-size:15px}
+#dcBar button{border:0;border-radius:9px;padding:8px 14px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer;background:#0009b5;color:#fff}
+#dcBar button.g{background:#fff;color:#0009b5;border:1.5px solid #0009b5}
+#dcBar button:disabled{opacity:.6;cursor:wait}
+#dcScroll{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+#dcView{margin:0 auto}
+.dc-sheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35);margin:0 auto 14px;overflow:hidden}
+.dc-sheet>div{transform-origin:0 0}
+#dcMsg{color:#a55f00;font-size:13px;padding:0 4px}
+#dcHost{position:absolute;left:-12000px;top:0}
+#dcPrint{display:none}
+/* ---------- A4 রিপোর্ট পেজ (794 x 1123) ---------- */
+.dc-page{position:relative;width:794px;height:1123px;background:#fff;overflow:hidden;color:#000;font-family:'Tinos','Times New Roman','Hind Siliguri',serif}
+.dc-head{position:absolute;left:0;top:0;width:794px;height:166px}
+.dc-head svg{position:absolute;left:0;top:0}
+.dc-head .tx{position:absolute;left:44px;top:34px;color:#fff;line-height:1.28}
+.dc-head .tx b{display:block;font-size:23px;letter-spacing:.3px}
+.dc-head .tx span{display:block;font-size:16px}
+.dc-head img{position:absolute;right:56px;top:28px;width:140px;height:116px;object-fit:contain}
+.dc-wm{position:absolute;left:50%;top:418px;width:330px;margin-left:-165px;opacity:.13;z-index:0}
+.dc-wm img{width:100%;height:auto;display:block}
+.dc-body{position:absolute;left:77px;right:77px;bottom:72px;overflow:hidden;z-index:1;font-size:16.5px;line-height:1.28}
+.dc-foot{position:absolute;right:85px;bottom:50px;font:14px 'Calibri','Carlito','Hind Siliguri',Arial,sans-serif;z-index:1}
+.dc-ttl{font-size:31px;font-weight:700;text-align:center;margin:6px 0 22px}
+.dc-info div{font-size:17px;line-height:1.3}
+.dc-info b,.dc-li b{font-weight:700}
+.dc-h2{font-size:26px;font-weight:700;margin:20px 0 10px}
+.dc-ul{margin:0 0 6px;padding-left:55px;font-size:17px;line-height:1.3}
+.dc-ul li{margin:1px 0;padding-left:4px}
+.dc-p{font-size:17px;margin:4px 0}
+.dc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.16}
+.dc-body>*{padding-left:8px;padding-right:8px}.dc-body>.dc-tbl,.dc-body>.dc-grp{padding-left:0;padding-right:0}.dc-grp .dc-h2{padding-left:8px}
+.dc-tbl th{background:#10285f;color:#fff;font-weight:700;text-align:center;padding:3px 6px;border-right:1px dotted #5b6fa5}
+.dc-tbl td{padding:3px 6px;vertical-align:top;word-wrap:break-word}
+.dc-tbl tr.z0 td{background:#dbe3f2}.dc-tbl tr.z1 td{background:#eaeff8}
+.dc-tbl td.n{font-weight:700;text-align:left;padding-left:10px}
+.dc-rem{font-size:16.5px;text-align:justify;line-height:1.3;white-space:pre-line;margin:4px 0}
+.dc-prep{margin-top:22px;font-size:17px;line-height:1.25;position:relative;min-height:84px}
+.dc-prep img{position:absolute;left:4px;top:56px;height:56px;width:auto;max-width:210px}
+/* ---------- সার্টিফিকেট (1280 x 904) ---------- */
+.dc-cert{position:relative;width:1280px;height:904px;background:#fff;overflow:hidden;font-family:'Tinos','Times New Roman','Hind Siliguri',serif}
+.dc-cert svg{position:absolute;left:0;top:0}
+.dc-cert .a{position:absolute}
+.dc-cert .ic{position:absolute;object-fit:contain}
+.dc-c1{left:0;width:1280px;top:162px;text-align:center;font:800 70px/1 'Montserrat','Hind Siliguri',Arial,sans-serif;letter-spacing:2px;color:#1f2a5e}
+.dc-c2{left:0;width:1280px;top:236px;text-align:center;font:500 27px/1 'Montserrat','Hind Siliguri',Arial,sans-serif;letter-spacing:4.5px;color:#1f5a8a}
+.dc-c3{left:0;width:1280px;top:284px;text-align:center;font:400 22px/1 'Montserrat','Hind Siliguri',Arial,sans-serif;color:#333}
+.dc-c4{left:0;width:1280px;text-align:center;font:800 italic 66px/1 'Montserrat','Hind Siliguri',Arial,sans-serif;white-space:nowrap}
+.dc-ct{position:absolute;left:90px;top:433px;width:1100px;border-collapse:collapse;table-layout:fixed;font-family:'Tinos','Times New Roman','Hind Siliguri',serif;color:#000}
+.dc-ct td,.dc-ct th{border:1.5px dashed #c9c9d3;text-align:center;vertical-align:middle;padding:4px 8px;font-weight:400;line-height:1.25}
+.dc-sig{left:150px;top:660px;width:215px;height:90px;object-fit:contain;object-position:left center}
+.dc-sn{left:153px;top:743px;font:700 21px/1 'Montserrat','Hind Siliguri',Arial,sans-serif;color:#1f2a5e}
+.dc-st{left:153px;top:782px;font:400 18px/1 'Montserrat','Hind Siliguri',Arial,sans-serif;letter-spacing:2px;color:#333}
+@media print{
+  body.dc-printing>*:not(#dcPrint){display:none!important}
+  body.dc-printing #dcPrint{display:block!important;position:static}
+  body.dc-printing #dcPrint .dc-pg{page-break-after:always;break-after:page}
+  body.dc-printing #dcPrint .dc-pg:last-child{page-break-after:auto;break-after:auto}
+  body.dc-printing #dcPrint,body.dc-printing #dcPrint *{visibility:visible!important}
+  body.dc-printing,body.dc-printing html{background:#fff!important}
+  body.dc-printing{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style id="dcPageStyle">@page{size:A4;margin:0}</style>
+<script>
+(function () {
+  var PW = 794, PH = 1123, CW = 1280, CH = 904;
+  var GR = [[80, 'A+', 5, 'Outstanding'], [70, 'A', 4, 'Excellent'], [60, 'A-', 3.5, 'Very Good'], [50, 'B', 3, 'Good'], [40, 'C', 2, 'Satisfactory'], [33, 'D', 1, 'Pass'], [0, 'F', 0, 'Fail']];
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var cur = null, UID = 0; // চলতি ভিউয়ার অবস্থা
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function safeUrl(u) { u = String(u || '').trim(); return /^https?:/i.test(u) ? esc(u) : ''; }
+  function nz(v) { return v !== undefined && v !== null && String(v).trim() !== ''; }
+  function n0(v) { var x = Number(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isNaN(x) ? 0 : x; }
+  function img(url, cls, st) { var u = safeUrl(url); return u ? '<img crossorigin="anonymous" alt="" ' + (cls ? 'class="' + cls + '" ' : '') + (st ? 'style="' + st + '" ' : '') + 'src="' + u + '">' : ''; }
+
+  function grade(marks, full) {
+    var pct = n0(full) > 0 ? n0(marks) / n0(full) * 100 : 0;
+    for (var i = 0; i < GR.length; i++) if (pct >= GR[i][0]) return { g: GR[i][1], gp: GR[i][2], res: GR[i][3], pct: pct };
+    return { g: 'F', gp: 0, res: 'Fail', pct: pct };
+  }
+  function monthLong(m) { // "Jun 2026" -> "June 2026"
+    var x = String(m || '').match(/^([A-Za-z]{3})[a-z]* +([0-9]{4})$/);
+    if (!x) return String(m || '');
+    for (var i = 0; i < 12; i++) if (MON[i].slice(0, 3).toLowerCase() === x[1].toLowerCase()) return MON[i] + ' ' + x[2];
+    return String(m);
+  }
+  function isoParts(s) { var m = String(s || '').match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function dmy(s) { var p = isoParts(s); return p ? p2(p.d) + '/' + p2(p.m) + '/' + p.y : String(s || ''); }
+  function longDate(s) { var p = isoParts(s); return p ? p2(p.d) + ' ' + MON[p.m - 1] + ' ' + p.y : String(s || ''); }
+  function isBn(s) { var a = Array.from(String(s || '')); for (var i = 0; i < a.length; i++) { var c = a[i].charCodeAt(0); if (c >= 2432 && c <= 2559) return true; } return false; }
+  function slug(s) {
+    var a = Array.from(s), o = '', last = '';
+    a.forEach(function (ch) { var c = ch.charCodeAt(0), ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 2432 && c <= 2559); var x = ok ? ch : '_'; if (x === '_' && last === '_') return; o += x; last = x; });
+    return o.replace(/^_+|_+$/g, '');
+  }
+  function fnum(v) { var x = Number(v); return isNaN(x) ? String(v) : String(Math.round(x * 100) / 100); }
+
+  /* ---------- রিপোর্টের হেডার (কোণাকুণি নেভি ডিজাইন) ---------- */
+  function headerHTML(S) {
+    var u = ++UID, brand = esc(S.ReceiptBrand || 'SEMS ACADEMY');
+    return '<div class="dc-head"><svg width="794" height="166" viewBox="0 0 794 166">' +
+      '<defs><linearGradient id="dcH1' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00174f"/><stop offset="1" stop-color="#042a76"/></linearGradient>' +
+      '<linearGradient id="dcH2' + u + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4b8ad8"/><stop offset=".55" stop-color="#1c4a98"/><stop offset="1" stop-color="#0b2a6b"/></linearGradient></defs>' +
+      '<polygon points="0,0 432,0 168,166 0,166" fill="url(#dcH1' + u + ')"/>' +
+      '<polygon points="430,0 648,0 380,166 166,166" fill="url(#dcH2' + u + ')"/></svg>' +
+      '<div class="tx"><b>' + brand + '</b>' + (nz(S.Contact) ? '<span>' + esc(S.Contact) + '</span>' : '') + (nz(S.ReceiptEmail) ? '<span>' + esc(S.ReceiptEmail) + '</span>' : '') + '</div>' +
+      img(S.LogoURL) + '</div>';
+  }
+
+  function autoAtt(ls) {
+    var a = { sch: 0, att: 0, mis: 0, lev: 0 };
+    (ls || []).forEach(function (l) {
+      if (!(nz(l.lesson) || nz(l.date))) return;
+      var st = String(l.status || 'Regular').toLowerCase();
+      if (st === 'holiday' || st === 'off') return;
+      a.sch++;
+      if (st === 'missed' || st === 'absent') a.mis++; else if (st === 'leave') a.lev++; else a.att++;
+    });
+    return a;
+  }
+  /* ---------- রিপোর্ট: পেজ ভাগ করে তৈরি ---------- */
+  function buildReport(d, S, host) {
+    var pages = [], page, body, lastBody = null, zi = 0;
+    function newPage(first) {
+      var p = document.createElement('div');
+      p.className = 'dc-page';
+      p.innerHTML = (first ? headerHTML(S) : '') + '<div class="dc-wm">' + img(S.LogoURL) + '</div><div class="dc-body" style="top:' + (first ? 190 : 66) + 'px"></div><div class="dc-foot"></div>';
+      host.appendChild(p); pages.push(p); page = p; body = p.querySelector('.dc-body');
+    }
+    function over() { return body.scrollHeight > body.clientHeight + 1; }
+    function put(el) {
+      body.appendChild(el);
+      if (over() && body.children.length > 1) { body.removeChild(el); newPage(false); body.appendChild(el); }
+    }
+    function div(cls, html) { var e = document.createElement('div'); if (cls) e.className = cls; e.innerHTML = html; return e; }
+    function h2(t) { return div('dc-h2', esc(t)); }
+
+    newPage(true);
+    var lessons = (d.lessons || []).filter(function (l) { return nz(l.lesson) || nz(l.date); });
+    var from = d.from, to = d.to;
+    if (!nz(from) || !nz(to)) {
+      var ds = lessons.map(function (l) { return String(l.date || ''); }).filter(function (x) { return isoParts(x); }).sort();
+      if (!nz(from) && ds.length) from = ds[0];
+      if (!nz(to) && ds.length) to = ds[ds.length - 1];
+    }
+    var period = (nz(from) && nz(to)) ? longDate(from) + ' ' + String.fromCharCode(8211) + ' ' + longDate(to) : monthLong(d.month);
+
+    put(div('dc-ttl', 'Monthly Academic Performance Report'));
+    put(div('dc-info', '<div><b>Student Name:</b> ' + esc(d.name) + '</div><div><b>Teacher:</b> ' + esc(d.teacher) + '</div><div><b>Report Period:</b> ' + esc(period) + '</div>'));
+
+    var AA = autoAtt(lessons);
+    var sch = nz(d.scheduled) ? n0(d.scheduled) : AA.sch;
+    var att = nz(d.attended) ? n0(d.attended) : AA.att;
+    var mis = nz(d.missed) ? n0(d.missed) : AA.mis;
+    var lev = nz(d.leave) ? n0(d.leave) : AA.lev;
+    var pr = sch > 0 ? Math.round(att / sch * 100) : 0, ab = sch > 0 ? Math.round(mis / sch * 100) : 0;
+    put(h2('Attendance Summary'));
+    put(div('', '<ul class="dc-ul"><li><b>Total Scheduled Classes:</b> ' + sch + '</li><li><b>Classes Attended:</b> ' + att + '</li><li><b>Classes Missed:</b> ' + mis + '</li><li><b>Approved Leave:</b> ' + lev + '</li></ul>'));
+    put(div('dc-p', '<b>Attendance Rate:</b>'));
+    put(div('', '<ul class="dc-ul"><li><b>Present:</b> ' + att + '/' + sch + ' = <b>' + pr + '%</b></li><li><b>Absent:</b> ' + mis + '/' + sch + ' = <b>' + ab + '%</b></li></ul>'));
+
+    if (lessons.length) {
+      var mk = function () {
+        var t = document.createElement('table'); t.className = 'dc-tbl';
+        t.innerHTML = '<colgroup><col style="width:13%"><col style="width:16%"><col style="width:14%"><col></colgroup><thead><tr><th>Class No.</th><th>Date</th><th>Class Status</th><th>Lesson Covered</th></tr></thead><tbody></tbody>';
+        return t;
+      };
+      var row = function (l, i) {
+        var tr = document.createElement('tr'); tr.className = 'z' + (i % 2);
+        tr.innerHTML = '<td class="n">' + esc(nz(l.no) ? l.no : (i + 1)) + '</td><td>' + esc(dmy(l.date)) + '</td><td>' + esc(nz(l.status) ? l.status : 'Regular') + '</td><td>' + esc(l.lesson) + '</td>';
+        return tr;
+      };
+      var t1 = mk(), grp = document.createElement('div'); grp.className = 'dc-grp';
+      grp.appendChild(h2('Lessons Covered')); grp.appendChild(t1);
+      lastBody = t1.tBodies[0]; lastBody.appendChild(row(lessons[0], 0));
+      put(grp);
+      // গ্রুপ নতুন পেজে গেলে lastBody সেই গ্রুপের টেবিলেই আছে
+      for (var i = 1; i < lessons.length; i++) {
+        var r = row(lessons[i], i);
+        lastBody.appendChild(r);
+        if (over()) {
+          lastBody.removeChild(r);
+          newPage(false);
+          var t2 = mk(); body.appendChild(t2); lastBody = t2.tBodies[0]; lastBody.appendChild(r);
+        }
+      }
+    }
+    if (nz(d.score)) {
+      put(h2('Monthly Assessment'));
+      put(div('dc-p', '<b>Monthly Examination Score: ' + esc(fnum(d.score)) + '/' + esc(nz(d.full) ? fnum(d.full) : '100') + '</b>'));
+    }
+    if (nz(d.remarks)) {
+      put(h2("Teacher's Remarks"));
+      put(div('dc-rem', esc(d.remarks)));
+    }
+    body.style.bottom = '36px'; // শেষ ব্লকের জন্য একটু বাড়তি জায়গা (ফুটার ডানদিকে, সই বাঁদিকে)
+    put(div('dc-prep', 'Prepared By:<br><b>' + esc(d.teacher) + '</b><br>' + esc(S.TeacherTitle || 'Teacher') + img(S.ReportSignatureURL || S.SignatureURL)));
+    pages.forEach(function (p, i) { p.querySelector('.dc-foot').innerHTML = 'Page <b>' + (i + 1) + '</b> of <b>' + pages.length + '</b>'; });
+    return pages;
+  }
+
+  /* ---------- সার্টিফিকেট ---------- */
+  var TOP_DARK = [[0, 87], [80, 117], [160, 150], [240, 145], [320, 146], [400, 141], [480, 128], [560, 110], [640, 84], [720, 62], [800, 48], [880, 34], [960, 27], [1040, 18], [1120, 33], [1200, 65], [1280, 126]];
+  var TOP_PINK = [[0, 87], [80, 119], [160, 151], [240, 160], [320, 164], [400, 161], [480, 151], [560, 135], [640, 114], [720, 92], [800, 72], [880, 56], [960, 47], [1040, 48], [1120, 60], [1200, 88], [1280, 132]];
+  var G_STOPS = [[0, '#3951a7'], [.0625, '#223174'], [.125, '#273a86'], [.1875, '#304797'], [.25, '#3952a6'], [.3125, '#4e65b5'], [.375, '#6278c3'], [.4375, '#838ece'], [.5, '#afa9d9'], [.5625, '#8c8dc6'], [.625, '#a497c5'], [.6875, '#a998c4'], [.75, '#9390c9'], [.8125, '#7b86c8'], [.875, '#6174b9'], [.9375, '#667abe'], [1, '#354583']];
+
+  function smooth(pts, dy) { // Catmull-Rom -> Bezier
+    var P = pts.map(function (p) { return [p[0], p[1] + (dy || 0)]; }), s = '';
+    for (var i = 0; i < P.length - 1; i++) {
+      var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      s += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ',' + p2[1].toFixed(1);
+    }
+    return s;
+  }
+  function wavePath(pts) { return 'M-5,-5 L-5,' + pts[0][1] + ' L' + pts[0][0] + ',' + pts[0][1] + smooth(pts) + ' L1285,' + pts[pts.length - 1][1] + ' L1285,-5 Z'; }
+  function hex(cx, cy, r, attrs) {
+    var p = [];
+    for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); }
+    return '<polygon points="' + p.join(' ') + '" ' + attrs + '/>';
+  }
+  function dots(x, y) {
+    var s = '';
+    for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) s += '<circle cx="' + (x + c * 16) + '" cy="' + (y + r * 16) + '" r="6.2" fill="#3f56b1"/>';
+    return s;
+  }
+  function badge(cx, cy) { return '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="#4a5db3"/><circle cx="' + cx + '" cy="' + cy + '" r="21" fill="#eceaf8"/>'; }
+  function medal(cx, cy) {
+    var s = '<polygon points="' + [[cx - 17, cy + 62], [cx + 22, cy + 76], [cx - 28, cy + 164], [cx - 38, cy + 142], [cx - 76, cy + 152]].map(function (p) { return p.join(','); }).join(' ') + '" fill="#3f56b1"/>' +
+      '<polygon points="' + [[cx + 20, cy + 76], [cx + 50, cy + 64], [cx + 82, cy + 150], [cx + 46, cy + 142], [cx + 36, cy + 162]].map(function (p) { return p.join(','); }).join(' ') + '" fill="#3f56b1"/>' +
+      '<polygon points="' + [[cx - 8, cy + 70], [cx + 4, cy + 74], [cx - 30, cy + 150], [cx - 40, cy + 140]].map(function (p) { return p.join(','); }).join(' ') + '" fill="#dfe1f1" opacity=".85"/>' +
+      '<polygon points="' + [[cx + 30, cy + 74], [cx + 40, cy + 70], [cx + 76, cy + 140], [cx + 62, cy + 146]].map(function (p) { return p.join(','); }).join(' ') + '" fill="#dfe1f1" opacity=".85"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="82" fill="#3f56b1"/>';
+    for (var i = 0; i < 26; i++) { var a = Math.PI * 2 / 26 * i; s += '<circle cx="' + (cx + 80 * Math.cos(a)).toFixed(1) + '" cy="' + (cy + 80 * Math.sin(a)).toFixed(1) + '" r="7.5" fill="#3f56b1"/>'; }
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="72" fill="#4a5fbb"/><circle cx="' + cx + '" cy="' + cy + '" r="68" fill="url(#dcSil' + UID + ')"/><circle cx="' + cx + '" cy="' + cy + '" r="58" fill="#fff" stroke="#6a7cc9" stroke-width="3"/>';
+    return s;
+  }
+  function certSVG() {
+    var u = ++UID, stops = G_STOPS.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('');
+    var band = wavePath(TOP_DARK);
+    var wave = '<path d="' + wavePath(TOP_PINK) + '" fill="#f7eefa"/><path d="' + band + '" fill="url(#dcG' + u + ')"/>' +
+      '<g clip-path="url(#dcClip' + u + ')" fill="none" stroke="#fff"><path d="M-5,' + (TOP_DARK[0][1] - 26) + ' L0,' + (TOP_DARK[0][1] - 26) + smooth(TOP_DARK, -26) + '" stroke-width="2.5" opacity=".38"/><path d="M-5,' + (TOP_DARK[0][1] - 48) + ' L0,' + (TOP_DARK[0][1] - 48) + smooth(TOP_DARK, -48) + '" stroke-width="1.5" opacity=".25"/></g>';
+    return '<svg width="1280" height="904" viewBox="0 0 1280 904"><defs><linearGradient id="dcG' + u + '" x1="0" y1="0" x2="1" y2="0">' + stops + '</linearGradient>' +
+      '<linearGradient id="dcSil' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9dae6"/><stop offset="1" stop-color="#f4f4fa"/></linearGradient>' +
+      '<clipPath id="dcClip' + u + '"><path d="' + band + '"/></clipPath></defs>' +
+      wave + '<g transform="rotate(180 640 452)">' + wave + '</g>' +
+      dots(22, 132) + hex(37, 215, 33, 'fill="#f3ecf8"') + hex(124, 223, 52, 'fill="#fff" stroke="#4a5fb7" stroke-width="7"') + hex(50, 300, 50, 'fill="#f3ecf8"') + hex(50, 300, 28, 'fill="#4a5fb7"') + badge(118, 122) +
+      hex(1233, 602, 48, 'fill="#f3ecf8"') + hex(1229, 602, 27, 'fill="#4a5fb7"') + hex(1155, 680, 52, 'fill="#fff" stroke="#4a5fb7" stroke-width="7"') + hex(1245, 690, 32, 'fill="#f3ecf8"') + dots(1212, 755) + badge(1147, 782) +
+      medal(1102, 232) + '</svg>';
+  }
+  function gradText(name) {
+    var C = [[28, 42, 107], [59, 84, 179], [168, 152, 207]], chars = Array.from(String(name || '')), n = chars.length, s = '';
+    chars.forEach(function (ch, i) {
+      var t = n > 1 ? i / (n - 1) : 0, a = t < .5 ? C[0] : C[1], b = t < .5 ? C[1] : C[2], u = t < .5 ? t * 2 : (t - .5) * 2;
+      var c = [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * u); });
+      s += '<span style="color:rgb(' + c.join(',') + ')">' + esc(ch === ' ' ? String.fromCharCode(160) : ch) + '</span>';
+    });
+    return s;
+  }
+  function buildCert(d, S, host) {
+    var rows = (d.rows || []).filter(function (r) { return nz(r.subject) || nz(r.marks); });
+    if (!rows.length) rows = [{ subject: S.CertSubject || '', marks: '', full: 100 }];
+    var n = rows.length, rowH = Math.min(138, Math.floor(250 / n)), fs = n > 2 ? 24 : (n > 1 ? 27 : 31);
+    var body = rows.map(function (r) {
+      var g = grade(r.marks, nz(r.full) ? r.full : 100);
+      return '<tr style="height:' + rowH + 'px"><td style="font-size:' + fs + 'px">' + esc(r.subject) + '</td><td style="font-weight:700;font-size:' + fs + 'px">' + esc(fnum(r.marks)) + '</td><td style="font-weight:700;font-size:' + fs + 'px">' + esc(g.g) + '</td><td style="font-weight:700;font-size:' + fs + 'px">' + esc(fnum(g.gp)) + '</td><td style="font-weight:700;font-size:' + fs + 'px">' + esc(g.res) + '</td></tr>';
+    }).join('');
+    var nm = String(d.name || ''), bn = isBn(nm), len = Array.from(nm).length;
+    var size = Math.max(34, Math.min(66, Math.floor(66 * 8 / Math.max(len, 8))));
+    var el = document.createElement('div'); el.className = 'dc-cert';
+    el.innerHTML = certSVG() +
+      img(S.LogoURL, 'ic', 'left:1062px;top:192px;width:80px;height:72px') +
+      img(S.LogoURL, 'ic', 'left:104px;top:108px;width:28px;height:28px') + img(S.LogoURL, 'ic', 'left:1133px;top:768px;width:28px;height:28px') +
+      '<div class="a" style="left:490px;top:315px;width:300px;opacity:.11">' + img(S.LogoURL, '', 'width:300px;height:auto;display:block') + '</div>' +
+      '<div class="a dc-c1">MARKSHEET</div><div class="a dc-c2">OF ' + esc(monthLong(d.month).toUpperCase()) + '</div><div class="a dc-c3">For</div>' +
+      '<div class="a dc-c4" style="top:' + (352 - Math.round(size / 2)) + 'px;font-size:' + size + 'px;' + (bn ? "font-style:normal;font-family:'Hind Siliguri',sans-serif;" : '') + '">' + gradText(nm) + '</div>' +
+      '<table class="dc-ct"><colgroup><col><col><col><col><col></colgroup><tr style="height:105px"><td style="font-size:33px">Subject</td><td style="font-size:33px">Marks</td><td style="font-size:33px">Letter Grade</td><td style="font-size:33px">Grade Point</td><td style="font-size:33px">Result</td></tr>' + body + '</table>' +
+      img(S.CertSignatureURL || S.SignatureURL, 'a dc-sig') +
+      '<div class="a dc-sn">' + esc(d.teacher || S.TeacherName || '') + '</div><div class="a dc-st">' + esc(S.TeacherTitle || 'Teacher') + '</div>';
+    host.appendChild(el);
+    return [el];
+  }
+
+  /* ---------- দৃশ্য, ডাউনলোড ---------- */
+  var L = {
+    en: { pdf: 'PDF', png: 'Image', prn: 'Print', close: 'Close', wait: 'Preparing...', fail: 'Could not create the file. Use Print and choose Save as PDF.', rep: 'Monthly Report', cert: 'Marksheet' },
+    bn: { pdf: 'PDF', png: 'ছবি (PNG)', prn: 'প্রিন্ট', close: 'বন্ধ', wait: 'তৈরি হচ্ছে...', fail: 'ফাইল বানানো যায়নি। প্রিন্ট চেপে "Save as PDF" বেছে নিন।', rep: 'মাসিক রিপোর্ট', cert: 'মার্কশিট সার্টিফিকেট' }
+  };
+  function ensureModal() {
+    if (document.getElementById('dcModal')) return;
+    var m = document.createElement('div'); m.id = 'dcModal';
+    m.innerHTML = '<div id="dcBar"><b id="dcTitle"></b><span id="dcMsg"></span><button class="g" id="dcBtnClose"></button><button id="dcBtnPrn" class="g"></button><button id="dcBtnPng" class="g"></button><button id="dcBtnPdf"></button></div><div id="dcScroll"><div id="dcView"></div></div>';
+    document.body.appendChild(m);
+    var h = document.createElement('div'); h.id = 'dcHost'; document.body.appendChild(h);
+    var p = document.createElement('div'); p.id = 'dcPrint'; document.body.appendChild(p);
+    document.getElementById('dcBtnClose').onclick = close;
+    document.getElementById('dcBtnPdf').onclick = function () { download('pdf'); };
+    document.getElementById('dcBtnPng').onclick = function () { download('png'); };
+    document.getElementById('dcBtnPrn').onclick = printIt;
+    window.addEventListener('resize', fit);
+  }
+  function build(kind, d, S, host) { return kind === 'cert' ? buildCert(d, S, host) : buildReport(d, S, host); }
+  function dims(kind) { return kind === 'cert' ? [CW, CH] : [PW, PH]; }
+  function fit() {
+    if (!cur) return;
+    var dm = dims(cur.kind), sc = Math.min(1, (document.getElementById('dcScroll').clientWidth - 24) / dm[0]);
+    var sheets = document.querySelectorAll('#dcView .dc-sheet');
+    for (var i = 0; i < sheets.length; i++) { sheets[i].style.width = Math.round(dm[0] * sc) + 'px'; sheets[i].style.height = Math.round(dm[1] * sc) + 'px'; sheets[i].firstChild.style.transform = 'scale(' + sc + ')'; }
+  }
+  function open(kind, d, S, opts) {
+    ensureModal();
+    S = S || {}; opts = opts || {};
+    var lg = L[opts.lang === 'en' ? 'en' : 'bn'];
+    cur = { kind: kind, d: d, S: S, lg: lg, busy: false };
+    var set = function (id, t) { document.getElementById(id).textContent = t; };
+    set('dcTitle', (kind === 'cert' ? lg.cert : lg.rep) + ' ' + String.fromCharCode(8212) + ' ' + monthLong(d.month)); set('dcBtnClose', lg.close); set('dcBtnPrn', lg.prn); set('dcBtnPng', lg.png); set('dcBtnPdf', lg.pdf); set('dcMsg', '');
+    var host = document.getElementById('dcHost'); host.innerHTML = '';
+    var pages = build(kind, d, S, host), view = document.getElementById('dcView');
+    view.innerHTML = '';
+    pages.forEach(function (p) {
+      var sh = document.createElement('div'); sh.className = 'dc-sheet'; sh.appendChild(p.cloneNode(true)); view.appendChild(sh);
+    });
+    document.getElementById('dcModal').classList.add('show');
+    fit();
+  }
+  function close() { var m = document.getElementById('dcModal'); if (m) m.classList.remove('show'); cur = null; }
+  function setBusy(b, msg) {
+    if (cur) cur.busy = b;
+    ['dcBtnPdf', 'dcBtnPng', 'dcBtnPrn'].forEach(function (id) { document.getElementById(id).disabled = b; });
+    document.getElementById('dcMsg').textContent = msg || '';
+  }
+  function waitImgs(root) {
+    var list = Array.prototype.slice.call(root.querySelectorAll('img'));
+    return Promise.all(list.map(function (im) {
+      return new Promise(function (res) { if (im.complete) return res(); im.onload = im.onerror = function () { res(); }; setTimeout(res, 7000); });
+    }));
+  }
+  function waitFonts() {
+    var f = document.fonts;
+    if (!f || !f.load) return Promise.resolve();
+    return Promise.all(['700 16px Tinos', '400 16px Tinos', '800 40px Montserrat', '500 20px Montserrat', 'italic 800 40px Montserrat', '400 16px "Hind Siliguri"'].map(function (s) { return f.load(s, 'AaBbঅআ').catch(function () {}); }))
+      .then(function () { return f.ready; }).catch(function () {});
+  }
+  function snapshot() { // সব পেজ canvas হিসেবে
+    var c = cur, host = document.getElementById('dcHost'); host.innerHTML = '';
+    var pages = build(c.kind, c.d, c.S, host), dm = dims(c.kind);
+    var scale = pages.length > 4 ? 1.5 : 2;
+    return waitFonts().then(function () { return waitImgs(host); }).then(function () {
+      if (!window.html2canvas) throw new Error('no html2canvas');
+      var out = [];
+      return pages.reduce(function (pr, p) {
+        return pr.then(function () { return html2canvas(p, { scale: scale, useCORS: true, backgroundColor: '#ffffff', width: dm[0], height: dm[1], windowWidth: dm[0], scrollX: 0, scrollY: 0 }).then(function (cv) { out.push(cv); }); });
+      }, Promise.resolve()).then(function () { return out; });
+    });
+  }
+  function fileBase() {
+    var c = cur, nm = slug(String(c.d.name || 'student')) || 'student';
+    return 'SEMS_' + (c.kind === 'cert' ? 'Marksheet' : 'Report') + '_' + nm + '_' + String(c.d.month || '').replace(/ +/g, '-');
+  }
+  function save(blobOrUrl, name) {
+    var a = document.createElement('a'), url = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+  }
+  function download(fmt) {
+    if (!cur || cur.busy) return;
+    var c = cur;
+    setBusy(true, c.lg.wait);
+    snapshot().then(function (cvs) {
+      if (fmt === 'pdf') {
+        var J = window.jspdf && window.jspdf.jsPDF;
+        if (!J) throw new Error('no jspdf');
+        var land = c.kind === 'cert', doc = new J({ orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: 'a4', compress: true });
+        var pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+        cvs.forEach(function (cv, i) { if (i) doc.addPage('a4', land ? 'landscape' : 'portrait'); doc.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, pw, ph, undefined, 'FAST'); });
+        doc.save(fileBase() + '.pdf');
+        setBusy(false, '');
+      } else {
+        var cv0 = cvs[0], big = cv0;
+        if (cvs.length > 1) { // সব পেজ উপর-নিচ জুড়ে একটি ছবি
+          big = document.createElement('canvas'); big.width = cv0.width; big.height = cvs.reduce(function (s, x) { return s + x.height; }, 0);
+          var g = big.getContext('2d'), y = 0; g.fillStyle = '#fff'; g.fillRect(0, 0, big.width, big.height);
+          cvs.forEach(function (x) { g.drawImage(x, 0, y); y += x.height; });
+        }
+        big.toBlob(function (b) { if (!b) { setBusy(false, c.lg.fail); return; } save(b, fileBase() + '.png'); setBusy(false, ''); }, 'image/png');
+      }
+    }).catch(function (e) { setBusy(false, c.lg.fail); try { console.error(e); } catch (x) {} });
+  }
+  function printIt() {
+    if (!cur) return;
+    var c = cur, pr = document.getElementById('dcPrint'), host = document.getElementById('dcHost');
+    host.innerHTML = ''; pr.innerHTML = '';
+    var pages = build(c.kind, c.d, c.S, host), land = c.kind === 'cert';
+    pages.forEach(function (p) {
+      var w = document.createElement('div'); w.className = 'dc-pg';
+      var sc = land ? 1122 / CW : 1;
+      w.style.cssText = 'width:' + Math.round((land ? CW : PW) * sc) + 'px;height:' + Math.round((land ? CH : PH) * sc) + 'px;overflow:hidden;position:relative';
+      if (land) p.style.cssText += ';transform:scale(' + sc + ');transform-origin:0 0';
+      w.appendChild(p); pr.appendChild(w);
+    });
+    document.getElementById('dcPageStyle').textContent = '@page{size:A4' + (land ? ' landscape' : '') + ';margin:0}';
+    document.body.classList.add('dc-printing');
+    var done = function () { document.body.classList.remove('dc-printing'); pr.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    waitFonts().then(function () { return waitImgs(pr); }).then(function () { setTimeout(function () { window.print(); }, 150); });
+  }
+
+  window.DC = { download: download, autoAtt: autoAtt, open: open, close: close, grade: grade, monthLong: monthLong, GR: GR };
+})();
+</script>
+
+<style>.gt input,.gt select{padding:6px 8px;font-size:14px;width:100px}.gt td,.gt th{white-space:nowrap}.gt .due{font-weight:700;color:var(--blue2)}.wrow{padding:8px 0;border-top:1px solid #eef0fb}.wrow:first-of-type{border-top:0}
+.wbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.wab{display:inline-block;padding:7px 12px;border-radius:10px;background:#1faa59;color:#fff;font-weight:600;font-size:13px;text-decoration:none}
+.wab.dn{background:#9aa3b2}.wab.dn:after{content:' ✓'}
+.wab.off{background:#eceef6;color:#888}
+.tgok{font-size:11px;color:#1a8f4a;background:#e6f6ec;border-radius:6px;padding:1px 6px;margin-left:4px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
+.dtile{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 6px rgba(0,9,181,.08);border-left:5px solid #0009b5}
+.dtile.ok{border-left-color:#1a8f4a}.dtile.bad{border-left-color:#c0392b}.dtile.warn{border-left-color:#c78400}
+.dti{font-size:20px}.dtv{font-size:28px;font-weight:700;line-height:1.2}.dtl{font-size:13px;color:#555;font-weight:600}.dts{font-size:12px;color:#777;margin-top:4px;word-break:break-word}
+#crPrint{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body.cr-printing>*:not(#crPrint){display:none!important}
+  body.cr-printing #crPrint{display:block!important;position:static}
+  body.cr-printing,body.cr-printing html{background:#fff!important}
+  body.cr-printing #crPrint .crpg{page-break-after:always;break-after:page}
+  body.cr-printing #crPrint .crpg:last-child{page-break-after:auto;break-after:auto}
+  #crPrint h2{margin:0 0 2px;font-size:18px}#crPrint .crsub{font-size:13px;margin-bottom:8px;color:#333}
+  #crPrint table.crp{border-collapse:collapse;width:100%;font-size:11px}
+  #crPrint table.crp th,#crPrint table.crp td{border:1px solid #444;padding:3px 5px}
+  #crPrint table.crp th{background:#e8ebff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div id="logoBox"></div>
+  <div class="brand"><span id="brandName">SEMS Academy</span><small>Admin Panel / অ্যাডমিন প্যানেল</small></div>
+  <div class="sp"></div>
+  <button class="btn sm" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+</div>
+
+<!-- LOGIN -->
+<div id="loginView" class="wrap">
+  <div class="card login">
+    <h1>Admin Login</h1>
+    <p class="sub">শিক্ষক / অ্যাডমিন লগইন</p>
+    <label>Username</label>
+    <input id="au" autocomplete="username" autocapitalize="off">
+    <label>Password</label>
+    <input id="ap" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <div id="loginErr" class="err" style="display:none"></div>
+    <button class="btn" id="loginBtn" style="width:100%;margin-top:16px;padding:12px" onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="mainView" class="wrap" style="display:none">
+  <div class="tabs" id="nav">
+    <button class="tab on" id="nav_dash" onclick="view('dash')">🏠 ড্যাশবোর্ড</button>
+    <button class="tab" id="nav_table" onclick="view('table')">📋 ডেটা টেবিল</button>
+    <button class="tab" id="nav_pay" onclick="view('pay')">💰 মাসিক পেমেন্ট</button>
+    <button class="tab" id="nav_res" onclick="view('res')">📝 মাসিক রেজাল্ট</button>
+    <button class="tab" id="nav_bc" onclick="view('bc')">📢 সবার জন্য যোগ করুন</button>
+    <button class="tab" id="nav_doc" onclick="view('doc')">📄 রিপোর্ট ও সার্টিফিকেট</button>
+    <button class="tab" id="nav_att" onclick="view('att')">📋 হাজিরা</button>
+    <button class="tab" id="nav_crep" onclick="view('crep')">📊 ক্লাস রিপোর্ট</button>
+    <button class="tab" id="nav_adm" onclick="view('adm')">📝 ভর্তি আবেদন</button>
+    <button class="tab" id="nav_rem" onclick="view('rem')">🔔 রিমাইন্ডার</button>
+    <button class="tab" id="nav_vw" onclick="view('vw')">👁 ছাত্র হিসেবে দেখুন</button>
+    <button class="tab" id="nav_req" onclick="view('req')">🔔 পেমেন্ট অনুরোধ<span id="reqCnt"></span></button>
+    <button class="tab" id="nav_qa" onclick="view('qa')">💬 প্রশ্ন<span id="qaCnt"></span></button>
+  </div>
+  <div id="v_crep" style="display:none">
+    <div class="card">
+      <h3>📊 ক্লাসভিত্তিক ফলাফল ও উপস্থিতি রিপোর্ট</h3>
+      <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+        <div><label>মাস</label><input type="month" id="cr_m" onchange="crLoad()"></div>
+        <div><label>ক্লাস</label><select id="cr_c" onchange="crRender()"><option value="">সব ক্লাস</option></select></div>
+        <div><label>কী থাকবে</label><select id="cr_t" onchange="crRender()"><option value="both">ফলাফল ও উপস্থিতি</option><option value="res">শুধু ফলাফল</option><option value="att">শুধু উপস্থিতি</option></select></div>
+        <button class="btn" onclick="crXlsx()">📥 Excel</button>
+        <button class="btn" onclick="crPrint()">🖨️ PDF / প্রিন্ট</button>
+        <span id="cr_msg" class="help" style="margin:0"></span>
+      </div>
+      <p class="help">PDF-এর জন্য "PDF / প্রিন্ট" চেপে প্রিন্ট জানালায় গন্তব্য (Destination) হিসেবে <b>Save as PDF</b> বেছে নিন। Excel ফাইলে প্রতি ক্লাসের জন্য আলাদা শিট থাকে।</p>
+    </div>
+    <div id="cr_body"></div>
+  </div>
+  <div id="v_adm" style="display:none">
+    <div class="card">
+      <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+        <h3 style="margin:0">📝 নতুন ভর্তির আবেদন</h3>
+        <div><label>দেখান</label><select id="am_f" onchange="amRender()"><option value="open">নতুন ও যোগাযোগ বাকি</option><option value="all">সব</option><option value="Admitted">ভর্তি হয়েছে</option><option value="Rejected">বাতিল</option></select></div>
+        <button class="btn ghost" onclick="amLoad()">↻ রিফ্রেশ</button>
+        <span id="am_msg" class="help" style="margin:0"></span>
+      </div>
+      <p class="help">অভিভাবকরা পোর্টালের লগইন পেজের নিচে "📝 নতুন ভর্তি আবেদন" লিংক থেকে ফর্ম পূরণ করেন। "ভর্তি করুন" চাপলে নতুন Student ID ও PIN তৈরি হয়ে Students শিটে বসে যায়। আবেদন বন্ধ রাখতে Settings শিটে <b>AdmissionOpen</b> = No লিখুন।</p>
+    </div>
+    <div id="am_res"></div>
+    <div id="am_body"></div>
+  </div>
+  <div id="v_dash" style="display:none">
+    <div class="card">
+      <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+        <h3 style="margin:0">🏠 ড্যাশবোর্ড</h3>
+        <div><label>মাস</label><input type="month" id="ds_m" onchange="dashLoad()"></div>
+        <button class="btn ghost" onclick="dashLoad()">↻ রিফ্রেশ</button>
+        <span id="ds_msg" class="help" style="margin:0"></span>
+      </div>
+    </div>
+    <div id="ds_body"></div>
+  </div>
+  <div id="v_table" style="display:none">
+  <div class="card">
+    <div class="row">
+      <select id="sheetSel" style="width:auto;min-width:170px" onchange="loadList()"></select>
+      <input id="q" placeholder="খুঁজুন (Student ID, নাম, মাস...)" style="flex:1 1 180px;min-width:150px" oninput="debounce()">
+      <button class="btn" onclick="openForm(null)">+ নতুন যোগ করুন</button>
+    </div>
+    <div class="help" id="helpBox"></div>
+    <div id="msg"></div>
+  </div>
+  <div class="card scroll" id="listBox"></div>
+  </div><!-- /v_table -->
+
+  <!-- ===== মাসিক পেমেন্ট (বাল্ক) ===== -->
+  <div id="v_pay" style="display:none">
+    <div class="card">
+      <h3>মাসিক পেমেন্ট: সব student একসাথে</h3>
+      <div class="row" style="align-items:flex-end">
+        <div><label>মাস</label><input type="month" id="pay_month" onchange="loadPay()"></div>
+        <div><label>ক্লাস</label><select id="pay_class" onchange="renderPay()" style="min-width:150px"></select></div>
+        <div><label>সবার ফি</label><input id="pay_allfee" inputmode="numeric" placeholder="যেমন 1000" style="width:110px"></div>
+        <button class="btn ghost" onclick="fillAllFee()">সবার ফি বসান</button>
+      </div>
+      <div class="help">মাস বেছে নিলে আগের মাসের ফি নিজে থেকে বসে যায় (সেই মাসে আগে এন্ট্রি থাকলে সেটাই আসে)। শুধু যারা পরিশোধ করেছে তাদের "Paid" ঘরে টাকা লিখুন বা <b>✓</b> চাপুন। Due ও Status নিজে থেকে হিসাব হয়। যে ক্লাস দেখছেন শুধু সেটাই সংরক্ষণ হবে।</div>
+    </div>
+    <div class="card scroll"><table class="tbl gt" id="payTbl"></table></div>
+    <div class="row"><button class="btn" id="paySave" onclick="savePay()">সংরক্ষণ করুন</button><span id="payMsg"></span></div>
+  </div>
+
+  <!-- ===== মাসিক রেজাল্ট (বাল্ক) ===== -->
+  <div id="v_res" style="display:none">
+    <div class="card">
+      <h3>মাসিক রেজাল্ট: সব student ও সব বিষয় একসাথে</h3>
+      <div class="row" style="align-items:flex-end">
+        <div><label>মাস</label><input type="month" id="res_month" onchange="loadRes()"></div>
+        <div><label>পরীক্ষার নাম</label><input id="res_exam" value="Monthly Test" style="width:160px" onchange="loadRes()"></div>
+        <div><label>ক্লাস</label><select id="res_class" onchange="renderRes()" style="min-width:150px"></select></div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div><label>সাধারণ পূর্ণমান</label><input id="res_def" inputmode="numeric" value="100" style="width:90px" onchange="fillDefFull()"></div>
+      </div>
+      <div class="help">প্রতি student-এর বিষয় রুটিন থেকে নিজে থেকে আসবে। কারো বিষয় বেশি হলে তার সারিতে "+ বিষয়" চাপুন; অপ্রয়োজনীয় বিষয় "×" দিয়ে বাদ দিন। কোনো বিষয়ের পূর্ণমান আলাদা হলে ওই ঘরে বদলান। যাদের নম্বর লিখবেন শুধু তাদেরই সংরক্ষণ হবে; গ্রেড নিজে থেকে বসবে।</div>
+    </div>
+    <div class="card scroll"><table class="tbl gt" id="resTbl"></table></div>
+    <div class="row"><button class="btn" id="resSave" onclick="saveRes()">সংরক্ষণ করুন</button><span id="resMsg"></span></div>
+  </div>
+
+  <!-- ===== সবার/ক্লাসের জন্য একবারে যোগ ===== -->
+  <div id="v_bc" style="display:none">
+    <div class="card">
+      <h3>একবার লিখুন, সবার কাছে পৌঁছাবে</h3>
+      <div class="row" style="align-items:flex-end">
+        <div><label>কী যোগ করবেন</label>
+          <select id="bc_sheet" onchange="renderBc()">
+            <option value="Progress">প্রগ্রেস (ক্লাসে কী পড়ানো হলো)</option>
+            <option value="Materials">রিডিং মেটেরিয়াল (PDF / লিংক / টেক্সট)</option>
+            <option value="Library">📚 লাইব্রেরি (PDF বই)</option>
+            <option value="Media">🎧 তেলাওয়াত / হাদিস / ভিডিও (পোর্টালেই দেখা যাবে)</option>
+            <option value="Notices">📢 নোটিশ বোর্ড</option>
+            <option value="Homework">📚 হোমওয়ার্ক</option>
+            <option value="OnlineClasses">অনলাইন ক্লাসের লিংক</option>
+            <option value="Routine">ক্লাস রুটিন</option>
+          </select></div>
+        <div><label>কাদের জন্য</label><select id="bc_target" style="min-width:230px"></select></div>
+      </div>
+      <div id="bcFields"></div>
+      <div id="bcErr" class="err" style="display:none"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="bcBtn" onclick="saveBc()">যোগ করুন</button><span id="bcMsg"></span></div>
+    </div>
+  </div>
+
+  <!-- ===== শিক্ষার্থীদের পেমেন্ট অনুরোধ ===== -->
+  <!-- ===== মাসিক রিপোর্ট ও সার্টিফিকেট ===== -->
+  <div id="v_att" style="display:none">
+    <div class="card">
+      <h3>📋 দৈনিক হাজিরা</h3>
+      <p class="help">তারিখ বেছে নিলে ওই বারের রুটিন অনুযায়ী ক্লাসগুলো আসবে। ছাত্রের পাশে উপস্থিত/অনুপস্থিত/ছুটি বেছে "সংরক্ষণ" চাপুন। শিক্ষকও নিজের ক্লাসের হাজিরা নিজের পেজ থেকে নিতে পারেন।</p>
+      <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><div><label>তারিখ</label><input type="date" id="at_d" onchange="atLoad()"></div></div>
+      <div id="at_msg" class="help" style="margin-top:6px"></div>
+    </div>
+    <div id="at_extra"></div>
+    <div id="at_slots"></div>
+    <div class="card">
+      <h3>মাসিক সারাংশ</h3>
+      <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap">
+        <div><label>মাস</label><input type="month" id="at_m" onchange="atMonth()"></div>
+        <div><label>ক্লাস</label><select id="at_c" onchange="atMonthRender()" style="min-width:150px"></select></div>
+      </div>
+      <div class="scroll" style="margin-top:8px"><table class="tbl" id="at_tbl"></table></div>
+      <p class="help">রিপোর্ট বানানোর সময় "Progress থেকে আনুন" চাপলে এই হাজিরা থেকে মোট ক্লাস/উপস্থিত/অনুপস্থিত/ছুটি নিজে থেকে বসে যাবে।</p>
+    </div>
+  </div>
+  <div id="v_rem" style="display:none">
+    <div class="card">
+      <h3>🔔 অটোমেটিক Telegram রিমাইন্ডার</h3>
+      <div id="rm_status" class="help">লোড হচ্ছে…</div>
+      <p class="help">ক্লাস শুরুর নির্ধারিত মিনিট আগে (ছাত্র, অভিভাবক, শিক্ষককে) এবং হোমওয়ার্ক জমার আগের দিন সন্ধ্যায় (যারা এখনও জমা দেয়নি) বার্তা যায়। সময় বদলাতে Settings শিটের <b>ClassRemindMin</b> (মিনিট) ও <b>HwRemindHour</b> (ঘণ্টা, ২৪-ঘণ্টা ঘড়িতে) বদলান। বার্তার ভাষা বদলাতে Settings-এ <b>MsgClass</b> / <b>MsgHw</b> Key যোগ করুন ({name} {subject} {time} {teacher} {min} {title} {due} {link} ব্যবহার করা যায়)।</p>
+    </div>
+    <div class="card">
+      <h3>👀 প্রিভিউ (কিছু পাঠায় না)</h3>
+      <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap">
+        <div><label>এখন থেকে কত মিনিট পরের হিসাব?</label><input type="number" id="rm_off" value="0" min="0" max="1440" style="width:120px"></div>
+        <button class="btn" onclick="rmPreview()">দেখান</button>
+        <div><label>টেস্ট বার্তা (Student ID)</label><input id="rm_sid" placeholder="যেমন 1001" style="width:120px"></div>
+        <button class="btn" onclick="rmTest()">টেস্ট পাঠান</button>
+      </div>
+      <div id="rm_prev" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3>💬 WhatsApp এক-ট্যাপ তালিকা (আজকের ক্লাস ও আজ/কালকের হোমওয়ার্ক)</h3>
+      <p class="help">সবুজ বাটনে চাপ দিলে WhatsApp-এ বার্তা তৈরি অবস্থায় খুলবে, শুধু সেন্ড চাপুন। ছাত্র-অভিভাবকের নম্বর Students শিটের <b>Phone</b> ও <b>ParentPhone</b> কলামে দিন।</p>
+      <button class="btn" onclick="rmWa()">তালিকা লোড করুন</button>
+    </div>
+    <div id="rm_wa"></div>
+  </div>
+  <div id="v_vw" style="display:none">
+    <div class="card">
+      <h3>👁 ছাত্র হিসেবে দেখুন (শুধু দেখা)</h3>
+      <p class="help">যেকোনো ছাত্র বেছে নিলে নতুন ট্যাবে তার পুরো পোর্টাল খুলবে: অগ্রগতি, উপস্থিতি/রিপোর্ট, ফলাফল, সার্টিফিকেট, পেমেন্ট ও রিসিট সব। এখান থেকে কিছু বদলানো যায় না।</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+        <select id="vw_cls" onchange="vwFill()"></select>
+        <select id="vw_stu" style="min-width:240px"></select>
+        <button class="btn" id="vw_btn" onclick="vwOpen()">👁 পূর্ণ তথ্য দেখুন</button>
+      </div>
+      <div id="vw_msg" class="help" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div id="v_doc" style="display:none">
+    <div class="card">
+      <h3>মাসিক রিপোর্ট ও মার্কশিট সার্টিফিকেট</h3>
+      <div class="row" style="align-items:flex-end">
+        <div><label>মাস</label><input type="month" id="dm_month" onchange="loadDoc()"></div>
+        <div><label>ক্লাস</label><select id="dm_class" onchange="renderDoc()" style="min-width:150px"></select></div>
+        <div><label>সার্টিফিকেটের বিষয়</label><input id="dm_subject" style="width:230px"></div>
+        <div><label>পূর্ণমান</label><input id="dm_full" inputmode="numeric" value="100" style="width:80px"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dm_pub" checked style="width:auto"> শিক্ষার্থীকে দেখান (পোর্টালে পাঠান)</label>
+        <button class="btn" id="dm_all" onclick="dmCertAll()">🏅 নম্বর দেওয়া সবার সার্টিফিকেট একসাথে তৈরি করুন</button><span id="dmMsg"></span></div>
+      <div class="help">প্রতিটি নামের পাশে <b>📄 রিপোর্ট</b> বাটনে চাপলে পাঠ ও মন্তব্য লেখার ফর্ম খুলবে (Progress শিটের পাঠ নিজে থেকে বসে যায়)। সার্টিফিকেটের জন্য শুধু <b>মোট নম্বর</b> লিখে <b>🏅</b> চাপুন — গ্রেড, গ্রেড পয়েন্ট ও রেজাল্ট নিজে থেকে বসবে। পিডিএফ/ছবি বানানোর বাটন প্রিভিউর উপরে থাকে।</div>
+    </div>
+    <div class="card scroll"><table class="tbl gt" id="dmTbl"></table></div>
+  </div>
+
+  <div id="v_req" style="display:none">
+    <div class="card">
+      <h3>শিক্ষার্থীদের পেমেন্ট অনুরোধ</h3>
+      <div class="help">শিক্ষার্থী bKash / Nagad / Rocket / ব্যাংকে টাকা পাঠিয়ে Transaction ID জানালে এখানে আসে। আপনার অ্যাকাউন্টে টাকা এসেছে কি না মিলিয়ে <b>অনুমোদন</b> চাপলে Payments-এ নিজে থেকে যোগ হয় এবং শিক্ষার্থী রিসিট পায়।</div>
+      <div id="reqMsg"></div>
+    </div>
+    <div class="card scroll" id="reqBox"></div>
+  </div>
+
+  <!-- ===== শিক্ষার্থীদের প্রশ্ন (Claude খসড়া + আপনার অনুমোদন) ===== -->
+  <div id="v_qa" style="display:none">
+    <div class="card">
+      <h3>শিক্ষার্থীদের প্রশ্ন</h3>
+      <div class="help">শিক্ষার্থীর প্রশ্নের নিচে Claude-এর খসড়া উত্তর আসে। দরকার হলে বদলে <b>পাঠান</b> চাপুন, তখনই সেটি শিক্ষার্থীর পোর্টালে উত্তর হিসেবে দেখা যাবে। আপনি অনুমোদন না করলে কিছুই যায় না।</div>
+      <div id="qaMsg"></div>
+    </div>
+    <div id="qaBox"></div>
+  </div>
+
+</div>
+
+<!-- রিপোর্ট এডিটর -->
+<div class="modal" id="dmModal">
+  <div class="box" style="max-width:760px">
+    <h3 id="dmTitle" style="margin:0 0 6px;color:var(--blue)"></h3>
+    <div class="row" style="align-items:flex-end">
+      <div><label>শিক্ষকের নাম</label><input id="dm_teacher" style="width:230px"></div>
+      <div><label>রিপোর্টের শুরুর তারিখ (ঐচ্ছিক)</label><input type="date" id="dm_from"></div>
+      <div><label>শেষ তারিখ (ঐচ্ছিক)</label><input type="date" id="dm_to"></div>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:space-between"><b style="color:var(--blue2)">ক্লাসের তালিকা (Lessons Covered)</b>
+      <span><button class="btn ghost sm" onclick="dmPrefill()">Progress শিট থেকে আনুন</button> <button class="btn ghost sm" onclick="dmAddLesson()">+ সারি</button></span></div>
+    <div class="scroll"><table class="tbl gt" id="dmLessons"></table></div>
+    <div class="row" style="margin-top:10px;align-items:flex-end">
+      <div><label>মোট ক্লাস</label><input id="dm_sch" inputmode="numeric" style="width:90px"></div>
+      <div><label>উপস্থিত</label><input id="dm_att" inputmode="numeric" style="width:90px"></div>
+      <div><label>অনুপস্থিত</label><input id="dm_mis" inputmode="numeric" style="width:90px"></div>
+      <div><label>অনুমোদিত ছুটি</label><input id="dm_lev" inputmode="numeric" style="width:90px"></div>
+    </div>
+    <div class="help" style="margin-top:6px">উপস্থিতির ঘরগুলো ফাঁকা রাখলে ক্লাসের অবস্থা (Regular/Missed/Leave) গুনে নিজে থেকে বসবে।</div>
+    <div class="row" style="align-items:flex-end">
+      <div><label>মাসিক পরীক্ষার স্কোর</label><input id="dm_score" inputmode="decimal" style="width:110px"></div>
+      <div><label>পূর্ণমান</label><input id="dm_sfull" inputmode="decimal" value="100" style="width:90px"></div>
+    </div>
+    <label>শিক্ষকের মন্তব্য (Teacher's Remarks)</label>
+    <textarea id="dm_rem" rows="5" placeholder="English বা বাংলা — যা লিখবেন তা-ই রিপোর্টে যাবে"></textarea>
+    <div class="row" style="margin-top:8px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dm_rpub" checked style="width:auto"> শিক্ষার্থীকে দেখান</label></div>
+    <div id="dmErr" class="err" style="display:none"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn danger sm" id="dmDel" onclick="dmDelRep()">মুছুন</button>
+      <button class="btn ghost" onclick="dmClose()">বন্ধ</button>
+      <button class="btn ghost" onclick="dmPreview()">প্রিভিউ</button>
+      <button class="btn" id="dmSave" onclick="dmSaveRep()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="mTitle" style="margin:0 0 6px;color:var(--blue)"></h3>
+    <div id="mFields"></div>
+    <div id="mErr" class="err" style="display:none"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn ghost" onclick="closeForm()">বাতিল</button>
+      <button class="btn" id="saveBtn" onclick="save()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="dl-Status"><option>Active</option><option>Inactive</option><option>Paid</option><option>Due</option><option>Partial</option></datalist>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const call = (fn, ...a) => (typeof google !== 'undefined' && google.script && google.script.run)
+  ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a))
+  : fetch(window.EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: a }) })
+    .then(r => r.json()).then(j => { if (j && j.e) throw new Error(j.e); return j ? j.r : null; });
+
+const HELP = {
+  Students: 'Student যোগ করুন ও PIN সেট/রিসেট করুন (PIN ফাঁকা রাখলে পুরনো PIN থাকবে)। Status = Active হলে তবেই লগইন করতে পারবে।',
+  Progress: 'প্রতিটি ক্লাসের আলোচ্য বিষয়। Month যেমন: Nov 2026। সবার জন্য একই হলে StudentID এ ALL লিখুন।',
+  Payments: 'মাসিক ফি। Due ফাঁকা রাখলে (Fee − Paid) হিসেবে দেখাবে। Status: Paid / Due / Partial।',
+  Results: 'মাসিক পরীক্ষার নম্বর। একই Month + Exam এর বিষয়গুলো একসাথে দেখাবে ও মোট হিসাব হবে।',
+  Routine: 'ক্লাস রুটিন। Day যেমন: Saturday বা শনিবার। Time যেমন: 04:00 PM - 05:00 PM।',
+  Media: 'কুরআন তেলাওয়াত, হাদিস, ইসলামিক ভিডিও। YouTube/Drive/mp3/mp4/অন্য সাইটের লিংক দিন, অথবা Note এ আয়াত/হাদিসের টেক্সট লিখুন — ছাত্র পোর্টালের ভেতরেই দেখবে/পড়বে। সবার জন্য হলে StudentID এ ALL লিখুন।',
+  Library: 'লাইব্রেরির PDF বই। Category দিয়ে বিভাগ হয়। সবার জন্য হলে StudentID এ ALL লিখুন।',
+  Materials: 'পড়ার উপকরণ (Google Drive লিংক ইত্যাদি)। সবার জন্য হলে StudentID এ ALL লিখুন।',
+  Attendance: 'দৈনিক হাজিরা (সাধারণত হাজিরা ট্যাব বা শিক্ষকের পেজ থেকে ওঠে)। Status: Present / Absent / Leave। ভুল ঠিক করতে এখানে সরাসরি বদলানো যায়।',
+  Notices: 'নোটিশ বোর্ড। StudentID এ ALL = সবার জন্য, CLASS:নাম = নির্দিষ্ট ক্লাস, ছাত্রের ID = একজন, TEACHERS = শুধু শিক্ষকদের জন্য। Pinned = Yes হলে সবার ওপরে থাকবে।',
+  Homework: 'হোমওয়ার্ক (সাধারণত শিক্ষক নিজের পেজ থেকে দেন)। DueDate যেমন 2026-12-05।',
+  Submissions: 'ছাত্রের জমা দেওয়া হোমওয়ার্ক। Status: Submitted / Reviewed / Redo।',
+  Teachers: 'শিক্ষক: TeacherID (যেমন T01), Name, Phone, Subjects, NewPIN (কমপক্ষে ৪ অক্ষর)। রুটিনের Teacher ঘরে হুবহু এই Name (বা ID) লিখলে শিক্ষকের পেজে ওই ক্লাস ও ছাত্ররা দেখাবে। একই সারিতে একাধিক শিক্ষক হলে কমা (,) দিয়ে লিখুন।',
+  OnlineClasses: 'অনলাইন ক্লাসের লিংক (Meet/Zoom)। DateTime যেমন: 12 Nov 2026, 08:00 PM।',
+  Admins: 'শিক্ষক/অ্যাডমিন অ্যাকাউন্ট। Password ফাঁকা রাখলে পুরনোটাই থাকবে।',
+  Settings: 'সাইটের নাম, লোগো লিংক (LogoURL), নোটিশ ইত্যাদি। Key এর নাম বদলাবেন না।'
+};
+const MULTI = ['Topic', 'Note', 'Value'];
+let TOKEN = '', FIELDS = [], ROWS = [], SECRET_FIELDS = [], EDIT_ROW = 0, timer = null;
+
+function showErr(id, m) { const e = $(id); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
+function flash(m) { $('msg').innerHTML = `<div class="notice" style="margin-top:8px">${esc(m)}</div>`; setTimeout(() => $('msg').innerHTML = '', 3500); }
+function expired() { TOKEN = ''; try { sessionStorage.removeItem('sems_atk'); } catch (e) {} $('mainView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none'; showErr('loginErr', 'সেশন শেষ। আবার লগইন করুন।'); }
+
+async function init() {
+  try { const s = await call('getPublicSettings'); if (s.AcademyName) $('brandName').textContent = s.AcademyName;
+    if (s.LogoURL) $('logoBox').innerHTML = `<img alt="logo" src="${esc(s.LogoURL)}">`; } catch (e) {}
+  let tk = ''; try { tk = sessionStorage.getItem('sems_atk') || ''; } catch (e) {}
+  if (tk) { TOKEN = tk; enter(['Students','Progress','Payments','Results','Routine','Materials','Library','Media','OnlineClasses','Settings','Teachers','Attendance','Notices','Homework','Submissions','Admins']); }
+}
+function enter(sheets) {
+  $('loginView').style.display = 'none'; $('mainView').style.display = ''; $('logoutBtn').style.display = ''; view('dash'); amCount(); refreshReqCount(); refreshQaCount();
+  $('sheetSel').innerHTML = sheets.map(s => `<option>${s}</option>`).join('');
+  loadList();
+}
+async function login() {
+  showErr('loginErr', '');
+  const u = $('au').value.trim(), p = $('ap').value;
+  if (!u || !p) return showErr('loginErr', 'Username ও Password দিন।');
+  $('loginBtn').disabled = true;
+  try {
+    const r = await call('adminLogin', u, p);
+    if (!r.ok) showErr('loginErr', r.error === 'LOCKED' ? 'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।' : 'Username বা Password ভুল।');
+    else { TOKEN = r.token; try { sessionStorage.setItem('sems_atk', TOKEN); } catch (e) {} $('ap').value = ''; enter(r.sheets); }
+  } catch (e) { showErr('loginErr', 'সমস্যা হয়েছে, আবার চেষ্টা করুন।'); }
+  $('loginBtn').disabled = false;
+}
+async function logout() { try { await call('adminLogout', TOKEN); } catch (e) {} expired(); showErr('loginErr', ''); }
+
+function debounce() { clearTimeout(timer); timer = setTimeout(loadList, 350); }
+
+async function loadList() {
+  const name = $('sheetSel').value;
+  $('helpBox').textContent = HELP[name] || '';
+  $('listBox').innerHTML = '<div class="empty">লোড হচ্ছে...</div>';
+  try {
+    const r = await call('adminList', TOKEN, name, $('q').value);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('listBox').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+    FIELDS = r.fields; ROWS = r.rows; SECRET_FIELDS = r.secretFields || [];
+    renderList();
+  } catch (e) { $('listBox').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
+}
+function renderList() {
+  const cols = FIELDS.filter(f => SECRET_FIELDS.indexOf(f) < 0);
+  if (!ROWS.length) { $('listBox').innerHTML = '<div class="empty">কোনো ডেটা নেই।</div>'; return; }
+  $('listBox').innerHTML = `<table class="tbl"><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}<th></th></tr>` +
+    ROWS.map((r, i) => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}<td style="white-space:nowrap">
+      <button class="btn ghost sm" onclick="openForm(${i})">Edit</button>
+      <button class="btn danger sm" onclick="del(${i})">Delete</button></td></tr>`).join('') + '</table>';
+}
+
+function openForm(i) {
+  const name = $('sheetSel').value, row = i === null ? null : ROWS[i];
+  EDIT_ROW = row ? row._row : 0;
+  $('mTitle').textContent = (row ? 'সম্পাদনা: ' : 'নতুন: ') + name;
+  $('mFields').innerHTML = FIELDS.map(f => {
+    const isSecret = SECRET_FIELDS.indexOf(f) >= 0;
+    const v = row && !isSecret && row[f] !== undefined ? row[f] : '';
+    const ro = (name === 'Students' && (f === 'ParentLastLogin' || f === 'ParentAccess')) || (name === 'Students' && f === 'StudentID' && row) || (name === 'Admins' && f === 'Username' && row) || (name === 'Settings' && f === 'Key' && row);
+    const hint = f === 'NewParentPIN' ? (row ? ' (অভিভাবকের PIN — ফাঁকা = অপরিবর্তিত, - দিলে অভিভাবক লগইন বন্ধ)' : ' (অভিভাবকের PIN — ঐচ্ছিক, কমপক্ষে ৪ অক্ষর, ছাত্রের PIN থেকে আলাদা)') : isSecret ? (row ? ' (ফাঁকা = অপরিবর্তিত)' : ' (কমপক্ষে ৪ অক্ষর)') : '';
+    const input = MULTI.includes(f) ? `<textarea rows="2" data-f="${f}">${esc(v)}</textarea>`
+      : `<input data-f="${f}" value="${esc(v)}" ${ro ? 'readonly style="background:#f0f0f0"' : ''} ${isSecret ? 'autocomplete="new-password"' : ''} ${f === 'Status' ? 'list="dl-Status"' : ''}>`;
+    const up = f === 'Link' ? `<div class="row" style="margin-top:6px"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upEdit(this)"><span class="upe"></span></div>` : '';
+    return `<label>${esc(f)}${hint}</label>${input}${up}`;
+  }).join('');
+  showErr('mErr', ''); $('modal').classList.add('show');
+}
+function closeForm() { $('modal').classList.remove('show'); }
+
+async function save() {
+  const data = {};
+  document.querySelectorAll('#mFields [data-f]').forEach(el => data[el.dataset.f] = el.value.trim());
+  $('saveBtn').disabled = true; showErr('mErr', '');
+  try {
+    const r = await call('adminSave', TOKEN, $('sheetSel').value, EDIT_ROW, data);
+    if (!r.ok) { if (r.error === 'SESSION') { closeForm(); return expired(); } showErr('mErr', r.error); }
+    else { closeForm(); flash('সংরক্ষিত হয়েছে ✓'); loadList(); }
+  } catch (e) { showErr('mErr', 'সংরক্ষণ করা যায়নি।'); }
+  $('saveBtn').disabled = false;
+}
+async function del(i) {
+  const r0 = ROWS[i];
+  if (!confirm('এই সারিটি স্থায়ীভাবে ডিলিট করবেন?')) return;
+  try {
+    const r = await call('adminDelete', TOKEN, $('sheetSel').value, r0._row);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); }
+    else { flash('ডিলিট হয়েছে'); loadList(); }
+  } catch (e) { alert('ডিলিট করা যায়নি।'); }
+}
+/* ================= নতুন: ভিউ বদল ================= */
+const VIEWS = ['dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+function view(v) {
+  VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa();
+}
+const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const p2 = n => String(n).padStart(2, '0');
+const ymLabel = ym => { const a = ym.split('-'); return MONN[+a[1] - 1] + ' ' + a[0]; };
+const ymPrev = ym => { let a = ym.split('-').map(Number), y = a[0], m = a[1] - 1; if (!m) { m = 12; y--; } return y + '-' + p2(m); };
+const todayYM = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1); };
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const fmtDate = iso => { if (!iso) return ''; const a = iso.split('-'); return a[2] + ' ' + MONN[+a[1] - 1] + ' ' + a[0]; };
+const fmtDT = v => { if (!v) return ''; const a = v.split('T'), t = a[1].split(':'); let h = +t[0]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return fmtDate(a[0]) + ', ' + p2(h) + ':' + t[1] + ' ' + ap; };
+function say(id, m, bad) { const e = $(id); e.innerHTML = m ? `<span class="badge ${bad ? 'bad' : 'ok'}" style="margin-left:8px">${esc(m)}</span>` : ''; if (m) setTimeout(() => { e.innerHTML = ''; }, 5000); }
+
+let STU = [], CLASSES = [], SCALE = [[0, 'F']];
+async function loadBulk(kind, p) {
+  try {
+    const r = await call('adminBulkLoad', TOKEN, kind, p || {});
+    if (!r.ok) { if (r.error === 'SESSION') { expired(); return null; } alert(r.error); return null; }
+    STU = r.students; CLASSES = r.classes; SCALE = r.scale; return r;
+  } catch (e) { alert('লোড করা যায়নি। আবার চেষ্টা করুন।'); return null; }
+}
+function fillClassSel(id) {
+  const el = $(id), cur = el.value;
+  el.innerHTML = `<option value="">সব ক্লাস (${STU.length} জন)</option>` + CLASSES.map(c => `<option value="${esc(c)}">${esc(c)} (${STU.filter(s => s.cls === c).length} জন)</option>`).join('');
+  el.value = CLASSES.indexOf(cur) >= 0 ? cur : '';
+}
+const shown = id => STU.filter(s => !$(id).value || s.cls === $(id).value);
+const gradeOf = (marks, full) => { if (marks === '' || !(+full > 0)) return ''; const pct = marks / full * 100; for (const x of SCALE) if (pct >= x[0]) return x[1]; return 'F'; };
+
+/* ================= মাসিক পেমেন্ট ================= */
+let PAY = { rows: {}, prev: {}, edit: {} };
+function initPay() { if (!$('pay_month').value) $('pay_month').value = todayYM(); loadPay(); }
+async function loadPay() {
+  const ym = $('pay_month').value; if (!ym) return;
+  const r = await loadBulk('payments', { month: ymLabel(ym), prevMonth: ymLabel(ymPrev(ym)) }); if (!r) return;
+  PAY = { rows: {}, prev: {}, edit: {} };
+  r.rows.forEach(x => { PAY.rows[String(x.StudentID).trim()] = x; });
+  r.prev.forEach(x => { PAY.prev[String(x.StudentID).trim()] = x; });
+  fillClassSel('pay_class'); renderPay();
+}
+function pv(id, f) {
+  const e = PAY.edit[id]; if (e && e[f] !== undefined) return e[f];
+  const ex = PAY.rows[id];
+  if (ex) { if (f === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(ex.Date) ? ex.Date : ''; const mp = { status: 'Status', fee: 'Fee', paid: 'Paid', note: 'Note', method: 'Method', trxid: 'TrxID' }; return ex[mp[f]] === undefined || ex[mp[f]] === null ? '' : ex[mp[f]]; }
+  if (f === 'fee') { const pr = PAY.prev[id]; return pr ? pr.Fee : ''; }
+  return '';
+}
+const dueTxt = (fee, paid) => (fee === '' && paid === '') ? '—' : Math.max(0, (+fee || 0) - (+paid || 0));
+function renderPay() {
+  const L = shown('pay_class');
+  $('payTbl').innerHTML = `<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>Fee</th><th>Paid</th><th>Due</th><th>তারিখ</th><th>Status</th><th>Method</th><th>TrxID</th><th>Note</th></tr>` +
+    (L.length ? L.map(s => { const id = s.id, fee = pv(id, 'fee'), paid = pv(id, 'paid'), st = pv(id, 'status');
+      return `<tr data-id="${esc(id)}"><td>${esc(id)}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>
+      <td><input data-f="fee" inputmode="numeric" value="${esc(fee)}"></td>
+      <td><input data-f="paid" inputmode="numeric" value="${esc(paid)}"> <button class="btn ghost sm" title="সম্পূর্ণ পরিশোধ" data-act="full">✓</button></td>
+      <td class="due">${dueTxt(fee, paid)}</td>
+      <td><input data-f="date" type="date" value="${esc(pv(id, 'date'))}" style="width:150px"></td>
+      <td><select data-f="status" style="width:110px">${['', 'Paid', 'Partial', 'Due'].map(o => `<option value="${o}" ${o === st ? 'selected' : ''}>${o || 'Auto'}</option>`).join('')}</select></td>
+      <td><select data-f="method" style="width:120px">${['', 'Bkash', 'Nagad', 'Roket', 'Bank Transfer', 'Cash'].map(o => `<option value="${o}" ${o === pv(id, 'method') ? 'selected' : ''}>${o || '—'}</option>`).join('')}</select></td>
+      <td><input data-f="trxid" value="${esc(pv(id, 'trxid'))}" style="width:130px"></td>
+      <td><input data-f="note" value="${esc(pv(id, 'note'))}" style="width:150px"></td></tr>`; }).join('') : `<tr><td colspan="11" class="empty">কোনো active student নেই।</td></tr>`);
+}
+function payEdit(id, f, v) { (PAY.edit[id] = PAY.edit[id] || {})[f] = v; }
+function payRowDue(tr) { const id = tr.dataset.id; tr.querySelector('.due').textContent = dueTxt(pv(id, 'fee'), pv(id, 'paid')); }
+function fillAllFee() {
+  const v = $('pay_allfee').value.trim(); if (v === '') return;
+  shown('pay_class').forEach(s => payEdit(s.id, 'fee', v)); renderPay();
+}
+async function savePay() {
+  const ym = $('pay_month').value; if (!ym) return say('payMsg', 'মাস বেছে নিন', 1);
+  const entries = shown('pay_class').map(s => {
+    const paid = pv(s.id, 'paid'); let date = pv(s.id, 'date');
+    if (!date && String(paid).trim() !== '' && +paid > 0) date = todayISO();
+    return { id: s.id, fee: pv(s.id, 'fee'), paid: paid, date: date, status: pv(s.id, 'status'), note: pv(s.id, 'note'), method: pv(s.id, 'method'), trxid: pv(s.id, 'trxid') };
+  });
+  $('paySave').disabled = true;
+  try {
+    const r = await call('adminBulkSave', TOKEN, 'payments', { month: ymLabel(ym) }, entries);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); say('payMsg', r.error, 1); }
+    else { say('payMsg', `সংরক্ষিত ✓ (নতুন ${r.added}, আপডেট ${r.updated})`); await loadPay(); }
+  } catch (e) { say('payMsg', 'সংরক্ষণ করা যায়নি', 1); }
+  $('paySave').disabled = false;
+}
+
+/* ================= মাসিক রেজাল্ট ================= */
+let RES = { rows: [], subj: {}, edit: {}, extra: {}, gone: {} };
+function initRes() { if (!$('res_month').value) $('res_month').value = todayYM(); loadRes(); }
+async function loadRes() {
+  const ym = $('res_month').value, exam = $('res_exam').value.trim(); if (!ym || !exam) return;
+  const r = await loadBulk('results', { month: ymLabel(ym), exam: exam }); if (!r) return;
+  RES = { rows: r.rows, subj: r.subjects || {}, edit: {}, extra: {}, gone: {} };
+  fillClassSel('res_class'); renderRes();
+}
+const lc = x => String(x).trim().toLowerCase();
+// ছাত্রের বিষয়: রুটিন + আগে সংরক্ষিত + হাতে যোগ করা (বাদ দেওয়া বাদে)
+function stuSubs(id) {
+  const out = [], add = n => { n = String(n).trim(); if (n && !out.some(x => lc(x) === lc(n)) && !(RES.gone[id] || []).some(x => lc(x) === lc(n))) out.push(n); };
+  (RES.subj[id] || []).forEach(add);
+  RES.rows.filter(r => String(r.StudentID).trim() === id).forEach(r => add(r.Subject));
+  (RES.extra[id] || []).forEach(add);
+  return out;
+}
+function rrow(id, sub) { return RES.rows.filter(r => String(r.StudentID).trim() === id && lc(r.Subject) === lc(sub))[0]; }
+function rv(id, sub) { const k = id + '|' + lc(sub); if (RES.edit[k] !== undefined) return RES.edit[k]; const x = rrow(id, sub); return x ? x.Marks : ''; }
+function rf(id, sub) { const k = id + '|' + lc(sub) + '|f'; if (RES.edit[k] !== undefined) return RES.edit[k]; const x = rrow(id, sub); return x && +x.FullMarks ? x.FullMarks : ($('res_def').value || 100); }
+function renderRes() {
+  const L = shown('res_class');
+  $('resTbl').innerHTML = `<tr><th>ID</th><th>নাম</th><th>বিষয় ও প্রাপ্ত নম্বর / পূর্ণমান</th></tr>` +
+    (L.length ? L.map(s => { const subs = stuSubs(s.id);
+      return `<tr data-id="${esc(s.id)}"><td>${esc(s.id)}</td><td><b>${esc(s.name)}</b><div class="help">${esc(s.cls)}</div></td><td>` +
+        (subs.length ? subs.map(sb => { const m = rv(s.id, sb), f = rf(s.id, sb);
+          return `<span class="rsub" style="display:inline-block;border:1px solid #d9dcef;border-radius:8px;padding:4px 6px;margin:2px 4px 2px 0;white-space:nowrap" data-sub="${esc(sb)}">${esc(sb)}
+          <input data-k="m" inputmode="decimal" value="${esc(m)}" style="width:62px"> / <input data-k="f" inputmode="numeric" value="${esc(f)}" style="width:50px">
+          <span class="badge g">${esc(gradeOf(m, f))}</span> <button class="btn ghost sm" data-act="del" title="এই বিষয় বাদ দিন">×</button></span>`; }).join('') : '<span class="help">রুটিনে বিষয় নেই — "+ বিষয়" দিয়ে যোগ করুন</span>') +
+        ` <button class="btn ghost sm" data-act="add">+ বিষয়</button></td></tr>`; }).join('') : `<tr><td colspan="3" class="empty">কোনো active student নেই।</td></tr>`);
+}
+$('resTbl').addEventListener('input', e => {
+  const t = e.target, tr = t.closest('tr'), sp = t.closest('.rsub'); if (!tr || !sp || !t.dataset.k) return;
+  const id = tr.dataset.id, sb = sp.dataset.sub;
+  RES.edit[id + '|' + lc(sb) + (t.dataset.k === 'f' ? '|f' : '')] = t.value;
+  sp.querySelector('.badge').textContent = gradeOf(rv(id, sb), rf(id, sb));
+});
+$('resTbl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const tr = b.closest('tr'), id = tr.dataset.id;
+  if (b.dataset.act === 'add') { const n = (prompt('অতিরিক্ত বিষয়ের নাম লিখুন (যেমন: Arabic)') || '').trim(); if (n) { (RES.extra[id] = RES.extra[id] || []).push(n); RES.gone[id] = (RES.gone[id] || []).filter(x => lc(x) !== lc(n)); renderRes(); } }
+  else if (b.dataset.act === 'del') { const sb = b.closest('.rsub').dataset.sub; (RES.gone[id] = RES.gone[id] || []).push(sb); RES.extra[id] = (RES.extra[id] || []).filter(x => lc(x) !== lc(sb)); renderRes(); }
+});
+function fillDefFull() { RES.edit = Object.fromEntries(Object.entries(RES.edit).filter(([k]) => k.slice(-2) !== '|f')); renderRes(); }
+async function saveRes() {
+  const ym = $('res_month').value, exam = $('res_exam').value.trim(); if (!ym || !exam) return say('resMsg', 'মাস ও পরীক্ষার নাম দিন', 1);
+  const entries = [];
+  shown('res_class').forEach(s => stuSubs(s.id).forEach(sb => { const m = rv(s.id, sb); if (String(m).trim() !== '') entries.push({ id: s.id, subject: sb, full: rf(s.id, sb), marks: m }); }));
+  if (!entries.length) return say('resMsg', 'কোনো নম্বর লেখা হয়নি', 1);
+  $('resSave').disabled = true;
+  try {
+    const r = await call('adminBulkSave', TOKEN, 'results', { month: ymLabel(ym), exam: exam }, entries);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); say('resMsg', r.error, 1); }
+    else { say('resMsg', `সংরক্ষিত ✓ (নতুন ${r.added}, আপডেট ${r.updated})`); await loadRes(); }
+  } catch (e) { say('resMsg', 'সংরক্ষণ করা যায়নি', 1); }
+  $('resSave').disabled = false;
+}
+
+/* ================= সবার/ক্লাসের জন্য যোগ ================= */
+const BC = {
+  Progress: [['Month', 'month', 'মাস'], ['Date', 'date', 'তারিখ'], ['Subject', 'text', 'বিষয়'], ['Topic', 'text', 'আলোচ্য বিষয় (অথবা শুধু PDF দিন)'], ['Note', 'area', 'মন্তব্য / বাড়ির কাজ / টেক্সট রিপোর্ট'], ['Link', 'file', 'PDF রিপোর্ট বা লিংক (ঐচ্ছিক)']],
+  Materials: [['Title', 'text', 'শিরোনাম *'], ['Type', 'type', 'ধরন'], ['Link', 'file', 'লিংক বা PDF ফাইল'], ['Note', 'area', 'টেক্সট / নোট (টেক্সট মেটেরিয়াল হলে এখানে লিখুন, লিংক ফাঁকা রাখুন)']],
+  Library: [['Title', 'text', 'বইয়ের নাম *'], ['Category', 'text', 'বিভাগ (যেমন: কুরআন, হাদিস, ফিকহ, সীরাত)'], ['Author', 'text', 'লেখক (ঐচ্ছিক)'], ['Link', 'file', 'PDF লিংক (Google Drive ইত্যাদি) বা ফাইল *'], ['Note', 'area', 'সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)']],
+  Media: [['Title', 'text', 'শিরোনাম *'], ['Category', 'text', 'বিভাগ (যেমন: কুরআন তেলাওয়াত, হাদিস, ইসলামিক ভিডিও, দোয়া)'], ['Link', 'file', 'লিংক (YouTube, Google Drive, mp3/mp4, অন্য সাইট) বা ফাইল — ঐচ্ছিক'], ['Note', 'area', 'টেক্সট (আয়াত / হাদিস লিখলে পোর্টালেই পড়া যাবে) — ঐচ্ছিক']],
+  Notices: [['Title', 'text', 'নোটিশের শিরোনাম *'], ['Body', 'area', 'বিস্তারিত'], ['PostedOn', 'date', 'তারিখ'], ['Pinned', 'yn', 'সবার ওপরে আটকে রাখবেন?'], ['Link', 'file', 'লিংক বা PDF/ছবি (ঐচ্ছিক)']],
+  Homework: [['Subject', 'text', 'বিষয়'], ['Title', 'text', 'হোমওয়ার্কের শিরোনাম *'], ['Details', 'area', 'বিস্তারিত'], ['DueDate', 'iso', 'জমার শেষ তারিখ'], ['Teacher', 'teacher', 'শিক্ষক (ঐচ্ছিক)'], ['Link', 'file', 'লিংক বা PDF (ঐচ্ছিক)']],
+  OnlineClasses: [['Title', 'text', 'ক্লাসের নাম *'], ['DateTime', 'dt', 'তারিখ ও সময়'], ['Link', 'text', 'Meet / Zoom লিংক'], ['Note', 'area', 'মন্তব্য']],
+  Routine: [['Day', 'day', 'বার *'], ['Time', 'text', 'সময় (যেমন 04:00 PM - 05:00 PM)'], ['Subject', 'text', 'বিষয় *'], ['Teacher', 'teacher', 'শিক্ষক'], ['Note', 'area', 'মন্তব্য']]
+};
+let TEACHERS = [];
+async function loadTeachers() {
+  try { const r = await call('adminList', TOKEN, 'Teachers', ''); if (r && r.ok) TEACHERS = r.rows.filter(x => String(x.Name || '').trim() && String(x.Status || 'Active').toLowerCase() !== 'inactive').map(x => String(x.Name).trim()); } catch (e) {}
+}
+function teacherPick(el) {
+  if (el.value !== '__other') return;
+  const v = (prompt('শিক্ষকের নাম লিখুন') || '').trim();
+  if (v) { const o = document.createElement('option'); o.value = v; o.textContent = v; el.insertBefore(o, el.querySelector('option[value="__other"]')); el.value = v; }
+  else el.value = '';
+}
+async function initBc() { const r = await loadBulk('none'); if (!r) return; await loadTeachers(); fillTargets(); renderBc(); }
+function fillTargets() {
+  const cur = $('bc_target').value;
+  $('bc_target').innerHTML = `<option value="ALL">সব student (${STU.length} জন)</option>` +
+    CLASSES.map(c => `<option value="${esc('CLASS:' + c)}">ক্লাস: ${esc(c)} (${STU.filter(s => s.cls === c).length} জন)</option>`).join('') +
+    `<optgroup label="একজন student">` + STU.map(s => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join('') + '</optgroup>';
+  if (cur) $('bc_target').value = cur;
+}
+function renderBc() {
+  const sh = $('bc_sheet').value;
+  $('bcFields').innerHTML = BC[sh].map(f => {
+    const n = f[0], ty = f[1], lb = esc(f[2]); let inp;
+    if (ty === 'area') inp = `<textarea rows="4" data-bf="${n}"></textarea>`;
+    else if (ty === 'month') inp = `<input type="month" data-bf="${n}" value="${todayYM()}">`;
+    else if (ty === 'date') inp = `<input type="date" data-bf="${n}" value="${todayISO()}">`;
+    else if (ty === 'dt') inp = `<input type="datetime-local" data-bf="${n}">`;
+    else if (ty === 'iso') inp = `<input type="date" data-bf="${n}">`;
+    else if (ty === 'teacher') inp = `<select data-bf="${n}" onchange="teacherPick(this)"><option value="">— নির্বাচন করুন —</option>${TEACHERS.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}<option value="__other">অন্য নাম লিখব…</option></select>`;
+    else if (ty === 'yn') inp = `<select data-bf="${n}"><option>No</option><option>Yes</option></select>`;
+    else if (ty === 'type') inp = `<select data-bf="${n}">${['PDF', 'Text', 'Video', 'Link', 'Other'].map(o => `<option>${o}</option>`).join('')}</select>`;
+    else if (ty === 'day') inp = `<select data-bf="${n}">${['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(o => `<option>${o}</option>`).join('')}</select>`;
+    else if (ty === 'file') inp = `<input data-bf="${n}" placeholder="https://... লিংক বসান, অথবা নিচে PDF বাছুন">
+        <div class="row" style="margin-top:6px"><input type="file" id="bcFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upFile(this)"><span id="upMsg"></span></div>`;
+    else inp = `<input data-bf="${n}">`;
+    return `<label>${lb}</label>${inp}`;
+  }).join('');
+  showErr('bcErr', '');
+}
+function upFile(el) {
+  const f = el.files[0]; if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { el.value = ''; return say('upMsg', 'ফাইল ১০ MB এর বেশি', 1); }
+  say('upMsg', 'আপলোড হচ্ছে...');
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try {
+      const r = await call('adminUpload', TOKEN, f.name, f.type, String(rd.result).split(',')[1]);
+      if (!r.ok) { if (r.error === 'SESSION') return expired(); return say('upMsg', r.error, 1); }
+      document.querySelector('[data-bf="Link"]').value = r.url;
+      const t = document.querySelector('[data-bf="Title"]') || document.querySelector('[data-bf="Topic"]'); if (t && !t.value) t.value = f.name.replace(/\.[^.]+$/, '');
+      say('upMsg', 'আপলোড হয়েছে ✓');
+    } catch (e) { say('upMsg', 'আপলোড ব্যর্থ। (আপডেটের পর authorize চালিয়েছেন তো?)', 1); }
+  };
+  rd.readAsDataURL(f);
+}
+async function saveBc() {
+  const sh = $('bc_sheet').value, data = {}; showErr('bcErr', '');
+  document.querySelectorAll('#bcFields [data-bf]').forEach(el => {
+    const n = el.dataset.bf, ty = BC[sh].filter(f => f[0] === n)[0][1]; let v = el.value.trim();
+    if (ty === 'month') v = v ? ymLabel(v) : ''; else if (ty === 'date') v = fmtDate(v); else if (ty === 'dt') v = fmtDT(v);
+    data[n] = v;
+  });
+  $('bcBtn').disabled = true;
+  try {
+    const r = await call('adminBroadcast', TOKEN, sh, $('bc_target').value, data);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); showErr('bcErr', r.error); }
+    else {
+      say('bcMsg', 'যোগ হয়েছে ✓');
+      document.querySelectorAll('#bcFields input[data-bf]:not([type=month]):not([type=date]), #bcFields textarea').forEach(el => { el.value = ''; });
+      const fl = $('bcFile'); if (fl) fl.value = '';
+    }
+  } catch (e) { showErr('bcErr', 'যোগ করা যায়নি।'); }
+  $('bcBtn').disabled = false;
+}
+
+/* ================= পেমেন্ট অনুরোধ (শিক্ষার্থী জানালে) ================= */
+let REQ = [];
+function setReqCount(n) { const e = $('reqCnt'); if (e) e.innerHTML = n > 0 ? `<span class="badge bad" style="margin-left:4px">${n}</span>` : ''; }
+async function refreshReqCount() { try { const r = await call('adminRequests', TOKEN); if (r && r.ok) setReqCount(r.pending); } catch (e) {} }
+async function loadReq() {
+  $('reqBox').innerHTML = '<div class="empty">লোড হচ্ছে...</div>';
+  try {
+    const r = await call('adminRequests', TOKEN);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('reqBox').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+    REQ = r.rows; setReqCount(r.pending); renderReq();
+  } catch (e) { $('reqBox').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
+}
+function renderReq() {
+  if (!REQ.length) { $('reqBox').innerHTML = '<div class="empty">কোনো অনুরোধ নেই।</div>'; return; }
+  $('reqBox').innerHTML = `<table class="tbl"><tr><th>Student</th><th>মাস</th><th>টাকা</th><th>মাধ্যম</th><th>TrxID</th><th>নোট</th><th>কখন</th><th>অবস্থা</th><th></th></tr>` +
+    REQ.map((r, i) => { const st = String(r.Status).toLowerCase(), pend = st === 'pending';
+      return `<tr><td>${esc(r.StudentID)} — ${esc(r.Name)}</td><td>${esc(r.Month)}</td><td><b>৳ ${esc(r.Amount)}</b></td><td>${esc(r.Method)}</td><td>${esc(r.TrxID)}</td><td>${esc(r.Note)}</td><td>${esc(r.SubmittedAt)}</td>
+      <td><span class="badge ${st === 'approved' ? 'ok' : st === 'rejected' ? 'bad' : 'warn'}">${esc(r.Status)}</span>${r.AdminNote ? `<div style="font-size:12px;color:var(--mut)">${esc(r.AdminNote)}</div>` : ''}</td>
+      <td style="white-space:nowrap">${pend ? `<button class="btn sm" onclick="decide(${i},'approve')">✅ অনুমোদন</button> <button class="btn danger sm" onclick="decide(${i},'reject')">বাতিল</button>` : ''}</td></tr>`; }).join('') + '</table>';
+}
+async function decide(i, d) {
+  const r = REQ[i]; let note = '';
+  if (d === 'approve') { if (!confirm(`${r.StudentID} (${r.Name}) এর ৳${r.Amount} (${r.Method}, ${r.TrxID || 'TrxID নেই'}) অনুমোদন করবেন?\nPayments শিটে ${r.Month} মাসে নিজে থেকে যোগ হবে।`)) return; }
+  else { const x = prompt('বাতিলের কারণ (ঐচ্ছিক):'); if (x === null) return; note = x; }
+  try {
+    const res = await call('adminDecideRequest', TOKEN, r._row, d, note);
+    if (!res.ok) { if (res.error === 'SESSION') return expired(); alert(res.error); }
+    else { say('reqMsg', d === 'approve' ? 'অনুমোদিত ✓ (Payments আপডেট হয়েছে)' : 'বাতিল করা হয়েছে'); loadReq(); }
+  } catch (e) { alert('কাজটি করা যায়নি।'); }
+}
+
+/* ================= শিক্ষার্থীদের প্রশ্ন ================= */
+let QA = [], QAI = false;
+function setQaCount(n) { const e = $('qaCnt'); if (e) e.innerHTML = n > 0 ? `<span class="badge bad" style="margin-left:4px">${n}</span>` : ''; }
+async function refreshQaCount() { try { const r = await call('adminQuestions', TOKEN); if (r && r.ok) setQaCount(r.open); } catch (e) {} }
+async function loadQa() {
+  $('qaBox').innerHTML = '<div class="card"><div class="empty">লোড হচ্ছে...</div></div>';
+  try {
+    const r = await call('adminQuestions', TOKEN);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('qaBox').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+    QA = r.rows; QAI = r.ai; setQaCount(r.open); renderQa();
+  } catch (e) { $('qaBox').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
+}
+function renderQa() {
+  if (!QA.length) { $('qaBox').innerHTML = '<div class="card"><div class="empty">এখনো কোনো প্রশ্ন আসেনি।</div></div>'; return; }
+  $('qaBox').innerHTML = QA.map((r, i) => {
+    const st = String(r.Status).toLowerCase(), open = st === 'open';
+    let h = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(r.StudentID)} — ${esc(r.Name)}</b><span><span style="color:var(--mut);font-size:12px">${esc(r.AskedAt)}</span> <span class="badge ${st === 'answered' ? 'ok' : open ? 'warn' : ''}">${esc(open ? 'অপেক্ষমাণ' : st === 'answered' ? 'উত্তর দেওয়া হয়েছে' : 'বন্ধ')}</span></span></div>
+      <div style="white-space:pre-wrap;margin:8px 0;padding:10px;background:#f1f4ff;border-radius:8px">${esc(r.Question)}</div>`;
+    if (open) {
+      h += `<label>উত্তর ${r.AIDraft ? '(Claude-এর খসড়া, বদলাতে পারেন)' : '(AI খসড়া নেই, নিজে লিখুন)'}</label>
+        <textarea id="qa_a${i}" rows="5" style="width:100%">${esc(r.AIDraft)}</textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" onclick="sendQa(${i})">✅ পাঠান</button>
+        ${QAI ? `<button class="btn ghost" id="qa_g${i}" onclick="regenQa(${i})">🤖 নতুন খসড়া</button>` : ''}
+        <button class="btn danger sm" onclick="closeQa(${i})">উত্তর দেব না</button></div>`;
+    } else if (st === 'answered') {
+      h += `<label>পাঠানো উত্তর (${esc(r.AnsweredAt)})</label><div style="white-space:pre-wrap;padding:10px;background:#eefaf0;border-radius:8px">${esc(r.Answer)}</div>`;
+    }
+    return h + '</div>';
+  }).join('');
+}
+async function sendQa(i) {
+  const txt = $('qa_a' + i).value.trim();
+  if (!txt) return alert('উত্তর লিখুন।');
+  if (!confirm('এই উত্তরটি শিক্ষার্থীর কাছে পাঠাবেন?')) return;
+  try {
+    const r = await call('adminAnswerQuestion', TOKEN, QA[i]._row, txt);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); }
+    else { say('qaMsg', 'পাঠানো হয়েছে ✓'); loadQa(); }
+  } catch (e) { alert('পাঠানো যায়নি।'); }
+}
+async function regenQa(i) {
+  const b = $('qa_g' + i); b.disabled = true; b.textContent = 'তৈরি হচ্ছে...';
+  try {
+    const r = await call('adminRegenDraft', TOKEN, QA[i]._row);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); }
+    else { QA[i].AIDraft = r.draft; $('qa_a' + i).value = r.draft; }
+  } catch (e) { alert('খসড়া তৈরি হয়নি।'); }
+  b.disabled = false; b.textContent = '🤖 নতুন খসড়া';
+}
+async function closeQa(i) {
+  if (!confirm('এই প্রশ্নের উত্তর দেবেন না? শিক্ষার্থী "বন্ধ" দেখবে।')) return;
+  try {
+    const r = await call('adminCloseQuestion', TOKEN, QA[i]._row);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); } else loadQa();
+  } catch (e) { alert('কাজটি করা যায়নি।'); }
+}
+function upEdit(el) {
+  const f = el.files[0]; if (!f) return; const msg = el.parentNode.querySelector('.upe');
+  if (f.size > 10 * 1024 * 1024) { el.value = ''; msg.textContent = 'ফাইল ১০ MB এর বেশি'; return; }
+  msg.textContent = 'আপলোড হচ্ছে...';
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try {
+      const r = await call('adminUpload', TOKEN, f.name, f.type, String(rd.result).split(',')[1]);
+      if (!r.ok) { if (r.error === 'SESSION') return expired(); msg.textContent = r.error; return; }
+      const inp = document.querySelector('#mFields [data-f="Link"]'); if (inp) inp.value = r.url; msg.textContent = 'আপলোড হয়েছে ✓';
+    } catch (e) { msg.textContent = 'আপলোড ব্যর্থ (authorize চালিয়েছেন তো?)'; }
+  };
+  rd.readAsDataURL(f);
+}
+
+/* ইভেন্ট ডেলিগেশন (পেমেন্ট ও রেজাল্ট টেবিল) */
+document.addEventListener('input', e => {
+  const el = e.target, tr = el.closest ? el.closest('tr[data-id]') : null; if (!tr) return;
+  const id = tr.dataset.id;
+  if (el.closest('#payTbl') && el.dataset.f) { payEdit(id, el.dataset.f, el.value); if (el.dataset.f === 'fee' || el.dataset.f === 'paid') payRowDue(tr); }
+  else if (el.closest('#resTbl') && el.dataset.j !== undefined) {
+    const sb = RES.subs[+el.dataset.j]; RES.edit[id + '|' + sb.name] = el.value;
+    el.parentNode.querySelector('.g').textContent = gradeOf(el.value.trim(), sb.full);
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target; if (el.tagName === 'SELECT' && el.closest('#payTbl') && el.dataset.f) payEdit(el.closest('tr').dataset.id, el.dataset.f, el.value);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('[data-act="full"]') : null; if (!b) return;
+  const tr = b.closest('tr'), id = tr.dataset.id, fee = pv(id, 'fee');
+  if (String(fee).trim() === '') return say('payMsg', 'আগে Fee লিখুন', 1);
+  payEdit(id, 'paid', String(fee)); tr.querySelector('[data-f="paid"]').value = fee; payRowDue(tr);
+});
+
+init();
+
+/* ================= মাসিক রিপোর্ট ও সার্টিফিকেট ================= */
+let DM = { rep: {}, cert: {}, def: {}, S: {}, cur: null };
+/* ---------- ক্লাসভিত্তিক রিপোর্ট ---------- */
+let CR = null;
+async function crLoad() {
+  const ym = $('cr_m').value || todayYM();
+  $('cr_m').value = ym; $('cr_msg').textContent = 'লোড হচ্ছে…';
+  let r; try { r = await call('adminClassReport', TOKEN, ym); } catch (e) { $('cr_msg').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('cr_msg').textContent = r.error; return; }
+  CR = r; $('cr_msg').textContent = '';
+  const cur = $('cr_c').value;
+  $('cr_c').innerHTML = '<option value="">সব ক্লাস</option>' + r.classes.map(c => '<option value="' + esc(c.cls) + '">' + esc(c.cls) + '</option>').join('');
+  if (r.classes.some(c => c.cls === cur)) $('cr_c').value = cur;
+  crRender();
+}
+function crTable(c, mode) {
+  const res = mode !== 'att', att = mode !== 'res', S = CR.subjects;
+  const head = ['ID', 'নাম'];
+  if (res) S.forEach(s => head.push(s)), head.push('মোট', 'পূর্ণমান', 'ফলাফল %', 'র‍্যাংক');
+  if (att) head.push('উপস্থিত', 'অনুপস্থিত', 'ছুটি', 'উপস্থিতি %');
+  const num = v => (v === null || v === undefined) ? '' : v;
+  const body = c.rows.map(o => {
+    const row = [o.id, o.name];
+    if (res) {
+      S.forEach(s => { const x = o.subj[s]; row.push(x ? x.got + '/' + x.full : ''); });
+      row.push(o.hasRes ? o.got : '', o.hasRes ? o.full : '', num(o.rpct), o.rank || '');
+    }
+    if (att) row.push(o.present, o.absent, o.leave, num(o.apct));
+    return row;
+  });
+  return { head: head, body: body };
+}
+function crHtml(c, mode, forPrint) {
+  const T = crTable(c, mode);
+  const tdn = i => (i < 2 ? '' : ' style="text-align:center"');
+  return '<div class="scroll"><table class="' + (forPrint ? 'crp' : 'tbl') + '"><tr>' + T.head.map((h, i) => '<th' + tdn(i) + '>' + esc(h) + '</th>').join('') + '</tr>' +
+    T.body.map(r => '<tr>' + r.map((v, i) => '<td' + tdn(i) + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+}
+function crSel() { const c = $('cr_c').value; return CR ? CR.classes.filter(x => !c || x.cls === c) : []; }
+function crRender() {
+  if (!CR) return;
+  const mode = $('cr_t').value, L = crSel();
+  $('cr_body').innerHTML = L.length ? L.map(c => '<div class="card"><h3>' + esc(c.cls) + ' <span class="badge">' + c.rows.length + ' জন</span></h3>' + crHtml(c, mode, false) + '</div>').join('') : '<div class="card"><div class="help">কোনো ছাত্র নেই।</div></div>';
+}
+function crLoadXlsx() {
+  return new Promise((ok, no) => {
+    if (window.XLSX) return ok(true);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => ok(!!window.XLSX); s.onerror = () => no(new Error('load'));
+    document.head.appendChild(s);
+  });
+}
+function crDownload(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function crXlsx() {
+  if (!CR) { alert('আগে রিপোর্ট লোড হতে দিন'); return; }
+  const mode = $('cr_t').value, L = crSel(), fn = 'SEMS-Report-' + CR.ym;
+  if (!L.length) { alert('কোনো ক্লাস নেই'); return; }
+  let hasX = false; try { hasX = await crLoadXlsx(); } catch (e) {}
+  if (hasX) {
+    const wb = XLSX.utils.book_new(), used = {};
+    L.forEach(c => {
+      const T = crTable(c, mode), ws = XLSX.utils.aoa_to_sheet([['SEMS Academy — ' + c.cls + ' — ' + ymLabel(CR.ym)], T.head].concat(T.body));
+      ws['!cols'] = T.head.map((h, i) => ({ wch: i === 1 ? 24 : Math.max(8, String(h).length + 2) }));
+      let nm = String(c.cls).replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 28) || 'Class';
+      while (used[nm.toLowerCase()]) nm = nm.slice(0, 26) + '_' + (Object.keys(used).length + 1);
+      used[nm.toLowerCase()] = 1;
+      XLSX.utils.book_append_sheet(wb, ws, nm);
+    });
+    XLSX.writeFile(wb, fn + '.xlsx');
+    return;
+  }
+  // বিকল্প: CSV (Excel-এ বাংলা সহ খোলে)
+  const q = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+  let out = '﻿';
+  L.forEach(c => { const T = crTable(c, mode); out += q(c.cls + ' — ' + ymLabel(CR.ym)) + '\r\n' + T.head.map(q).join(',') + '\r\n' + T.body.map(r => r.map(q).join(',')).join('\r\n') + '\r\n\r\n'; });
+  crDownload(fn + '.csv', new Blob([out], { type: 'text/csv;charset=utf-8' }));
+  alert('Excel লাইব্রেরি লোড হয়নি, তাই CSV ফাইল নামানো হলো (Excel-এ খুললে একই তালিকা পাবেন)।');
+}
+function crPrint() {
+  if (!CR) { alert('আগে রিপোর্ট লোড হতে দিন'); return; }
+  const mode = $('cr_t').value, L = crSel();
+  if (!L.length) { alert('কোনো ক্লাস নেই'); return; }
+  const old = $('crPrint'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'crPrint';
+  d.innerHTML = L.map(c => '<div class="crpg"><h2>SEMS Academy — ক্লাস রিপোর্ট</h2><div class="crsub">' + esc(c.cls) + ' • ' + esc(ymLabel(CR.ym)) + ' • ' + c.rows.length + ' জন</div>' + crHtml(c, mode, true) + '</div>').join('');
+  document.body.appendChild(d); document.body.classList.add('cr-printing');
+  const done = () => { document.body.classList.remove('cr-printing'); d.remove(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { window.print(); setTimeout(() => { if ($('crPrint')) done(); }, 2000); }, 150);
+}
+
+/* ---------- ভর্তির আবেদন ---------- */
+let AM = [];
+async function amCount() { try { const r = await call('adminAdmissions', TOKEN); const b = $('nav_adm'); if (r && r.ok && b && r.news) b.textContent = '📝 ভর্তি আবেদন (' + r.news + ')'; } catch (e) {} }
+async function amLoad() {
+  $('am_msg').textContent = 'লোড হচ্ছে…';
+  let r; try { r = await call('adminAdmissions', TOKEN); } catch (e) { $('am_msg').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('am_msg').textContent = r.error; return; }
+  AM = r.rows; $('am_msg').textContent = ''; amRender();
+  const b = $('nav_adm'); if (b) b.textContent = '📝 ভর্তি আবেদন' + (r.news ? ' (' + r.news + ')' : '');
+}
+function amRender() {
+  const f = $('am_f').value;
+  const L = AM.filter(x => { const s = String(x.Status || 'New'); return f === 'all' ? true : f === 'open' ? (s === 'New' || s === 'Contacted') : s === f; });
+  $('am_body').innerHTML = L.length ? L.map(x => {
+    const s = String(x.Status || 'New'), wa = String(x.GuardianPhone || '').replace(/[^0-9]/g, '');
+    const waNum = wa.indexOf('880') === 0 ? wa : (wa.charAt(0) === '0' ? '88' + wa : '880' + wa);
+    const badge = s === 'Admitted' ? '<span class="badge ok">ভর্তি হয়েছে • ID ' + esc(x.StudentID) + '</span>' : s === 'Rejected' ? '<span class="badge bad">বাতিল</span>' : s === 'Contacted' ? '<span class="badge warn">যোগাযোগ হয়েছে</span>' : '<span class="badge">নতুন</span>';
+    return '<div class="card"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">' + esc(x.Name) + ' <span class="badge">' + esc(x.Class) + '</span></h3>' + badge + '</div>' +
+      '<div class="help" style="margin:6px 0">' + esc(x.SubmittedAt) + '</div>' +
+      '<div>👪 ' + esc(x.ParentName) + ' — ' + esc(x.GuardianPhone) + (x.StudentPhone ? ' • ছাত্র: ' + esc(x.StudentPhone) : '') + '</div>' +
+      '<div class="help" style="margin-top:4px">' + [x.Gender, x.Age ? x.Age + ' বছর' : '', x.Address, x.Subject ? 'আগ্রহ: ' + x.Subject : ''].filter(Boolean).map(esc).join(' • ') + '</div>' +
+      (x.Message ? '<div class="notice" style="margin-top:6px">' + esc(x.Message) + '</div>' : '') +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<a class="wab" target="_blank" rel="noopener" href="https:' + '//wa.me/' + waNum + '">💬 WhatsApp</a>' +
+      (s !== 'Admitted' ? '<button class="btn sm" onclick="amAdmit(' + x._row + ')">✅ ভর্তি করুন</button>' : '') +
+      (s === 'New' ? '<button class="btn ghost sm" onclick="amSet(' + x._row + ',\'Contacted\')">📞 যোগাযোগ হয়েছে</button>' : '') +
+      (s !== 'Admitted' && s !== 'Rejected' ? '<button class="btn ghost sm" onclick="amSet(' + x._row + ',\'Rejected\')">✖ বাতিল</button>' : '') +
+      (s === 'Rejected' ? '<button class="btn ghost sm" onclick="amSet(' + x._row + ',\'New\')">↩ আবার নতুন করুন</button>' : '') +
+      '</div></div>';
+  }).join('') : '<div class="card"><div class="help">কোনো আবেদন নেই।</div></div>';
+}
+async function amSet(row, st) {
+  let r; try { r = await call('adminAdmissionStatus', TOKEN, row, st); } catch (e) { alert('ব্যর্থ'); return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; }
+  amLoad();
+}
+async function amAdmit(row) {
+  if (!confirm('এই আবেদনকারীকে ছাত্র হিসেবে ভর্তি করবেন? নতুন Student ID ও PIN তৈরি হবে।')) return;
+  let r; try { r = await call('adminAdmit', TOKEN, row); } catch (e) { alert('ব্যর্থ'); return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; }
+  let site = ''; try { const s = await call('getPublicSettings'); site = s.PortalURL || ''; } catch (e) {}
+  const msg = 'আসসালামু আলাইকুম। ' + r.name + '-এর ভর্তি সম্পন্ন হয়েছে। 🎉\n\nপোর্টাল লগইন তথ্য:\nছাত্র: ID ' + r.id + ' | PIN ' + r.pin + '\nঅভিভাবক: ID ' + r.id + ' | PIN ' + r.parentPin + (site ? '\n🔗 ' + site : '') + '\n\nধন্যবাদ।';
+  $('am_res').innerHTML = '<div class="card" style="border:2px solid #1a8f4a"><h3>✅ ভর্তি সম্পন্ন — ' + esc(r.name) + '</h3><div style="font-size:16px">Student ID: <b>' + esc(r.id) + '</b><br>ছাত্রের PIN: <b>' + esc(r.pin) + '</b><br>অভিভাবকের PIN: <b>' + esc(r.parentPin) + '</b></div>' +
+    '<div class="help">PIN এখনই অভিভাবককে জানান — পরে আর দেখা যাবে না (শুধু বদলানো যাবে)।</div>' +
+    '<a class="wab" target="_blank" rel="noopener" href="https:' + '//wa.me/' + r.phone + '?text=' + encodeURIComponent(msg) + '">💬 অভিভাবককে WhatsApp-এ জানান</a></div>';
+  amLoad();
+}
+
+/* ---------- ড্যাশবোর্ড ---------- */
+const taka = n => '৳ ' + Number(n || 0).toLocaleString('en-IN');
+function dsTile(ic, label, val, sub, cls) {
+  return '<div class="dtile ' + (cls || '') + '"><div class="dti">' + ic + '</div><div class="dtv">' + val + '</div><div class="dtl">' + label + '</div>' + (sub ? '<div class="dts">' + sub + '</div>' : '') + '</div>';
+}
+function dashInit() { if (!$('ds_m').value) $('ds_m').value = todayYM(); dashLoad(); }
+async function dashLoad() {
+  const ym = $('ds_m').value || todayYM();
+  $('ds_msg').textContent = 'লোড হচ্ছে…';
+  let r; try { r = await call('adminDashboard', TOKEN, ym); } catch (e) { $('ds_msg').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('ds_msg').textContent = r.error; return; }
+  $('ds_msg').textContent = '';
+  const a = r.attToday, m = r.money, st = r.students;
+  let h = '<div class="dgrid">' +
+    dsTile('👥', 'মোট সক্রিয় ছাত্র', st.total, st.byClass.map(c => esc(c.cls) + ': ' + c.n).join(' • ')) +
+    dsTile('✅', 'আজ উপস্থিত', a.present, a.slots.length ? a.slots.length + 'টি ক্লাস আজ' : 'আজ রুটিনে ক্লাস নেই', 'ok') +
+    dsTile('✖', 'আজ অনুপস্থিত', a.absent, a.absentNames.length ? esc(a.absentNames.join(', ')) : '', a.absent ? 'bad' : '') +
+    dsTile('⏳', 'আজ হাজিরা বাকি', a.unmarked, a.leave ? 'ছুটি: ' + a.leave : '', a.unmarked ? 'warn' : '') +
+    dsTile('💰', ymLabel(r.ym) + ' — আদায়', taka(m.paid), 'ফি ধার্য: ' + taka(m.fee), 'ok') +
+    dsTile('⚠️', 'বকেয়া', taka(m.due), m.dueCount + ' জনের বকেয়া' + (m.pending ? ' • ' + m.pending + 'টি পেমেন্ট অনুরোধ অপেক্ষায়' : ''), m.due ? 'bad' : 'ok') +
+    '</div>';
+  if (m.noRow) h += '<div class="help">ℹ️ ' + m.noRow + ' জনের এই মাসের পেমেন্ট সারি এখনও নেই ("মাসিক পেমেন্ট" ট্যাবে ফি বসান)।</div>';
+  if (a.slots.length) {
+    h += '<div class="card"><h3>📋 আজকের ক্লাস ও হাজিরা</h3><div class="scroll"><table class="tbl"><tr><th>সময়</th><th>বিষয়</th><th>ক্লাস</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>বাকি</th></tr>' +
+      a.slots.map(s => '<tr><td>' + esc(s.Time) + '</td><td>' + esc(s.Subject) + '</td><td>' + esc(s.Class) + '</td><td>' + s.present + '</td><td>' + s.absent + '</td><td>' + s.leave + '</td><td>' + (s.unmarked ? '<b style="color:#c78400">' + s.unmarked + '</b>' : '0') + '</td></tr>').join('') +
+      '</table></div></div>';
+  }
+  h += '<div class="card"><h3>⚠️ বকেয়ার তালিকা — ' + ymLabel(r.ym) + '</h3>';
+  h += m.dueList.length ? '<div class="scroll"><table class="tbl"><tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>ফি</th><th>পরিশোধ</th><th>বকেয়া</th></tr>' +
+    m.dueList.map(d => '<tr><td>' + esc(d.id) + '</td><td>' + esc(d.name) + '</td><td>' + esc(d.cls) + '</td><td>' + taka(d.fee) + '</td><td>' + taka(d.paid) + '</td><td><b style="color:#c0392b">' + taka(d.due) + '</b></td></tr>').join('') + '</table></div>' +
+    (m.dueCount > m.dueList.length ? '<div class="help">সবচেয়ে বেশি বকেয়া ' + m.dueList.length + ' জন দেখানো হলো।</div>' : '')
+    : '<div class="help">এই মাসে কারও বকেয়া নেই। 🎉</div>';
+  h += '</div>';
+  const withAbs = r.absence.filter(x => x.absent > 0);
+  h += '<div class="card"><h3>🗓️ ' + ymLabel(r.ym) + ' — কে কয়দিন অনুপস্থিত</h3>';
+  h += '<div class="scroll"><table class="tbl"><tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>উপস্থিতি</th></tr>' +
+    r.absence.map(x => '<tr><td>' + esc(x.id) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.cls) + '</td><td>' + x.present + '</td><td>' + (x.absent ? '<b style="color:#c0392b">' + x.absent + '</b>' : '0') + '</td><td>' + x.leave + '</td><td>' + (x.pct === null ? '—' : x.pct + '%') + '</td></tr>').join('') + '</table></div>';
+  h += '<div class="help">' + (withAbs.length ? withAbs.length + ' জন এ মাসে অন্তত একদিন অনুপস্থিত। ' : 'এ মাসে কেউ অনুপস্থিত নয়। ') + 'তালিকা বেশি অনুপস্থিত থেকে কম অনুযায়ী সাজানো।</div></div>';
+  $('ds_body').innerHTML = h;
+}
+
+/* ---------- রিমাইন্ডার ---------- */
+/* ---------- WhatsApp এক-ট্যাপ তালিকা (Admin ও Index দুই জায়গায় একই) ---------- */
+function waBtn(ph, msg, label) {
+  if (!ph) return '<span class="wab off">' + label + ' — নম্বর নেই</span>';
+  return '<a class="wab" target="_blank" rel="noopener" href="https:' + '//wa.me/' + ph + '?text=' + encodeURIComponent(msg) + '">💬 ' + label + '</a>';
+}
+function waRows(list) {
+  return list.map(function (s) {
+    return '<div class="wrow"><b>' + esc(s.name) + '</b>' + ((s.ts || s.tp) ? ' <span class="tgok">Telegram ✓</span>' : '') +
+      '<div class="wbtns">' + waBtn(s.sw, s.msg, 'ছাত্র') + waBtn(s.pw, s.pmsg, 'অভিভাবক') + '</div></div>';
+  }).join('');
+}
+function waHtml(r) {
+  if (!r || !r.ok) return '<p class="help">তালিকা লোড করা যায়নি।</p>';
+  if (!r.classes.length && !r.homework.length) return '<p class="help">আজ কোনো ক্লাস নেই এবং আজ/কালকের হোমওয়ার্ক জমার তারিখও নেই।</p>';
+  let h = '';
+  r.classes.forEach(function (c) {
+    h += '<div class="card"><h3>⏰ ' + esc(c.Time) + ' — ' + esc(c.Subject) + ' <span class="badge">' + esc(c.Class) + '</span></h3>' + waRows(c.students) + '</div>';
+  });
+  r.homework.forEach(function (w) {
+    h += '<div class="card"><h3>📚 ' + esc(w.Title) + ' <span class="badge">' + esc(w.when) + ' জমার শেষ দিন</span></h3><div class="help">' + esc(w.Subject) + ' — এখনও জমা দেয়নি: ' + w.students.length + ' জন</div>' + waRows(w.students) + '</div>';
+  });
+  return h;
+}
+document.addEventListener('click', function (ev) {
+  const a = ev.target && ev.target.closest ? ev.target.closest('a.wab') : null;
+  if (a) a.classList.add('dn');
+});
+
+async function rmInit() {
+  $('rm_status').textContent = 'লোড হচ্ছে…';
+  let r; try { r = await call('adminReminderStatus', TOKEN); } catch (e) { $('rm_status').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('rm_status').textContent = r.error; return; }
+  const ok = r.triggers > 0 && r.tokenSet && r.bot;
+  $('rm_status').innerHTML = (ok ? '✅ চালু আছে' : '⚠️ এখনও পুরো চালু হয়নি') +
+    '<br>• স্বয়ংক্রিয় ট্রিগার: ' + (r.triggers > 0 ? 'চালু' : '<b>বন্ধ</b> — Apps Script-এ setupReminders একবার Run করুন') +
+    '<br>• Telegram বট: ' + (r.bot ? '@' + esc(r.bot) : '<b>নেই</b> — Script properties-এ TG_TOKEN দিন') +
+    '<br>• সংযুক্ত: ছাত্র ' + r.students + ' জন / ' + r.totalStudents + ', অভিভাবক ' + r.parents + ', শিক্ষক ' + r.teachers +
+    '<br>• ক্লাসের ' + esc(r.remMin) + ' মিনিট আগে; হোমওয়ার্ক রিমাইন্ডার সন্ধ্যা ' + esc(r.hwHour) + ' টার পর';
+}
+async function rmPreview() {
+  $('rm_prev').textContent = 'লোড হচ্ছে…';
+  let r; try { r = await call('adminReminderPreview', TOKEN, Number($('rm_off').value) || 0); } catch (e) { $('rm_prev').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('rm_prev').textContent = r.error; return; }
+  if (!r.total) { $('rm_prev').innerHTML = '<p class="help">' + esc(r.at) + ' সময়ে কোনো বার্তা যেত না (ক্লাস শুরুর ' + 'নির্ধারিত সময়ের মধ্যে কিছু নেই)। বেশি মিনিট দিয়ে আবার দেখুন।</p>'; return; }
+  $('rm_prev').innerHTML = '<p class="help">' + esc(r.at) + ' সময়ে মোট ' + r.total + 'টি বার্তা যেত:</p>' + r.items.map(function (i) {
+    return '<div class="wrow"><b>' + esc(i.who) + '</b> ' + (i.tg ? '<span class="tgok">Telegram ✓</span>' : '<span class="help" style="padding:1px 6px">Telegram যুক্ত নয়</span>') + '<div style="white-space:pre-wrap;font-size:13px;margin-top:4px">' + esc(i.text) + '</div></div>';
+  }).join('');
+}
+async function rmTest() {
+  const sid = $('rm_sid').value.trim(); if (!sid) { alert('Student ID দিন'); return; }
+  let r; try { r = await call('adminTgTest', TOKEN, sid); } catch (e) { alert('ব্যর্থ'); return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; }
+  alert(r.sent ? r.sent + 'টি চ্যাটে টেস্ট বার্তা গেছে।' : 'এই ছাত্র/অভিভাবক এখনও Telegram যুক্ত করেননি।');
+}
+async function rmWa() {
+  $('rm_wa').innerHTML = '<p class="help">লোড হচ্ছে…</p>';
+  let r; try { r = await call('adminReminderList', TOKEN); } catch (e) { $('rm_wa').innerHTML = '<p class="help">লোড করা যায়নি।</p>'; return; }
+  if (r && r.error === 'SESSION') return expired();
+  $('rm_wa').innerHTML = waHtml(r);
+}
+
+/* ---------- দৈনিক হাজিরা ---------- */
+let AT = null, ATM = [];
+const AT_ST = [['Present', '✔ উপস্থিত', '#1a8f4a'], ['Absent', '✖ অনুপস্থিত', '#c0392b'], ['Leave', 'ছুটি', '#c78400']];
+function atInit() {
+  if (!$('at_d').value) $('at_d').value = todayISO();
+  if (!$('at_m').value) $('at_m').value = todayYM();
+  atLoad(); atMonth();
+}
+async function atLoad() {
+  const d = $('at_d').value; if (!d) return;
+  $('at_msg').textContent = 'লোড হচ্ছে…'; AT = null;
+  let r; try { r = await call('adminAttLoad', TOKEN, d); } catch (e) { $('at_msg').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('at_msg').textContent = r.error; return; }
+  AT = r; $('at_msg').textContent = r.slots.length ? '' : 'এই বারে রুটিনে কোনো ক্লাস নেই (Routine শিটের Day ঘর দেখুন)।';
+  atRender(); atExtraForm();
+}
+function atExtraForm() {
+  if (!AT) { $('at_extra').innerHTML = ''; return; }
+  const opt = a => a.map(x => '<option value="' + esc(x.v) + '">' + esc(x.label) + '</option>').join('');
+  $('at_extra').innerHTML = '<details class="card"><summary><b>➕ মেকআপ / অতিরিক্ত ক্লাস যোগ করুন</b> (এই তারিখে রুটিনের বাইরের ক্লাস)</summary>' +
+    '<div class="row" style="align-items:flex-end;margin-top:8px"><div><label>কাদের ক্লাস</label><select id="ax_sc">' + opt(AT.scopes || []) + '</select></div>' +
+    '<div><label>বিষয়</label><input id="ax_sub" placeholder="যেমন: Al Quran" style="width:150px"></div>' +
+    '<div><label>সময়</label><input id="ax_time" placeholder="06:00 PM - 06:40 PM" style="width:170px"></div>' +
+    '<div><label>শিক্ষক</label><select id="ax_t"><option value="">—</option>' + (AT.teachers || []).map(n => '<option>' + esc(n) + '</option>').join('') + '</select></div>' +
+    '<button class="btn" onclick="atExtraAdd()">যোগ করুন</button></div>' +
+    '<div class="help">যোগ করলে নিচে ক্লাসটি আসবে; সেখানেই হাজিরা, পড়ানো বিষয় ও হোমওয়ার্ক দিন। মূল দিনের ক্লাস না হলে সেখানে সবাইকে "ছুটি" দিন।</div></details>';
+}
+async function atExtraAdd() {
+  try {
+    const r = await call('adminExtraAdd', TOKEN, AT.date, $('ax_sc').value, $('ax_sub').value, $('ax_time').value, $('ax_t').value);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error); }
+    atLoad();
+  } catch (e) { alert('যোগ করা যায়নি। আবার চেষ্টা করুন।'); }
+}
+async function atExtraDel(si) {
+  if (!confirm('এই মেকআপ ক্লাসটি তালিকা থেকে সরাবেন? (আগের হাজিরা থেকে যাবে)')) return;
+  try { const r = await call('adminExtraDel', TOKEN, AT.date, si); if (!r.ok) return alert(r.error); atLoad(); } catch (e) { alert('সরানো যায়নি'); }
+}
+function atCounts(sl) {
+  const c = { Present: 0, Absent: 0, Leave: 0, none: 0 };
+  sl.students.forEach(s => { if (c[s.status] !== undefined) c[s.status]++; else c.none++; });
+  return c;
+}
+function atRender() {
+  if (!AT) { $('at_slots').innerHTML = ''; return; }
+  $('at_slots').innerHTML = AT.slots.map((sl, si) => {
+    const c = atCounts(sl);
+    return '<div class="card"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
+      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div></td><td style="white-space:nowrap">' +
+        AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
+      '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
+      '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value"></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
+  }).join('');
+}
+function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el.dataset.v; atRender(); }
+function atAllP(si) { AT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); atRender(); }
+async function atSave(si) {
+  const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status }));
+  if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim()) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
+  try {
+    const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '');
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error); }
+    $('at_msg').textContent = '✔ সংরক্ষণ হয়েছে (হাজিরা ' + r.saved + ' জন) — ' + sl.Subject; atMonth();
+  } catch (e) { alert('সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'); }
+}
+async function atMonth() {
+  const m = $('at_m').value; if (!m) return;
+  let r; try { r = await call('adminAttMonth', TOKEN, m); } catch (e) { return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); return; }
+  ATM = r.rows;
+  const cl = [...new Set(ATM.map(s => s.cls).filter(Boolean))], cur = $('at_c').value;
+  $('at_c').innerHTML = '<option value="">সব ক্লাস</option>' + cl.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  atMonthRender();
+}
+function atMonthRender() {
+  const c = $('at_c').value, rows = ATM.filter(s => !c || s.cls === c);
+  $('at_tbl').innerHTML = '<tr><th>ছাত্র</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>মোট</th><th>%</th></tr>' + rows.map(s => {
+    const tot = s.present + s.absent + s.leave;
+    return '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div></td><td>' + s.present + '</td><td>' + s.absent + '</td><td>' + s.leave + '</td><td>' + tot + '</td><td>' + (tot ? Math.round(s.present / tot * 100) + '%' : '—') + '</td></tr>';
+  }).join('');
+}
+
+/* ---------- ছাত্র হিসেবে দেখুন ---------- */
+let VW = [];
+async function vwInit() {
+  let r; try { r = await call('adminDocsLoad', TOKEN, 'none'); } catch (e) { $('vw_msg').textContent = 'লোড করা যায়নি।'; return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); $('vw_msg').textContent = r.error; return; }
+  VW = r.students || [];
+  const cl = [...new Set(VW.map(s => s.cls).filter(Boolean))];
+  $('vw_cls').innerHTML = '<option value="">সব ক্লাস</option>' + cl.map(c => '<option>' + esc(c) + '</option>').join('');
+  vwFill();
+}
+function vwFill() {
+  const c = $('vw_cls').value;
+  $('vw_stu').innerHTML = VW.filter(s => !c || s.cls === c).map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.id) + ')</option>').join('');
+}
+async function vwOpen() {
+  const id = $('vw_stu').value; if (!id) return;
+  const w = window.open('', '_blank');
+  $('vw_btn').disabled = true; $('vw_msg').textContent = '';
+  try {
+    const r = await call('adminViewAs', TOKEN, id);
+    if (!r.ok) { if (w) w.close(); if (r.error === 'SESSION') return expired(); $('vw_msg').textContent = r.error; }
+    else if (w) w.location.href = r.url;
+    else $('vw_msg').innerHTML = '<a href="' + esc(r.url) + '" target="_blank">এখানে ক্লিক করে খুলুন</a>';
+  } catch (e) { if (w) w.close(); $('vw_msg').textContent = 'খোলা যায়নি। আবার চেষ্টা করুন।'; }
+  $('vw_btn').disabled = false;
+}
+
+function initDoc() { if (!$('dm_month').value) $('dm_month').value = todayYM(); loadDoc(); }
+async function loadDoc() {
+  const ym = $('dm_month').value; if (!ym) return;
+  let r; try { r = await call('adminDocsLoad', TOKEN, ymLabel(ym)); } catch (e) { alert('লোড করা যায়নি। আবার চেষ্টা করুন।'); return; }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; }
+  STU = r.students; CLASSES = [...new Set(STU.map(s => s.cls).filter(Boolean))];
+  DM.rep = {}; r.reports.forEach(x => { DM.rep[x.id.toLowerCase()] = x; });
+  DM.cert = {}; r.certs.forEach(x => { (DM.cert[x.id.toLowerCase()] = DM.cert[x.id.toLowerCase()] || []).push(x); });
+  DM.def = r.defaults; DM.S = r.settings;
+  if (!$('dm_subject').value) $('dm_subject').value = r.defaults.subject || '';
+  fillClassSel('dm_class'); renderDoc();
+}
+function renderDoc() {
+  const list = shown('dm_class'); DM.list = list;
+  if (!list.length) { $('dmTbl').innerHTML = '<tr><td>কোনো active student নেই</td></tr>'; return; }
+  $('dmTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>প্রোগ্রেস রিপোর্ট</th><th>মোট নম্বর</th><th>সার্টিফিকেট</th></tr>' + list.map((s, i) => {
+    const k = s.id.toLowerCase(), rp = DM.rep[k], cs = DM.cert[k] || [];
+    const rb = rp ? `<span class="badge ok">তৈরি</span>${rp.published ? '' : ' <span class="badge warn">লুকানো</span>'} ` : '';
+    const mk = cs.length > 1 ? `<span class="badge">${cs.length} বিষয়</span>` : `<input data-dm="${i}" inputmode="decimal" style="width:90px" placeholder="যেমন 96" value="${cs.length ? esc(cs[0].marks) : ''}"> <span style="color:var(--mut)">${cs.length ? '/ ' + esc(cs[0].full) : ''}</span>`;
+    const cb = cs.length ? `<span class="badge ok">তৈরি</span> ${cs[0].grade ? '<b>' + esc(cs[0].grade) + '</b>' : ''} ` : '';
+    return `<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>
+      <td>${rb}<button class="btn sm" onclick="dmRep(${i})">📄 ${rp ? 'রিপোর্ট দেখুন/সম্পাদনা' : 'রিপোর্ট তৈরি'}</button></td>
+      <td>${mk}</td><td>${cb}<button class="btn sm" onclick="dmCert(${i})">🏅 ${cs.length ? 'দেখুন / হালনাগাদ' : 'সার্টিফিকেট'}</button>${cs.length ? ` <button class="btn danger sm" onclick="dmDelCert(${i})">✕</button>` : ''}</td></tr>`;
+  }).join('');
+}
+const dmMonth = () => ymLabel($('dm_month').value);
+function dmCertRows(cs, s) {
+  return cs.map(c => ({ subject: c.subject, marks: c.marks, full: c.full }));
+}
+async function dmCert(i) {
+  const s = DM.list[i], k = s.id.toLowerCase(), cs = DM.cert[k] || [], inp = document.querySelector(`input[data-dm="${i}"]`);
+  const v = inp ? inp.value.trim() : '';
+  let rows;
+  if (inp && v !== '') {
+    const full = $('dm_full').value.trim() || '100', subj = $('dm_subject').value.trim();
+    if (!subj) return alert('সার্টিফিকেটের বিষয় লিখুন');
+    const r = await dmSaveCerts([{ id: s.id, subjects: [{ subject: subj, marks: v, full: full }], published: $('dm_pub').checked }]);
+    if (!r) return;
+    rows = [{ subject: subj, marks: v, full: full }];
+  } else if (cs.length) rows = dmCertRows(cs, s);
+  else return alert('আগে মোট নম্বর লিখুন');
+  DC.open('cert', { name: s.name, teacher: DM.def.teacher, month: dmMonth(), rows: rows }, DM.S, { lang: 'bn' });
+}
+async function dmSaveCerts(entries) {
+  try {
+    const r = await call('adminCertSave', TOKEN, dmMonth(), entries);
+    if (!r.ok) { if (r.error === 'SESSION') { expired(); return null; } alert(r.error); return null; }
+    await loadDoc(); return r;
+  } catch (e) { alert('সংরক্ষণ করা যায়নি।'); return null; }
+}
+async function dmCertAll() {
+  const subj = $('dm_subject').value.trim(), full = $('dm_full').value.trim() || '100';
+  if (!subj) return alert('সার্টিফিকেটের বিষয় লিখুন');
+  const entries = [];
+  document.querySelectorAll('input[data-dm]').forEach(inp => {
+    const v = inp.value.trim(); if (v === '') return;
+    entries.push({ id: DM.list[+inp.dataset.dm].id, subjects: [{ subject: subj, marks: v, full: full }], published: $('dm_pub').checked });
+  });
+  if (!entries.length) return alert('কারো নম্বর লেখা হয়নি');
+  if (!confirm(entries.length + ' জনের সার্টিফিকেট তৈরি/হালনাগাদ হবে। ঠিক আছে?')) return;
+  $('dm_all').disabled = true;
+  const r = await dmSaveCerts(entries); $('dm_all').disabled = false;
+  if (r) say('dmMsg', r.count + ' জনের সার্টিফিকেট তৈরি হয়েছে');
+}
+async function dmDelCert(i) {
+  const s = DM.list[i]; if (!confirm(s.name + '-এর সার্টিফিকেট মুছবেন?')) return;
+  try { const r = await call('adminDocDelete', TOKEN, 'cert', s.id, dmMonth()); if (!r.ok) return alert(r.error); await loadDoc(); } catch (e) { alert('মোছা যায়নি।'); }
+}
+
+/* ---- রিপোর্ট এডিটর ---- */
+const LSTAT = ['Regular', 'Extra', 'Missed', 'Leave', 'Holiday'];
+function dmLessonTable() {
+  const L = DM.cur.lessons;
+  $('dmLessons').innerHTML = '<tr><th>#</th><th>তারিখ</th><th>অবস্থা</th><th>পাঠ (Lesson Covered)</th><th></th></tr>' + L.map((l, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><input type="date" value="${esc(l.date || '')}" style="width:140px" oninput="DM.cur.lessons[${i}].date=this.value"></td>
+    <td><select style="width:100px;padding:6px" onchange="DM.cur.lessons[${i}].status=this.value">${LSTAT.map(x => `<option${(l.status || 'Regular') === x ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
+    <td><input value="${esc(l.lesson || '')}" style="width:360px" oninput="DM.cur.lessons[${i}].lesson=this.value"></td>
+    <td><button class="btn danger sm" onclick="dmRmLesson(${i})">✕</button></td></tr>`).join('');
+  const a = DC.autoAtt(L); $('dm_sch').placeholder = a.sch; $('dm_att').placeholder = a.att; $('dm_mis').placeholder = a.mis; $('dm_lev').placeholder = a.lev;
+}
+function dmAddLesson() { const L = DM.cur.lessons, last = L.length ? L[L.length - 1].date : ''; L.push({ date: '', status: 'Regular', lesson: '' }); dmLessonTable(); }
+function dmRmLesson(i) { DM.cur.lessons.splice(i, 1); dmLessonTable(); }
+async function dmPrefill() {
+  if (DM.cur.lessons.some(l => l.lesson) && !confirm('এখনকার তালিকা মুছে Progress শিটের পাঠ বসবে। ঠিক আছে?')) return;
+  try {
+    const r = await call('adminDocPrefill', TOKEN, DM.cur.id, dmMonth());
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error); }
+    DM.cur.lessons = r.lessons; dmLessonTable();
+    if (r.att) { $('dm_sch').value = r.att.scheduled; $('dm_att').value = r.att.attended; $('dm_mis').value = r.att.missed; $('dm_lev').value = r.att.leave; }
+    if (r.exam && !$('dm_score').value) { $('dm_score').value = r.exam.score; $('dm_sfull').value = r.exam.full; }
+    if (!r.lessons.length) alert('এই মাসে এই student-এর Progress শিটে কোনো পাঠ পাওয়া যায়নি। হাতে লিখুন।');
+  } catch (e) { alert('আনা যায়নি।'); }
+}
+async function dmRep(i) {
+  const s = DM.list[i], rp = DM.rep[s.id.toLowerCase()];
+  DM.cur = { id: s.id, name: s.name, lessons: [], exists: !!rp };
+  $('dmTitle').textContent = 'প্রোগ্রেস রিপোর্ট — ' + s.name + ' (' + dmMonth() + ')';
+  showErr('dmErr', ''); $('dmDel').style.display = rp ? '' : 'none';
+  const set = (id, v) => { $(id).value = v == null ? '' : v; };
+  if (rp) {
+    DM.cur.lessons = rp.lessons.map(l => ({ date: l.date, status: l.status, lesson: l.lesson }));
+    set('dm_teacher', rp.teacher || DM.def.teacher); set('dm_from', rp.from); set('dm_to', rp.to);
+    set('dm_sch', rp.scheduled); set('dm_att', rp.attended); set('dm_mis', rp.missed); set('dm_lev', rp.leave);
+    set('dm_score', rp.score); set('dm_sfull', rp.full === '' ? 100 : rp.full); set('dm_rem', rp.remarks); $('dm_rpub').checked = rp.published;
+    $('dmModal').classList.add('show'); dmLessonTable();
+  } else {
+    set('dm_teacher', DM.def.teacher); set('dm_from', ''); set('dm_to', ''); set('dm_sch', ''); set('dm_att', ''); set('dm_mis', ''); set('dm_lev', '');
+    set('dm_score', ''); set('dm_sfull', 100); set('dm_rem', ''); $('dm_rpub').checked = true;
+    $('dmModal').classList.add('show'); dmLessonTable();
+    try {
+      const r = await call('adminDocPrefill', TOKEN, s.id, dmMonth());
+      if (r.ok) { DM.cur.lessons = r.lessons; if (r.exam) { set('dm_score', r.exam.score); set('dm_sfull', r.exam.full); } dmLessonTable(); }
+    } catch (e) {}
+  }
+}
+function dmClose() { $('dmModal').classList.remove('show'); }
+function dmCollect() {
+  const v = id => $(id).value.trim();
+  return { id: DM.cur.id, name: DM.cur.name, month: dmMonth(), teacher: v('dm_teacher') || DM.def.teacher, from: v('dm_from'), to: v('dm_to'),
+    lessons: DM.cur.lessons.filter(l => (l.lesson || '').trim() || l.date).map(l => ({ date: l.date, status: l.status || 'Regular', lesson: (l.lesson || '').trim() })),
+    scheduled: v('dm_sch'), attended: v('dm_att'), missed: v('dm_mis'), leave: v('dm_lev'), score: v('dm_score'), full: v('dm_sfull'), remarks: $('dm_rem').value.trim(), published: $('dm_rpub').checked };
+}
+function dmPreview() { DC.open('report', dmCollect(), DM.S, { lang: 'bn' }); }
+async function dmSaveRep() {
+  const d = dmCollect();
+  if (!d.lessons.length && !d.remarks) return showErr('dmErr', 'অন্তত একটি পাঠ বা মন্তব্য লিখুন');
+  $('dmSave').disabled = true; showErr('dmErr', '');
+  try {
+    const r = await call('adminReportSave', TOKEN, d);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); showErr('dmErr', r.error); }
+    else { dmClose(); await loadDoc(); say('dmMsg', 'রিপোর্ট সংরক্ষিত হয়েছে'); }
+  } catch (e) { showErr('dmErr', 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'); }
+  $('dmSave').disabled = false;
+}
+async function dmDelRep() {
+  if (!confirm('এই মাসের রিপোর্ট মুছবেন?')) return;
+  try { const r = await call('adminDocDelete', TOKEN, 'report', DM.cur.id, dmMonth()); if (!r.ok) return showErr('dmErr', r.error); dmClose(); await loadDoc(); } catch (e) { showErr('dmErr', 'মোছা যায়নি।'); }
+}
+</script>
+</body>
+</html>
