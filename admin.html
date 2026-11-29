@@ -626,11 +626,11 @@ a.btn{text-decoration:none;display:inline-block}
         <button class="btn ghost" onclick="toggleFees()">⚙ স্থায়ী মাসিক ফি ঠিক করুন</button>
       </div>
       <div id="feeBox" style="display:none;margin-top:10px;border-top:1px solid #e3e6f5;padding-top:10px">
-        <div class="help">এখানে প্রতি student-এর মাসিক ফি একবার লিখে রাখলে প্রতি মাসে "Fee" ঘরে নিজে থেকে বসে যাবে। নির্দিষ্ট কোনো মাসে ফি বদলাতে চাইলে ওই মাসের টেবিলে Fee ঘর বদলান — স্থায়ী ফি বদলাবে না।</div>
+        <div class="help">এখানে প্রতি student-এর মাসিক ফি ও কোন মাস থেকে পড়া শুরু (ভর্তির মাস) একবার লিখে রাখলে ভর্তির আগের মাসে বকেয়া ধরা হবে না। ফি প্রতি মাসে "Fee" ঘরে নিজে থেকে বসে যাবে। নির্দিষ্ট কোনো মাসে ফি বদলাতে চাইলে ওই মাসের টেবিলে Fee ঘর বদলান — স্থায়ী ফি বদলাবে না।</div>
         <div class="row" style="align-items:flex-end"><div><label>বর্তমান ক্লাসের সবার ফি</label><input id="fee_all" inputmode="numeric" placeholder="যেমন 1000" style="width:110px"></div>
           <button class="btn ghost" onclick="feeFillAll()">সবার ঘরে বসান</button></div>
         <div class="scroll"><table class="tbl" id="feeTbl"></table></div>
-        <div class="row"><button class="btn" id="feeSave" onclick="saveFees()">স্থায়ী ফি সংরক্ষণ</button><span id="feeMsg"></span></div>
+        <div class="row"><button class="btn" id="feeSave" onclick="saveFees()">ফি ও ভর্তির মাস সংরক্ষণ</button><button class="btn ghost" onclick="cleanDues()">ভর্তির আগের ভুল বকেয়া মুছুন</button><span id="feeMsg"></span></div>
       </div>
       <div class="help">মাস বেছে নিলে আগের মাসের ফি নিজে থেকে বসে যায় (সেই মাসে আগে এন্ট্রি থাকলে সেটাই আসে)। শুধু যারা পরিশোধ করেছে তাদের "Paid" ঘরে টাকা লিখুন বা <b>✓</b> চাপুন। Due ও Status নিজে থেকে হিসাব হয়। যে ক্লাস দেখছেন শুধু সেটাই সংরক্ষণ হবে।</div>
     </div>
@@ -985,11 +985,12 @@ async function loadPay() {
   r.prev.forEach(x => { PAY.prev[String(x.StudentID).trim()] = x; });
   fillClassSel('pay_class'); renderPay();
 }
+const notYet = id => { const st = STU.filter(x => x.id === id)[0], ym = $('pay_month').value; return !!(st && st.join && ym && ym < st.join); };
 function pv(id, f) {
   const e = PAY.edit[id]; if (e && e[f] !== undefined) return e[f];
   const ex = PAY.rows[id];
   if (ex) { if (f === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(ex.Date) ? ex.Date : ''; const mp = { status: 'Status', fee: 'Fee', paid: 'Paid', note: 'Note', method: 'Method', trxid: 'TrxID' }; return ex[mp[f]] === undefined || ex[mp[f]] === null ? '' : ex[mp[f]]; }
-  if (f === 'fee') { const st = STU.filter(x => x.id === id)[0]; if (st && +st.fee > 0) return st.fee; const pr = PAY.prev[id]; return pr ? pr.Fee : ''; }
+  if (f === 'fee') { if (notYet(id)) return ''; const st = STU.filter(x => x.id === id)[0]; if (st && +st.fee > 0) return st.fee; const pr = PAY.prev[id]; return pr ? pr.Fee : ''; }
   return '';
 }
 const dueTxt = (fee, paid) => (fee === '' && paid === '') ? '—' : Math.max(0, (+fee || 0) - (+paid || 0));
@@ -997,7 +998,7 @@ function renderPay() {
   const L = shown('pay_class');
   $('payTbl').innerHTML = `<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>Fee</th><th>Paid</th><th>Due</th><th>তারিখ</th><th>Status</th><th>Method</th><th>TrxID</th><th>Note</th></tr>` +
     (L.length ? L.map(s => { const id = s.id, fee = pv(id, 'fee'), paid = pv(id, 'paid'), st = pv(id, 'status');
-      return `<tr data-id="${esc(id)}"><td>${esc(id)}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>
+      return `<tr data-id="${esc(id)}"${notYet(id) && fee === '' && paid === '' ? ' style="opacity:.55" title="এই মাসে ভর্তি হয়নি — সংরক্ষণে বাদ যাবে"' : ''}><td>${esc(id)}</td><td>${esc(s.name)}${notYet(id) && fee === '' && paid === '' ? '<div class="help">ভর্তি: ' + esc(s.join) + '</div>' : ''}</td><td>${esc(s.cls)}</td>
       <td><input data-f="fee" inputmode="numeric" value="${esc(fee)}"></td>
       <td><input data-f="paid" inputmode="numeric" value="${esc(paid)}"> <button class="btn ghost sm" title="সম্পূর্ণ পরিশোধ" data-act="full">✓</button></td>
       <td class="due">${dueTxt(fee, paid)}</td>
@@ -1013,24 +1014,28 @@ function fillAllFee() {
   const v = $('pay_allfee').value.trim(); if (v === '') return;
   shown('pay_class').forEach(s => payEdit(s.id, 'fee', v)); renderPay();
 }
-let FEES = {};
-function toggleFees() { const b = $('feeBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') { FEES = {}; renderFees(); } }
+let FEES = {}, JOINS = {};
+function toggleFees() { const b = $('feeBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') { FEES = {}; JOINS = {}; renderFees(); } }
 function renderFees() {
-  $('feeTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>মাসিক ফি</th></tr>' + shown('pay_class').map(s => {
+  $('feeTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>মাসিক ফি</th><th>ভর্তির মাস</th></tr>' + shown('pay_class').map(s => {
     const v = FEES[s.id] !== undefined ? FEES[s.id] : (+s.fee > 0 ? s.fee : '');
-    return '<tr><td>' + esc(s.id) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.cls) + '</td><td><input inputmode="numeric" data-fid="' + esc(s.id) + '" value="' + esc(v) + '" style="width:100px"></td></tr>';
+    return '<tr><td>' + esc(s.id) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.cls) + '</td><td><input inputmode="numeric" data-fid="' + esc(s.id) + '" value="' + esc(v) + '" style="width:100px"></td><td><input type="month" data-jid="' + esc(s.id) + '" value="' + esc(JOINS[s.id] !== undefined ? JOINS[s.id] : (s.join || '')) + '" style="width:150px"></td></tr>';
   }).join('');
 }
 function feeFillAll() { const v = $('fee_all').value.trim(); if (v === '') return; shown('pay_class').forEach(s => { FEES[s.id] = v; }); renderFees(); }
-document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.fid && el.closest('#feeTbl')) FEES[el.dataset.fid] = el.value; });
+document.addEventListener('input', e => { const el = e.target; if (!el.dataset || !el.closest('#feeTbl')) return; if (el.dataset.fid) FEES[el.dataset.fid] = el.value; if (el.dataset.jid) JOINS[el.dataset.jid] = el.value; });
+async function cleanDues() {
+  if (!confirm('ভর্তির মাসের আগের যেসব মাসে কোনো টাকা জমা নেই, সেই বকেয়া সারিগুলো মুছে যাবে। চালিয়ে যাবেন?')) return;
+  try { const r = await call('adminCleanDues', TOKEN); if (!r.ok) { if (r.error === 'SESSION') return expired(); return say('feeMsg', r.error, 1); } say('feeMsg', 'মোছা হয়েছে: ' + r.removed + ' টি ভুল বকেয়া'); await loadPay(); } catch (e) { say('feeMsg', 'করা যায়নি', 1); }
+}
 async function saveFees() {
-  const m = {}; shown('pay_class').forEach(s => { if (FEES[s.id] !== undefined) m[s.id] = FEES[s.id]; });
-  if (!Object.keys(m).length) return say('feeMsg', 'কোনো পরিবর্তন নেই', 1);
+  const m = {}, jn = {}; shown('pay_class').forEach(s => { if (FEES[s.id] !== undefined) m[s.id] = FEES[s.id]; if (JOINS[s.id] !== undefined) jn[s.id] = JOINS[s.id]; });
+  if (!Object.keys(m).length && !Object.keys(jn).length) return say('feeMsg', 'কোনো পরিবর্তন নেই', 1);
   $('feeSave').disabled = true;
   try {
-    const r = await call('adminSetFees', TOKEN, m);
+    const r = await call('adminSetFees', TOKEN, m, jn);
     if (!r.ok) { if (r.error === 'SESSION') return expired(); say('feeMsg', r.error, 1); }
-    else { say('feeMsg', 'সংরক্ষিত ✓ (' + r.saved + ' জন)'); await loadPay(); $('feeBox').style.display = 'block'; FEES = {}; renderFees(); }
+    else { say('feeMsg', 'সংরক্ষিত ✓ (' + r.saved + ' জন)'); await loadPay(); $('feeBox').style.display = 'block'; FEES = {}; JOINS = {}; renderFees(); }
   } catch (e) { say('feeMsg', 'সংরক্ষণ করা যায়নি', 1); }
   $('feeSave').disabled = false;
 }
