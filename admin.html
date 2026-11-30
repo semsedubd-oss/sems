@@ -833,7 +833,7 @@ const call = (fn, ...a) => (typeof google !== 'undefined' && google.script && go
     .then(r => r.json()).then(j => { if (j && j.e) throw new Error(j.e); return j ? j.r : null; });
 
 const HELP = {
-  Students: 'Student যোগ করুন ও PIN সেট/রিসেট করুন (PIN ফাঁকা রাখলে পুরনো PIN থাকবে)। Status = Active হলে তবেই লগইন করতে পারবে।',
+  Students: 'Student যোগ করুন ও PIN সেট/রিসেট করুন (PIN ফাঁকা রাখলে পুরনো PIN থাকবে)। Status = Active হলে তবেই লগইন করতে পারবে। টেবিলের PIN / ParentPIN কলামে বর্তমান PIN দেখা যায় (যাদের PIN আগে থেকে ছিল তাদের ঘর ফাঁকা — Edit করে NewPIN দিলে দেখা যাবে)। ছাত্র/অভিভাবক নিজে PIN বদলালে নতুন PIN-ই এখানে দেখাবে। 💬 বোতামে ID-PIN-লিংকসহ WhatsApp বার্তা পাঠানো যায়।',
   Progress: 'প্রতিটি ক্লাসের আলোচ্য বিষয়। Month যেমন: Nov 2026। সবার জন্য একই হলে StudentID এ ALL লিখুন।',
   Payments: 'মাসিক ফি। Due ফাঁকা রাখলে (Fee − Paid) হিসেবে দেখাবে। Status: Paid / Due / Partial।',
   Results: 'মাসিক পরীক্ষার নম্বর। একই Month + Exam এর বিষয়গুলো একসাথে দেখাবে ও মোট হিসাব হবে।',
@@ -891,16 +891,26 @@ async function loadList() {
   try {
     const r = await call('adminList', TOKEN, name, $('q').value);
     if (!r.ok) { if (r.error === 'SESSION') return expired(); $('listBox').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
-    FIELDS = r.fields; ROWS = r.rows; SECRET_FIELDS = r.secretFields || [];
+    FIELDS = r.fields; ROWS = r.rows; SECRET_FIELDS = r.secretFields || []; PORTAL = r.portal || '';
     renderList();
   } catch (e) { $('listBox').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
+}
+let PORTAL = '';
+// ছাত্র/অভিভাবককে ID-PIN-লিংক পাঠানোর WhatsApp বোতাম (PIN সাধারণ লেখায় থাকলে)
+function stuWa(r) {
+  const msg = (who, pin) => 'আসসালামু আলাইকুম। SEMS Academy পোর্টাল লগইন তথ্য (' + who + '):\nID: ' + r.StudentID + '\nPIN: ' + pin + (PORTAL ? '\n🔗 ' + PORTAL : '') + '\n\nলগইনের পর চাইলে PIN বদলে নিতে পারবেন।';
+  const num = p => { let d = String(p || '').replace(/[^0-9]/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.indexOf('880') === 0) return d; if (d.charAt(0) === '0') return '88' + d; if (d.length === 10 && d.charAt(0) === '1') return '880' + d; return d; };
+  let h = '';
+  if (r.PIN && r.Phone) h += waBtn(num(r.Phone), msg('শিক্ষার্থী', r.PIN), 'ছাত্র');
+  if (r.ParentPIN && r.ParentPhone) h += waBtn(num(r.ParentPhone), msg('অভিভাবক', r.ParentPIN), 'অভিভাবক');
+  return h;
 }
 function renderList() {
   const cols = FIELDS.filter(f => SECRET_FIELDS.indexOf(f) < 0);
   if (!ROWS.length) { $('listBox').innerHTML = '<div class="empty">কোনো ডেটা নেই।</div>'; return; }
   $('listBox').innerHTML = `<table class="tbl"><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}<th></th></tr>` +
     ROWS.map((r, i) => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}<td style="white-space:nowrap">
-      <button class="btn ghost sm" onclick="openForm(${i})">Edit</button>
+      ${$('sheetSel').value === 'Students' ? stuWa(r) : ''}<button class="btn ghost sm" onclick="openForm(${i})">Edit</button>
       <button class="btn danger sm" onclick="del(${i})">Delete</button></td></tr>`).join('') + '</table>';
 }
 
@@ -911,8 +921,8 @@ function openForm(i) {
   $('mFields').innerHTML = FIELDS.map(f => {
     const isSecret = SECRET_FIELDS.indexOf(f) >= 0;
     const v = row && !isSecret && row[f] !== undefined ? row[f] : '';
-    const ro = (name === 'Students' && (f === 'ParentLastLogin' || f === 'ParentAccess')) || (name === 'Students' && f === 'StudentID' && row) || (name === 'Admins' && f === 'Username' && row) || (name === 'Settings' && f === 'Key' && row);
-    const hint = f === 'NewParentPIN' ? (row ? ' (অভিভাবকের PIN — ফাঁকা = অপরিবর্তিত, - দিলে অভিভাবক লগইন বন্ধ)' : ' (অভিভাবকের PIN — ঐচ্ছিক, কমপক্ষে ৪ অক্ষর, ছাত্রের PIN থেকে আলাদা)') : isSecret ? (row ? ' (ফাঁকা = অপরিবর্তিত)' : ' (কমপক্ষে ৪ অক্ষর)') : '';
+    const ro = (name === 'Students' && (f === 'ParentLastLogin' || f === 'ParentAccess' || f === 'PIN' || f === 'ParentPIN')) || (name === 'Students' && f === 'StudentID' && row) || (name === 'Admins' && f === 'Username' && row) || (name === 'Settings' && f === 'Key' && row);
+    const hint = (name === 'Students' && (f === 'PIN' || f === 'ParentPIN')) ? ' (শুধু দেখার জন্য — বদলাতে NewPIN / NewParentPIN ঘর ব্যবহার করুন)' : f === 'NewParentPIN' ? (row ? ' (অভিভাবকের PIN — ফাঁকা = অপরিবর্তিত, - দিলে অভিভাবক লগইন বন্ধ)' : ' (অভিভাবকের PIN — ঐচ্ছিক, কমপক্ষে ৪ অক্ষর, ছাত্রের PIN থেকে আলাদা)') : isSecret ? (row ? ' (ফাঁকা = অপরিবর্তিত)' : ' (কমপক্ষে ৪ অক্ষর)') : '';
     const input = MULTI.includes(f) ? `<textarea rows="2" data-f="${f}">${esc(v)}</textarea>`
       : `<input data-f="${f}" value="${esc(v)}" ${ro ? 'readonly style="background:#f0f0f0"' : ''} ${isSecret ? 'autocomplete="new-password"' : ''} ${f === 'Status' ? 'list="dl-Status"' : ''}>`;
     const up = f === 'Link' ? `<div class="row" style="margin-top:6px"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upEdit(this)"><span class="upe"></span></div>` : '';
@@ -1458,11 +1468,11 @@ async function amAdmit(row) {
   if (!confirm('এই আবেদনকারীকে ছাত্র হিসেবে ভর্তি করবেন? নতুন Student ID ও PIN তৈরি হবে।')) return;
   let r; try { r = await call('adminAdmit', TOKEN, row); } catch (e) { alert('ব্যর্থ'); return; }
   if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; }
-  let site = ''; try { const s = await call('getPublicSettings'); site = s.PortalURL || ''; } catch (e) {}
-  const msg = 'আসসালামু আলাইকুম। ' + r.name + '-এর ভর্তি সম্পন্ন হয়েছে। 🎉\n\nপোর্টাল লগইন তথ্য:\nছাত্র: ID ' + r.id + ' | PIN ' + r.pin + '\nঅভিভাবক: ID ' + r.id + ' | PIN ' + r.parentPin + (site ? '\n🔗 ' + site : '') + '\n\nধন্যবাদ।';
+  const bn = (who, id, pin, portal, name) => 'আসসালামু আলাইকুম। ' + name + '-এর ভর্তি সম্পন্ন হয়েছে। 🎉\n\nSEMS Academy পোর্টাল লগইন তথ্য (' + who + '):\nID: ' + id + '\nPIN: ' + pin + (portal ? '\n🔗 ' + portal : '') + '\n\nলগইনের পর চাইলে PIN বদলে নিতে পারবেন। ধন্যবাদ।';
+  const sMsg = bn('শিক্ষার্থী', r.id, r.pin, r.portal, r.name), pMsg = bn('অভিভাবক', r.id, r.parentPin, r.portal, r.name);
   $('am_res').innerHTML = '<div class="card" style="border:2px solid #1a8f4a"><h3>✅ ভর্তি সম্পন্ন — ' + esc(r.name) + '</h3><div style="font-size:16px">Student ID: <b>' + esc(r.id) + '</b><br>ছাত্রের PIN: <b>' + esc(r.pin) + '</b><br>অভিভাবকের PIN: <b>' + esc(r.parentPin) + '</b></div>' +
-    '<div class="help">PIN এখনই অভিভাবককে জানান — পরে আর দেখা যাবে না (শুধু বদলানো যাবে)।</div>' +
-    '<a class="wab" target="_blank" rel="noopener" href="https:' + '//wa.me/' + r.phone + '?text=' + encodeURIComponent(msg) + '">💬 অভিভাবককে WhatsApp-এ জানান</a></div>';
+    '<div class="help">নিচের বোতাম চাপলে WhatsApp খুলবে, বার্তা লেখা থাকবে — শুধু "Send" চাপুন। PIN পরে "ডেটা টেবিল → Students"-এও দেখা যাবে।</div>' +
+    '<div class="row">' + waBtn(r.studentPhone, sMsg, 'শিক্ষার্থীকে পাঠান') + waBtn(r.phone, pMsg, 'অভিভাবককে পাঠান') + '</div></div>';
   amLoad();
 }
 
