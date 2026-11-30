@@ -562,6 +562,7 @@ details.fold>.body{padding:0 16px 14px}
   <div class="brand"><span id="brandName">SEMS Academy</span><small id="brandTag"></small></div>
   <div class="sp"></div>
   <button class="btn ghost sm" id="langBtn" onclick="toggleLang()">বাংলা</button>
+  <button class="btn ghost sm" id="pinBtn" style="display:none" onclick="openPin()">🔑 <span data-i18n="pinBtn">PIN</span></button>
   <button class="btn sm" id="logoutBtn" style="display:none" onclick="logout()" data-i18n="logout">Logout</button>
 </div>
 
@@ -647,7 +648,7 @@ details.fold>.body{padding:0 16px 14px}
 /* ---------- i18n ---------- */
 const T = {
   en: {
-    logout:'Logout', loginTitle:'Student Login', loginSub:'Enter your Student ID and PIN', sid:'Student ID', pin:'PIN', login:'Login',
+    logout:'Logout', pinBtn:'Change PIN', pinTitle:'Change your PIN', pinOld:'Current PIN', pinNew:'New PIN (at least 4 characters)', pinNew2:'Type new PIN again', pinSave:'Save', pinCancel:'Cancel', pinOk:'PIN changed ✓ Use the new PIN next time.', pinMis:'The two new PINs do not match', pinLen:'New PIN must be at least 4 characters', pinWrong:'Current PIN is wrong', pinSame:'New PIN must be different', pinTaken:'This PIN cannot be used. Choose another.', pinLocked:'Too many wrong attempts. Try again in 15 minutes.', pinNote:'Avoid easy PINs like 1234. The academy admin can see or reset PINs if you forget.', loginTitle:'Student Login', loginSub:'Enter your Student ID and PIN', sid:'Student ID', pin:'PIN', login:'Login',
     errEmpty:'Please enter both Student ID and PIN.', errInvalid:'Wrong Student ID or PIN.', errLocked:'Too many wrong attempts. Please try again after 15 minutes.',
     errSession:'Session expired. Please log in again.', errNet:'Something went wrong. Please try again.', loading:'Loading...',
     welcome:'Welcome', class_:'Class', id_:'ID',
@@ -656,7 +657,7 @@ const T = {
     month:'Month', date:'Date', subject:'Subject', topic:'Topic', note:'Note', fee:'Fee', paid:'Paid', due:'Due', status:'Status',
     exam:'Exam', full:'Full Marks', marks:'Marks', grade:'Grade', total:'Total', day:'Day', time:'Time', teacher:'Teacher',
     onlineClasses:'Online Classes', materials:'Reading Materials', join:'Join', open:'Open', none:'Nothing to show yet.',
-    contact:'Contact', Paid:'Paid', Due:'Due', Partial:'Partial', lang:'বাংলা', upcoming:'Online Classes',
+    contact:'Contact', Paid:'Paid', Due:'Due', Partial:'Partial', 'Partial Waiver':'Partial Waiver', lang:'বাংলা', upcoming:'Online Classes',
     dlPng:'Download PNG', dlFail:'Could not create the image. Please use Print / Save as PDF.', payTitle:'Pay / Report a Payment', payHow:'Send the fee to one of the accounts above, then report it here with the Transaction ID. You will get the receipt after the admin verifies it.', reportBtn:'Report a payment', amountLbl:'Amount (৳)', methodLbl:'Payment method', noteLbl:'Note (optional)', submitBtn:'Submit', reqSent:'Submitted. You will get the receipt after the admin verifies it.', myReq:'My payment reports', pending:'Pending', approved:'Approved', rejected:'Rejected', pErr_AMOUNT:'Enter a valid amount.', pErr_METHOD:'Choose a payment method.', pErr_MONTH:'Choose the month.', pErr_TRX:'Enter the Transaction ID.', pErr_DUP:'This Transaction ID was already submitted.', pErr_LIMIT:'You already have 5 reports waiting for verification.', pErr_NOSHEET:'Not set up yet. Please tell the admin.', pErr_SESSION:'Session expired. Please log in again.',
     recentPay:'Recent Month Payment', recentResult:'Recent Month Result', receipt:'Receipt', printRcpt:'Print / Save as PDF', closeBtn:'Close', rcptTitle:'Payment Receipt', rno:'Receipt No', stName:'Student', rnote:'This is a computer-generated receipt.',
     askTitle:'Ask a Question', askHow:'Write your question for the teacher. The answer will appear here after the teacher reviews it.', askPh:'Type your question...', askBtn:'Send question', askSent:'Question sent. The answer will appear here.', waBtn:'Open WhatsApp chat', refresh:'Refresh', myQs:'My questions', waiting:'Waiting for the teacher', answered:'Answered', closed:'Closed', qErr_EMPTY:'Please write your question.', qErr_LIMIT:"You have reached the daily question limit. Please try tomorrow.", qErr_OFF:'Questions are turned off right now.', qErr_NOSHEET:'Not set up yet. Please tell the admin.', ask:'Ask',
@@ -666,7 +667,7 @@ const T = {
     allMonths:'All months', wholeYear:'Whole year', showMonth:'Show:', yearSummary:'Yearly Summary', year:'Year'
   },
   bn: {
-    logout:'লগআউট', loginTitle:'স্টুডেন্ট লগইন', loginSub:'আপনার Student ID ও PIN দিন', sid:'Student ID', pin:'PIN', login:'লগইন',
+    logout:'লগআউট', pinBtn:'PIN বদলান', pinTitle:'আপনার PIN বদলান', pinOld:'বর্তমান PIN', pinNew:'নতুন PIN (কমপক্ষে ৪ অক্ষর)', pinNew2:'নতুন PIN আবার লিখুন', pinSave:'সংরক্ষণ', pinCancel:'বাতিল', pinOk:'PIN বদলেছে ✓ পরের বার নতুন PIN দিয়ে ঢুকবেন।', pinMis:'দুইবার লেখা নতুন PIN মেলেনি', pinLen:'নতুন PIN কমপক্ষে ৪ অক্ষরের হতে হবে', pinWrong:'বর্তমান PIN ভুল', pinSame:'নতুন PIN আগেরটির থেকে আলাদা হতে হবে', pinTaken:'এই PIN ব্যবহার করা যাবে না, অন্য একটি দিন।', pinLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।', pinNote:'১২৩৪-এর মতো সহজ PIN দেবেন না। ভুলে গেলে অ্যাডমিন PIN দেখতে বা নতুন করে দিতে পারবেন।', loginTitle:'স্টুডেন্ট লগইন', loginSub:'আপনার Student ID ও PIN দিন', sid:'Student ID', pin:'PIN', login:'লগইন',
     errEmpty:'Student ID ও PIN দুটোই দিন।', errInvalid:'Student ID বা PIN ভুল।', errLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।',
     errSession:'সেশন শেষ হয়েছে। আবার লগইন করুন।', errNet:'কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।', loading:'লোড হচ্ছে...',
     welcome:'স্বাগতম', class_:'ক্লাস', id_:'আইডি',
@@ -675,7 +676,7 @@ const T = {
     month:'মাস', date:'তারিখ', subject:'বিষয়', topic:'আলোচ্য বিষয়', note:'মন্তব্য', fee:'ফি', paid:'পরিশোধ', due:'বকেয়া', status:'অবস্থা',
     exam:'পরীক্ষা', full:'পূর্ণমান', marks:'প্রাপ্ত নম্বর', grade:'গ্রেড', total:'মোট', day:'বার', time:'সময়', teacher:'শিক্ষক',
     onlineClasses:'অনলাইন ক্লাস', materials:'পড়ার উপকরণ', join:'যোগ দিন', open:'খুলুন', none:'এখনো কিছু যোগ করা হয়নি।',
-    contact:'যোগাযোগ', Paid:'পরিশোধিত', Due:'বকেয়া', Partial:'আংশিক', lang:'EN', upcoming:'অনলাইন ক্লাস',
+    contact:'যোগাযোগ', Paid:'পরিশোধিত', Due:'বকেয়া', Partial:'আংশিক', 'Partial Waiver':'আংশিক মওকুফ', lang:'EN', upcoming:'অনলাইন ক্লাস',
     dlPng:'PNG ডাউনলোড', dlFail:'ছবি বানানো যায়নি। প্রিন্ট / PDF সেভ ব্যবহার করুন।', payTitle:'পেমেন্ট করুন / জানান', payHow:'উপরের যেকোনো অ্যাকাউন্টে ফি পাঠিয়ে Transaction ID সহ এখানে জানান। অ্যাডমিন যাচাই করলে রিসিট পাবেন।', reportBtn:'পেমেন্ট জানান', amountLbl:'টাকার পরিমাণ (৳)', methodLbl:'পেমেন্টের মাধ্যম', noteLbl:'নোট (ঐচ্ছিক)', submitBtn:'জমা দিন', reqSent:'জমা হয়েছে। অ্যাডমিন যাচাই করলে রিসিট পাবেন।', myReq:'আমার পেমেন্ট অনুরোধ', pending:'যাচাই বাকি', approved:'অনুমোদিত', rejected:'বাতিল', pErr_AMOUNT:'সঠিক টাকার পরিমাণ দিন।', pErr_METHOD:'পেমেন্টের মাধ্যম বাছুন।', pErr_MONTH:'মাস বাছুন।', pErr_TRX:'Transaction ID দিন।', pErr_DUP:'এই Transaction ID আগেই জমা হয়েছে।', pErr_LIMIT:'৫টি অনুরোধ যাচাইয়ের অপেক্ষায় আছে।', pErr_NOSHEET:'এখনো সেটআপ হয়নি। অ্যাডমিনকে জানান।', pErr_SESSION:'সেশন শেষ হয়েছে। আবার লগইন করুন।',
     recentPay:'সর্বশেষ মাসের পেমেন্ট', recentResult:'সর্বশেষ মাসের রেজাল্ট', receipt:'রিসিট', printRcpt:'প্রিন্ট / PDF সেভ', closeBtn:'বন্ধ করুন', rcptTitle:'পেমেন্ট রিসিট', rno:'রিসিট নং', stName:'শিক্ষার্থী', rnote:'এটি কম্পিউটার-জেনারেটেড রিসিট।',
     askTitle:'প্রশ্ন করুন', askHow:'শিক্ষকের জন্য আপনার প্রশ্ন লিখুন। শিক্ষক দেখে উত্তর দিলে এখানেই উত্তর আসবে।', askPh:'আপনার প্রশ্ন লিখুন...', askBtn:'প্রশ্ন পাঠান', askSent:'প্রশ্ন পাঠানো হয়েছে। উত্তর এখানেই আসবে।', waBtn:'WhatsApp-এ চ্যাট খুলুন', refresh:'রিফ্রেশ', myQs:'আমার প্রশ্ন', waiting:'শিক্ষকের উত্তরের অপেক্ষায়', answered:'উত্তর এসেছে', closed:'বন্ধ', qErr_EMPTY:'প্রশ্ন লিখুন।', qErr_LIMIT:'আজকের প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করুন।', qErr_OFF:'এখন প্রশ্ন করা বন্ধ আছে।', qErr_NOSHEET:'এখনো সেটআপ হয়নি। অ্যাডমিনকে জানান।', ask:'প্রশ্ন',
@@ -750,7 +751,7 @@ async function loadData(silent) {
     const r = await call('getStudentData', TOKEN);
     if (!r.ok) { if (!silent) showErr(t('errSession')); return toLogin(); }
     DATA = r; TAB = 'home'; QS = null; QDRAFT = ''; QMSG = null; PFOPEN = false; PFMSG = null; FIL.progress = FIL.payments = FIL.results = 'all'; LIBQ = ''; LIBCAT = '';
-    $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = AS_TOK ? 'none' : '';
+    $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = AS_TOK ? 'none' : ''; $('pinBtn').style.display = AS_TOK ? 'none' : '';
     render();
   } catch (e) { showErr(t('errNet')); toLogin(); }
 }
@@ -773,7 +774,35 @@ async function admSubmit() {
 }
 function toLogin() {
   DATA = null; TOKEN = ''; QS = null; clearInterval(QTIMER); try { sessionStorage.removeItem('sems_tk'); } catch (e) {}
-  $('dashView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none';
+  $('dashView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none'; $('pinBtn').style.display = 'none';
+}
+function openPin() {
+  closePin();
+  const d = document.createElement('div'); d.id = 'pinBox';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML = '<div class="card" style="max-width:380px;width:100%;max-height:90vh;overflow:auto"><h3 style="margin-top:0">🔑 ' + t('pinTitle') + '</h3>' +
+    '<label>' + t('pinOld') + '</label><input id="pn_o" type="password" autocomplete="current-password">' +
+    '<label>' + t('pinNew') + '</label><input id="pn_n" type="password" autocomplete="new-password">' +
+    '<label>' + t('pinNew2') + '</label><input id="pn_n2" type="password" autocomplete="new-password">' +
+    '<div class="help" style="margin-top:6px">' + t('pinNote') + '</div><div id="pn_m" style="margin-top:8px;font-weight:600"></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn" id="pn_s" onclick="savePin()">' + t('pinSave') + '</button><button class="btn ghost" onclick="closePin()">' + t('pinCancel') + '</button></div></div>';
+  document.body.appendChild(d);
+}
+function closePin() { const d = $('pinBox'); if (d) d.remove(); }
+async function savePin() {
+  const o = $('pn_o').value.trim(), n = $('pn_n').value.trim(), n2 = $('pn_n2').value.trim(), m = $('pn_m');
+  const bad = k => { m.style.color = '#b00020'; m.textContent = t(k); };
+  if (n !== n2) return bad('pinMis');
+  if (n.length < 4) return bad('pinLen');
+  $('pn_s').disabled = true;
+  try {
+    const r = await call('changePin', TOKEN, o, n);
+    if (r && r.ok) { m.style.color = '#12803c'; m.textContent = t('pinOk'); setTimeout(closePin, 1800); return; }
+    const e = r && r.error;
+    if (e === 'SESSION') { closePin(); showErr(t('errSession')); return toLogin(); }
+    bad(e === 'WRONG' ? 'pinWrong' : e === 'SAME' ? 'pinSame' : e === 'TAKEN' ? 'pinTaken' : e === 'LOCKED' ? 'pinLocked' : e === 'LEN' ? 'pinLen' : 'errNet');
+  } catch (er) { bad('errNet'); }
+  $('pn_s').disabled = false;
 }
 async function logout() { try { await call('studentLogout', TOKEN); } catch (e) {} if (TGS.poll) clearInterval(TGS.poll); TGS = { loaded: false, busy: false, linked: 0, ready: true, url: '', poll: null }; REML = null; toLogin(); showErr(''); }
 
@@ -793,8 +822,8 @@ function groupBy(rows, keyFn) {
 }
 function statusBadge(s) {
   const k = String(s).trim().toLowerCase();
-  const cls = k === 'paid' ? 'ok' : k === 'due' ? 'bad' : k === 'partial' ? 'warn' : '';
-  const label = k === 'paid' ? t('Paid') : k === 'due' ? t('Due') : k === 'partial' ? t('Partial') : s;
+  const cls = k === 'paid' ? 'ok' : k === 'due' ? 'bad' : k === 'partial' ? 'warn' : k === 'partial waiver' ? 'ok' : '';
+  const label = k === 'paid' ? t('Paid') : k === 'due' ? t('Due') : k === 'partial' ? t('Partial') : k === 'partial waiver' ? t('Partial Waiver') : s;
   return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
 const dueOf = r => (String(r.Due).trim() !== '' ? num(r.Due) : Math.max(0, num(r.Fee) - num(r.Paid)));
