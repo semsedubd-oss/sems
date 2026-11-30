@@ -822,7 +822,7 @@ a.btn{text-decoration:none;display:inline-block}
   </div>
 </div>
 
-<datalist id="dl-Status"><option>Active</option><option>Inactive</option><option>Paid</option><option>Due</option><option>Partial</option></datalist>
+<datalist id="dl-Status"><option>Active</option><option>Inactive</option><option>Paid</option><option>Due</option><option>Partial</option><option>Partial Waiver</option></datalist>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -835,7 +835,7 @@ const call = (fn, ...a) => (typeof google !== 'undefined' && google.script && go
 const HELP = {
   Students: 'Student যোগ করুন ও PIN সেট/রিসেট করুন (PIN ফাঁকা রাখলে পুরনো PIN থাকবে)। Status = Active হলে তবেই লগইন করতে পারবে। টেবিলের PIN / ParentPIN কলামে বর্তমান PIN দেখা যায় (যাদের PIN আগে থেকে ছিল তাদের ঘর ফাঁকা — Edit করে NewPIN দিলে দেখা যাবে)। ছাত্র/অভিভাবক নিজে PIN বদলালে নতুন PIN-ই এখানে দেখাবে। 💬 বোতামে ID-PIN-লিংকসহ WhatsApp বার্তা পাঠানো যায়।',
   Progress: 'প্রতিটি ক্লাসের আলোচ্য বিষয়। Month যেমন: Nov 2026। সবার জন্য একই হলে StudentID এ ALL লিখুন।',
-  Payments: 'মাসিক ফি। Due ফাঁকা রাখলে (Fee − Paid) হিসেবে দেখাবে। Status: Paid / Due / Partial।',
+  Payments: 'মাসিক ফি। Due ফাঁকা রাখলে (Fee − Paid) হিসেবে দেখাবে। Status: Paid / Due / Partial / Partial Waiver (বাকি টাকা মওকুফ — Due ০ হবে)।',
   Results: 'মাসিক পরীক্ষার নম্বর। একই Month + Exam এর বিষয়গুলো একসাথে দেখাবে ও মোট হিসাব হবে।',
   Routine: 'ক্লাস রুটিন। Day যেমন: Saturday বা শনিবার। Time যেমন: 04:00 PM - 05:00 PM।',
   Media: 'কুরআন তেলাওয়াত, হাদিস, ইসলামিক ভিডিও। YouTube/Drive/mp3/mp4/অন্য সাইটের লিংক দিন, অথবা Note এ আয়াত/হাদিসের টেক্সট লিখুন — ছাত্র পোর্টালের ভেতরেই দেখবে/পড়বে। সবার জন্য হলে StudentID এ ALL লিখুন।',
@@ -1003,7 +1003,8 @@ function pv(id, f) {
   if (f === 'fee') { if (notYet(id)) return ''; const st = STU.filter(x => x.id === id)[0]; if (st && +st.fee > 0) return st.fee; const pr = PAY.prev[id]; return pr ? pr.Fee : ''; }
   return '';
 }
-const dueTxt = (fee, paid) => (fee === '' && paid === '') ? '—' : Math.max(0, (+fee || 0) - (+paid || 0));
+const isWaiver = st => String(st || '').toLowerCase() === 'partial waiver';
+const dueTxt = (fee, paid, st) => (fee === '' && paid === '') ? '—' : (isWaiver(st) ? 0 : Math.max(0, (+fee || 0) - (+paid || 0)));
 function renderPay() {
   const L = shown('pay_class');
   $('payTbl').innerHTML = `<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>Fee</th><th>Paid</th><th>Due</th><th>তারিখ</th><th>Status</th><th>Method</th><th>TrxID</th><th>Note</th></tr>` +
@@ -1011,15 +1012,15 @@ function renderPay() {
       return `<tr data-id="${esc(id)}"${notYet(id) && fee === '' && paid === '' ? ' style="opacity:.55" title="এই মাসে ভর্তি হয়নি — সংরক্ষণে বাদ যাবে"' : ''}><td>${esc(id)}</td><td>${esc(s.name)}${notYet(id) && fee === '' && paid === '' ? '<div class="help">ভর্তি: ' + esc(s.join) + '</div>' : ''}</td><td>${esc(s.cls)}</td>
       <td><input data-f="fee" inputmode="numeric" value="${esc(fee)}"></td>
       <td><input data-f="paid" inputmode="numeric" value="${esc(paid)}"> <button class="btn ghost sm" title="সম্পূর্ণ পরিশোধ" data-act="full">✓</button></td>
-      <td class="due">${dueTxt(fee, paid)}</td>
+      <td class="due">${dueTxt(fee, paid, st)}</td>
       <td><input data-f="date" type="date" value="${esc(pv(id, 'date'))}" style="width:150px"></td>
-      <td><select data-f="status" style="width:110px">${['', 'Paid', 'Partial', 'Due'].map(o => `<option value="${o}" ${o === st ? 'selected' : ''}>${o || 'Auto'}</option>`).join('')}</select></td>
+      <td><select data-f="status" style="width:140px">${['', 'Paid', 'Partial', 'Partial Waiver', 'Due'].map(o => `<option value="${o}" ${o === st ? 'selected' : ''}>${o || 'Auto'}</option>`).join('')}</select></td>
       <td><select data-f="method" style="width:120px">${['', 'Bkash', 'Nagad', 'Roket', 'Bank Transfer', 'Cash'].map(o => `<option value="${o}" ${o === pv(id, 'method') ? 'selected' : ''}>${o || '—'}</option>`).join('')}</select></td>
       <td><input data-f="trxid" value="${esc(pv(id, 'trxid'))}" style="width:130px"></td>
       <td><input data-f="note" value="${esc(pv(id, 'note'))}" style="width:150px"></td></tr>`; }).join('') : `<tr><td colspan="11" class="empty">কোনো active student নেই।</td></tr>`);
 }
 function payEdit(id, f, v) { (PAY.edit[id] = PAY.edit[id] || {})[f] = v; }
-function payRowDue(tr) { const id = tr.dataset.id; tr.querySelector('.due').textContent = dueTxt(pv(id, 'fee'), pv(id, 'paid')); }
+function payRowDue(tr) { const id = tr.dataset.id; tr.querySelector('.due').textContent = dueTxt(pv(id, 'fee'), pv(id, 'paid'), pv(id, 'status')); }
 function fillAllFee() {
   const v = $('pay_allfee').value.trim(); if (v === '') return;
   shown('pay_class').forEach(s => payEdit(s.id, 'fee', v)); renderPay();
@@ -1322,7 +1323,7 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('change', e => {
-  const el = e.target; if (el.tagName === 'SELECT' && el.closest('#payTbl') && el.dataset.f) payEdit(el.closest('tr').dataset.id, el.dataset.f, el.value);
+  const el = e.target; if (el.tagName === 'SELECT' && el.closest('#payTbl') && el.dataset.f) { payEdit(el.closest('tr').dataset.id, el.dataset.f, el.value); if (el.dataset.f === 'status') payRowDue(el.closest('tr')); }
 });
 document.addEventListener('click', e => {
   const b = e.target.closest ? e.target.closest('[data-act="full"]') : null; if (!b) return;
