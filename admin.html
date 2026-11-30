@@ -158,7 +158,7 @@ a.btn{text-decoration:none;display:inline-block}
   function safeUrl(u) { u = String(u || '').trim(); return /^https?:/i.test(u) ? esc(u) : ''; }
   function nz(v) { return v !== undefined && v !== null && String(v).trim() !== ''; }
   function n0(v) { var x = Number(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isNaN(x) ? 0 : x; }
-  function img(url, cls, st) { var u = safeUrl(url); return u ? '<img crossorigin="anonymous" alt="" ' + (cls ? 'class="' + cls + '" ' : '') + (st ? 'style="' + st + '" ' : '') + 'src="' + u + '">' : ''; }
+  function img(url, cls, st) { var u = safeUrl(url); return u ? '<img crossorigin="anonymous" data-cut="1" alt="" ' + (cls ? 'class="' + cls + '" ' : '') + (st ? 'style="' + st + '" ' : '') + 'src="' + u + '">' : ''; }
 
   function grade(marks, full) {
     var pct = n0(full) > 0 ? n0(marks) / n0(full) * 100 : 0;
@@ -410,6 +410,7 @@ a.btn{text-decoration:none;display:inline-block}
     });
     document.getElementById('dcModal').classList.add('show');
     fit();
+    waitImgs(view);
   }
   function close() { var m = document.getElementById('dcModal'); if (m) m.classList.remove('show'); cur = null; }
   function setBusy(b, msg) {
@@ -417,11 +418,36 @@ a.btn{text-decoration:none;display:inline-block}
     ['dcBtnPdf', 'dcBtnPng', 'dcBtnPrn'].forEach(function (id) { document.getElementById(id).disabled = b; });
     document.getElementById('dcMsg').textContent = msg || '';
   }
+  var CUT = {};
+  function cutBg(im) { // ছবির সাদা ব্যাকগ্রাউন্ড স্বচ্ছ করে (সই ও লোগোর জন্য)
+    return new Promise(function (res) {
+      var src = im.getAttribute('src'); im.removeAttribute('data-cut');
+      if (!src || /^data:/.test(src)) return res();
+      if (CUT[src]) { im.src = CUT[src]; return im.complete ? res() : (im.onload = function () { res(); }); }
+      try {
+        var w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) return res();
+        var k = Math.min(1, 900 / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k);
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var g = cv.getContext('2d'); g.drawImage(im, 0, 0, cw, ch);
+        var id = g.getImageData(0, 0, cw, ch), p = id.data;
+        for (var i = 0; i < p.length; i += 4) {
+          var m = Math.min(p[i], p[i + 1], p[i + 2]); // কতটা সাদাটে
+          if (m >= 238) p[i + 3] = 0;
+          else if (m > 196) p[i + 3] = Math.round(p[i + 3] * (238 - m) / 42);
+        }
+        g.putImageData(id, 0, 0);
+        var url = cv.toDataURL('image/png'); CUT[src] = url;
+        im.onload = function () { res(); }; im.onerror = function () { res(); }; im.src = url; setTimeout(res, 3000);
+      } catch (e) { res(); } // CORS আটকালে মূল ছবিই থাকবে
+    });
+  }
   function waitImgs(root) {
     var list = Array.prototype.slice.call(root.querySelectorAll('img'));
     return Promise.all(list.map(function (im) {
       return new Promise(function (res) { if (im.complete) return res(); im.onload = im.onerror = function () { res(); }; setTimeout(res, 7000); });
-    }));
+    })).then(function () {
+      return Promise.all(list.filter(function (im) { return im.hasAttribute('data-cut'); }).map(cutBg));
+    });
   }
   function waitFonts() {
     var f = document.fonts;
@@ -746,6 +772,7 @@ a.btn{text-decoration:none;display:inline-block}
         <div><label>পূর্ণমান</label><input id="dm_full" inputmode="numeric" value="100" style="width:80px"></div>
       </div>
       <div class="row" style="margin-top:8px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="dm_pub" checked style="width:auto"> শিক্ষার্থীকে দেখান (পোর্টালে পাঠান)</label>
+        <button class="btn" id="dm_rall" onclick="dmRepAll()">📄 সবার মাসিক রিপোর্ট একসাথে তৈরি করুন</button>
         <button class="btn" id="dm_all" onclick="dmCertAll()">🏅 নম্বর দেওয়া সবার সার্টিফিকেট একসাথে তৈরি করুন</button><span id="dmMsg"></span></div>
       <div class="help">প্রতিটি নামের পাশে <b>📄 রিপোর্ট</b> বাটনে চাপলে পাঠ ও মন্তব্য লেখার ফর্ম খুলবে (Progress শিটের পাঠ নিজে থেকে বসে যায়)। সার্টিফিকেটের জন্য শুধু <b>মোট নম্বর</b> লিখে <b>🏅</b> চাপুন — গ্রেড, গ্রেড পয়েন্ট ও রেজাল্ট নিজে থেকে বসবে। পিডিএফ/ছবি বানানোর বাটন প্রিভিউর উপরে থাকে।</div>
     </div>
@@ -1754,6 +1781,18 @@ async function dmCertAll() {
   $('dm_all').disabled = true;
   const r = await dmSaveCerts(entries); $('dm_all').disabled = false;
   if (r) say('dmMsg', r.count + ' জনের সার্টিফিকেট তৈরি হয়েছে');
+}
+async function dmRepAll() {
+  const cl = $('dm_class').value;
+  if (!confirm((cl ? cl + ' ক্লাসের' : 'সব student-এর') + ' ' + dmMonth() + ' মাসের রিপোর্ট তৈরি হবে।\nপাঠ (Progress), হাজিরা, পরীক্ষার স্কোর ও মন্তব্য নিজে থেকে বসবে। যাদের রিপোর্ট আগে থেকে আছে তাদেরটা বদলাবে না। ঠিক আছে?')) return;
+  const ow = confirm('যাদের রিপোর্ট আগে থেকে আছে তাদেরটাও নতুন করে তৈরি করবেন?\n(OK = হ্যাঁ, আগের মন্তব্য মুছে যাবে | Cancel = না, আগেরটা থাকবে)');
+  $('dm_rall').disabled = true;
+  try {
+    const r = await call('adminReportAll', TOKEN, dmMonth(), { cls: cl, overwrite: ow, published: $('dm_pub').checked });
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); say('dmMsg', r.error, 1); }
+    else { say('dmMsg', r.count + ' জনের রিপোর্ট তৈরি হয়েছে' + (r.existing ? ' • ' + r.existing + ' জনের আগে থেকে ছিল' : '') + (r.empty ? ' • ' + r.empty + ' জনের পাঠ/হাজিরা নেই (বাদ)' : '')); await loadDoc(); }
+  } catch (e) { say('dmMsg', 'করা যায়নি, আবার চেষ্টা করুন', 1); }
+  $('dm_rall').disabled = false;
 }
 async function dmDelCert(i) {
   const s = DM.list[i]; if (!confirm(s.name + '-এর সার্টিফিকেট মুছবেন?')) return;
