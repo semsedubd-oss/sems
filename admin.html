@@ -580,6 +580,7 @@ a.btn{text-decoration:none;display:inline-block}
     <button class="tab" id="nav_res" onclick="view('res')">📝 মাসিক রেজাল্ট</button>
     <button class="tab" id="nav_bc" onclick="view('bc')">📢 সবার জন্য যোগ করুন</button>
     <button class="tab" id="nav_doc" onclick="view('doc')">📄 রিপোর্ট ও সার্টিফিকেট</button>
+    <button class="tab" id="nav_quiz" onclick="view('quiz')">🧠 MCQ কুইজ</button>
     <button class="tab" id="nav_att" onclick="view('att')">📋 হাজিরা</button>
     <button class="tab" id="nav_crep" onclick="view('crep')">📊 ক্লাস রিপোর্ট</button>
     <button class="tab" id="nav_adm" onclick="view('adm')">📝 ভর্তি আবেদন</button>
@@ -779,6 +780,25 @@ a.btn{text-decoration:none;display:inline-block}
     <div class="card scroll"><table class="tbl gt" id="dmTbl"></table></div>
   </div>
 
+  <div id="v_quiz" style="display:none">
+    <div class="card">
+      <h3>MCQ কুইজ ও মাসিক MCQ পরীক্ষা</h3>
+      <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+        <div><label>মাস</label><input type="month" id="qz_month" onchange="qzLoad()"></div>
+        <div><label>ক্লাস (মাসিক পরীক্ষার জন্য)</label><select id="qz_class" style="min-width:150px"></select></div>
+        <button class="btn" onclick="qzNew()">+ নতুন কুইজ</button>
+        <button class="btn ghost" onclick="qzMakeExam()">🎯 মাসিক পরীক্ষা তৈরি (২০টি প্রশ্ন)</button>
+        <button class="btn ghost" onclick="qzToResults()">📊 ফল রেজাল্টে যোগ করুন</button><span id="qzMsg"></span>
+      </div>
+      <div class="help" style="margin-top:8px">
+        <b>অনুশীলন কুইজ:</b> লেখা পেস্ট করে বা PDF/ছবি দিয়ে AI-কে দিয়ে MCQ বানান, অথবা নিজের MCQ (উত্তরসহ) পেস্ট করুন। শিক্ষার্থী একবারই পয়েন্ট পায়, পরে শুধু অনুশীলন।<br>
+        <b>মাসিক পরীক্ষা:</b> মাসের সব কুইজ থেকে (যেসব প্রশ্নে শিক্ষার্থীরা বেশি ভুল করেছে সেগুলো আগে) ২০টি প্রশ্ন বেছে দেয়। দেখে ঠিক করে প্রকাশ করুন। শিক্ষার্থী শুরু চাপলে ২০ মিনিটের টাইমার চলে।<br>
+        <b>মাস শেষে:</b> "ফল রেজাল্টে যোগ করুন" চাপলে অনুশীলনের মোট নম্বর ও পরীক্ষার নম্বর মাসিক রেজাল্টে মার্ক হিসেবে বসে যায়।
+      </div>
+    </div>
+    <div class="card scroll"><table class="tbl gt" id="qzTbl"></table></div>
+  </div>
+
   <div id="v_req" style="display:none">
     <div class="card">
       <h3>শিক্ষার্থীদের পেমেন্ট অনুরোধ</h3>
@@ -835,6 +855,51 @@ a.btn{text-decoration:none;display:inline-block}
     </div>
   </div>
 </div>
+
+<!-- কুইজ এডিটর -->
+<div class="modal" id="qzModal">
+  <div class="box" style="max-width:820px">
+    <h3 id="qzTitleH" style="margin:0 0 6px;color:var(--blue)">কুইজ</h3>
+    <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+      <div><label>কুইজের নাম</label><input id="qe_title" style="width:240px" placeholder="যেমন: সূরা ফাতিহা — পাঠ ১"></div>
+      <div><label>ক্লাস</label><select id="qe_cls" style="min-width:140px"></select></div>
+      <div><label>বিষয়</label><input id="qe_subj" style="width:150px"></div>
+      <div><label>মাস</label><input type="month" id="qe_month"></div>
+    </div>
+    <div class="row" style="align-items:flex-end;gap:10px;margin-top:8px">
+      <div><label>ধরন</label><select id="qe_kind" onchange="qzKindUi()"><option value="practice">অনুশীলন কুইজ</option><option value="exam">মাসিক পরীক্ষা</option></select></div>
+      <div id="qe_minw"><label>সময় (মিনিট)</label><input id="qe_min" inputmode="numeric" value="20" style="width:80px"></div>
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="qe_pub" checked style="width:auto"> শিক্ষার্থীদের দেখান</label>
+    </div>
+    <div class="card" style="margin:12px 0;background:#f6f8ff">
+      <b style="color:var(--blue2)">✨ AI দিয়ে প্রশ্ন বানান (Gemini)</b>
+      <textarea id="qe_text" rows="4" placeholder="এখানে পাঠ্য লেখা পেস্ট করুন (অথবা নিচে PDF/ছবি দিন)" style="margin-top:6px"></textarea>
+      <div class="row" style="align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
+        <input type="file" id="qe_file" accept="application/pdf,image/*" style="max-width:260px">
+        <span>প্রশ্ন সংখ্যা</span><input id="qe_n" inputmode="numeric" value="10" style="width:60px">
+        <button class="btn" id="qe_ai" onclick="qzAI()">✨ প্রশ্ন বানান</button><span id="qe_aim" class="help"></span>
+      </div>
+      <div class="help">PDF/ছবি শুধু প্রশ্ন বানাতে AI-কে পাঠানো হয়, কোথাও জমা থাকে না। PDF সর্বোচ্চ প্রায় ৪ MB। ছবি আপনা-আপনি ছোট হয়।</div>
+    </div>
+    <div class="card" style="margin:12px 0;background:#f6fbf6">
+      <b style="color:var(--blue2)">📋 নিজের MCQ পেস্ট করুন (উত্তরসহ)</b>
+      <textarea id="qe_paste" rows="5" placeholder="১. বাংলাদেশের রাজধানী কোনটি?&#10;ক) ঢাকা  খ) চট্টগ্রাম  গ) খুলনা  ঘ) রাজশাহী&#10;উত্তর: ক&#10;&#10;2. 2 + 2 = ?&#10;A) 3&#10;B) 4&#10;C) 5&#10;D) 6&#10;Answer: B" style="margin-top:6px"></textarea>
+      <div class="row" style="margin-top:6px;align-items:center"><button class="btn ghost" onclick="qzParseAdd()">কুইজে যোগ করুন</button><span id="qe_pm" class="help"></span></div>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <b style="color:var(--blue2)">প্রশ্নের তালিকা (<span id="qe_cnt">0</span>টি)</b>
+      <span class="row" style="gap:6px"><button class="tab on" id="qe_lb" onclick="qzLang('bn')">বাংলা</button><button class="tab" id="qe_le" onclick="qzLang('en')">English</button>
+        <button class="btn ghost sm" onclick="qzTranslate()">🌐 ফাঁকা ভাষা AI দিয়ে ভরুন</button><button class="btn ghost sm" onclick="qzAddQ()">+ প্রশ্ন</button></span>
+    </div>
+    <div id="qe_list" style="margin-top:8px"></div>
+    <div id="qeErr" class="err" style="display:none"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn ghost" onclick="qzClose()">বন্ধ</button>
+      <button class="btn" id="qe_save" onclick="qzSave()">সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="qzResModal"><div class="box" style="max-width:560px"><h3 id="qrTitle" style="margin:0 0 8px;color:var(--blue)"></h3><div class="scroll"><table class="tbl gt" id="qrTbl"></table></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" onclick="$('qzResModal').classList.remove('show')">বন্ধ</button></div></div></div>
 
 <!-- MODAL -->
 <div class="modal" id="modal">
@@ -980,10 +1045,10 @@ async function del(i) {
   } catch (e) { alert('ডিলিট করা যায়নি।'); }
 }
 /* ================= নতুন: ভিউ বদল ================= */
-const VIEWS = ['dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+const VIEWS = ['quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa();
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'quiz') qzInit();
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
@@ -1797,6 +1862,162 @@ async function dmRepAll() {
 async function dmDelCert(i) {
   const s = DM.list[i]; if (!confirm(s.name + '-এর সার্টিফিকেট মুছবেন?')) return;
   try { const r = await call('adminDocDelete', TOKEN, 'cert', s.id, dmMonth()); if (!r.ok) return alert(r.error); await loadDoc(); } catch (e) { alert('মোছা যায়নি।'); }
+}
+
+
+/* ================= MCQ কুইজ ================= */
+let QZ = { list: [], qs: [], id: '', lang: 'bn' };
+async function qzInit() {
+  if (!$('qz_month').value) $('qz_month').value = todayYM();
+  if (!CLASSES.length) { try { const r = await call('adminDocsLoad', TOKEN, ymLabel($('qz_month').value)); if (r.ok) { STU = r.students; CLASSES = [...new Set(STU.map(s => s.cls).filter(Boolean))]; } } catch (e) {} }
+  const opt = '<option value="">সব ক্লাস</option>' + CLASSES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('qz_class').innerHTML = opt; $('qe_cls').innerHTML = opt;
+  qzLoad();
+}
+async function qzLoad() {
+  const ym = $('qz_month').value; if (!ym) return;
+  let r; try { r = await call('adminQuizList', TOKEN, ymLabel(ym)); } catch (e) { return say('qzMsg', 'লোড করা যায়নি', 1); }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); return say('qzMsg', r.error, 1); }
+  QZ.list = r.quizzes;
+  $('qzTbl').innerHTML = '<tr><th>ধরন</th><th>নাম</th><th>ক্লাস</th><th>বিষয়</th><th>প্রশ্ন</th><th>অংশ নিয়েছে</th><th>দেখানো</th><th></th></tr>' +
+    (r.quizzes.length ? r.quizzes.map((q, i) => `<tr><td>${q.kind === 'exam' ? '🎯 পরীক্ষা' : '📝 অনুশীলন'}</td><td>${esc(q.title)}</td><td>${esc(q.cls || 'সব')}</td><td>${esc(q.subject)}</td><td>${q.count}</td>
+      <td>${q.attempts}${q.avg !== null ? ' • গড় ' + q.avg + '%' : ''}</td><td>${q.published ? '✅' : '🔒 গোপন'}</td>
+      <td style="white-space:nowrap"><button class="btn ghost sm" onclick="qzEdit(${i})">✏️</button> <button class="btn ghost sm" onclick="qzRes(${i})">📊</button> <button class="btn danger sm" onclick="qzDel(${i})">🗑</button></td></tr>`).join('') : '<tr><td colspan="8" class="empty">এই মাসে কোনো কুইজ নেই। "+ নতুন কুইজ" চাপুন।</td></tr>');
+}
+function qzOpenEd(o) {
+  QZ.id = o.id || ''; QZ.qs = o.questions || []; QZ.lang = 'bn';
+  $('qzTitleH').textContent = QZ.id ? 'কুইজ সম্পাদনা' : (o.kind === 'exam' ? 'নতুন মাসিক পরীক্ষা' : 'নতুন কুইজ');
+  $('qe_title').value = o.title || ''; $('qe_cls').value = o.cls || ''; $('qe_subj').value = o.subject || '';
+  $('qe_month').value = o.ym || $('qz_month').value || todayYM(); $('qe_kind').value = o.kind || 'practice'; $('qe_min').value = o.minutes || 20;
+  $('qe_pub').checked = o.published !== false; $('qe_text').value = ''; $('qe_paste').value = ''; $('qe_file').value = ''; $('qe_aim').textContent = ''; $('qe_pm').textContent = '';
+  showErr('qeErr', ''); qzKindUi(); qzLang('bn'); $('qzModal').classList.add('show');
+}
+function qzNew() { qzOpenEd({}); }
+function qzKindUi() { $('qe_minw').style.display = $('qe_kind').value === 'exam' ? '' : 'none'; }
+function qzClose() { if (QZ.qs.length && !confirm('বন্ধ করলে সংরক্ষণ না করা পরিবর্তন হারাবে। বন্ধ করবেন?')) return; $('qzModal').classList.remove('show'); }
+async function qzEdit(i) {
+  const q = QZ.list[i]; let r; try { r = await call('adminQuizGet', TOKEN, q.id); } catch (e) { return alert('খোলা যায়নি'); }
+  if (!r.ok) return alert(r.error);
+  const x = r.quiz; qzOpenEd({ id: x.id, title: x.title, cls: x.cls, subject: x.subject, kind: x.kind, minutes: x.minutes, published: x.published, questions: x.questions, ym: x.month ? (() => { const a = x.month.split(' '); return a[1] + '-' + p2(MONN.indexOf(a[0]) + 1); })() : '' });
+}
+async function qzDel(i) {
+  const q = QZ.list[i]; if (!confirm('"' + q.title + '" এবং এর সব ফল মুছে যাবে। ঠিক আছে?')) return;
+  try { const r = await call('adminQuizDelete', TOKEN, q.id); if (!r.ok) return alert(r.error); qzLoad(); } catch (e) { alert('মোছা যায়নি'); }
+}
+async function qzRes(i) {
+  const q = QZ.list[i]; let r; try { r = await call('adminQuizResults', TOKEN, q.id); } catch (e) { return alert('লোড করা যায়নি'); }
+  if (!r.ok) return alert(r.error);
+  $('qrTitle').textContent = q.title + ' — ফল'; $('qrTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>নম্বর</th></tr>' + (r.rows.length ? r.rows.map(x => `<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.cls)}</td><td>${x.score}/${x.total}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">কেউ এখনো অংশ নেয়নি</td></tr>');
+  $('qzResModal').classList.add('show');
+}
+async function qzMakeExam() {
+  const ym = $('qz_month').value, cls = $('qz_class').value; if (!ym) return;
+  say('qzMsg', 'প্রশ্ন বাছা হচ্ছে…');
+  let r; try { r = await call('adminQuizPickExam', TOKEN, { month: ymLabel(ym), cls: cls, n: 20 }); } catch (e) { return say('qzMsg', 'করা যায়নি', 1); }
+  if (!r.ok) { if (r.error === 'SESSION') return expired(); return say('qzMsg', r.error, 1); }
+  qzOpenEd({ kind: 'exam', title: 'Monthly MCQ Exam — ' + ymLabel(ym), cls: cls, subject: 'MCQ', minutes: 20, published: false, questions: r.questions, ym: ym });
+  say('qzMsg', r.questions.length + 'টি প্রশ্ন বাছা হয়েছে (' + r.from + 'টি কুইজ থেকে) — দেখে নিয়ে "শিক্ষার্থীদের দেখান" টিক দিয়ে সংরক্ষণ করুন');
+}
+async function qzToResults() {
+  const ym = $('qz_month').value; if (!ym) return;
+  if (!confirm(ymLabel(ym) + ' মাসের কুইজ ও পরীক্ষার ফল মাসিক রেজাল্টে মার্ক হিসেবে যোগ হবে (আগে যোগ করা থাকলে হালনাগাদ হবে)। ঠিক আছে?')) return;
+  try { const r = await call('adminQuizToResults', TOKEN, ymLabel(ym)); if (!r.ok) { if (r.error === 'SESSION') return expired(); return say('qzMsg', r.error, 1); } say('qzMsg', 'রেজাল্টে যোগ হয়েছে (' + r.count + 'টি সারি) — "মাসিক রেজাল্ট" ট্যাবে দেখুন'); } catch (e) { say('qzMsg', 'করা যায়নি', 1); }
+}
+function qzLang(l) {
+  QZ.lang = l; $('qe_lb').classList.toggle('on', l === 'bn'); $('qe_le').classList.toggle('on', l === 'en'); qzRender();
+}
+function qzRender() {
+  const l = QZ.lang === 'bn' ? 'b' : 'e', q = 'q' + l, o = 'o' + l; $('qe_cnt').textContent = QZ.qs.length;
+  $('qe_list').innerHTML = QZ.qs.length ? QZ.qs.map((x, i) => {
+    const miss = QZ.lang === 'bn' ? (!x.qb || x.ob.filter(Boolean).length < x.oe.filter(Boolean).length) : (!x.qe || x.oe.filter(Boolean).length < x.ob.filter(Boolean).length);
+    return `<div class="card" style="margin:8px 0;padding:10px"><div class="row" style="justify-content:space-between"><b>${i + 1}.</b>${miss ? '<span class="badge warn">এই ভাষা অসম্পূর্ণ</span>' : ''}<button class="btn danger sm" onclick="qzRm(${i})">✕</button></div>
+      <textarea rows="2" oninput="QZ.qs[${i}].${q}=this.value" placeholder="প্রশ্ন">${esc(x[q] || '')}</textarea>
+      ${[0, 1, 2, 3].map(j => `<div class="row" style="gap:6px;margin-top:4px;flex-wrap:nowrap;align-items:center"><input type="radio" name="qa${i}" ${+x.a === j ? 'checked' : ''} onchange="QZ.qs[${i}].a=${j}" style="width:auto" title="সঠিক উত্তর"><input value="${esc((x[o] || [])[j] || '')}" oninput="QZ.qs[${i}].${o}[${j}]=this.value" placeholder="অপশন ${'ABCD'[j]}" style="flex:1"></div>`).join('')}
+      <div class="help">🔘 সঠিক উত্তরের পাশের গোলকটি বেছে নিন</div></div>`;
+  }).join('') : '<div class="empty">এখনো কোনো প্রশ্ন নেই — AI দিয়ে বানান, পেস্ট করুন বা "+ প্রশ্ন" চাপুন।</div>';
+}
+function qzAddQ() { QZ.qs.push({ qb: '', qe: '', ob: ['', '', '', ''], oe: ['', '', '', ''], a: 0 }); qzRender(); }
+function qzRm(i) { QZ.qs.splice(i, 1); qzRender(); }
+function qzMerge(list) { list.forEach(x => QZ.qs.push({ qb: x.qb || '', qe: x.qe || '', ob: [0, 1, 2, 3].map(i => (x.ob || [])[i] || ''), oe: [0, 1, 2, 3].map(i => (x.oe || [])[i] || ''), a: +x.a || 0 })); qzRender(); }
+const BNCH = /[ঀ-৿]/;
+function qzParse(txt) {
+  const L = txt.replace(/\r/g, '').split('\n').map(s => s.trim()).filter(Boolean), out = []; let cur = null, skipped = 0;
+  const idxOf = c => { c = c.toLowerCase(); let i = 'abcd'.indexOf(c); if (i < 0) i = 'কখগঘ'.indexOf(c); if (i < 0) i = '1234'.indexOf(c); if (i < 0) i = '১২৩৪'.indexOf(c); return i; };
+  const ansRe = /^(?:ans(?:wer)?|উত্তর|সঠিক\s*উত্তর|সঠিক)\s*[:：\-–]?\s*\(?\s*([A-Da-dক-ঘ1-4১-৪])\s*\)?/i;
+  const qRe = /^(?:প্রশ্ন\s*|Q\.?\s*)?\(?[0-9০-৯]+\s*[\)\.\:।]\s*(.+)$/i;
+  const optStart = /^\(?([A-Da-dক-ঘ])\s*[\)\.]\s*\S/;
+  const fin = () => { if (!cur) return; const n = (BNCH.test(cur.q) ? cur.ob : cur.oe).filter(Boolean).length; if (n >= 2 && cur.a >= 0) out.push(cur); else skipped++; cur = null; };
+  const mk = text => ({ q: text, qb: '', qe: '', ob: ['', '', '', ''], oe: ['', '', '', ''], a: -1, done: false });
+  const addOpt = (c, text) => { const i = idxOf(c); if (i < 0) return; (BNCH.test(text + cur.q) ? cur.ob : cur.oe)[i] = text.trim(); };
+  for (const ln of L) {
+    let m;
+    if ((m = ln.match(ansRe)) && cur) { cur.a = idxOf(m[1]); cur.done = true; continue; }
+    if (optStart.test(ln)) {
+      if (!cur) cur = mk('');
+      const re = /(?:^|\s)\(?([A-Da-dক-ঘ])\)\s*/g, pos = []; let mm;
+      while ((mm = re.exec(ln))) pos.push({ c: mm[1], s: mm.index + mm[0].length, e: mm.index });
+      if (pos.length >= 2) pos.forEach((p, k) => addOpt(p.c, ln.slice(p.s, k + 1 < pos.length ? pos[k + 1].e : undefined)));
+      else { const o = ln.match(/^\(?([A-Da-dক-ঘ])\s*[\)\.]\s*(.+)$/); if (o) addOpt(o[1], o[2]); }
+      continue;
+    }
+    if ((m = ln.match(qRe))) { fin(); cur = mk(m[1]); continue; }
+    if (cur && cur.done) { fin(); cur = mk(ln); continue; }
+    if (!cur) cur = mk(ln); else if (!cur.ob.some(Boolean) && !cur.oe.some(Boolean)) cur.q += ' ' + ln;
+  }
+  fin();
+  out.forEach(x => { if (BNCH.test(x.q)) x.qb = x.q; else x.qe = x.q; delete x.q; delete x.done; });
+  return { qs: out, skipped };
+}
+function qzParseAdd() {
+  const r = qzParse($('qe_paste').value);
+  if (!r.qs.length) return $('qe_pm').textContent = 'কোনো MCQ চেনা যায়নি — উদাহরণের মতো লিখুন (প্রশ্ন, ক/খ/গ/ঘ অপশন, "উত্তর: ক")';
+  qzMerge(r.qs); $('qe_paste').value = ''; $('qe_pm').textContent = r.qs.length + 'টি যোগ হয়েছে' + (r.skipped ? ' • ' + r.skipped + 'টি বাদ (অপশন বা উত্তর নেই)' : '') + ' — অন্য ভাষা ফাঁকা থাকলে "🌐 ফাঁকা ভাষা AI দিয়ে ভরুন" চাপুন';
+}
+function qzFile(f) {
+  return new Promise((res, rej) => {
+    if (!f) return res(null);
+    if (f.type === 'application/pdf') {
+      if (f.size > 4.5 * 1048576) return rej('PDF বড় (সর্বোচ্চ প্রায় ৪ MB) — কম পাতার অংশ দিন');
+      const fr = new FileReader(); fr.onload = () => res({ mime: 'application/pdf', data: String(fr.result).split(',')[1] }); fr.onerror = () => rej('ফাইল পড়া যায়নি'); fr.readAsDataURL(f);
+    } else if (/^image\//.test(f.type)) {
+      const im = new Image(), u = URL.createObjectURL(f);
+      im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] }); };
+      im.onerror = () => rej('ছবি পড়া যায়নি'); im.src = u;
+    } else rej('শুধু PDF বা ছবি দিন');
+  });
+}
+async function qzAI() {
+  const f = $('qe_file').files[0]; let fd = null;
+  try { fd = await qzFile(f); } catch (e) { return $('qe_aim').textContent = e; }
+  const text = $('qe_text').value.trim(); if (!text && !fd) return $('qe_aim').textContent = 'লেখা পেস্ট করুন অথবা PDF/ছবি দিন';
+  $('qe_ai').disabled = true; $('qe_aim').textContent = 'AI প্রশ্ন বানাচ্ছে… ১৫–৪০ সেকেন্ড লাগতে পারে';
+  try {
+    const r = await call('adminQuizAI', TOKEN, { text: text, mime: fd ? fd.mime : '', data: fd ? fd.data : '', count: $('qe_n').value, cls: $('qe_cls').value, subject: $('qe_subj').value });
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('qe_aim').textContent = r.error; }
+    else { qzMerge(r.questions); $('qe_aim').textContent = r.questions.length + 'টি প্রশ্ন যোগ হয়েছে — ভালো করে দেখে নিন, ভুল থাকলে ঠিক করুন'; }
+  } catch (e) { $('qe_aim').textContent = 'করা যায়নি — আবার চেষ্টা করুন'; }
+  $('qe_ai').disabled = false;
+}
+async function qzTranslate() {
+  if (!QZ.qs.length) return;
+  $('qe_aim').textContent = 'অনুবাদ হচ্ছে…';
+  try {
+    const r = await call('adminQuizTranslate', TOKEN, QZ.qs);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); $('qe_aim').textContent = ''; return; }
+    QZ.qs = r.questions.map(x => ({ qb: x.qb || '', qe: x.qe || '', ob: [0, 1, 2, 3].map(i => (x.ob || [])[i] || ''), oe: [0, 1, 2, 3].map(i => (x.oe || [])[i] || ''), a: +x.a || 0 })); qzRender(); $('qe_aim').textContent = 'অনুবাদ হয়েছে — দুই ভাষাই একবার দেখে নিন';
+  } catch (e) { $('qe_aim').textContent = 'করা যায়নি'; }
+}
+async function qzSave() {
+  const ym = $('qe_month').value; showErr('qeErr', '');
+  if (!$('qe_title').value.trim()) return showErr('qeErr', 'কুইজের নাম দিন');
+  if (!ym) return showErr('qeErr', 'মাস বাছুন');
+  $('qe_save').disabled = true;
+  try {
+    const r = await call('adminQuizSave', TOKEN, { id: QZ.id, title: $('qe_title').value, cls: $('qe_cls').value, subject: $('qe_subj').value, month: ymLabel(ym), kind: $('qe_kind').value, minutes: $('qe_min').value, published: $('qe_pub').checked, questions: QZ.qs });
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); showErr('qeErr', r.error); }
+    else { QZ.qs = []; $('qzModal').classList.remove('show'); $('qz_month').value = ym; say('qzMsg', 'সংরক্ষিত ✓ (' + r.count + 'টি প্রশ্ন)'); qzLoad(); }
+  } catch (e) { showErr('qeErr', 'সংরক্ষণ করা যায়নি'); }
+  $('qe_save').disabled = false;
 }
 
 /* ---- রিপোর্ট এডিটর ---- */
