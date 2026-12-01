@@ -674,7 +674,7 @@ details.fold>.body{padding:0 16px 14px}
 /* ---------- i18n ---------- */
 const T = {
   en: {
-    logout:'Logout', pinBtn:'Change PIN', pinTitle:'Change your PIN', pinOld:'Current PIN', pinNew:'New PIN (at least 4 characters)', pinNew2:'Type new PIN again', pinSave:'Save', pinCancel:'Cancel', pinOk:'PIN changed ✓ Use the new PIN next time.', pinMis:'The two new PINs do not match', pinLen:'New PIN must be at least 4 characters', pinWrong:'Current PIN is wrong', pinSame:'New PIN must be different', pinTaken:'This PIN cannot be used. Choose another.', pinLocked:'Too many wrong attempts. Try again in 15 minutes.', pinNote:'Avoid easy PINs like 1234. The academy admin can see or reset PINs if you forget.', loginTitle:'Student Login', loginSub:'Enter your Student ID and PIN', sid:'Student ID', pin:'PIN', login:'Login',
+    logout:'Logout', quiz:'MCQ Quiz', qzExam:'Monthly MCQ Exam', qzPrac:'Practice quizzes', qzStart:'Start', qzResume:'Continue', qzRetry:'Practice again', qzReview:'Review', qzDone:'Score', qzQs:'questions', qzMin:'min', qzWarn:'The {m}-minute timer starts as soon as you begin and cannot be paused. You can attempt only once. Start now?', qzNone:'No quizzes yet.', qzFirst:'Your first attempt counts for marks; later attempts are for practice only.', qzLeft:'Time left', qzUp:'Time is up — submitting…', qzSub:'Submit', qzUn:'questions are unanswered. Submit anyway?', qzNoAns:'Not answered', qzCounted:'Your score has been recorded.', qzPracOnly:'Practice only — score not recorded.', qzCorrect:'Correct answer', qzClose:'Close', qzParent:'Only the student can take quizzes.', qzHome:'New quizzes to do', qzOpenTab:'Open quizzes', qzLate:'Submitted after the time limit.', qzBack:'Back to quizzes', qzLeave:'The timer keeps running. Leave for now?', pinBtn:'Change PIN', pinTitle:'Change your PIN', pinOld:'Current PIN', pinNew:'New PIN (at least 4 characters)', pinNew2:'Type new PIN again', pinSave:'Save', pinCancel:'Cancel', pinOk:'PIN changed ✓ Use the new PIN next time.', pinMis:'The two new PINs do not match', pinLen:'New PIN must be at least 4 characters', pinWrong:'Current PIN is wrong', pinSame:'New PIN must be different', pinTaken:'This PIN cannot be used. Choose another.', pinLocked:'Too many wrong attempts. Try again in 15 minutes.', pinNote:'Avoid easy PINs like 1234. The academy admin can see or reset PINs if you forget.', loginTitle:'Student Login', loginSub:'Enter your Student ID and PIN', sid:'Student ID', pin:'PIN', login:'Login',
     errEmpty:'Please enter both Student ID and PIN.', errInvalid:'Wrong Student ID or PIN.', errLocked:'Too many wrong attempts. Please try again after 15 minutes.',
     errSession:'Session expired. Please log in again.', errNet:'Something went wrong. Please try again.', loading:'Loading...',
     welcome:'Welcome', class_:'Class', id_:'ID',
@@ -693,7 +693,7 @@ const T = {
     allMonths:'All months', wholeYear:'Whole year', showMonth:'Show:', yearSummary:'Yearly Summary', year:'Year'
   },
   bn: {
-    logout:'লগআউট', pinBtn:'PIN বদলান', pinTitle:'আপনার PIN বদলান', pinOld:'বর্তমান PIN', pinNew:'নতুন PIN (কমপক্ষে ৪ অক্ষর)', pinNew2:'নতুন PIN আবার লিখুন', pinSave:'সংরক্ষণ', pinCancel:'বাতিল', pinOk:'PIN বদলেছে ✓ পরের বার নতুন PIN দিয়ে ঢুকবেন।', pinMis:'দুইবার লেখা নতুন PIN মেলেনি', pinLen:'নতুন PIN কমপক্ষে ৪ অক্ষরের হতে হবে', pinWrong:'বর্তমান PIN ভুল', pinSame:'নতুন PIN আগেরটির থেকে আলাদা হতে হবে', pinTaken:'এই PIN ব্যবহার করা যাবে না, অন্য একটি দিন।', pinLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।', pinNote:'১২৩৪-এর মতো সহজ PIN দেবেন না। ভুলে গেলে অ্যাডমিন PIN দেখতে বা নতুন করে দিতে পারবেন।', loginTitle:'স্টুডেন্ট লগইন', loginSub:'আপনার Student ID ও PIN দিন', sid:'Student ID', pin:'PIN', login:'লগইন',
+    logout:'লগআউট', quiz:'MCQ কুইজ', qzExam:'মাসিক MCQ পরীক্ষা', qzPrac:'অনুশীলন কুইজ', qzStart:'শুরু করুন', qzResume:'চালিয়ে যান', qzRetry:'আবার অনুশীলন', qzReview:'দেখুন', qzDone:'প্রাপ্ত', qzQs:'টি প্রশ্ন', qzMin:'মিনিট', qzWarn:'শুরু করলেই {m} মিনিটের টাইমার চলবে, থামানো যাবে না। শুধু একবারই দেওয়া যায়। এখন শুরু করবেন?', qzNone:'এখনো কোনো কুইজ নেই।', qzFirst:'প্রথমবারের নম্বরই গণনা হয়; পরে শুধু অনুশীলন।', qzLeft:'বাকি সময়', qzUp:'সময় শেষ — জমা হচ্ছে…', qzSub:'জমা দিন', qzUn:'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?', qzNoAns:'উত্তর দেওয়া হয়নি', qzCounted:'আপনার নম্বর জমা হয়েছে।', qzPracOnly:'শুধু অনুশীলন — নম্বর জমা হয়নি।', qzCorrect:'সঠিক উত্তর', qzClose:'বন্ধ', qzParent:'শুধু শিক্ষার্থী নিজে কুইজ দিতে পারে।', qzHome:'করার মতো নতুন কুইজ আছে', qzOpenTab:'কুইজ খুলুন', qzLate:'নির্ধারিত সময়ের পরে জমা হয়েছে।', qzBack:'কুইজের তালিকায় ফিরুন', qzLeave:'টাইমার চলতেই থাকবে। এখন বেরিয়ে যাবেন?', pinBtn:'PIN বদলান', pinTitle:'আপনার PIN বদলান', pinOld:'বর্তমান PIN', pinNew:'নতুন PIN (কমপক্ষে ৪ অক্ষর)', pinNew2:'নতুন PIN আবার লিখুন', pinSave:'সংরক্ষণ', pinCancel:'বাতিল', pinOk:'PIN বদলেছে ✓ পরের বার নতুন PIN দিয়ে ঢুকবেন।', pinMis:'দুইবার লেখা নতুন PIN মেলেনি', pinLen:'নতুন PIN কমপক্ষে ৪ অক্ষরের হতে হবে', pinWrong:'বর্তমান PIN ভুল', pinSame:'নতুন PIN আগেরটির থেকে আলাদা হতে হবে', pinTaken:'এই PIN ব্যবহার করা যাবে না, অন্য একটি দিন।', pinLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।', pinNote:'১২৩৪-এর মতো সহজ PIN দেবেন না। ভুলে গেলে অ্যাডমিন PIN দেখতে বা নতুন করে দিতে পারবেন।', loginTitle:'স্টুডেন্ট লগইন', loginSub:'আপনার Student ID ও PIN দিন', sid:'Student ID', pin:'PIN', login:'লগইন',
     errEmpty:'Student ID ও PIN দুটোই দিন।', errInvalid:'Student ID বা PIN ভুল।', errLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।',
     errSession:'সেশন শেষ হয়েছে। আবার লগইন করুন।', errNet:'কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।', loading:'লোড হচ্ছে...',
     welcome:'স্বাগতম', class_:'ক্লাস', id_:'আইডি',
@@ -779,8 +779,10 @@ async function loadData(silent) {
     DATA = r; TAB = 'home'; QS = null; QDRAFT = ''; QMSG = null; PFOPEN = false; PFMSG = null; FIL.progress = FIL.payments = FIL.results = 'all'; LIBQ = ''; LIBCAT = '';
     $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = AS_TOK ? 'none' : ''; $('pinBtn').style.display = AS_TOK ? 'none' : '';
     render();
+    QZ.list = null; if (d_ok(r)) qzLoad(true);
   } catch (e) { showErr(t('errNet')); toLogin(); }
 }
+function d_ok(r) { return r && (r.role === 'student' || r.role === 'parent'); }
 /* ---------- ভর্তির ফর্ম ---------- */
 function showAdm() { $('loginView').style.display = 'none'; $('admView').style.display = ''; $('admForm').style.display = ''; $('admDone').style.display = 'none'; window.scrollTo(0, 0); }
 function hideAdm() { $('admView').style.display = 'none'; $('loginView').style.display = ''; }
@@ -868,11 +870,12 @@ function render() {
   if (DATA.role === 'teacher') return renderTeacher();
   const d = DATA, s = d.student;
   $('hello').innerHTML = `<h2>${t('welcome')}, ${esc(s.name)}</h2><div class="meta">${t('id_')}: ${esc(s.id)}${s.cls ? ' &nbsp;•&nbsp; ' + t('class_') + ': ' + esc(s.cls) : ''}${d.role === 'parent' ? ' &nbsp;•&nbsp; <span class="badge">👪 ' + t('parentMode') + (d.parentName ? ': ' + esc(d.parentName) : '') + '</span>' : ''}</div>`;
-  const tabs = d.role === 'tview' ? ['home','notices','homework','progress','results','reports','routine','learn'] : d.role === 'aview' ? ['home','notices','homework','progress','payments','results','reports','routine','learn','media','library'] : d.role === 'parent' ? ['home','notices','homework','progress','payments','results','reports','routine','learn','ask'] : ['home','notices','homework','progress','payments','results','reports','routine','learn','media','library','ask'];
+  const tabs0 = d.role === 'tview' ? ['home','notices','homework','progress','results','reports','routine','learn'] : d.role === 'aview' ? ['home','notices','homework','progress','payments','results','reports','routine','learn','media','library'] : d.role === 'parent' ? ['home','notices','homework','progress','payments','results','reports','routine','learn','ask'] : ['home','notices','homework','progress','payments','results','reports','routine','learn','media','library','ask'];
+  const tabs = (d.role === 'student' || d.role === 'parent') ? tabs0.slice(0, 8).concat(['quiz'], tabs0.slice(8)) : tabs0;
   $('tabs').innerHTML = tabs.map(k => `<button class="tab ${k === TAB ? 'on' : ''}" onclick="setTab('${k}')">${t(k)}${k === 'notices' && nbUnseen() > 0 ? ' <span class="cnt">' + dg(nbUnseen()) + '</span>' : ''}${k === 'homework' && hwPendCount() > 0 ? ' <span class="cnt">' + dg(hwPendCount()) + '</span>' : ''}</button>`).join('');
-  $('content').innerHTML = roBar() + ({home, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, media, library, ask})[TAB]();
+  $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, media, library, ask})[TAB]();
 }
-function setTab(k) { TAB = k; QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'att') attLoad(); if (k === 'rem') remLoad(); }
+function setTab(k) { TAB = k; QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz') qzLoad(); if (k === 'att') attLoad(); if (k === 'rem') remLoad(); }
 
 function home() {
   const d = DATA, notice = (lang === 'bn' ? S.NoticeBn : S.Notice) || '';
@@ -880,7 +883,7 @@ function home() {
   if (notice) h += `<div class="card"><h3>${t('notice')}</h3><div class="notice">${esc(notice)}</div></div>`;
   if (d.role === 'parent') h += parSummary();
   if (d.role === 'student' || d.role === 'parent') h += tgCard();
-  h += nbHomeCard() + hwHomeCard() + attCard() + badgeCard();
+  h += nbHomeCard() + hwHomeCard() + qzHomeCard() + attCard() + badgeCard();
   // সর্বশেষ মাসের পেমেন্ট (মোট হিসাব নয়)
   const lp = latestMonthRows(d.payments);
   if (d.role !== 'tview') h += `<div class="card scroll"><h3>${t('recentPay')}${lp.length ? ' — ' + esc(lp[0].Month) : ''}</h3>` + (lp.length ? payTable(lp) : `<div class="empty">${t('none')}</div>`) + '</div>';
@@ -896,6 +899,113 @@ function home() {
 
 
 
+
+
+/* ---------- MCQ কুইজ ---------- */
+let QZ = { list: null, busy: false }, QR = null, QTM = null;
+async function qzLoad(quiet) {
+  if (!DATA || !d_ok(DATA)) return;
+  try { const r = await call('quizList', TOKEN); if (r && r.ok) { QZ.list = r.quizzes; } else if (QZ.list === null) QZ.list = []; } catch (e) { if (QZ.list === null) QZ.list = []; }
+  if (TAB === 'quiz' || (quiet && TAB === 'home')) render();
+}
+function qzHomeCard() {
+  if (!QZ.list || DATA.role !== 'student') return '';
+  const n = QZ.list.filter(q => !q.done).length; if (!n) return '';
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>🧠 ${t('qzHome')}: ${dg(n)}</b><button class="btn sm" onclick="setTab('quiz')">${t('qzOpenTab')}</button></div></div>`;
+}
+function quiz() {
+  if (QZ.list === null) return `<div class="card"><div class="empty">${t('loading')}</div></div>`;
+  const L = QZ.list; if (!L.length) return `<div class="card"><div class="empty">${t('qzNone')}</div></div>`;
+  const ro = DATA.role === 'parent';
+  const item = q => {
+    const badge = q.done ? `<span class="badge ok">${t('qzDone')}: ${dg(q.score)}/${dg(q.total)}</span>` : '';
+    const btn = q.done ? `<button class="btn ghost sm" onclick="qzOpen('${esc(q.id)}')">${t(q.kind === 'exam' || ro ? 'qzReview' : 'qzRetry')}</button>` : (ro ? '' : `<button class="btn sm" onclick="qzOpen('${esc(q.id)}')">${t(q.started ? 'qzResume' : 'qzStart')}</button>`);
+    return `<div class="item"><div><div class="t">${q.kind === 'exam' ? '🎯' : '📝'} ${esc(q.title)}</div><div class="s">${q.subject ? esc(q.subject) + ' • ' : ''}${dg(q.count)} ${t('qzQs')}${q.kind === 'exam' ? ' • ' + dg(q.minutes) + ' ' + t('qzMin') : ''} • ${esc(q.month)} ${badge}</div></div><div>${btn}</div></div>`;
+  };
+  const ex = L.filter(q => q.kind === 'exam'), pr = L.filter(q => q.kind !== 'exam');
+  return (ex.length ? `<div class="card"><h3>🎯 ${t('qzExam')}</h3>${ex.map(item).join('')}</div>` : '') +
+    (pr.length ? `<div class="card"><h3>📝 ${t('qzPrac')}</h3><div class="help">${t('qzFirst')}</div>${pr.map(item).join('')}</div>` : '');
+}
+async function qzOpen(id, start) {
+  if (QZ.busy) return; QZ.busy = true;
+  try {
+    const r = await call('quizOpen', TOKEN, id, !!start);
+    QZ.busy = false;
+    if (!r.ok) return flash(r.error === 'PARENT' ? t('qzParent') : (r.error === 'SESSION' ? t('errSession') : t('errNet')));
+    const q = r.quiz;
+    if (q.meta) { if (!confirm(t('qzWarn').replace('{m}', dg(q.minutes)))) return; return qzOpen(id, true); }
+    QR = { q: q, lang: lang, ans: q.questions.map(() => -1), mode: q.done ? 'review' : 'take', mine: q.mine || [], res: q.done ? { score: q.score, total: q.total } : null, rec: !q.done };
+    if (q.kind === 'exam' && !q.done) { QR.end = Date.now() + (q.remaining || 0) * 1000; clearInterval(QTM); QTM = setInterval(qzTick, 1000); }
+    qzShow();
+  } catch (e) { QZ.busy = false; flash(t('errNet')); }
+}
+function qzTick() {
+  const el = $('qzTm'); if (!QR || QR.mode !== 'take' || !QR.end) { clearInterval(QTM); return; }
+  const s = Math.max(0, Math.round((QR.end - Date.now()) / 1000));
+  if (el) { el.textContent = dg(Math.floor(s / 60)) + ':' + (s % 60 < 10 ? dg(0) : '') + dg(s % 60); el.style.color = s <= 60 ? '#c62828' : ''; }
+  if (s <= 0) { clearInterval(QTM); flash(t('qzUp')); qzSubmit(true); }
+}
+function qzText(q, f) { const a = QR.lang === 'bn' ? [q[f + 'b'], q[f + 'e']] : [q[f + 'e'], q[f + 'b']]; return a[0] || a[1] || ''; }
+function qzOptText(q, j) { const a = QR.lang === 'bn' ? [q.ob, q.oe] : [q.oe, q.ob]; return (a[0] && a[0][j]) || (a[1] && a[1][j]) || ''; }
+function qzShow() {
+  let d = $('qzBox');
+  if (!d) { d = document.createElement('div'); d.id = 'qzBox'; d.style.cssText = 'position:fixed;inset:0;background:#f4f6fc;z-index:70;overflow:auto'; document.body.appendChild(d); document.body.style.overflow = 'hidden'; }
+  const q = QR.q, mode = QR.mode, show = mode !== 'take' && mode !== 'retry';
+  const correct = mode === 'result' ? QR.res.correct : q.questions.map(x => x.a);
+  const mine = mode === 'result' ? QR.mine : (mode === 'review' ? QR.mine : QR.ans);
+  const body = q.questions.map((x, i) => {
+    const opts = [0, 1, 2, 3].map(j => {
+      const tx = qzOptText(x, j); if (!tx) return '';
+      let st = 'background:#fff;border:1.5px solid #c9d0ea', mark = '';
+      if (show || mode === 'result') {
+        if (correct[i] === j) { st = 'background:#e6f6ea;border:1.5px solid #1a7f37'; mark = ' ✓'; }
+        else if (mine[i] === j) { st = 'background:#fdeaea;border:1.5px solid #c62828'; mark = ' ✗'; }
+      } else if (QR.ans[i] === j) st = 'background:#e8edff;border:2px solid #3951a7';
+      const on = (mode === 'take' || mode === 'retry') ? ` onclick="qzPick(${i},${j})"` : '';
+      return `<button${on} style="display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px;border-radius:10px;font:500 15px 'Hind Siliguri',sans-serif;cursor:${on ? 'pointer' : 'default'};${st}"><b>${'ABCD'[j]}.</b> ${esc(tx)}${mark}</button>`;
+    }).join('');
+    return `<div class="card" style="margin:10px 0"><b>${dg(i + 1)}. ${esc(qzText(x, 'q'))}</b>${opts}${show && mine[i] < 0 ? `<div class="help" style="margin-top:6px">— ${t('qzNoAns')}</div>` : ''}</div>`;
+  }).join('');
+  let top = '';
+  if (QR.res) {
+    const pc = QR.res.total ? Math.round(QR.res.score * 100 / QR.res.total) : 0;
+    top = `<div class="card" style="text-align:center;margin:10px 0"><div style="font-size:30px;font-weight:800;color:var(--blue)">${dg(QR.res.score)} / ${dg(QR.res.total)}</div><div>${dg(pc)}%</div>
+      <div class="help" style="margin-top:6px">${mode === 'result' ? (QR.late ? t('qzLate') + ' ' : '') + (QR.rec ? t('qzCounted') : t('qzPracOnly')) : ''}</div></div>`;
+  }
+  const foot = (mode === 'take' || mode === 'retry') ? `<div style="margin:14px 0 40px"><button class="btn" style="width:100%" onclick="qzSubmit()">${t('qzSub')}</button></div>`
+    : `<div class="row" style="margin:14px 0 40px;gap:8px">${(q.kind !== 'exam' && DATA.role === 'student' && (mode === 'review' || mode === 'result')) ? `<button class="btn" onclick="qzRetry()">${t('qzRetry')}</button>` : ''}<button class="btn ghost" onclick="qzCloseBox()">${t('qzBack')}</button></div>`;
+  d.innerHTML = `<div style="max-width:760px;margin:0 auto;padding:0 12px"><div style="position:sticky;top:0;background:#f4f6fc;padding:10px 0;z-index:2;border-bottom:1px solid #dfe3f3">
+    <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><b style="font-size:17px;color:var(--blue)">${q.kind === 'exam' ? '🎯' : '📝'} ${esc(q.title)}</b><button class="btn ghost sm" onclick="qzCloseBox()">✕ ${t('qzClose')}</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:nowrap"><span>${(mode === 'take' && QR.end) ? `⏱ ${t('qzLeft')}: <b id="qzTm" style="font-size:18px"></b>` : ''}</span>
+    <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="tab ${QR.lang === 'bn' ? 'on' : ''}" onclick="qzLng('bn')">বাংলা</button><button class="tab ${QR.lang === 'en' ? 'on' : ''}" onclick="qzLng('en')">English</button></span></div></div>${top}${body}${foot}</div>`;
+  if (mode === 'take' && QR.end) qzTick();
+}
+function qzLng(l) { QR.lang = l; const y = $('qzBox').scrollTop; qzShow(); $('qzBox').scrollTop = y; }
+function qzPick(i, j) { if (!QR || (QR.mode !== 'take' && QR.mode !== 'retry')) return; QR.ans[i] = j; const y = $('qzBox').scrollTop; qzShow(); $('qzBox').scrollTop = y; }
+function qzRetry() { QR.mode = 'retry'; QR.ans = QR.q.questions.map(() => -1); QR.res = null; QR.rec = false; QR.late = false; $('qzBox').scrollTop = 0; qzShow(); }
+async function qzSubmit(auto) {
+  if (!QR || QZ.busy) return;
+  const un = QR.ans.filter(a => a < 0).length;
+  if (!auto && un && !confirm(dg(un) + ' ' + t('qzUn'))) return;
+  if (QR.mode === 'retry') {
+    const cor = QR.q.questions.map(x => x.a); let s = 0; QR.ans.forEach((a, i) => { if (a === cor[i]) s++; });
+    QR.mine = QR.ans.slice(); QR.res = { score: s, total: cor.length, correct: cor }; QR.mode = 'result'; QR.rec = false; $('qzBox').scrollTop = 0; return qzShow();
+  }
+  QZ.busy = true; clearInterval(QTM);
+  try {
+    const r = await call('quizSubmit', TOKEN, QR.q.id, QR.ans, QR.lang);
+    QZ.busy = false;
+    if (!r.ok) { flash(r.error === 'SESSION' ? t('errSession') : t('errNet')); if (QR.q.kind === 'exam' && QR.end) { QTM = setInterval(qzTick, 1000); } return; }
+    QR.mine = QR.ans.slice(); QR.res = { score: r.score, total: r.total, correct: r.correct }; QR.q.questions.forEach((x, i) => { x.a = r.correct[i]; }); QR.mode = 'result'; QR.rec = r.counted; QR.late = !!r.late;
+    const it = (QZ.list || []).filter(x => x.id === QR.q.id)[0]; if (it) { it.done = true; it.score = r.score; it.total = r.total; }
+    // প্রথমবার না হলে সঠিক উত্তর সার্ভার দিয়েছে; নিজের আগের উত্তর অজানা — তাই দেখানো উত্তরগুলো এখনকার
+    $('qzBox').scrollTop = 0; qzShow();
+  } catch (e) { QZ.busy = false; flash(t('errNet')); if (QR.q.kind === 'exam' && QR.end) { QTM = setInterval(qzTick, 1000); } }
+}
+function qzCloseBox() {
+  if (QR && QR.mode === 'take' && QR.q.kind === 'exam' && !confirm(t('qzLeave'))) return;
+  clearInterval(QTM); const d = $('qzBox'); if (d) d.remove(); document.body.style.overflow = ''; QR = null; qzLoad(); render();
+}
 
 /* ---------- লাইব্রেরি ---------- */
 let LIBQ = '', LIBCAT = '';
