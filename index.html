@@ -804,6 +804,64 @@ var QE = {
 };
 </script>
 
+<script>
+/* হাজিরা পেইজ থেকে রিডিং মেটারিয়াল (PDF / ভিডিও / লিংক) শেয়ার — শিক্ষক ও এডমিন */
+var MS = {
+  d: { cls: '', title: '', note: '', link: '', fn: '', b64: '', mime: '', busy: false, msg: '', err: false },
+  cl: null, all: false, rr: null, open: false,
+  e: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+  html: function (rr) {
+    MS.rr = rr || MS.rr;
+    if (!MS.cl) { MS.load(); return '<div id="msBox"></div>'; }
+    var d = MS.d, e = MS.e;
+    var opts = (MS.all ? '<option value="">সব ক্লাস</option>' : '<option value="">— ক্লাস বাছুন —</option>') + MS.cl.map(function (c) { return '<option' + (d.cls === c ? ' selected' : '') + ' value="' + e(c) + '">' + e(c) + '</option>'; }).join('');
+    return '<details class="card" id="msBox"' + (MS.open ? ' open' : '') + ' ontoggle="MS.open=this.open"><summary><b>📚 রিডিং মেটারিয়াল পাঠান (PDF / ভিডিও / লিংক)</b></summary>' +
+      '<div class="help" style="margin:6px 0">ক্লাসের সবার পোর্টালের "মেটারিয়াল" ট্যাবে যোগ হবে এবং Telegram-এ যুক্তদের কাছে মেসেজ যাবে। (প্রোগ্রেস রিপোর্টে যুক্ত হয় না)</div>' +
+      '<label>কোন ক্লাস</label><select onchange="MS.d.cls=this.value">' + opts + '</select>' +
+      '<label>শিরোনাম</label><input maxlength="150" value="' + e(d.title) + '" oninput="MS.d.title=this.value" placeholder="যেমন: সূরা ফাতিহার তাজবিদ নোট">' +
+      '<label>বর্ণনা (ডেসক্রিপশন)</label><textarea rows="3" maxlength="600" oninput="MS.d.note=this.value" placeholder="কী আছে / কীভাবে পড়তে হবে">' + e(d.note) + '</textarea>' +
+      '<label>লিংক (YouTube / Drive / ওয়েব) — অথবা নিচে PDF বেছে নিন</label><input value="' + e(d.link) + '" oninput="MS.d.link=this.value" placeholder="https://...">' +
+      '<label>PDF আপলোড (সর্বোচ্চ ৭ MB, Drive-এ জমা হবে)</label><input type="file" accept="application/pdf" onchange="MS.pick(this)">' + (d.fn ? '<div class="help">✅ ' + e(d.fn) + '</div>' : '') +
+      '<div class="row" style="margin-top:10px"><button class="btn" ' + (d.busy ? 'disabled' : '') + ' onclick="MS.send()">' + (d.busy ? 'পাঠানো হচ্ছে...' : '📨 শেয়ার করুন') + '</button></div>' +
+      (d.msg ? '<div class="' + (d.err ? 'err' : 'help') + '" style="margin-top:8px;' + (d.err ? '' : 'color:var(--ok,#15803d);font-weight:700') + '">' + e(d.msg) + '</div>' : '') + '</details>';
+  },
+  redraw: function () { var el = document.getElementById('msBox'); if (el && MS.rr) MS.rr(); },
+  load: async function () {
+    if (MS.loading) return; MS.loading = true;
+    try {
+      var r = await call('quizClasses', TOKEN);
+      if (r && r.ok) { MS.cl = r.classes || []; MS.all = !!r.all; MS.redraw(); }
+    } catch (x) {}
+    MS.loading = false;
+  },
+  pick: function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (f.size > 7 * 1024 * 1024) { MS.d.msg = 'ফাইল ৭ MB-এর বেশি'; MS.d.err = true; MS.redraw(); return; }
+    var rd = new FileReader();
+    rd.onload = function () { MS.d.b64 = String(rd.result).split(',')[1] || ''; MS.d.fn = f.name; MS.d.mime = f.type || 'application/pdf'; MS.d.msg = ''; MS.redraw(); };
+    rd.readAsDataURL(f);
+  },
+  send: async function () {
+    var d = MS.d; if (d.busy) return;
+    if (!d.title.trim()) { d.msg = 'শিরোনাম দিন'; d.err = true; return MS.redraw(); }
+    if (!MS.all && !d.cls) { d.msg = 'ক্লাস বাছুন'; d.err = true; return MS.redraw(); }
+    d.busy = true; d.msg = ''; d.err = false; MS.redraw();
+    try {
+      var link = d.link.trim(), type = '';
+      if (d.b64) {
+        var u = await call('matUpload', TOKEN, d.fn, d.mime, d.b64);
+        if (!u.ok) throw new Error(u.error === 'SESSION' ? 'সেশন শেষ — আবার লগইন করুন' : u.error);
+        link = u.url; type = 'PDF';
+      }
+      var r = await call('matShare', TOKEN, d.cls, d.title, link, d.note, type);
+      if (!r.ok) throw new Error(r.error === 'SESSION' ? 'সেশন শেষ — আবার লগইন করুন' : r.error);
+      MS.d = { cls: d.cls, title: '', note: '', link: '', fn: '', b64: '', mime: '', busy: false, msg: '✅ শেয়ার হয়েছে। Telegram-এ মেসেজ গেছে: ' + r.notified + ' জনের কাছে', err: false };
+    } catch (x) { d.busy = false; d.msg = x.message || 'পাঠানো যায়নি'; d.err = true; }
+    MS.redraw();
+  }
+};
+</script>
+
 </head>
 <body>
 
@@ -1714,7 +1772,7 @@ function attCnt(sl) {
   return c;
 }
 function tAtt() {
-  let h = '<div class="card"><h3>📋 ' + t('att') + '</h3><input type="date" value="' + esc(ATTD || isoToday()) + '" max="' + isoToday() + '" onchange="attDate(this.value)"></div>';
+  let h = '<div class="card"><h3>📋 ' + t('att') + '</h3><input type="date" value="' + esc(ATTD || isoToday()) + '" max="' + isoToday() + '" onchange="attDate(this.value)"></div>' + MS.html(renderTeacher);
   if (!ATT) return h + '<div class="card"><div class="empty">' + t('attLoad') + '</div></div>';
   if (ATT.err) return h + '<div class="card"><div class="err">' + esc(ATT.err) + '</div></div>';
   if ((ATT.scopes || []).length) h += '<details class="card"><summary><b>➕ ' + t('mkTitle') + '</b></summary><label>' + t('mkWho') + '</label><select id="mk_sc">' + ATT.scopes.map(x => '<option value="' + esc(x.v) + '">' + esc(x.label) + '</option>').join('') + '</select><label>' + t('mkSub') + '</label><input id="mk_sub"><label>' + t('mkTime') + '</label><input id="mk_time" placeholder="06:00 PM - 06:40 PM"><div class="row" style="margin-top:10px"><button class="btn" onclick="mkAdd()">' + t('mkAdd') + '</button></div></details>';
