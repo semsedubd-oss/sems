@@ -898,7 +898,7 @@ var QE = {
 /* ---------- i18n ---------- */
 const T = {
   en: {
-    logout:'Logout', prevCls:'Previous class', lastCls:'Latest class notes', payNote:'Showing paid months of the last 5 months and all unpaid months.', waived:'Waived', quiz:'MCQ Quiz', qzExam:'Monthly MCQ Exam', qzPrac:'Practice quizzes', qzStart:'Start', qzResume:'Continue', qzRetry:'Practice again', qzReview:'Review', qzDone:'Score', qzQs:'questions', qzMin:'min', qzWarn:'The {m}-minute timer starts as soon as you begin and cannot be paused. You can attempt only once. Start now?', qzNone:'No quizzes yet.', qzFirst:'Your first attempt counts for marks; later attempts are for practice only.', qzLeft:'Time left', qzUp:'Time is up — submitting…', qzSub:'Submit', qzUn:'questions are unanswered. Submit anyway?', qzNoAns:'Not answered', qzCounted:'Your score has been recorded.', qzPracOnly:'Practice only — score not recorded.', qzCorrect:'Correct answer', qzClose:'Close', qzParent:'Only the student can take quizzes.', qzHome:'New quizzes to do', qzOpenTab:'Open quizzes', qzLate:'Submitted after the time limit.', qzBack:'Back to quizzes', qzLeave:'The timer keeps running. Leave for now?', pinBtn:'Change PIN', pinTitle:'Change your PIN', pinOld:'Current PIN', pinNew:'New PIN (at least 4 characters)', pinNew2:'Type new PIN again', pinSave:'Save', pinCancel:'Cancel', pinOk:'PIN changed ✓ Use the new PIN next time.', pinMis:'The two new PINs do not match', pinLen:'New PIN must be at least 4 characters', pinWrong:'Current PIN is wrong', pinSame:'New PIN must be different', pinTaken:'This PIN cannot be used. Choose another.', pinLocked:'Too many wrong attempts. Try again in 15 minutes.', pinNote:'Avoid easy PINs like 1234. The academy admin can see or reset PINs if you forget.', loginTitle:'Student Login', loginSub:'Enter your Student ID and PIN', sid:'Student ID', pin:'PIN', login:'Login',
+    logout:'Logout', prevCls:'Previous class', lastCls:'Latest class notes', tzNote:'All class times are in Bangladesh time (GMT+6).', tzLocal:'Times are shown in your local time ({z}).', payNote:'Showing paid months of the last 5 months and all unpaid months.', waived:'Waived', quiz:'MCQ Quiz', qzExam:'Monthly MCQ Exam', qzPrac:'Practice quizzes', qzStart:'Start', qzResume:'Continue', qzRetry:'Practice again', qzReview:'Review', qzDone:'Score', qzQs:'questions', qzMin:'min', qzWarn:'The {m}-minute timer starts as soon as you begin and cannot be paused. You can attempt only once. Start now?', qzNone:'No quizzes yet.', qzFirst:'Your first attempt counts for marks; later attempts are for practice only.', qzLeft:'Time left', qzUp:'Time is up — submitting…', qzSub:'Submit', qzUn:'questions are unanswered. Submit anyway?', qzNoAns:'Not answered', qzCounted:'Your score has been recorded.', qzPracOnly:'Practice only — score not recorded.', qzCorrect:'Correct answer', qzClose:'Close', qzParent:'Only the student can take quizzes.', qzHome:'New quizzes to do', qzOpenTab:'Open quizzes', qzLate:'Submitted after the time limit.', qzBack:'Back to quizzes', qzLeave:'The timer keeps running. Leave for now?', pinBtn:'Change PIN', pinTitle:'Change your PIN', pinOld:'Current PIN', pinNew:'New PIN (at least 4 characters)', pinNew2:'Type new PIN again', pinSave:'Save', pinCancel:'Cancel', pinOk:'PIN changed ✓ Use the new PIN next time.', pinMis:'The two new PINs do not match', pinLen:'New PIN must be at least 4 characters', pinWrong:'Current PIN is wrong', pinSame:'New PIN must be different', pinTaken:'This PIN cannot be used. Choose another.', pinLocked:'Too many wrong attempts. Try again in 15 minutes.', pinNote:'Avoid easy PINs like 1234. The academy admin can see or reset PINs if you forget.', loginTitle:'Student Login', loginSub:'Enter your Student ID and PIN', sid:'Student ID', pin:'PIN', login:'Login',
     errEmpty:'Please enter both Student ID and PIN.', errInvalid:'Wrong Student ID or PIN.', errLocked:'Too many wrong attempts. Please try again after 15 minutes.',
     errSession:'Session expired. Please log in again.', errNet:'Something went wrong. Please try again.', loading:'Loading...',
     welcome:'Welcome', class_:'Class', id_:'ID',
@@ -917,7 +917,7 @@ const T = {
     allMonths:'All months', wholeYear:'Whole year', showMonth:'Show:', yearSummary:'Yearly Summary', year:'Year'
   },
   bn: {
-    logout:'লগআউট', prevCls:'আগের ক্লাসে', lastCls:'সর্বশেষ ক্লাসে যা পড়া হয়েছে', payNote:'গত ৫ মাসের পরিশোধিত মাস এবং সকল বকেয়া মাস দেখানো হচ্ছে।', waived:'মওকুফ', quiz:'MCQ কুইজ', qzExam:'মাসিক MCQ পরীক্ষা', qzPrac:'অনুশীলন কুইজ', qzStart:'শুরু করুন', qzResume:'চালিয়ে যান', qzRetry:'আবার অনুশীলন', qzReview:'দেখুন', qzDone:'প্রাপ্ত', qzQs:'টি প্রশ্ন', qzMin:'মিনিট', qzWarn:'শুরু করলেই {m} মিনিটের টাইমার চলবে, থামানো যাবে না। শুধু একবারই দেওয়া যায়। এখন শুরু করবেন?', qzNone:'এখনো কোনো কুইজ নেই।', qzFirst:'প্রথমবারের নম্বরই গণনা হয়; পরে শুধু অনুশীলন।', qzLeft:'বাকি সময়', qzUp:'সময় শেষ — জমা হচ্ছে…', qzSub:'জমা দিন', qzUn:'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?', qzNoAns:'উত্তর দেওয়া হয়নি', qzCounted:'আপনার নম্বর জমা হয়েছে।', qzPracOnly:'শুধু অনুশীলন — নম্বর জমা হয়নি।', qzCorrect:'সঠিক উত্তর', qzClose:'বন্ধ', qzParent:'শুধু শিক্ষার্থী নিজে কুইজ দিতে পারে।', qzHome:'করার মতো নতুন কুইজ আছে', qzOpenTab:'কুইজ খুলুন', qzLate:'নির্ধারিত সময়ের পরে জমা হয়েছে।', qzBack:'কুইজের তালিকায় ফিরুন', qzLeave:'টাইমার চলতেই থাকবে। এখন বেরিয়ে যাবেন?', pinBtn:'PIN বদলান', pinTitle:'আপনার PIN বদলান', pinOld:'বর্তমান PIN', pinNew:'নতুন PIN (কমপক্ষে ৪ অক্ষর)', pinNew2:'নতুন PIN আবার লিখুন', pinSave:'সংরক্ষণ', pinCancel:'বাতিল', pinOk:'PIN বদলেছে ✓ পরের বার নতুন PIN দিয়ে ঢুকবেন।', pinMis:'দুইবার লেখা নতুন PIN মেলেনি', pinLen:'নতুন PIN কমপক্ষে ৪ অক্ষরের হতে হবে', pinWrong:'বর্তমান PIN ভুল', pinSame:'নতুন PIN আগেরটির থেকে আলাদা হতে হবে', pinTaken:'এই PIN ব্যবহার করা যাবে না, অন্য একটি দিন।', pinLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।', pinNote:'১২৩৪-এর মতো সহজ PIN দেবেন না। ভুলে গেলে অ্যাডমিন PIN দেখতে বা নতুন করে দিতে পারবেন।', loginTitle:'স্টুডেন্ট লগইন', loginSub:'আপনার Student ID ও PIN দিন', sid:'Student ID', pin:'PIN', login:'লগইন',
+    logout:'লগআউট', prevCls:'আগের ক্লাসে', lastCls:'সর্বশেষ ক্লাসে যা পড়া হয়েছে', tzNote:'সব ক্লাসের সময় বাংলাদেশ সময় (GMT+6) অনুযায়ী।', tzLocal:'সময় আপনার এলাকার ({z}) সময় অনুযায়ী দেখানো হচ্ছে।', payNote:'গত ৫ মাসের পরিশোধিত মাস এবং সকল বকেয়া মাস দেখানো হচ্ছে।', waived:'মওকুফ', quiz:'MCQ কুইজ', qzExam:'মাসিক MCQ পরীক্ষা', qzPrac:'অনুশীলন কুইজ', qzStart:'শুরু করুন', qzResume:'চালিয়ে যান', qzRetry:'আবার অনুশীলন', qzReview:'দেখুন', qzDone:'প্রাপ্ত', qzQs:'টি প্রশ্ন', qzMin:'মিনিট', qzWarn:'শুরু করলেই {m} মিনিটের টাইমার চলবে, থামানো যাবে না। শুধু একবারই দেওয়া যায়। এখন শুরু করবেন?', qzNone:'এখনো কোনো কুইজ নেই।', qzFirst:'প্রথমবারের নম্বরই গণনা হয়; পরে শুধু অনুশীলন।', qzLeft:'বাকি সময়', qzUp:'সময় শেষ — জমা হচ্ছে…', qzSub:'জমা দিন', qzUn:'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?', qzNoAns:'উত্তর দেওয়া হয়নি', qzCounted:'আপনার নম্বর জমা হয়েছে।', qzPracOnly:'শুধু অনুশীলন — নম্বর জমা হয়নি।', qzCorrect:'সঠিক উত্তর', qzClose:'বন্ধ', qzParent:'শুধু শিক্ষার্থী নিজে কুইজ দিতে পারে।', qzHome:'করার মতো নতুন কুইজ আছে', qzOpenTab:'কুইজ খুলুন', qzLate:'নির্ধারিত সময়ের পরে জমা হয়েছে।', qzBack:'কুইজের তালিকায় ফিরুন', qzLeave:'টাইমার চলতেই থাকবে। এখন বেরিয়ে যাবেন?', pinBtn:'PIN বদলান', pinTitle:'আপনার PIN বদলান', pinOld:'বর্তমান PIN', pinNew:'নতুন PIN (কমপক্ষে ৪ অক্ষর)', pinNew2:'নতুন PIN আবার লিখুন', pinSave:'সংরক্ষণ', pinCancel:'বাতিল', pinOk:'PIN বদলেছে ✓ পরের বার নতুন PIN দিয়ে ঢুকবেন।', pinMis:'দুইবার লেখা নতুন PIN মেলেনি', pinLen:'নতুন PIN কমপক্ষে ৪ অক্ষরের হতে হবে', pinWrong:'বর্তমান PIN ভুল', pinSame:'নতুন PIN আগেরটির থেকে আলাদা হতে হবে', pinTaken:'এই PIN ব্যবহার করা যাবে না, অন্য একটি দিন।', pinLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।', pinNote:'১২৩৪-এর মতো সহজ PIN দেবেন না। ভুলে গেলে অ্যাডমিন PIN দেখতে বা নতুন করে দিতে পারবেন।', loginTitle:'স্টুডেন্ট লগইন', loginSub:'আপনার Student ID ও PIN দিন', sid:'Student ID', pin:'PIN', login:'লগইন',
     errEmpty:'Student ID ও PIN দুটোই দিন।', errInvalid:'Student ID বা PIN ভুল।', errLocked:'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।',
     errSession:'সেশন শেষ হয়েছে। আবার লগইন করুন।', errNet:'কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।', loading:'লোড হচ্ছে...',
     welcome:'স্বাগতম', class_:'ক্লাস', id_:'আইডি',
@@ -1066,7 +1066,35 @@ function dayIdx(d) {
   let i = DAYS_EN.indexOf(d.slice(0, 3)); if (i >= 0) return i;
   i = DAYS_BN.findIndex(x => d.startsWith(x)); return i >= 0 ? i : 99;
 }
-const todayIdx = () => (new Date().getDay() + 1) % 7;
+// সব সময় বাংলাদেশ সময় (Asia/Dhaka) — ব্যবহারকারী যে দেশেই থাকুক
+function bdNow() {
+  try {
+    const o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+      .formatToParts(new Date()).forEach(x => { o[x.type] = +x.value; });
+    return new Date(o.year, o.month - 1, o.day, o.hour, o.minute, o.second);
+  } catch (e) { return new Date(); }
+}
+// শিক্ষার্থী/অভিভাবক: নিজের এলাকার সময়; শিক্ষক/অ্যাডমিন: বাংলাদেশ সময়
+const isLocalView = () => !!DATA && (DATA.role === 'student' || DATA.role === 'parent');
+function viewNow() { return isLocalView() ? new Date() : bdNow(); }
+function tzShift() { return isLocalView() ? (-new Date().getTimezoneOffset() - 360) : 0; } // বাংলাদেশের সাপেক্ষে মিনিটের পার্থক্য
+function fmt12(m) { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return p2(h % 12 === 0 ? 12 : h % 12) + ':' + p2(mm) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+let RTC = { src: null, sh: null, out: null };
+function rt() { // রুটিন: ভিউয়ারের নিজের এলাকার সময়ে রূপান্তরিত
+  const rows = (DATA && DATA.routine) || [], sh = tzShift();
+  if (!sh) return rows;
+  if (RTC.src === rows && RTC.sh === sh) return RTC.out;
+  const out = rows.map(r => {
+    const pr = parseRange(r.Time), di = dayIdx(r.Day);
+    if (!pr || di === 99) return r;
+    const st = pr.s + sh, dsh = Math.floor(st / 1440), nd = (((di + dsh) % 7) + 7) % 7;
+    return Object.assign({}, r, { Day: (lang === 'bn' ? DAYS_BN_FULL : DAYS_EN_FULL)[nd], Time: fmt12(pr.s + sh) + ' - ' + fmt12(pr.e + sh) });
+  });
+  RTC = { src: rows, sh: sh, out: out }; return out;
+}
+function tzNoteTxt() { if (!tzShift()) return t('tzNote'); let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {} return t('tzLocal').replace('{z}', z || 'GMT' + (tzShift() / 60 + 6 >= 0 ? '+' : '') + (tzShift() / 60 + 6)); }
+const DAYS_EN_FULL = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], DAYS_BN_FULL = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
+const todayIdx = () => (viewNow().getDay() + 1) % 7;
 function groupBy(rows, keyFn) {
   const m = new Map();
   rows.forEach(r => { const k = keyFn(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
@@ -1119,7 +1147,7 @@ function home() {
   const lr = latestMonthRows(d.results);
   h += `<div class="card"><h3>${t('recentResult')}${lr.length ? ' — ' + esc(lr[0].Month) : ''}</h3>` + (lr.length ? resultBody(lr) : `<div class="empty">${t('none')}</div>`) + '</div>';
   // ক্লাস রুটিন (আজকের দিন হলুদ)
-  h += `<div class="card"><h3>${t('routine')}</h3>` + (d.routine.length ? routineTable(d.routine) : `<div class="empty">${t('none')}</div>`) + '</div>';
+  h += `<div class="card"><h3>${t('routine')}</h3>` + (rt().length ? routineTable(rt()) : `<div class="empty">${t('none')}</div>`) + '</div>';
   if (d.classes.length) h += `<div class="card"><h3>${t('upcoming')}</h3>${classList(d.classes.slice(-3))}</div>`;
   h += progChart();
   return h;
@@ -1470,7 +1498,7 @@ function flash(m) {
   let e = $('toastX'); if (!e) { e = document.createElement('div'); e.id = 'toastX'; e.className = 'toastx'; document.body.appendChild(e); }
   e.textContent = m; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => { e.style.display = 'none'; }, 3500);
 }
-function isoToday() { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function isoToday() { const d = viewNow(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
 function isoFmt(s) { s = String(s); return s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4); }
 function attWord(s) { const k = String(s).toLowerCase(); return k === 'present' ? t('attP2') : k === 'absent' ? t('attA2') : k === 'leave' ? t('attL2') : s; }
 function attBadge(s) { const k = String(s).toLowerCase(); return '<span class="badge ' + (k === 'present' ? 'ok' : k === 'absent' ? 'bad' : 'warn') + '">' + esc(attWord(s)) + '</span>'; }
@@ -2002,13 +2030,13 @@ function liveLink(now, subjects) {
   return safeUrl((hit || cs[cs.length - 1]).Link);
 }
 function openCls() {
-  const now = new Date(), L = liveInfo((DATA && DATA.routine) || [], now);
+  const now = viewNow(), L = liveInfo(rt(), now);
   if (!L.on.length) return; // ক্লাস চলার সময় ছাড়া খুলবে না
   const u = liveLink(now, L.on.map(y => y.r.Subject)); if (u) window.open(u, '_blank', 'noopener');
 }
 function clsBox() {
-  const rows = (DATA && DATA.routine) || []; if (!rows.length) return '';
-  const now = new Date(), L = liveInfo(rows, now);
+  const rows = rt(); if (!rows.length) return '';
+  const now = viewNow(), L = liveInfo(rows, now);
   if (L.on.length) {
     const x = L.on[0], names = L.on.map(y => esc(y.r.Subject)).join(', ');
     const lk = liveLink(now, L.on.map(y => y.r.Subject));
@@ -2026,7 +2054,7 @@ let CLS_SIG = '';
 function tickCls() {
   if (!DATA || document.hidden) return;
   const els = document.querySelectorAll('.clsslot'); if (!els.length) return;
-  const html = clsBox(), rows = DATA.routine || [], L = liveInfo(rows, new Date());
+  const html = clsBox(), rows = rt(), L = liveInfo(rows, viewNow());
   const sig = L.on.map(y => y.r.Subject + y.r.Time).join('|');
   els.forEach(el => { el.innerHTML = html; });
   if (sig !== CLS_SIG) { const first = CLS_SIG === ''; CLS_SIG = sig; if (!first && (TAB === 'routine' || TAB === 'home')) render(); }
@@ -2168,7 +2196,7 @@ async function downloadReceipt() {
 let PFOPEN = false, PFMSG = null;
 const MONN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function defPayMonth() {
-  const d = new Date(), cur = d.getFullYear() + '-' + p2(d.getMonth() + 1);
+  const d = viewNow(), cur = d.getFullYear() + '-' + p2(d.getMonth() + 1);
   const due = DATA.payments.filter(r => dueOf(r) > 0 && parseMonth(r.Month).key % 100)
     .sort((a, b) => parseMonth(b.Month).key - parseMonth(a.Month).key)[0];
   if (!due) return cur; const p = parseMonth(due.Month); return p.y + '-' + p2(p.key % 100);
@@ -2315,14 +2343,14 @@ function results() {
 }
 
 function routineTable(rows) {
-  const liveRows = liveInfo(rows, new Date()).on.map(y => y.r);
+  const liveRows = liveInfo(rows, viewNow()).on.map(y => y.r);
   const sorted = rows.slice().sort((a, b) => dayIdx(a.Day) - dayIdx(b.Day));
   return `<div class="scroll"><table class="tbl"><tr><th>${t('day')}</th><th>${t('time')}</th><th>${t('subject')}</th><th>${t('teacher')}</th></tr>` +
     sorted.map(r => `<tr class="${dayIdx(r.Day) === todayIdx() ? 'today' : ''}"><td><b>${esc(r.Day)}</b></td><td>${esc(r.Time)}</td><td>${esc(r.Subject)}${liveRows.indexOf(r) >= 0 ? ' <span class="badge ok">' + t('liveB') + '</span>' : ''}</td><td>${esc(r.Teacher)}${r.Note ? `<div style="font-size:12px;color:var(--mut)">${esc(r.Note)}</div>` : ''}</td></tr>`).join('') + '</table></div>';
 }
 function routine() {
-  const rows = DATA.routine; if (!rows.length) return empty();
-  return `<div class="clsslot">${clsBox()}</div><div class="card">${routineTable(rows)}</div>`;
+  const rows = rt(); if (!rows.length) return empty();
+  return `<div class="clsslot">${clsBox()}</div><div class="card"><div class="help" style="margin-bottom:6px">🕒 ${tzNoteTxt()}</div>${routineTable(rows)}</div>`;
 }
 
 function classList(list) {
