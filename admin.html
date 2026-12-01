@@ -1041,6 +1041,7 @@ var MS = {
       <p class="help">যেকোনো ছাত্র বেছে নিলে নতুন ট্যাবে তার পুরো পোর্টাল খুলবে: অগ্রগতি, উপস্থিতি/রিপোর্ট, ফলাফল, সার্টিফিকেট, পেমেন্ট ও রিসিট সব। এখান থেকে কিছু বদলানো যায় না।</p>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
         <select id="vw_cls" onchange="vwFill()"></select>
+        <input id="vw_q" placeholder="🔍 নাম বা ID লিখে খুঁজুন" oninput="vwFill()" style="min-width:200px">
         <select id="vw_stu" style="min-width:240px"></select>
         <button class="btn" id="vw_btn" onclick="vwOpen()">👁 পূর্ণ তথ্য দেখুন</button>
       </div>
@@ -2003,8 +2004,8 @@ async function vwInit() {
   vwFill();
 }
 function vwFill() {
-  const c = $('vw_cls').value;
-  $('vw_stu').innerHTML = VW.filter(s => !c || s.cls === c).map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.id) + ')</option>').join('');
+  const c = $('vw_cls').value, q = ($('vw_q').value || '').trim().toLowerCase();
+  $('vw_stu').innerHTML = VW.filter(s => (!c || s.cls === c) && (!q || (s.name + ' ' + s.id).toLowerCase().indexOf(q) >= 0)).map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.id) + ')</option>').join('') || '<option value="">— পাওয়া যায়নি —</option>';
 }
 async function vwOpen() {
   const id = $('vw_stu').value; if (!id) return;
