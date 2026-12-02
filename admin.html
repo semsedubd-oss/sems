@@ -805,6 +805,77 @@ var MS = {
 };
 </script>
 
+<script>
+/* হাজিরা পাতার অতিরিক্ত অংশ: জমার তারিখ, আজকের কুইজ, জমা দেওয়া হোমওয়ার্ক দেখা ও নাম্বার দেওয়া (শিক্ষক + এডমিন) */
+var AX = {
+  q: null, loading: false, reload: null, redraw: null,
+  e: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+  loadQ: async function () {
+    if (AX.q || AX.loading) return; AX.loading = true;
+    try { var r = await call('adminQuizList', TOKEN, ''); AX.q = (r && r.ok) ? r.quizzes.filter(function (x) { return x.published; }) : []; } catch (x) { AX.q = []; }
+    AX.loading = false; if (AX.redraw) AX.redraw();
+  },
+  // base: স্লটের জাভাস্ক্রিপ্ট এক্সপ্রেশন, যেমন "ATT.slots[2]"
+  block: function (sl, base) {
+    var e = AX.e; AX.loadQ();
+    var isCls = /^class:/i.test(String(sl.scope || ''));
+    var qs = (AX.q || []).filter(function (x) { return !isCls || !x.cls || x.cls === sl.Class; });
+    var opts = '<option value="">— কুইজ নেই —</option>' + qs.map(function (x) { return '<option value="' + e(x.id) + '"' + (sl.quiz === x.id ? ' selected' : '') + '>' + e(x.title) + (x.subject ? ' (' + e(x.subject) + ')' : '') + '</option>'; }).join('');
+    if (sl.quiz && !qs.some(function (x) { return x.id === sl.quiz; })) opts += '<option value="' + e(sl.quiz) + '" selected>' + e(sl.quiz) + '</option>';
+    var h = '<label>🧠 আজকের কুইজ (ঐচ্ছিক — নাম্বার নিজে থেকে যোগ হবে)</label><select onchange="' + base + '.quiz=this.value">' + opts + '</select>' +
+      '<label>📅 হোমওয়ার্ক জমার শেষ তারিখ (ঐচ্ছিক)</label><input type="date" value="' + e(sl.due || '') + '" oninput="' + base + '.due=this.value">';
+    if (sl.hwid) {
+      var c = sl.cnt || { sub: 0, rev: 0 };
+      h += '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:8px">📥 জমা: <b>' + c.sub + '/' + (sl.total || 0) + '</b> • দেখা হয়েছে: <b>' + c.rev + '</b> ' +
+        '<button class="btn sm" style="margin-left:6px" data-id="' + e(sl.hwid) + '" onclick="HR.open(this.dataset.id)">দেখুন ও নাম্বার দিন</button></div>';
+    }
+    return h;
+  }
+};
+var HR = {
+  d: null,
+  safe: function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u.replace(/"/g, '%22') : ''; },
+  open: async function (id) {
+    try {
+      var r = await call('teacherHwSubs', TOKEN, id);
+      if (!r.ok) { alert(r.error === 'SESSION' ? 'সেশন শেষ — আবার লগইন করুন' : r.error); return; }
+      HR.d = r; HR.draw();
+    } catch (x) { alert('লোড করা যায়নি'); }
+  },
+  close: function () { var o = document.getElementById('hrOv'); if (o) o.remove(); HR.d = null; if (AX.reload) AX.reload(); },
+  draw: function () {
+    var e = AX.e, d = HR.d, o = document.getElementById('hrOv');
+    if (!o) { o = document.createElement('div'); o.id = 'hrOv'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;overflow:auto;padding:16px'; document.body.appendChild(o); }
+    var y = o.firstChild ? o.firstChild.scrollTop : 0;
+    var h = '<div style="max-width:760px;margin:0 auto;background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:16px">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">' + e(d.hw.Title) + (d.hw.Subject ? ' <span class="badge">' + e(d.hw.Subject) + '</span>' : '') + '</h3><button class="btn sm ghost" onclick="HR.close()">✖ বন্ধ</button></div>' +
+      (d.hw.DueDate ? '<div class="help">জমার শেষ তারিখ: ' + e(d.hw.DueDate) + '</div>' : '');
+    d.rows.forEach(function (r, j) {
+      var s = r.sub, st = s ? String(s.Status).toLowerCase() : '', u = s ? HR.safe(s.Link) : '';
+      h += '<div style="border-top:1px solid #e5e7eb;margin-top:10px;padding-top:10px"><b>' + e(r.name) + '</b> <span class="badge">' + e(r.id) + '</span> ' +
+        (!s ? '<span class="badge bad">জমা দেয়নি</span>' : st === 'reviewed' ? '<span class="badge ok">দেখা হয়েছে</span>' : st === 'redo' ? '<span class="badge warn">আবার করতে বলা হয়েছে</span>' : '<span class="badge">জমা দিয়েছে</span>');
+      if (s) {
+        h += '<div class="help">' + e(s.SubmittedAt || '') + '</div>' + (s.Text ? '<div style="white-space:pre-wrap;margin:6px 0">' + e(s.Text) + '</div>' : '') +
+          (u ? '<a class="btn sm ghost" href="' + u + '" target="_blank" rel="noopener">📎 ছবি/PDF/লিংক খুলুন</a>' : '') +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="hrm_' + j + '" placeholder="নাম্বার/পয়েন্ট (যেমন 8/10)" value="' + e(s.Marks || '') + '" style="width:150px"><input id="hrf_' + j + '" placeholder="মন্তব্য" value="' + e(s.Feedback || '') + '" style="flex:1;min-width:140px"></div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" onclick="HR.rev(' + j + ',\'Reviewed\')">✔ দেখা হয়েছে</button><button class="btn sm ghost" onclick="HR.rev(' + j + ',\'Redo\')">↩ আবার করুক</button></div>';
+      }
+      h += '</div>';
+    });
+    o.innerHTML = h + '</div>';
+    if (y && o.firstChild) o.firstChild.scrollTop = y;
+  },
+  rev: async function (j, status) {
+    var r0 = HR.d.rows[j], marks = document.getElementById('hrm_' + j).value.trim(), fb = document.getElementById('hrf_' + j).value.trim();
+    try {
+      var r = await call('teacherHwReview', TOKEN, HR.d.hw.HWID, r0.id, status, marks, fb);
+      if (!r.ok) { alert(r.error || 'সংরক্ষণ হয়নি'); return; }
+      r0.sub.Status = status; r0.sub.Marks = marks; r0.sub.Feedback = fb; HR.draw();
+    } catch (x) { alert('সংরক্ষণ হয়নি'); }
+  }
+};
+</script>
+
 <style>.gt input,.gt select{padding:6px 8px;font-size:14px;width:100px}.gt td,.gt th{white-space:nowrap}.gt .due{font-weight:700;color:var(--blue2)}.wrow{padding:8px 0;border-top:1px solid #eef0fb}.wrow:first-of-type{border-top:0}
 .wbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .wab{display:inline-block;padding:7px 12px;border-radius:10px;background:#1faa59;color:#fff;font-weight:600;font-size:13px;text-decoration:none}
@@ -1951,6 +2022,7 @@ function atCounts(sl) {
   sl.students.forEach(s => { if (c[s.status] !== undefined) c[s.status]++; else c.none++; });
   return c;
 }
+AX.redraw = function () { if (typeof AT !== 'undefined' && AT) atRender(); }; AX.reload = function () { atLoad(); };
 function atRender() {
   $('at_ms').innerHTML = MS.html(atRender);
   if (!AT) { $('at_slots').innerHTML = ''; return; }
@@ -1961,7 +2033,7 @@ function atRender() {
       '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div></td><td style="white-space:nowrap">' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
-      '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value"></div>' +
+      '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
   }).join('');
 }
@@ -1969,9 +2041,9 @@ function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el
 function atAllP(si) { AT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); atRender(); }
 async function atSave(si) {
   const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status }));
-  if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim()) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
+  if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim() && !sl.quiz) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
   try {
-    const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '');
+    const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '', sl.quiz || '', sl.due || '');
     if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error); }
     $('at_msg').textContent = '✔ সংরক্ষণ হয়েছে (হাজিরা ' + r.saved + ' জন) — ' + sl.Subject; atMonth();
   } catch (e) { alert('সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'); }
