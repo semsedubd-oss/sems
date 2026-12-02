@@ -96,6 +96,11 @@ details.fold>.body{padding:0 16px 14px}
 .rc .cb.on::after{content:'✓';position:absolute;left:calc(-2 * var(--u));top:calc(-24 * var(--u));font-size:calc(58 * var(--u));line-height:1;font-weight:700}
 @page{size:landscape;margin:6mm}
 @media print{body *{visibility:hidden}#rcptWrap,#rcptWrap *{visibility:visible}#rcptWrap{position:absolute;inset:0;background:#fff;display:block;padding:0}#rcptWrap .box{max-width:none;box-shadow:none;padding:0}#rcptBody{overflow:visible}.rc{width:1070px!important;min-width:0!important;--u:0.5573px!important}.noprint{display:none!important}}
+
+.adchk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.adc{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfd6e6;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:#fff;margin:0}
+.adc input{width:auto;margin:0}
+.adnote{font-size:13px;background:#fff7e0;border:1px solid #f0d890;border-radius:10px;padding:8px 10px;margin:4px 0 6px;color:#6b4e00}
 </style>
 <style>
 .mdframe{position:relative;width:100%;padding-bottom:56.25%;background:#000;border-radius:10px;overflow:hidden}
@@ -997,7 +1002,9 @@ var HR = {
     <p class="sub">ফর্মটি পূরণ করুন, আমরা আপনার সাথে যোগাযোগ করব। <br>Fill in the form and we will contact you.</p>
     <div id="admForm">
       <label>ছাত্রের নাম / Student name *</label><input id="ad_name" maxlength="80">
-      <label>কোন ক্লাসে ভর্তি হতে চান / Class *</label><input id="ad_cls" maxlength="40" placeholder="যেমন: Class 6, Al Quran">
+      <label>কোন কোর্স / ক্লাসে ভর্তি হতে চান (এক বা একাধিক বাছুন) *</label>
+      <div id="ad_courses" class="adchk"><span class="muted">লোড হচ্ছে...</span></div>
+      <label>তালিকায় না থাকলে ক্লাস/কোর্সের নাম লিখুন / Other class</label><input id="ad_cls" maxlength="40" placeholder="যেমন: Class 6">
       <label>লিঙ্গ / Gender</label>
       <select id="ad_gender"><option value="">—</option><option>ছেলে</option><option>মেয়ে</option></select>
       <label>বয়স / Age</label><input id="ad_age" inputmode="numeric" maxlength="3">
@@ -1005,7 +1012,12 @@ var HR = {
       <label>অভিভাবকের ফোন (WhatsApp হলে ভালো) / Guardian phone *</label><input id="ad_phone" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX">
       <label>ছাত্রের ফোন (থাকলে) / Student phone</label><input id="ad_sphone" inputmode="tel" maxlength="20">
       <label>ঠিকানা / Address</label><input id="ad_addr" maxlength="200">
-      <label>কী শিখতে চান / Subject of interest</label><input id="ad_sub" maxlength="100" placeholder="যেমন: কুরআন তিলাওয়াত, হিফজ">
+      <label>আপনি নিজে কী পড়তে চান তা লিখুন / What do you want to learn</label><input id="ad_sub" maxlength="100" placeholder="যেমন: কুরআন তিলাওয়াত, হিফজ">
+      <div id="ad_slotbox" style="display:none">
+        <label>🕒 পছন্দের ৩টি ক্লাসের সময় (ফ্লেক্সিবল) <span id="ad_slotcnt" class="muted"></span></label>
+        <div class="adnote">⚠️ এগুলো নিশ্চিত বুকিং নয়। স্লটগুলো অন্য কারো জন্য বুক হয়ে যাওয়ার আগ পর্যন্ত আপনার এই সময়গুলো পাওয়ার সম্ভাবনা আছে। বুক হয়ে গেলে আমরা যোগাযোগ করে বিকল্প সময় ঠিক করব।</div>
+        <div id="ad_slots" class="adchk"></div>
+      </div>
       <label>অন্য কিছু জানাতে চাইলে / Message</label><textarea id="ad_msg" maxlength="500" rows="3" style="width:100%;border-radius:10px;border:1px solid #cfd3ea;padding:10px;font:inherit"></textarea>
       <input id="ad_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
       <div id="admErr" class="err" style="display:none"></div>
@@ -1165,18 +1177,35 @@ async function loadData(silent) {
 }
 function d_ok(r) { return r && (r.role === 'student' || r.role === 'parent'); }
 /* ---------- ভর্তির ফর্ম ---------- */
-function showAdm() { $('loginView').style.display = 'none'; $('admView').style.display = ''; $('admForm').style.display = ''; $('admDone').style.display = 'none'; window.scrollTo(0, 0); }
+var ADI = null;
+async function admInfoLoad() {
+  if (!ADI) { try { const r = await call('admissionInfo'); if (r && r.ok) ADI = r; } catch (e) {} }
+  const c = $('ad_courses'), sb = $('ad_slotbox'); if (!c) return;
+  if (!ADI) { c.innerHTML = '<span class="muted">নিচে নিজে লিখুন</span>'; return; }
+  c.innerHTML = ADI.courses.length ? ADI.courses.map((x, j) => '<label class="adc"><input type="checkbox" name="adcrs" value="' + esc(x) + '"> ' + esc(x) + '</label>').join('') : '<span class="muted">নিচে নিজে লিখুন</span>';
+  if (ADI.slots.length) {
+    sb.style.display = '';
+    $('ad_slots').innerHTML = ADI.slots.map(x => '<label class="adc"><input type="checkbox" name="adsl" value="' + esc(x.key) + '" onchange="admSlotChg()"> ' + esc(x.day) + ' • ' + esc(x.time) + '</label>').join('');
+  } else sb.style.display = 'none';
+}
+function admSlotChg() {
+  const all = [...document.querySelectorAll('input[name=adsl]')], n = all.filter(x => x.checked).length;
+  all.forEach(x => { x.disabled = !x.checked && n >= 3; });
+  $('ad_slotcnt').textContent = '(' + n + '/৩ বাছা হয়েছে)';
+}
+function showAdm() { $('loginView').style.display = 'none'; $('admView').style.display = ''; $('admForm').style.display = ''; $('admDone').style.display = 'none'; window.scrollTo(0, 0); admInfoLoad(); }
 function hideAdm() { $('admView').style.display = 'none'; $('loginView').style.display = ''; }
 async function admSubmit() {
   const g = id => $(id).value.trim(), er = $('admErr');
   er.style.display = 'none';
-  if (g('ad_name').length < 2 || !g('ad_cls') || g('ad_pname').length < 2 || g('ad_phone').replace(/[^0-9]/g, '').length < 10) {
-    er.textContent = 'নাম, ক্লাস, অভিভাবকের নাম ও সঠিক ফোন নম্বর দিন।'; er.style.display = 'block'; return;
+  const crs = [...document.querySelectorAll('input[name=adcrs]:checked')].map(x => x.value), sls = [...document.querySelectorAll('input[name=adsl]:checked')].map(x => x.value);
+  if (g('ad_name').length < 2 || !(crs.length || g('ad_cls') || g('ad_sub')) || g('ad_pname').length < 2 || g('ad_phone').replace(/[^0-9]/g, '').length < 10) {
+    er.textContent = 'নাম, কোর্স/ক্লাস, অভিভাবকের নাম ও সঠিক ফোন নম্বর দিন।'; er.style.display = 'block'; return;
   }
   $('admBtn').disabled = true;
   try {
-    const r = await call('admissionSubmit', { name: g('ad_name'), cls: g('ad_cls'), gender: g('ad_gender'), age: g('ad_age'), parentName: g('ad_pname'), phone: g('ad_phone'), studentPhone: g('ad_sphone'), address: g('ad_addr'), subject: g('ad_sub'), message: g('ad_msg'), website: g('ad_web') });
-    if (r && r.ok) { $('admForm').style.display = 'none'; $('admDone').style.display = ''; ['ad_name', 'ad_cls', 'ad_gender', 'ad_age', 'ad_pname', 'ad_phone', 'ad_sphone', 'ad_addr', 'ad_sub', 'ad_msg'].forEach(i => { $(i).value = ''; }); }
+    const r = await call('admissionSubmit', { name: g('ad_name'), cls: g('ad_cls'), gender: g('ad_gender'), age: g('ad_age'), parentName: g('ad_pname'), phone: g('ad_phone'), studentPhone: g('ad_sphone'), address: g('ad_addr'), subject: g('ad_sub'), message: g('ad_msg'), website: g('ad_web'), courses: crs, slots: sls });
+    if (r && r.ok) { $('admForm').style.display = 'none'; $('admDone').style.display = ''; ['ad_name', 'ad_cls', 'ad_gender', 'ad_age', 'ad_pname', 'ad_phone', 'ad_sphone', 'ad_addr', 'ad_sub', 'ad_msg'].forEach(i => { $(i).value = ''; }); document.querySelectorAll('input[name=adcrs],input[name=adsl]').forEach(x => { x.checked = false; x.disabled = false; }); ADI = null; }
     else { er.textContent = (r && r.error) || 'পাঠানো যায়নি, আবার চেষ্টা করুন।'; er.style.display = 'block'; }
   } catch (e) { er.textContent = 'নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।'; er.style.display = 'block'; }
   $('admBtn').disabled = false;
