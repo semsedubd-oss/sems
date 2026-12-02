@@ -862,6 +862,77 @@ var MS = {
 };
 </script>
 
+<script>
+/* হাজিরা পাতার অতিরিক্ত অংশ: জমার তারিখ, আজকের কুইজ, জমা দেওয়া হোমওয়ার্ক দেখা ও নাম্বার দেওয়া (শিক্ষক + এডমিন) */
+var AX = {
+  q: null, loading: false, reload: null, redraw: null,
+  e: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+  loadQ: async function () {
+    if (AX.q || AX.loading) return; AX.loading = true;
+    try { var r = await call('adminQuizList', TOKEN, ''); AX.q = (r && r.ok) ? r.quizzes.filter(function (x) { return x.published; }) : []; } catch (x) { AX.q = []; }
+    AX.loading = false; if (AX.redraw) AX.redraw();
+  },
+  // base: স্লটের জাভাস্ক্রিপ্ট এক্সপ্রেশন, যেমন "ATT.slots[2]"
+  block: function (sl, base) {
+    var e = AX.e; AX.loadQ();
+    var isCls = /^class:/i.test(String(sl.scope || ''));
+    var qs = (AX.q || []).filter(function (x) { return !isCls || !x.cls || x.cls === sl.Class; });
+    var opts = '<option value="">— কুইজ নেই —</option>' + qs.map(function (x) { return '<option value="' + e(x.id) + '"' + (sl.quiz === x.id ? ' selected' : '') + '>' + e(x.title) + (x.subject ? ' (' + e(x.subject) + ')' : '') + '</option>'; }).join('');
+    if (sl.quiz && !qs.some(function (x) { return x.id === sl.quiz; })) opts += '<option value="' + e(sl.quiz) + '" selected>' + e(sl.quiz) + '</option>';
+    var h = '<label>🧠 আজকের কুইজ (ঐচ্ছিক — নাম্বার নিজে থেকে যোগ হবে)</label><select onchange="' + base + '.quiz=this.value">' + opts + '</select>' +
+      '<label>📅 হোমওয়ার্ক জমার শেষ তারিখ (ঐচ্ছিক)</label><input type="date" value="' + e(sl.due || '') + '" oninput="' + base + '.due=this.value">';
+    if (sl.hwid) {
+      var c = sl.cnt || { sub: 0, rev: 0 };
+      h += '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:8px">📥 জমা: <b>' + c.sub + '/' + (sl.total || 0) + '</b> • দেখা হয়েছে: <b>' + c.rev + '</b> ' +
+        '<button class="btn sm" style="margin-left:6px" data-id="' + e(sl.hwid) + '" onclick="HR.open(this.dataset.id)">দেখুন ও নাম্বার দিন</button></div>';
+    }
+    return h;
+  }
+};
+var HR = {
+  d: null,
+  safe: function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u.replace(/"/g, '%22') : ''; },
+  open: async function (id) {
+    try {
+      var r = await call('teacherHwSubs', TOKEN, id);
+      if (!r.ok) { alert(r.error === 'SESSION' ? 'সেশন শেষ — আবার লগইন করুন' : r.error); return; }
+      HR.d = r; HR.draw();
+    } catch (x) { alert('লোড করা যায়নি'); }
+  },
+  close: function () { var o = document.getElementById('hrOv'); if (o) o.remove(); HR.d = null; if (AX.reload) AX.reload(); },
+  draw: function () {
+    var e = AX.e, d = HR.d, o = document.getElementById('hrOv');
+    if (!o) { o = document.createElement('div'); o.id = 'hrOv'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;overflow:auto;padding:16px'; document.body.appendChild(o); }
+    var y = o.firstChild ? o.firstChild.scrollTop : 0;
+    var h = '<div style="max-width:760px;margin:0 auto;background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:16px">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">' + e(d.hw.Title) + (d.hw.Subject ? ' <span class="badge">' + e(d.hw.Subject) + '</span>' : '') + '</h3><button class="btn sm ghost" onclick="HR.close()">✖ বন্ধ</button></div>' +
+      (d.hw.DueDate ? '<div class="help">জমার শেষ তারিখ: ' + e(d.hw.DueDate) + '</div>' : '');
+    d.rows.forEach(function (r, j) {
+      var s = r.sub, st = s ? String(s.Status).toLowerCase() : '', u = s ? HR.safe(s.Link) : '';
+      h += '<div style="border-top:1px solid #e5e7eb;margin-top:10px;padding-top:10px"><b>' + e(r.name) + '</b> <span class="badge">' + e(r.id) + '</span> ' +
+        (!s ? '<span class="badge bad">জমা দেয়নি</span>' : st === 'reviewed' ? '<span class="badge ok">দেখা হয়েছে</span>' : st === 'redo' ? '<span class="badge warn">আবার করতে বলা হয়েছে</span>' : '<span class="badge">জমা দিয়েছে</span>');
+      if (s) {
+        h += '<div class="help">' + e(s.SubmittedAt || '') + '</div>' + (s.Text ? '<div style="white-space:pre-wrap;margin:6px 0">' + e(s.Text) + '</div>' : '') +
+          (u ? '<a class="btn sm ghost" href="' + u + '" target="_blank" rel="noopener">📎 ছবি/PDF/লিংক খুলুন</a>' : '') +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="hrm_' + j + '" placeholder="নাম্বার/পয়েন্ট (যেমন 8/10)" value="' + e(s.Marks || '') + '" style="width:150px"><input id="hrf_' + j + '" placeholder="মন্তব্য" value="' + e(s.Feedback || '') + '" style="flex:1;min-width:140px"></div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" onclick="HR.rev(' + j + ',\'Reviewed\')">✔ দেখা হয়েছে</button><button class="btn sm ghost" onclick="HR.rev(' + j + ',\'Redo\')">↩ আবার করুক</button></div>';
+      }
+      h += '</div>';
+    });
+    o.innerHTML = h + '</div>';
+    if (y && o.firstChild) o.firstChild.scrollTop = y;
+  },
+  rev: async function (j, status) {
+    var r0 = HR.d.rows[j], marks = document.getElementById('hrm_' + j).value.trim(), fb = document.getElementById('hrf_' + j).value.trim();
+    try {
+      var r = await call('teacherHwReview', TOKEN, HR.d.hw.HWID, r0.id, status, marks, fb);
+      if (!r.ok) { alert(r.error || 'সংরক্ষণ হয়নি'); return; }
+      r0.sub.Status = status; r0.sub.Marks = marks; r0.sub.Feedback = fb; HR.draw();
+    } catch (x) { alert('সংরক্ষণ হয়নি'); }
+  }
+};
+</script>
+
 </head>
 <body>
 
@@ -1412,13 +1483,19 @@ function hwDueTxt(h) {
   const late = h.DueDate < isoToday() && (hwState(h) === 'none' || hwState(h) === 'redo');
   return t('hwDue') + ': ' + isoFmt(h.DueDate) + (late ? ' • <b style="color:#c0392b">' + t('hwLate') + '</b>' : '');
 }
+async function qzGo(id) { setTab('quiz'); for (let k = 0; k < 30 && QZ.list === null; k++) await new Promise(r => setTimeout(r, 200)); qzOpen(id); }
+function dayActs(r) {
+  if (!r || DATA.role === 'tview' || DATA.role === 'aview') return '';
+  return (r.QuizID ? '<button class="btn sm" style="margin:6px 6px 0 0" data-id="' + esc(r.QuizID) + '" onclick="qzGo(this.dataset.id)">🧠 ' + (lang === 'bn' ? 'কুইজ দিন' : 'Take quiz') + '</button>' : '') +
+    (r.HWID && DATA.role !== 'parent' ? '<button class="btn sm ghost" style="margin-top:6px" onclick="setTab(\'homework\')">📤 ' + (lang === 'bn' ? 'হোমওয়ার্ক জমা দিন' : 'Submit homework') + '</button>' : '');
+}
 function lastClsCard() {
   const p = (DATA.progress || []).filter(r => String(r.Topic || '').trim() || String(r.Homework || '').trim());
   if (!p.length) return '';
   const ts = r => { const v = Date.parse(String(r.Date || '')); return isNaN(v) ? 0 : v; };
   const top = p.slice().sort((a, b) => ts(b) - ts(a))[0], day = p.filter(r => String(r.Date) === String(top.Date)).slice(0, 4);
   return '<div class="card"><h3>📖 ' + t('lastCls') + ' <span style="font-weight:500;font-size:13px;color:var(--mut)">' + esc(top.Date) + '</span></h3>' +
-    day.map(r => '<div class="item"><div><div class="t">' + esc(r.Subject || '') + '</div><div class="s">' + (r.Topic ? '📖 ' + esc(r.Topic) : '') + (r.Homework ? '<br>📝 ' + t('hwLbl') + ': ' + esc(r.Homework) : '') + '</div></div></div>').join('') + '</div>';
+    day.map(r => '<div class="item"><div><div class="t">' + esc(r.Subject || '') + '</div><div class="s">' + (r.Topic ? '📖 ' + esc(r.Topic) : '') + (r.Homework ? '<br>📝 ' + t('hwLbl') + ': ' + esc(r.Homework) : '') + '</div>' + dayActs(r) + '</div></div>').join('') + '</div>';
 }
 function hwHomeCard() {
   const list = (DATA.homework || []).filter(h => { const s = hwState(h); return s === 'none' || s === 'redo'; });
@@ -1759,6 +1836,7 @@ function tRem() {
   return tgCard() + '<div class="card"><h3>💬 ' + t('waTitle') + '</h3><p class="help">' + t('waInfo') + '</p></div>' + (REML ? waHtml(REML) : '<div class="empty">' + t('attLoad') + '</div>');
 }
 
+AX.redraw = function () { if (TAB === 'att') render(); }; AX.reload = function () { attLoad(); };
 async function attLoad() {
   if (!ATTD) ATTD = isoToday();
   ATT = null; render();
@@ -1785,7 +1863,7 @@ function tAtt() {
       sl.students.map((s, j) => { const k = String(s.status).toLowerCase();
         return '<div class="item" style="flex-wrap:wrap"><div><div class="t">' + esc(s.name) + '</div><div class="s">' + esc(s.id) + '</div></div><div>' + B(si, j, 'Present', 'p', t('attP'), k === 'present') + B(si, j, 'Absent', 'a', t('attA'), k === 'absent') + B(si, j, 'Leave', 'l', t('attL'), k === 'leave') + '</div></div>'; }).join('') +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin:8px 0">🕘 ' + t('prevCls') + ' (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 ' + t('hwLbl') + ': ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<label>📖 ' + t('attTopic') + '</label><input value="' + esc(sl.topic || '') + '" maxlength="300" oninput="ATT.slots[' + si + '].topic=this.value">' +
-      '<label>📝 ' + t('attHw') + '</label><input value="' + esc(sl.hw || '') + '" maxlength="300" oninput="ATT.slots[' + si + '].hw=this.value">' +
+      '<label>📝 ' + t('attHw') + '</label><input value="' + esc(sl.hw || '') + '" maxlength="300" oninput="ATT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'ATT.slots[' + si + ']') +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="attSave(' + si + ')">' + t('attSave') + '</button></div></div>';
   });
   return h;
@@ -1801,9 +1879,9 @@ function attSet(el) { ATT.slots[+el.dataset.s].students[+el.dataset.j].status = 
 function attAllP(si) { ATT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); render(); }
 async function attSave(si) {
   const sl = ATT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status }));
-  if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim()) return;
+  if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim() && !sl.quiz) return;
   try {
-    const r = await call('teacherAttSave', TOKEN, ATT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '');
+    const r = await call('teacherAttSave', TOKEN, ATT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '', sl.quiz || '', sl.due || '');
     flash(r.ok ? t('attSaved') + ' (' + dg(r.saved) + ')' : (r.error || t('errNet')));
   } catch (e) { flash(t('errNet')); }
 }
@@ -2345,7 +2423,7 @@ function progress() {
   const rows = applyFilter('progress', all);
   return filterBar('progress', all) + monthGroups(rows).map(([m, list], i) => fold('progress', i,
     `${esc(m)} <span class="cnt">${list.length}</span>`,
-    list.map(r => `<div class="item"><div><div class="t">${esc(r.Topic)}</div>${r.Note ? `<div class="s">${esc(r.Note)}</div>` : ''}${r.Homework ? `<div class="s">📝 ${t('hwLbl')}: ${esc(r.Homework)}</div>` : ''}</div>
+    list.map(r => `<div class="item"><div><div class="t">${esc(r.Topic)}</div>${r.Note ? `<div class="s">${esc(r.Note)}</div>` : ''}${r.Homework ? `<div class="s">📝 ${t('hwLbl')}: ${esc(r.Homework)}</div>` : ''}${dayActs(r)}</div>
       <div style="text-align:right">${r.Subject ? `<span class="badge">${esc(r.Subject)}</span>` : ''}<div class="s">${esc(r.Date)}</div>${safeUrl(r.Link) ? `<a class="btn sm" style="margin-top:6px" href="${safeUrl(r.Link)}" target="_blank" rel="noopener">${t('open')}</a>` : ''}</div></div>`).join(''))).join('');
 }
 
