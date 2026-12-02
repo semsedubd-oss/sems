@@ -821,7 +821,7 @@ var MS = {
       '<label>শিরোনাম</label><input maxlength="150" value="' + e(d.title) + '" oninput="MS.d.title=this.value" placeholder="যেমন: সূরা ফাতিহার তাজবিদ নোট">' +
       '<label>বর্ণনা (ডেসক্রিপশন)</label><textarea rows="3" maxlength="600" oninput="MS.d.note=this.value" placeholder="কী আছে / কীভাবে পড়তে হবে">' + e(d.note) + '</textarea>' +
       '<label>লিংক (YouTube / Drive / ওয়েব) — অথবা নিচে PDF বেছে নিন</label><input value="' + e(d.link) + '" oninput="MS.d.link=this.value" placeholder="https://...">' +
-      '<label>PDF আপলোড (সর্বোচ্চ ৭ MB, Drive-এ জমা হবে)</label><input type="file" accept="application/pdf" onchange="MS.pick(this)">' + (d.fn ? '<div class="help">✅ ' + e(d.fn) + '</div>' : '') +
+      '<label>PDF আপলোড (সর্বোচ্চ ৭ MB; ১৪ দিন পর Drive থেকে নিজে মুছে যাবে — দরকার হলে ডাউনলোড করে রাখুন)</label><input type="file" accept="application/pdf" onchange="MS.pick(this)">' + (d.fn ? '<div class="help">✅ ' + e(d.fn) + '</div>' : '') +
       '<div class="row" style="margin-top:10px"><button class="btn" ' + (d.busy ? 'disabled' : '') + ' onclick="MS.send()">' + (d.busy ? 'পাঠানো হচ্ছে...' : '📨 শেয়ার করুন') + '</button></div>' +
       (d.msg ? '<div class="' + (d.err ? 'err' : 'help') + '" style="margin-top:8px;' + (d.err ? '' : 'color:var(--ok,#15803d);font-weight:700') + '">' + e(d.msg) + '</div>' : '') + '</details>';
   },
@@ -1516,7 +1516,7 @@ function hwSubInfo(h) {
 function hwForm(h) {
   return '<div style="margin-top:10px"><label>' + t('hwText') + '</label><textarea id="hwT" rows="4" maxlength="2000">' + esc(h.sub ? h.sub.Text : '') + '</textarea>' +
     '<label style="margin-top:8px">' + t('hwLink') + '</label><input id="hwL" placeholder="https://">' +
-    '<label style="margin-top:8px">' + t('hwFile') + '</label><input type="file" id="hwF" accept="image/*,application/pdf">' +
+    '<label style="margin-top:8px">' + t('hwFile') + '</label><input type="file" id="hwF" accept="image/*,application/pdf"><div class="s" style="color:var(--mut);margin-top:4px">' + (lang === 'bn' ? 'ফাইল ১৪ দিন পর নিজে মুছে যায় — নিজের কপি রেখে দিন।' : 'Files are auto-deleted after 14 days — keep your own copy.') + '</div>' +
     '<div class="row" style="margin-top:10px"><button class="btn" id="hwBtn" data-id="' + esc(h.HWID) + '" onclick="hwSend(this.dataset.id)">' + t('hwSubmit') + '</button></div></div>';
 }
 function hwTab() {
@@ -1888,16 +1888,17 @@ async function attSave(si) {
 
 /* ---------- শিক্ষক ---------- */
 let TBACK = null;
+function tmKey(x) { const p = parseRange(x); return p ? p.s : 99999; }
 function tClsLine(r) { return esc(r.Class || ''); }
 function tRoutineTable(rows) {
-  const sorted = rows.slice().sort((a, b) => dayIdx(a.Day) - dayIdx(b.Day));
+  const sorted = rows.slice().sort((a, b) => dayIdx(a.Day) - dayIdx(b.Day) || tmKey(a.Time) - tmKey(b.Time));
   return '<div class="scroll"><table class="tbl"><tr><th>' + t('day') + '</th><th>' + t('time') + '</th><th>' + t('subject') + '</th><th>' + t('tClass') + '</th></tr>' +
     sorted.map(r => '<tr class="' + (dayIdx(r.Day) === todayIdx() ? 'today' : '') + '"><td><b>' + esc(r.Day) + '</b></td><td>' + esc(r.Time) + '</td><td>' + esc(r.Subject) + (r.Note ? '<div style="font-size:12px;color:var(--mut)">' + esc(r.Note) + '</div>' : '') + '</td><td>' + tClsLine(r) + '</td></tr>').join('') + '</table></div>';
 }
 function tHome() {
   const rows = DATA.routine || [];
   if (!rows.length) return '<div class="card"><div class="empty">' + t('tNone') + '</div></div>';
-  const td = rows.filter(r => dayIdx(r.Day) === todayIdx()).sort((a, b) => String(a.Time).localeCompare(String(b.Time)));
+  const td = rows.filter(r => dayIdx(r.Day) === todayIdx()).sort((a, b) => tmKey(a.Time) - tmKey(b.Time));
   let h = '<div class="clsslot">' + clsBox() + '</div>' + nbHomeCard();
   h += '<div class="card"><h3>' + t('tToday') + '</h3>' + (td.length ? td.map(r => '<div class="item"><div><div class="t">' + esc(r.Subject) + '</div><div class="s">' + esc(r.Time) + ' • ' + tClsLine(r) + '</div></div></div>').join('') : '<div class="empty">' + t('none') + '</div>') + '</div>';
   h += '<div class="card"><h3>' + t('tWeek') + '</h3>' + tRoutineTable(rows) + '</div>';
@@ -2480,7 +2481,7 @@ function results() {
 
 function routineTable(rows) {
   const liveRows = liveInfo(rows, viewNow()).on.map(y => y.r);
-  const sorted = rows.slice().sort((a, b) => dayIdx(a.Day) - dayIdx(b.Day));
+  const sorted = rows.slice().sort((a, b) => dayIdx(a.Day) - dayIdx(b.Day) || tmKey(a.Time) - tmKey(b.Time));
   return `<div class="scroll"><table class="tbl"><tr><th>${t('day')}</th><th>${t('time')}</th><th>${t('subject')}</th><th>${t('teacher')}</th></tr>` +
     sorted.map(r => `<tr class="${dayIdx(r.Day) === todayIdx() ? 'today' : ''}"><td><b>${esc(r.Day)}</b></td><td>${esc(r.Time)}</td><td>${esc(r.Subject)}${liveRows.indexOf(r) >= 0 ? ' <span class="badge ok">' + t('liveB') + '</span>' : ''}</td><td>${esc(r.Teacher)}${r.Note ? `<div style="font-size:12px;color:var(--mut)">${esc(r.Note)}</div>` : ''}</td></tr>`).join('') + '</table></div>';
 }
