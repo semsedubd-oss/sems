@@ -764,7 +764,7 @@ var MS = {
       '<label>শিরোনাম</label><input maxlength="150" value="' + e(d.title) + '" oninput="MS.d.title=this.value" placeholder="যেমন: সূরা ফাতিহার তাজবিদ নোট">' +
       '<label>বর্ণনা (ডেসক্রিপশন)</label><textarea rows="3" maxlength="600" oninput="MS.d.note=this.value" placeholder="কী আছে / কীভাবে পড়তে হবে">' + e(d.note) + '</textarea>' +
       '<label>লিংক (YouTube / Drive / ওয়েব) — অথবা নিচে PDF বেছে নিন</label><input value="' + e(d.link) + '" oninput="MS.d.link=this.value" placeholder="https://...">' +
-      '<label>PDF আপলোড (সর্বোচ্চ ৭ MB, Drive-এ জমা হবে)</label><input type="file" accept="application/pdf" onchange="MS.pick(this)">' + (d.fn ? '<div class="help">✅ ' + e(d.fn) + '</div>' : '') +
+      '<label>PDF আপলোড (সর্বোচ্চ ৭ MB; ১৪ দিন পর Drive থেকে নিজে মুছে যাবে — দরকার হলে ডাউনলোড করে রাখুন)</label><input type="file" accept="application/pdf" onchange="MS.pick(this)">' + (d.fn ? '<div class="help">✅ ' + e(d.fn) + '</div>' : '') +
       '<div class="row" style="margin-top:10px"><button class="btn" ' + (d.busy ? 'disabled' : '') + ' onclick="MS.send()">' + (d.busy ? 'পাঠানো হচ্ছে...' : '📨 শেয়ার করুন') + '</button></div>' +
       (d.msg ? '<div class="' + (d.err ? 'err' : 'help') + '" style="margin-top:8px;' + (d.err ? '' : 'color:var(--ok,#15803d);font-weight:700') + '">' + e(d.msg) + '</div>' : '') + '</details>';
   },
