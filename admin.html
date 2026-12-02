@@ -815,6 +815,23 @@ var AX = {
     try { var r = await call('adminQuizList', TOKEN, ''); AX.q = (r && r.ok) ? r.quizzes.filter(function (x) { return x.published; }) : []; } catch (x) { AX.q = []; }
     AX.loading = false; if (AX.redraw) AX.redraw();
   },
+  setSlot: function (base, k, v) { var o = (new Function('return ' + base))(); o[k] = v; AX.upMsg = ''; if (AX.redraw) AX.redraw(); },
+  upMsg: '',
+  upQ: function (inp, base) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { AX.upMsg = 'ফাইল ৫ MB-এর বেশি'; if (AX.redraw) AX.redraw(); return; }
+    AX.upMsg = 'আপলোড হচ্ছে...'; if (AX.redraw) AX.redraw();
+    var rd = new FileReader();
+    rd.onload = async function () {
+      try {
+        var r = await call('matUpload', TOKEN, f.name, f.type || 'application/pdf', String(rd.result).split(',')[1] || '');
+        if (!r.ok) throw new Error(r.error === 'SESSION' ? 'সেশন শেষ' : r.error);
+        var o = (new Function('return ' + base))(); o.hwLink = r.url; AX.upMsg = '';
+      } catch (x) { AX.upMsg = x.message || 'আপলোড হয়নি'; }
+      if (AX.redraw) AX.redraw();
+    };
+    rd.readAsDataURL(f);
+  },
   // base: স্লটের জাভাস্ক্রিপ্ট এক্সপ্রেশন, যেমন "ATT.slots[2]"
   block: function (sl, base) {
     var e = AX.e; AX.loadQ();
@@ -824,6 +841,17 @@ var AX = {
     if (sl.quiz && !qs.some(function (x) { return x.id === sl.quiz; })) opts += '<option value="' + e(sl.quiz) + '" selected>' + e(sl.quiz) + '</option>';
     var h = '<label>🧠 আজকের কুইজ (ঐচ্ছিক — নাম্বার নিজে থেকে যোগ হবে)</label><select onchange="' + base + '.quiz=this.value">' + opts + '</select>' +
       '<label>📅 হোমওয়ার্ক জমার শেষ তারিখ (ঐচ্ছিক)</label><input type="date" value="' + e(sl.due || '') + '" oninput="' + base + '.due=this.value">';
+    h += '<label>📎 হোমওয়ার্কের প্রশ্ন — PDF/ছবি (ঐচ্ছিক, ১৪ দিন পর Drive থেকে মুছে যায়)</label><input type="file" accept="application/pdf,image/*" onchange="AX.upQ(this,\'' + base + '\')">' +
+      (sl.hwLink ? '<div class="help">✅ <a href="' + e(sl.hwLink) + '" target="_blank" rel="noopener">প্রশ্ন দেখুন</a> <button class="btn sm ghost" onclick="AX.setSlot(\'' + base + '\',\'hwLink\',\'\')">✖ সরান</button></div>' : '') + (AX.upMsg ? '<div class="help">' + e(AX.upMsg) + '</div>' : '');
+    var ss = sl.students || [];
+    if (ss.length > 1) {
+      var nOwn = ss.filter(function (s) { return s.quiz && s.quiz !== sl.quiz; }).length;
+      h += '<details style="margin-top:8px"' + (nOwn ? ' open' : '') + '><summary class="help"><b>👤 কাউকে আলাদা কুইজ দিন' + (nOwn ? ' (' + nOwn + ' জনকে দেওয়া আছে)' : '') + '</b></summary>' +
+        ss.map(function (s, j) {
+          var o = '<option value="">— ক্লাসের কুইজই —</option>' + (AX.q || []).map(function (x) { return '<option value="' + e(x.id) + '"' + (s.quiz === x.id ? ' selected' : '') + '>' + e(x.title) + '</option>'; }).join('');
+          return '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="min-width:140px">' + e(s.name) + ' <span class="help">' + e(s.id) + '</span></span><select style="flex:1;min-width:160px" onchange="' + base + '.students[' + j + '].quiz=this.value">' + o + '</select></div>';
+        }).join('') + '</details>';
+    }
     if (sl.hwid) {
       var c = sl.cnt || { sub: 0, rev: 0 };
       h += '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:8px">📥 জমা: <b>' + c.sub + '/' + (sl.total || 0) + '</b> • দেখা হয়েছে: <b>' + c.rev + '</b> ' +
@@ -2043,7 +2071,7 @@ async function atSave(si) {
   const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status }));
   if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim() && !sl.quiz) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
   try {
-    const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '', sl.quiz || '', sl.due || '');
+    const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '', sl.quiz || '', sl.due || '', Object.fromEntries(sl.students.map(s => [s.id, s.quiz || ''])), sl.hwLink || '');
     if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error); }
     $('at_msg').textContent = '✔ সংরক্ষণ হয়েছে (হাজিরা ' + r.saved + ' জন) — ' + sl.Subject; atMonth();
   } catch (e) { alert('সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'); }
