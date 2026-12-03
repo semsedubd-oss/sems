@@ -1244,6 +1244,17 @@ var HR = {
       </div>
       <div id="sl_sum" style="margin-top:10px"></div>
     </div>
+    <div class="card">
+      <h3>📅 একজন শিক্ষকের পুরো সপ্তাহ</h3>
+      <div class="help">শিক্ষক বাছুন — সব বারের সব স্লট এক ছকে। ঘরে ক্লিক করলে এভেইলেবল ↔ আনএভেইলেবল বদলাবে (বুকড ঘর বদলায় না)।</div>
+      <select id="sl_mt" onchange="slMat()" style="margin:6px 0"></select>
+      <div id="sl_mat1" class="scroll"></div>
+    </div>
+    <div class="card">
+      <h3>👥 কোন স্লটে কোন শিক্ষক এভেইলেবল</h3>
+      <div class="help">সারিতে সময়, কলামে বার। ঘরে সবুজ নামগুলো ওই সময়ে এভেইলেবল শিক্ষক; লাল সংখ্যা = কতজন বুকড।</div>
+      <div id="sl_mat2" class="scroll" style="margin-top:6px"></div>
+    </div>
     <div id="sl_list"></div>
   </div>
   <div id="v_vis" style="display:none">
@@ -2417,13 +2428,37 @@ async function slLoad() {
     const cur = $('sl_t').value, cf = $('sl_ft').value;
     $('sl_t').innerHTML = SL.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
     $('sl_ft').innerHTML = '<option value="">সব শিক্ষক</option>' + SL.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+    const cm = $('sl_mt').value; $('sl_mt').innerHTML = SL.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join(''); if (cm) $('sl_mt').value = cm;
     if (cur) $('sl_t').value = cur; if (cf) $('sl_ft').value = cf;
     if (!$('sl_sub').value) slFillSub();
     slRender();
   } catch (e) { $('sl_list').innerHTML = '<div class="card err">লোড করা যায়নি।</div>'; }
 }
 function slFillSub() { const t = SL.teachers.find(x => x.id === $('sl_t').value); $('sl_sub').value = t ? t.subjects : ''; }
+const SLD = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
+function slTimes(list) { const m = {}; list.forEach(s => { m[s.time] = s.start; }); return Object.keys(m).sort((x, y) => m[x] - m[y]); }
+function slMat() {
+  const tid = $('sl_mt').value, L = SL.slots.filter(s => s.tid === tid);
+  if (!L.length) { $('sl_mat1').innerHTML = '<div class="help">এই শিক্ষকের কোনো স্লট নেই।</div>'; return; }
+  const T = slTimes(L), cell = {}; L.forEach(s => { cell[s.time + '|' + s.dayNo] = s; });
+  const col = { Booked: 'background:#fde2e2;color:#b42318', Available: 'background:#dcfce7;color:#166534', Unavailable: 'background:#eceff4;color:#667085' };
+  $('sl_mat1').innerHTML = '<table><tr><th>সময়</th>' + SLD.map(d => '<th>' + d + '</th>').join('') + '</tr>' + T.map(t => '<tr><td style="white-space:nowrap"><b>' + esc(t) + '</b></td>' + SLD.map((d, k) => {
+    const s = cell[t + '|' + k]; if (!s) return '<td style="color:#bbb;text-align:center">—</td>';
+    const lb = { Booked: 'বুকড', Available: 'এভেইলেবল', Unavailable: 'আনএভেইলেবল' }[s.status];
+    return `<td style="${col[s.status]};text-align:center;font-size:12px;${s.status === 'Booked' ? '' : 'cursor:pointer'}" ${s.status === 'Booked' ? '' : `onclick="slSet('${esc(s.id)}','${s.mode === 'Off' ? 'Open' : 'Off'}')"`} title="${esc(s.by || '')}">${lb}${s.status === 'Booked' && s.by ? '<div style="font-size:10px">' + esc(s.by) + '</div>' : ''}</td>`;
+  }).join('') + '</tr>').join('') + '</table>';
+}
+function slMat2() {
+  const L = SL.slots; if (!L.length) { $('sl_mat2').innerHTML = '<div class="help">কোনো স্লট নেই।</div>'; return; }
+  const T = slTimes(L), cell = {};
+  L.forEach(s => { const k = s.time + '|' + s.dayNo; (cell[k] = cell[k] || { a: [], b: 0, u: 0 }); if (s.status === 'Available') cell[k].a.push(s.tname); else if (s.status === 'Booked') cell[k].b++; else cell[k].u++; });
+  $('sl_mat2').innerHTML = '<table><tr><th>সময়</th>' + SLD.map(d => '<th>' + d + '</th>').join('') + '</tr>' + T.map(t => '<tr><td style="white-space:nowrap"><b>' + esc(t) + '</b></td>' + SLD.map((d, k) => {
+    const c = cell[t + '|' + k]; if (!c) return '<td style="color:#bbb;text-align:center">—</td>';
+    return '<td style="font-size:12px;vertical-align:top">' + (c.a.length ? '<span style="color:#166534">' + c.a.map(esc).join(', ') + '</span>' : '<span style="color:#bbb">কেউ নেই</span>') + (c.b ? ' <span class="badge bad">' + c.b + '</span>' : '') + '</td>';
+  }).join('') + '</tr>').join('') + '</table>';
+}
 function slRender() {
+  slMat(); slMat2();
   const ft = $('sl_ft').value, fs = $('sl_fs').value, fd = $('sl_fd').value;
   const cnt = o => ({ Booked: 0, Available: 0, Unavailable: 0, ...o });
   // একসাথে সারসংক্ষেপ (সব শিক্ষক)
