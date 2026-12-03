@@ -577,6 +577,9 @@ var QE = {
       '<h3 id="qeH" style="margin:0 0 8px;color:#1a2a8a">কুইজ</h3>' +
       '<div class="qe-row"><div><span class="qe-lab">কুইজের নাম</span><input id="qeTitle" class="qe-in" style="width:240px" placeholder="যেমন: সূরা ফাতিহা — পাঠ ১"></div>' +
       '<div><span class="qe-lab">ক্লাস</span><select id="qeEcls" class="qe-sel" style="min-width:140px"></select></div>' +
+      '<div style="flex-basis:100%"><span class="qe-lab">👤 শুধু নির্দিষ্ট ছাত্রদের জন্য (ঐচ্ছিক — বাছলে ক্লাস গণ্য হবে না)</span>' +
+      '<input id="qeSq" class="qe-in" style="width:220px" placeholder="🔍 নাম বা ID লিখে খুঁজুন" oninput="QE.stuDraw()"> <button class="btn ghost sm" type="button" onclick="QE.stuClear()">সব বাদ দিন</button>' +
+      '<div id="qeStuSel" class="qe-help" style="margin:4px 0"></div><div id="qeStuBox" style="max-height:130px;overflow:auto;border:1px solid #dfe5f5;border-radius:10px;padding:4px 8px"></div></div>' +
       '<div><span class="qe-lab">বিষয়</span><input id="qeSubj" class="qe-in" style="width:150px"></div>' +
       '<div><span class="qe-lab">মাস</span><input type="month" id="qeEmonth" class="qe-in"></div></div>' +
       '<div class="qe-row" style="margin-top:8px"><div><span class="qe-lab">ধরন</span><select id="qeKind" class="qe-sel" onchange="QE.kindUi()"><option value="practice">অনুশীলন কুইজ</option><option value="exam">মাসিক পরীক্ষা</option></select></div>' +
@@ -604,11 +607,28 @@ var QE = {
     QE.list = r.quizzes;
     QE.g('qeTbl').innerHTML = '<tr><th>ধরন</th><th>নাম</th><th>ক্লাস</th><th>বিষয়</th><th>প্রশ্ন</th><th>অংশ নিয়েছে</th><th>দেখানো</th><th></th></tr>' +
       (r.quizzes.length ? r.quizzes.map(function (q, i) {
-        return '<tr><td>' + (q.kind === 'exam' ? '🎯 পরীক্ষা' : '📝 অনুশীলন') + '</td><td>' + QE.e(q.title) + '</td><td>' + QE.e(q.cls || 'সব') + '</td><td>' + QE.e(q.subject) + '</td><td>' + q.count + '</td><td>' + q.attempts + (q.avg !== null ? ' • গড় ' + q.avg + '%' : '') + '</td><td>' + (q.published ? '✅' : '🔒 গোপন') + '</td>' +
+        return '<tr><td>' + (q.kind === 'exam' ? '🎯 পরীক্ষা' : '📝 অনুশীলন') + '</td><td>' + QE.e(q.title) + '</td><td>' + (q.students ? '👤 ' + q.students + ' জন' : QE.e(q.cls || 'সব')) + '</td><td>' + QE.e(q.subject) + '</td><td>' + q.count + '</td><td>' + q.attempts + (q.avg !== null ? ' • গড় ' + q.avg + '%' : '') + '</td><td>' + (q.published ? '✅' : '🔒 গোপন') + '</td>' +
           '<td style="white-space:nowrap"><button class="btn ghost sm" onclick="QE.edit(' + i + ')">✏️</button> <button class="btn ghost sm" onclick="QE.res(' + i + ')">📊</button> <button class="btn ghost sm" onclick="QE.del(' + i + ')">🗑</button></td></tr>';
       }).join('') : '<tr><td colspan="8" style="color:#777;text-align:center;padding:16px">এই মাসে কোনো কুইজ নেই। "+ নতুন কুইজ" চাপুন।</td></tr>');
   },
+  stu: null, pick: {},
+  async stuLoad() {
+    if (QE.stu) return;
+    try { var r = await call('quizStudents', TOKEN); QE.stu = (r && r.ok) ? r.students : []; } catch (x) { QE.stu = []; }
+  },
+  stuDraw: function () {
+    var q = (QE.g('qeSq').value || '').trim().toLowerCase(), L = (QE.stu || []).filter(function (s) { return !q || (s.name + ' ' + s.id + ' ' + s.cls).toLowerCase().indexOf(q) >= 0; });
+    QE.g('qeStuBox').innerHTML = L.length ? L.slice(0, 200).map(function (s) {
+      return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" ' + (QE.pick[s.id] ? 'checked ' : '') + 'onchange="QE.stuTog(\'' + QE.e(s.id) + '\',this.checked)"> ' + QE.e(s.name) + ' <span class="qe-help">' + QE.e(s.id) + ' • ' + QE.e(s.cls) + '</span></label>';
+    }).join('') : '<span class="qe-help">কেউ পাওয়া যায়নি</span>';
+    var n = Object.keys(QE.pick).length;
+    QE.g('qeStuSel').textContent = n ? '✅ ' + n + ' জন বাছা হয়েছে — কুইজ শুধু এদের কাছেই যাবে' : 'কাউকে না বাছলে উপরের ক্লাসের সবাই কুইজ পাবে';
+  },
+  stuTog: function (id, on) { if (on) QE.pick[id] = 1; else delete QE.pick[id]; QE.stuDraw(); },
+  stuClear: function () { QE.pick = {}; QE.stuDraw(); },
   openEd: function (o) {
+    QE.pick = {}; (o.studentIds || []).forEach(function (i) { QE.pick[i] = 1; }); QE.g('qeSq').value = '';
+    QE.stuLoad().then(function () { QE.stuDraw(); });
     QE.id = o.id || ''; QE.qs = o.questions || []; QE.lang = 'bn';
     QE.g('qeH').textContent = QE.id ? 'কুইজ সম্পাদনা' : (o.kind === 'exam' ? 'নতুন মাসিক পরীক্ষা' : 'নতুন কুইজ');
     QE.g('qeTitle').value = o.title || ''; QE.g('qeEcls').value = o.cls || ''; QE.g('qeSubj').value = o.subject || '';
@@ -623,7 +643,7 @@ var QE = {
   async edit(i) {
     var q = QE.list[i], r; try { r = await call('adminQuizGet', TOKEN, q.id); } catch (x) { return alert('খোলা যায়নি'); }
     if (!r.ok) return alert(r.error);
-    var x = r.quiz; QE.openEd({ id: x.id, title: x.title, cls: x.cls, subject: x.subject, kind: x.kind, minutes: x.minutes, published: x.published, questions: x.questions, ym: x.month ? QE.fromLbl(x.month) : '' });
+    var x = r.quiz; QE.openEd({ id: x.id, title: x.title, cls: x.cls, studentIds: x.studentIds, subject: x.subject, kind: x.kind, minutes: x.minutes, published: x.published, questions: x.questions, ym: x.month ? QE.fromLbl(x.month) : '' });
   },
   async del(i) {
     var q = QE.list[i]; if (!confirm('"' + q.title + '" এবং এর সব ফল মুছে যাবে। ঠিক আছে?')) return;
@@ -738,7 +758,7 @@ var QE = {
     if (!ym) return QE.err('মাস বাছুন');
     QE.g('qeSave').disabled = true;
     try {
-      var r = await call('adminQuizSave', TOKEN, { id: QE.id, title: QE.g('qeTitle').value, cls: QE.g('qeEcls').value, subject: QE.g('qeSubj').value, month: QE.lbl(ym), kind: QE.g('qeKind').value, minutes: QE.g('qeMin').value, published: QE.g('qePub').checked, questions: QE.qs });
+      var r = await call('adminQuizSave', TOKEN, { id: QE.id, title: QE.g('qeTitle').value, cls: QE.g('qeEcls').value, students: Object.keys(QE.pick), subject: QE.g('qeSubj').value, month: QE.lbl(ym), kind: QE.g('qeKind').value, minutes: QE.g('qeMin').value, published: QE.g('qePub').checked, questions: QE.qs });
       if (!r.ok) { if (r.error === 'SESSION') return QE.expired(); QE.err(r.error); }
       else { QE.qs = []; QE.g('qeOv').classList.remove('show'); QE.g('qeMonth').value = ym; QE.msg('সংরক্ষিত ✓ (' + r.count + 'টি প্রশ্ন)'); QE.load(); }
     } catch (e) { QE.err('সংরক্ষণ করা যায়নি'); }
@@ -968,6 +988,7 @@ var HR = {
     <button class="tab" id="nav_rem" onclick="view('rem')">🔔 রিমাইন্ডার</button>
     <button class="tab" id="nav_vw" onclick="view('vw')">👁 ছাত্র হিসেবে দেখুন</button>
     <button class="tab" id="nav_req" onclick="view('req')">🔔 পেমেন্ট অনুরোধ<span id="reqCnt"></span></button>
+    <button class="tab" id="nav_bdg" onclick="view('bdg')">🏅 ব্যাজ</button>
     <button class="tab" id="nav_slots" onclick="view('slots')">🗓️ টিচার স্লট</button>
     <button class="tab" id="nav_vis" onclick="view('vis')">👁️ ভিজিট</button>
     <button class="tab" id="nav_qa" onclick="view('qa')">💬 প্রশ্ন<span id="qaCnt"></span></button>
@@ -1177,6 +1198,29 @@ var HR = {
   </div>
 
   <!-- ===== শিক্ষার্থীদের প্রশ্ন (Claude খসড়া + আপনার অনুমোদন) ===== -->
+  <div id="v_bdg" style="display:none">
+    <div class="card">
+      <h3>🏅 নতুন ব্যাজ</h3>
+      <div class="help">আগের ১০টি ব্যাজ আগের মতোই থাকবে। এখানে নিজের ব্যাজ বানান — <b>হাতে দেওয়া</b> (যেমন "সেরা তিলাওয়াত") অথবা <b>স্বয়ংক্রিয়</b> (নিয়ম পূরণ হলে নিজে থেকে মিলবে)। ছাত্র-অভিভাবকের হোম পাতার ব্যাজ অংশে দেখাবে।</div>
+      <input type="hidden" id="bg_id">
+      <div style="display:grid;grid-template-columns:90px 1fr 1fr;gap:10px;margin-top:8px">
+        <div><label>আইকন (ইমোজি)</label><input id="bg_ic" maxlength="4" value="🌟" style="font-size:22px;text-align:center"></div>
+        <div><label>নাম (বাংলা) *</label><input id="bg_n" maxlength="40" placeholder="যেমন: সেরা তিলাওয়াত"></div>
+        <div><label>নাম (English, ঐচ্ছিক)</label><input id="bg_ne" maxlength="40" placeholder="Best Recitation"></div>
+      </div>
+      <label>বর্ণনা (কেন এই ব্যাজ)</label><input id="bg_d" maxlength="120" placeholder="যেমন: সুন্দর ও শুদ্ধ তিলাওয়াতের জন্য">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px">
+        <div><label>ধরন</label><select id="bg_k" onchange="bgKind()"><option value="manual">হাতে দেব</option><option value="rule">স্বয়ংক্রিয় (নিয়ম)</option></select></div>
+        <div id="bg_rw" style="display:none"><label>নিয়ম</label><select id="bg_m"><option value="best">টানা উপস্থিত ক্লাস</option><option value="perfect">পূর্ণ-উপস্থিতির মাস</option><option value="ontime">সময়মতো জমা হোমওয়ার্ক</option><option value="bestRes">কোনো মাসে ফলাফল (%)</option></select></div>
+        <div id="bg_nw" style="display:none"><label>কতটি / কত%</label><input id="bg_need" inputmode="numeric" value="5"></div>
+        <div><label>কাদের জন্য</label><select id="bg_t"></select></div>
+      </div>
+      <label class="chk" style="display:inline-flex;gap:6px;margin-top:8px"><input type="checkbox" id="bg_a" checked style="width:auto"> চালু (ছাত্রদের দেখান)</label>
+      <div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="bgSave()">💾 সংরক্ষণ</button><button class="btn ghost" onclick="bgReset()">নতুন করে শুরু</button><span id="bg_msg" class="help"></span></div>
+    </div>
+    <div id="bg_list"></div>
+    <div id="bg_award" class="card" style="display:none"></div>
+  </div>
   <div id="v_slots" style="display:none">
     <style>#v_slots .chk{display:inline-flex;align-items:center;gap:5px;border:1px solid #cfd6e6;border-radius:999px;padding:5px 11px;cursor:pointer;margin:0}#v_slots .chk input{width:auto;margin:0}#v_slots .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){#v_slots .grid2{grid-template-columns:1fr}}</style>
     <div class="card">
@@ -1406,10 +1450,10 @@ async function del(i) {
   } catch (e) { alert('ডিলিট করা যায়নি।'); }
 }
 /* ================= নতুন: ভিউ বদল ================= */
-const VIEWS = ['slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+const VIEWS = ['bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') bgLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
@@ -2412,6 +2456,63 @@ async function slAdd() {
 }
 async function slSet(id, mode) { try { const r = await call('adminSlotSet', TOKEN, id, mode); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; } slLoad(); } catch (e) { alert('ব্যর্থ'); } }
 async function slDel(id) { if (!confirm('এই স্লট মুছবেন?')) return; try { const r = await call('adminSlotDel', TOKEN, [id]); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; } slLoad(); } catch (e) { alert('ব্যর্থ'); } }
+
+// ===== এডমিনের নিজের ব্যাজ =====
+let BG = { badges: [], awards: {}, students: [], classes: [] }, BGA = null;
+const BGM = { best: 'টানা উপস্থিত ক্লাস', perfect: 'পূর্ণ-উপস্থিতির মাস', ontime: 'সময়মতো জমা হোমওয়ার্ক', bestRes: 'কোনো মাসে ফলাফল %' };
+async function bgLoad() {
+  try {
+    const r = await call('adminBadges', TOKEN);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('bg_list').innerHTML = `<div class="card err">${esc(r.error)}</div>`; return; }
+    BG = r; $('bg_t').innerHTML = '<option value="">সব ক্লাস</option>' + BG.classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    bgRender();
+  } catch (e) { $('bg_list').innerHTML = '<div class="card err">লোড করা যায়নি।</div>'; }
+}
+function bgKind() { const r = $('bg_k').value === 'rule'; $('bg_rw').style.display = r ? '' : 'none'; $('bg_nw').style.display = r ? '' : 'none'; }
+function bgReset() { $('bg_id').value = ''; $('bg_ic').value = '🌟'; ['bg_n', 'bg_ne', 'bg_d'].forEach(i => $(i).value = ''); $('bg_k').value = 'manual'; $('bg_need').value = '5'; $('bg_t').value = ''; $('bg_a').checked = true; bgKind(); }
+function bgRender() {
+  $('bg_list').innerHTML = BG.badges.length ? '<div class="card"><h3>আপনার বানানো ব্যাজ</h3><div class="scroll"><table><tr><th></th><th>নাম</th><th>ধরন</th><th>কাদের</th><th>পেয়েছে</th><th></th></tr>' +
+    BG.badges.map((b, j) => `<tr><td style="font-size:24px">${esc(b.ic)}</td><td><b>${esc(b.n)}</b>${b.d ? '<div class="help">' + esc(b.d) + '</div>' : ''}${b.active ? '' : ' <span class="badge">বন্ধ</span>'}</td>` +
+      `<td>${b.kind === 'rule' ? '⚙️ ' + esc(BGM[b.metric] || '') + ' ≥ ' + b.need : '🖐 হাতে'}</td><td>${esc(b.target || 'সব ক্লাস')}</td><td>${b.kind === 'rule' ? 'স্বয়ংক্রিয়' : (BG.awards[b.id] || []).length + ' জন'}</td>` +
+      `<td style="white-space:nowrap">${b.kind === 'manual' ? `<button class="btn sm" onclick="bgAwardOpen(${j})">🎁 দিন</button> ` : ''}<button class="btn sm ghost" onclick="bgEdit(${j})">✏️</button> <button class="btn sm ghost" onclick="bgDel(${j})">🗑</button></td></tr>`).join('') + '</table></div></div>' : '';
+}
+function bgEdit(j) {
+  const b = BG.badges[j]; $('bg_id').value = b.id; $('bg_ic').value = b.ic; $('bg_n').value = b.n; $('bg_ne').value = b.ne; $('bg_d').value = b.d; $('bg_k').value = b.kind;
+  if (b.metric) $('bg_m').value = b.metric; $('bg_need').value = b.need; $('bg_t').value = b.target; $('bg_a').checked = b.active; bgKind(); window.scrollTo(0, 0);
+}
+async function bgSave() {
+  say('bg_msg', 'সংরক্ষণ হচ্ছে…');
+  try {
+    const r = await call('adminBadgeSave', TOKEN, { id: $('bg_id').value, ic: $('bg_ic').value, n: $('bg_n').value, ne: $('bg_ne').value, d: $('bg_d').value, kind: $('bg_k').value, metric: $('bg_m').value, need: $('bg_need').value, target: $('bg_t').value, active: $('bg_a').checked });
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); say('bg_msg', r.error, true); return; }
+    say('bg_msg', 'সংরক্ষিত ✓'); bgReset(); await bgLoad();
+  } catch (e) { say('bg_msg', 'ব্যর্থ', true); }
+}
+async function bgDel(j) {
+  const b = BG.badges[j]; if (!confirm('"' + b.n + '" ব্যাজ ও সবার প্রাপ্তি মুছে যাবে। ঠিক আছে?')) return;
+  try { const r = await call('adminBadgeDel', TOKEN, b.id); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; } bgLoad(); } catch (e) { alert('ব্যর্থ'); }
+}
+function bgAwardOpen(j) {
+  const b = BG.badges[j]; BGA = { b, pick: {} }; (BG.awards[b.id] || []).forEach(x => BGA.pick[x] = 1);
+  const el = $('bg_award'); el.style.display = '';
+  el.innerHTML = `<h3>🎁 ${esc(b.ic)} ${esc(b.n)} — কাকে দেবেন?</h3><div class="row" style="gap:8px;flex-wrap:wrap"><select id="bga_c" onchange="bgAwardDraw()"><option value="">সব ক্লাস</option>${BG.classes.map(c => `<option>${esc(c)}</option>`).join('')}</select><input id="bga_q" placeholder="🔍 নাম/ID" oninput="bgAwardDraw()"></div><div id="bga_box" style="max-height:300px;overflow:auto;margin-top:8px"></div>` +
+    `<label>অভিনন্দন-বার্তায় ছোট নোট (ঐচ্ছিক)</label><input id="bga_n" maxlength="100"><div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="bgAwardSave()">✅ সংরক্ষণ ও জানিয়ে দিন</button><button class="btn ghost" onclick="$('bg_award').style.display='none'">বন্ধ</button><span id="bga_m" class="help"></span></div>`;
+  bgAwardDraw(); el.scrollIntoView({ behavior: 'smooth' });
+}
+function bgAwardDraw() {
+  const c = $('bga_c').value, q = $('bga_q').value.trim().toLowerCase();
+  const L = BG.students.filter(s => (!c || s.cls === c) && (!q || (s.name + ' ' + s.id).toLowerCase().includes(q)));
+  $('bga_box').innerHTML = L.map(s => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" style="width:auto" ${BGA.pick[s.id] ? 'checked' : ''} onchange="bgPick('${esc(s.id)}',this.checked)"> ${esc(s.name)} <span class="help">${esc(s.id)} • ${esc(s.cls)}</span></label>`).join('') || '<div class="help">কেউ নেই</div>';
+}
+function bgPick(id, on) { if (on) BGA.pick[id] = 1; else delete BGA.pick[id]; $('bga_m').textContent = Object.keys(BGA.pick).length + ' জন বাছা'; }
+async function bgAwardSave() {
+  $('bga_m').textContent = 'সংরক্ষণ হচ্ছে…';
+  try {
+    const r = await call('adminBadgeAwardSet', TOKEN, BGA.b.id, Object.keys(BGA.pick), $('bga_n').value);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('bga_m').textContent = r.error; return; }
+    $('bga_m').textContent = 'সংরক্ষিত ✓ — নতুন ' + r.added + ' জনকে অভিনন্দন-বার্তা গেছে'; await bgLoad();
+  } catch (e) { $('bga_m').textContent = 'ব্যর্থ'; }
+}
 </script>
 </body>
 </html>
