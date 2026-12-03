@@ -1222,40 +1222,39 @@ var HR = {
     <div id="bg_award" class="card" style="display:none"></div>
   </div>
   <div id="v_slots" style="display:none">
-    <style>#v_slots .chk{display:inline-flex;align-items:center;gap:5px;border:1px solid #cfd6e6;border-radius:999px;padding:5px 11px;cursor:pointer;margin:0}#v_slots .chk input{width:auto;margin:0}#v_slots .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){#v_slots .grid2{grid-template-columns:1fr}}</style>
+    <style>#v_slots .sg td,#v_slots .sg th{padding:3px 4px;text-align:center}#v_slots .sg select{width:100%;min-width:86px;padding:5px 2px;font-size:12px;border-radius:8px;font-weight:600}#v_slots .sgb{font-size:11px;line-height:1.25;padding:5px 3px;border-radius:8px;background:#fde2e2;color:#b42318;font-weight:600}#v_slots .tt{font-size:12px;white-space:nowrap;text-align:left!important;font-weight:700}</style>
     <div class="card">
       <h3>🗓️ শিক্ষকদের টাইমিং স্লট</h3>
-      <div class="help">প্রতিটি শিক্ষকের পড়ানোর সম্ভাব্য সময় (স্লট) তৈরি করুন। রুটিনে ওই সময়ে ক্লাস থাকলে স্লট নিজে <b>বুকড</b> দেখাবে, ক্লাস না থাকলে <b>এভেইলেবল</b>। যে সময়ে শিক্ষক পড়াবেন না সেটা <b>আনএভেইলেবল</b> করে দিন। এভেইলেবল স্লটগুলোই ভর্তি ফর্মে ভর্তিচ্ছুকদের দেখানো হয়।</div>
-      <div class="grid2" style="margin-top:8px">
-        <div><label>শিক্ষক</label><select id="sl_t" onchange="slFillSub()"></select></div>
-        <div><label>যেসব বিষয়ে ক্লাস নেবেন</label><input id="sl_sub" placeholder="যেমন: Al Quran, Arabic"></div>
-      </div>
-      <label>বার (একাধিক বাছুন)</label>
-      <div id="sl_days" style="display:flex;gap:6px;flex-wrap:wrap"><label class="chk"><input type="checkbox" value="Sat"> শনি</label><label class="chk"><input type="checkbox" value="Sun"> রবি</label><label class="chk"><input type="checkbox" value="Mon"> সোম</label><label class="chk"><input type="checkbox" value="Tue"> মঙ্গল</label><label class="chk"><input type="checkbox" value="Wed"> বুধ</label><label class="chk"><input type="checkbox" value="Thu"> বৃহঃ</label><label class="chk"><input type="checkbox" value="Fri"> শুক্র</label></div>
-      <label>সময় (প্রতি লাইনে একটি; একাধিক স্লট একবারে)</label>
-      <textarea id="sl_times" rows="3" placeholder="4:00 PM - 5:00 PM&#10;5:00 PM - 6:00 PM"></textarea>
-      <div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="slAdd()">➕ স্লট তৈরি করুন</button><span id="sl_msg" class="help"></span></div>
+      <div class="help">১) নিচে একবার ২৪ ঘণ্টার স্লট-সময় ঠিক করুন — সব শিক্ষকের জন্য নিজে থেকে তৈরি হবে। ২) প্রতিটি শিক্ষকের ঘরে ড্রপডাউন থেকে <b>এভেইলেবল / আনএভেইলেবল</b> বাছুন। ৩) রুটিনে ক্লাস থাকলে ঘর নিজে থেকে <b>বুকড</b> হবে। এভেইলেবল স্লটগুলোই ভর্তি ফর্মে দেখানো হয়।</div>
+      <div id="sl_sum" style="margin-top:8px"></div>
     </div>
     <div class="card">
-      <div class="row" style="gap:8px;flex-wrap:wrap">
-        <select id="sl_ft" onchange="slRender()"></select>
-        <select id="sl_fs" onchange="slRender()"><option value="">সব অবস্থা</option><option value="Booked">বুকড</option><option value="Available">এভেইলেবল</option><option value="Unavailable">আনএভেইলেবল</option></select>
-        <select id="sl_fd" onchange="slRender()"><option value="">সব বার</option><option>Sat</option><option>Sun</option><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select>
-      </div>
-      <div id="sl_sum" style="margin-top:10px"></div>
+      <h3>👥 এক নজরে: কোন সময়ে কারা এভেইলেবল</h3>
+      <div class="help">সবুজ যত গাঢ়, ওই সময়ে তত বেশি শিক্ষক এভেইলেবল। নামগুলো ঘরেই লেখা। লাল সংখ্যা = বুকড শিক্ষক।</div>
+      <div id="sl_mat2" class="scroll" style="margin-top:6px"></div>
     </div>
     <div class="card">
       <h3>📅 একজন শিক্ষকের পুরো সপ্তাহ</h3>
-      <div class="help">শিক্ষক বাছুন — সব বারের সব স্লট এক ছকে। ঘরে ক্লিক করলে এভেইলেবল ↔ আনএভেইলেবল বদলাবে (বুকড ঘর বদলায় না)।</div>
       <select id="sl_mt" onchange="slMat()" style="margin:6px 0"></select>
+      <div id="sl_msg" class="help"></div>
       <div id="sl_mat1" class="scroll"></div>
     </div>
     <div class="card">
-      <h3>👥 কোন স্লটে কোন শিক্ষক এভেইলেবল</h3>
-      <div class="help">সারিতে সময়, কলামে বার। ঘরে সবুজ নামগুলো ওই সময়ে এভেইলেবল শিক্ষক; লাল সংখ্যা = কতজন বুকড।</div>
-      <div id="sl_mat2" class="scroll" style="margin-top:6px"></div>
+      <details id="sl_set">
+        <summary style="cursor:pointer;font-weight:700">⏱️ সবার জন্য স্লট-সময় ঠিক করুন (একবারই)</summary>
+        <div class="help" style="margin-top:6px">নিচের তিনটি ঘর দিয়ে ২৪ ঘণ্টার স্লট নিজে থেকে বানাতে পারেন, অথবা তালিকায় হাতে লিখুন/বদলান (প্রতি লাইনে একটি)।</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div><label>শুরু</label><input id="sg_s" value="12:20 AM"></div>
+          <div><label>ক্লাস (মিনিট)</label><input id="sg_d" inputmode="numeric" value="40"></div>
+          <div><label>বিরতি (মিনিট)</label><input id="sg_g" inputmode="numeric" value="10"></div>
+        </div>
+        <div class="row" style="margin-top:6px;gap:8px"><button class="btn ghost" onclick="slGen()">⚙️ ২৪ ঘণ্টার তালিকা বানান</button></div>
+        <label>স্লট-সময়ের তালিকা</label>
+        <textarea id="sl_times" rows="8" placeholder="5:10 AM - 5:50 AM&#10;6:00 AM - 6:40 AM"></textarea>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="slTimesSave()">💾 সংরক্ষণ</button><span id="sl_tm" class="help"></span></div>
+        <div class="help">সময় বাদ দিলে ওই স্লটের আগের এভেইলেবল চিহ্নগুলো থাকলেও ছকে আর দেখাবে না (বাদ দেওয়া সময় আবার যোগ করলে ফিরে আসবে)।</div>
+      </details>
     </div>
-    <div id="sl_list"></div>
   </div>
   <div id="v_vis" style="display:none">
     <div class="card">
@@ -2418,79 +2417,79 @@ function visNudgeAll() {
 }
 
 // ===== শিক্ষকের স্লট =====
-let SL = { teachers: [], slots: [] };
-const SLB = { Booked: ['বুকড', 'bad'], Available: ['এভেইলেবল', 'ok'], Unavailable: ['আনএভেইলেবল', ''] };
-async function slLoad() {
+let SL = { teachers: [], slots: [], times: [], template: '' };
+const SLD = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
+async function slLoad(keep) {
   try {
     const r = await call('adminSlots', TOKEN);
-    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('sl_list').innerHTML = `<div class="card err">${esc(r.error)}</div>`; return; }
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('sl_sum').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
     SL = r;
-    const cur = $('sl_t').value, cf = $('sl_ft').value;
-    $('sl_t').innerHTML = SL.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-    $('sl_ft').innerHTML = '<option value="">সব শিক্ষক</option>' + SL.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
     const cm = $('sl_mt').value; $('sl_mt').innerHTML = SL.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join(''); if (cm) $('sl_mt').value = cm;
-    if (cur) $('sl_t').value = cur; if (cf) $('sl_ft').value = cf;
-    if (!$('sl_sub').value) slFillSub();
+    if (!keep || !$('sl_times').value) $('sl_times').value = SL.template || '';
+    if (!SL.times.length) $('sl_set').open = true;
     slRender();
-  } catch (e) { $('sl_list').innerHTML = '<div class="card err">লোড করা যায়নি।</div>'; }
+  } catch (e) { $('sl_sum').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
 }
-function slFillSub() { const t = SL.teachers.find(x => x.id === $('sl_t').value); $('sl_sub').value = t ? t.subjects : ''; }
-const SLD = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
+function slRender() {
+  const rows = SL.teachers.map(t => { const c = { Booked: 0, Available: 0, Unavailable: 0 }; SL.slots.filter(s => s.tid === t.id).forEach(s => c[s.status]++); return { t, c }; });
+  const tot = { Booked: 0, Available: 0 }; rows.forEach(r => { tot.Booked += r.c.Booked; tot.Available += r.c.Available; });
+  $('sl_sum').innerHTML = !SL.times.length ? '<div class="badge bad">এখনো স্লট-সময় ঠিক করা হয়নি — নিচে "⏱️ সবার জন্য স্লট-সময় ঠিক করুন" খুলুন।</div>' :
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="badge">' + SL.times.length + 'টি সময় × ৭ বার</span><span class="badge ok">এভেইলেবল ' + tot.Available + '</span><span class="badge bad">বুকড ' + tot.Booked + '</span></div>' +
+    '<div class="scroll"><table><tr><th>শিক্ষক</th><th>এভেইলেবল</th><th>বুকড</th></tr>' + rows.map(r => `<tr><td><b>${esc(r.t.name)}</b></td><td>${r.c.Available}</td><td>${r.c.Booked}</td></tr>`).join('') + '</table></div>';
+  slMat(); slMat2();
+}
 function slTimes(list) { const m = {}; list.forEach(s => { m[s.time] = s.start; }); return Object.keys(m).sort((x, y) => m[x] - m[y]); }
+const SLC = { Booked: 'background:#fde2e2;color:#b42318', Available: 'background:#dcfce7;color:#166534', Unavailable: 'background:#eceff4;color:#667085' };
 function slMat() {
   const tid = $('sl_mt').value, L = SL.slots.filter(s => s.tid === tid);
-  if (!L.length) { $('sl_mat1').innerHTML = '<div class="help">এই শিক্ষকের কোনো স্লট নেই।</div>'; return; }
+  if (!L.length) { $('sl_mat1').innerHTML = '<div class="help">স্লট-সময় ঠিক করলে এখানে ছক আসবে।</div>'; return; }
   const T = slTimes(L), cell = {}; L.forEach(s => { cell[s.time + '|' + s.dayNo] = s; });
-  const col = { Booked: 'background:#fde2e2;color:#b42318', Available: 'background:#dcfce7;color:#166534', Unavailable: 'background:#eceff4;color:#667085' };
-  $('sl_mat1').innerHTML = '<table><tr><th>সময়</th>' + SLD.map(d => '<th>' + d + '</th>').join('') + '</tr>' + T.map(t => '<tr><td style="white-space:nowrap"><b>' + esc(t) + '</b></td>' + SLD.map((d, k) => {
-    const s = cell[t + '|' + k]; if (!s) return '<td style="color:#bbb;text-align:center">—</td>';
-    const lb = { Booked: 'বুকড', Available: 'এভেইলেবল', Unavailable: 'আনএভেইলেবল' }[s.status];
-    return `<td style="${col[s.status]};text-align:center;font-size:12px;${s.status === 'Booked' ? '' : 'cursor:pointer'}" ${s.status === 'Booked' ? '' : `onclick="slSet('${esc(s.id)}','${s.mode === 'Off' ? 'Open' : 'Off'}')"`} title="${esc(s.by || '')}">${lb}${s.status === 'Booked' && s.by ? '<div style="font-size:10px">' + esc(s.by) + '</div>' : ''}</td>`;
+  const bulk = k => `<select onchange="slBulk(${k},this)" style="font-size:11px;min-width:0;padding:3px 0"><option value="">${SLD[k]} ▾</option><option value="Open">সারা দিন ✔</option><option value="Off">সারা দিন ✖</option></select>`;
+  $('sl_mat1').innerHTML = '<table class="sg"><tr><th class="tt">সময়</th>' + SLD.map((d, k) => '<th>' + bulk(k) + '</th>').join('') + '</tr>' + T.map(t => '<tr><td class="tt">' + esc(t) + '</td>' + SLD.map((d, k) => {
+    const s = cell[t + '|' + k]; if (!s) return '<td>—</td>';
+    if (s.status === 'Booked') return `<td><div class="sgb">বুকড<br>${esc(s.by)}</div></td>`;
+    return `<td><select style="${SLC[s.status]}" onchange="slCell(${k},'${esc(t)}',this)"><option value="Open"${s.status === 'Available' ? ' selected' : ''}>✔ এভেইলেবল</option><option value="Off"${s.status === 'Unavailable' ? ' selected' : ''}>✖ আনএভেইলেবল</option></select></td>`;
   }).join('') + '</tr>').join('') + '</table>';
 }
 function slMat2() {
-  const L = SL.slots; if (!L.length) { $('sl_mat2').innerHTML = '<div class="help">কোনো স্লট নেই।</div>'; return; }
-  const T = slTimes(L), cell = {};
-  L.forEach(s => { const k = s.time + '|' + s.dayNo; (cell[k] = cell[k] || { a: [], b: 0, u: 0 }); if (s.status === 'Available') cell[k].a.push(s.tname); else if (s.status === 'Booked') cell[k].b++; else cell[k].u++; });
-  $('sl_mat2').innerHTML = '<table><tr><th>সময়</th>' + SLD.map(d => '<th>' + d + '</th>').join('') + '</tr>' + T.map(t => '<tr><td style="white-space:nowrap"><b>' + esc(t) + '</b></td>' + SLD.map((d, k) => {
-    const c = cell[t + '|' + k]; if (!c) return '<td style="color:#bbb;text-align:center">—</td>';
-    return '<td style="font-size:12px;vertical-align:top">' + (c.a.length ? '<span style="color:#166534">' + c.a.map(esc).join(', ') + '</span>' : '<span style="color:#bbb">কেউ নেই</span>') + (c.b ? ' <span class="badge bad">' + c.b + '</span>' : '') + '</td>';
+  const L = SL.slots; if (!L.length) { $('sl_mat2').innerHTML = '<div class="help">স্লট-সময় ঠিক করলে এখানে ছক আসবে।</div>'; return; }
+  const T = slTimes(L), cell = {}; let mx = 1;
+  L.forEach(s => { const k = s.time + '|' + s.dayNo; const c = (cell[k] = cell[k] || { a: [], b: 0 }); if (s.status === 'Available') c.a.push(s.tname); else if (s.status === 'Booked') c.b++; mx = Math.max(mx, c.a.length); });
+  $('sl_mat2').innerHTML = '<table class="sg"><tr><th class="tt">সময়</th>' + SLD.map(d => '<th>' + d + '</th>').join('') + '</tr>' + T.map(t => '<tr><td class="tt">' + esc(t) + '</td>' + SLD.map((d, k) => {
+    const c = cell[t + '|' + k] || { a: [], b: 0 }, al = c.a.length ? 0.15 + 0.55 * c.a.length / mx : 0;
+    return `<td style="font-size:11px;vertical-align:top;border-radius:8px;${al ? 'background:rgba(22,163,74,' + al.toFixed(2) + ')' : 'background:#f4f5f8'}">` + (c.a.length ? '<b>' + c.a.length + ' জন</b><div>' + c.a.map(esc).join(', ') + '</div>' : '<span style="color:#aaa">—</span>') + (c.b ? ' <span class="badge bad">' + c.b + '</span>' : '') + '</td>';
   }).join('') + '</tr>').join('') + '</table>';
 }
-function slRender() {
-  slMat(); slMat2();
-  const ft = $('sl_ft').value, fs = $('sl_fs').value, fd = $('sl_fd').value;
-  const cnt = o => ({ Booked: 0, Available: 0, Unavailable: 0, ...o });
-  // একসাথে সারসংক্ষেপ (সব শিক্ষক)
-  const rows = SL.teachers.map(t => { const c = cnt({}); SL.slots.filter(s => s.tid === t.id).forEach(s => c[s.status]++); return { t, c, n: c.Booked + c.Available + c.Unavailable }; });
-  const tot = cnt({}); rows.forEach(r => { tot.Booked += r.c.Booked; tot.Available += r.c.Available; tot.Unavailable += r.c.Unavailable; });
-  $('sl_sum').innerHTML = '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="badge bad">বুকড ' + tot.Booked + '</span><span class="badge ok">এভেইলেবল ' + tot.Available + '</span><span class="badge">আনএভেইলেবল ' + tot.Unavailable + '</span></div>' +
-    '<div class="scroll"><table><tr><th>শিক্ষক</th><th>বিষয়</th><th>বুকড</th><th>এভেইলেবল</th><th>আনএভেইলেবল</th></tr>' +
-    rows.map(r => `<tr><td><b>${esc(r.t.name)}</b></td><td>${esc(r.t.subjects)}</td><td>${r.c.Booked}</td><td>${r.c.Available}</td><td>${r.c.Unavailable}</td></tr>`).join('') + '</table></div>';
-  // বিস্তারিত তালিকা
-  const L = SL.slots.filter(s => (!ft || s.tid === ft) && (!fs || s.status === fs) && (!fd || s.day === fd));
-  const byT = {}; L.forEach(s => { (byT[s.tid] = byT[s.tid] || []).push(s); });
-  const ids = Object.keys(byT);
-  $('sl_list').innerHTML = ids.length ? ids.map(id => {
-    const t = SL.teachers.find(x => x.id === id), list = byT[id];
-    return '<div class="card"><h3 style="margin:0 0 6px">' + esc(t ? t.name : id) + '</h3><div class="scroll"><table><tr><th>বার</th><th>সময়</th><th>বিষয়</th><th>অবস্থা</th><th></th></tr>' +
-      list.map(s => { const b = SLB[s.status]; return `<tr><td>${esc(s.day)}</td><td style="white-space:nowrap">${esc(s.time)}</td><td>${esc(s.subjects)}</td><td><span class="badge ${b[1]}">${b[0]}</span>${s.by ? '<div class="help">' + esc(s.by) + '</div>' : ''}</td><td style="white-space:nowrap">` +
-        (s.status === 'Booked' ? '' : `<button class="btn sm ghost" onclick="slSet('${esc(s.id)}','${s.mode === 'Off' ? 'Open' : 'Off'}')">${s.mode === 'Off' ? '✔ এভেইলেবল করুন' : '🚫 আনএভেইলেবল করুন'}</button> `) +
-        `<button class="btn sm ghost" onclick="slDel('${esc(s.id)}')">🗑️</button></td></tr>`; }).join('') + '</table></div></div>';
-  }).join('') : '<div class="card"><div class="help">কোনো স্লট নেই। উপরে স্লট তৈরি করুন।</div></div>';
-}
-async function slAdd() {
-  const days = [...document.querySelectorAll('#sl_days input:checked')].map(x => x.value), times = $('sl_times').value.split('\n').map(x => x.trim()).filter(Boolean);
-  say('sl_msg', 'তৈরি হচ্ছে…');
+async function slApply(cells, mode) {
+  const tid = $('sl_mt').value; say('sl_msg', 'সংরক্ষণ হচ্ছে…');
   try {
-    const r = await call('adminSlotAdd', TOKEN, $('sl_t').value, days, times, $('sl_sub').value, '');
+    const r = await call('adminSlotCell', TOKEN, tid, cells, mode);
     if (!r.ok) { if (r.error === 'SESSION') return expired(); say('sl_msg', r.error, true); return; }
-    say('sl_msg', r.added + 'টি স্লট যোগ হয়েছে' + (r.added === 0 ? ' (সব আগে থেকেই ছিল)' : ''));
-    await slLoad();
-  } catch (e) { say('sl_msg', 'ব্যর্থ হয়েছে', true); }
+    say('sl_msg', 'সংরক্ষিত ✓'); await slLoad(true);
+  } catch (e) { say('sl_msg', 'ব্যর্থ — আবার চেষ্টা করুন', true); }
 }
-async function slSet(id, mode) { try { const r = await call('adminSlotSet', TOKEN, id, mode); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; } slLoad(); } catch (e) { alert('ব্যর্থ'); } }
-async function slDel(id) { if (!confirm('এই স্লট মুছবেন?')) return; try { const r = await call('adminSlotDel', TOKEN, [id]); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; } slLoad(); } catch (e) { alert('ব্যর্থ'); } }
+function slCell(d, t, el) { slApply([{ d: d, t: t }], el.value); }
+function slBulk(d, el) {
+  const mode = el.value; el.value = ''; if (!mode) return;
+  const tid = $('sl_mt').value, cells = SL.slots.filter(s => s.tid === tid && s.dayNo === d && s.status !== 'Booked').map(s => ({ d: d, t: s.time }));
+  if (cells.length) slApply(cells, mode);
+}
+function slMin(s) { const m = String(s).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i); if (!m) return -1; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h * 60 + +m[2]; }
+function slFmt(x) { x = ((x % 1440) + 1440) % 1440; let h = Math.floor(x / 60), m = x % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap; }
+function slGen() {
+  const s0 = slMin($('sg_s').value), d = parseInt($('sg_d').value, 10), g = parseInt($('sg_g').value, 10) || 0;
+  if (s0 < 0 || !(d > 0)) { say('sl_tm', 'শুরু সময় (যেমন 12:20 AM) ও মিনিট ঠিক দিন', true); return; }
+  const out = []; for (let t = s0; t + d <= s0 + 1440; t += d + g) out.push(slFmt(t) + ' - ' + slFmt(t + d));
+  $('sl_times').value = out.join('\n'); say('sl_tm', out.length + 'টি স্লট বানানো হয়েছে — "সংরক্ষণ" চাপুন');
+}
+async function slTimesSave() {
+  say('sl_tm', 'সংরক্ষণ হচ্ছে…');
+  try {
+    const r = await call('adminSlotTimesSave', TOKEN, $('sl_times').value);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); say('sl_tm', r.error, true); return; }
+    say('sl_tm', 'সংরক্ষিত ✓ (' + r.n + 'টি স্লট, সব শিক্ষকের জন্য)'); await slLoad(true);
+  } catch (e) { say('sl_tm', 'ব্যর্থ', true); }
+}
 
 // ===== এডমিনের নিজের ব্যাজ =====
 let BG = { badges: [], awards: {}, students: [], classes: [] }, BGA = null;
