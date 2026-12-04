@@ -2581,8 +2581,21 @@ const STF = {
 const STBLANK = { hero: { pill: '', title: 'নতুন শিরোনাম', text: '', btn1: { text: '', url: '' }, btn2: { text: '', url: '' }, image: '' }, cards: { title: 'নতুন বিভাগ', sub: '', items: [{ icon: '⭐', img: '', title: 'নতুন কার্ড', text: '' }] }, steps: { title: 'ধাপসমূহ', sub: '', items: [{ title: 'ধাপ ১', text: '' }] }, text: { title: 'নতুন লেখা', sub: '', body: '', image: '', imgPos: 'right', btn: { text: '', url: '' } }, gallery: { title: 'ছবি', sub: '', items: [] }, faq: { title: 'প্রশ্নোত্তর', sub: '', items: [{ q: 'নতুন প্রশ্ন?', a: '' }] }, stats: { title: '', sub: '', items: [{ num: '১০০+', label: 'শিক্ষার্থী' }] }, video: { title: 'ভিডিও', sub: '', url: '' }, banner: { text: 'নতুন ঘোষণা', color: '#f2b632', btn: { text: '', url: '' } }, apply: { title: 'ভর্তির আবেদন ফর্ম', sub: '', courses: 'Al Quran\nArabic Language', submit: 'আবেদন পাঠান' } };
 function sget(p) { let o = ST.cfg; for (const k of p.split('.')) { if (o == null) return ''; o = o[k]; } return o == null ? '' : o; }
 function sset(p, v) { const ks = p.split('.'); let o = ST.cfg; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } o[ks[ks.length - 1]] = v; }
-function sfill(c) { const d = ST.def; ['theme', 'brand', 'footer', 'wa', 'seo'].forEach(k => { c[k] = Object.assign({}, d[k], c[k] || {}); }); if (!Array.isArray(c.sections)) c.sections = []; return c; }
+function sEn(c, d) {
+  if (Array.isArray(c) && Array.isArray(d)) { c.forEach((x, i) => { if (d[i]) sEn(x, d[i]); }); return; }
+  if (!c || !d || typeof c !== 'object' || typeof d !== 'object') return;
+  Object.keys(d).forEach(k => {
+    if (/_en$/.test(k)) { const b = k.slice(0, -3); if (!c[k] && typeof c[b] === 'string' && c[b] === d[b]) c[k] = d[k]; }
+    else if (typeof d[k] === 'object') sEn(c[k], d[k]);
+  });
+}
+function sfill(c) { const d = ST.def; ['theme', 'brand', 'footer', 'wa', 'seo'].forEach(k => { c[k] = Object.assign({}, d[k], c[k] || {}); }); if (!Array.isArray(c.sections)) c.sections = []; ['theme', 'brand', 'footer', 'wa', 'seo'].forEach(k => sEn(c[k], d[k])); c.sections.forEach(s => { const ds = d.sections.filter(x => x.id === s.id)[0]; if (ds) sEn(s, ds); }); return c; }
+const NOEN = /(url|image|logo|footer\.wa$|phone|courses|^theme|\.color|pill_en)/i;
 function sfld(p, lb, k, opt) {
+  if ((k === 't' || k === 'a') && !NOEN.test(p)) return sfld1(p, lb, k, opt) + `<input type="${'text'}" data-p="${esc(p + '_en')}" value="${esc(sget(p + '_en'))}" placeholder="🇬🇧 English (ঐচ্ছিক)" oninput="siteIn(this)" style="margin-top:3px;background:#f5f8ff">`;
+  return sfld1(p, lb, k, opt);
+}
+function sfld1(p, lb, k, opt) {
   const v = sget(p), a = `data-p="${esc(p)}"`;
   if (k === 'a') return `<label>${lb}</label><textarea ${a} rows="3" oninput="siteIn(this)">${esc(v)}</textarea>`;
   if (k === 'c') return `<label>${lb}</label><input type="color" ${a} value="${/^#[0-9a-f]{6}$/i.test(v) ? v : '#f2b632'}" oninput="siteIn(this)" style="height:40px;padding:2px">`;
