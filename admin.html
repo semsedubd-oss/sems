@@ -1225,7 +1225,7 @@ var HR = {
       <label>বর্ণনা (কেন এই ব্যাজ)</label><input id="bg_d" maxlength="120" placeholder="যেমন: সুন্দর ও শুদ্ধ তিলাওয়াতের জন্য">
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px">
         <div><label>ধরন</label><select id="bg_k" onchange="bgKind()"><option value="manual">হাতে দেব</option><option value="rule">স্বয়ংক্রিয় (নিয়ম)</option></select></div>
-        <div id="bg_rw" style="display:none"><label>নিয়ম</label><select id="bg_m"><option value="best">টানা উপস্থিত ক্লাস</option><option value="perfect">পূর্ণ-উপস্থিতির মাস</option><option value="ontime">সময়মতো জমা হোমওয়ার্ক</option><option value="bestRes">কোনো মাসে ফলাফল (%)</option></select></div>
+        <div id="bg_rw" style="display:none"><label>নিয়ম</label><select id="bg_m"><option value="best">টানা উপস্থিত ক্লাস</option><option value="perfect">পূর্ণ-উপস্থিতির মাস</option><option value="ontime">সময়মতো জমা হোমওয়ার্ক</option><option value="bestRes">কোনো মাসে ফলাফল (%)</option><option value="ayat">মোট মুখস্থ আয়াত</option></select></div>
         <div id="bg_nw" style="display:none"><label>কতটি / কত%</label><input id="bg_need" inputmode="numeric" value="5"></div>
         <div><label>কাদের জন্য</label><select id="bg_t"></select></div>
       </div>
@@ -2154,17 +2154,18 @@ function atRender() {
     const c = atCounts(sl);
     return '<div class="card"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
-      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div></td><td style="white-space:nowrap">' +
+      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div></td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
   }).join('');
 }
+function atAyat(si, j, v) { const s = AT.slots[si].students[j]; s.ayat = v; if (v && !s.status) s.status = 'Present'; setTimeout(atRender, 0); }
 function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el.dataset.v; atRender(); }
 function atAllP(si) { AT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); atRender(); }
 async function atSave(si) {
-  const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status }));
+  const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status, ayat: s.ayat || '' }));
   if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim() && !sl.quiz) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
   try {
     const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '', sl.quiz || '', sl.due || '', Object.fromEntries(sl.students.map(s => [s.id, s.quiz || ''])), sl.hwLink || '');
@@ -2507,7 +2508,7 @@ async function slTimesSave() {
 
 // ===== এডমিনের নিজের ব্যাজ =====
 let BG = { badges: [], awards: {}, students: [], classes: [] }, BGA = null;
-const BGM = { best: 'টানা উপস্থিত ক্লাস', perfect: 'পূর্ণ-উপস্থিতির মাস', ontime: 'সময়মতো জমা হোমওয়ার্ক', bestRes: 'কোনো মাসে ফলাফল %' };
+const BGM = { best: 'টানা উপস্থিত ক্লাস', perfect: 'পূর্ণ-উপস্থিতির মাস', ontime: 'সময়মতো জমা হোমওয়ার্ক', bestRes: 'কোনো মাসে ফলাফল %', ayat: 'মোট মুখস্থ আয়াত' };
 async function bgLoad() {
   try {
     const r = await call('adminBadges', TOKEN);
