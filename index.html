@@ -1801,7 +1801,7 @@ function customBadgeList(s) {
   const bn = lang === 'bn';
   return ((DATA && DATA.customBadges) || []).map(b => b.manual
     ? { ic: b.ic, n: bn ? b.n : (b.ne || b.n), d: b.d, cur: b.got ? 1 : 0, need: 1, flag: true }
-    : { ic: b.ic, n: bn ? b.n : (b.ne || b.n), d: b.d, cur: s[b.metric] || 0, need: b.need, pct: b.metric === 'bestRes' });
+    : { ic: b.ic, n: bn ? b.n : (b.ne || b.n), d: b.d || b.unit || '', cur: (b.metric === 'custom' ? b.cur : s[b.metric]) || 0, need: b.need, pct: b.metric === 'bestRes' });
 }
 function badgeList() {
   const s = badgeStats(), bn = lang === 'bn';
