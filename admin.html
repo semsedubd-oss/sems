@@ -1225,15 +1225,16 @@ var HR = {
       <label>বর্ণনা (কেন এই ব্যাজ)</label><input id="bg_d" maxlength="120" placeholder="যেমন: সুন্দর ও শুদ্ধ তিলাওয়াতের জন্য">
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px">
         <div><label>ধরন</label><select id="bg_k" onchange="bgKind()"><option value="manual">হাতে দেব</option><option value="rule">স্বয়ংক্রিয় (নিয়ম)</option></select></div>
-        <div id="bg_rw" style="display:none"><label>নিয়ম</label><select id="bg_m"><option value="best">টানা উপস্থিত ক্লাস</option><option value="perfect">পূর্ণ-উপস্থিতির মাস</option><option value="ontime">সময়মতো জমা হোমওয়ার্ক</option><option value="bestRes">কোনো মাসে ফলাফল (%)</option><option value="ayat">মোট মুখস্থ আয়াত</option></select></div>
+        <div id="bg_rw" style="display:none"><label>নিয়ম</label><select id="bg_m" onchange="bgKind()"><option value="best">টানা উপস্থিত ক্লাস</option><option value="perfect">পূর্ণ-উপস্থিতির মাস</option><option value="ontime">সময়মতো জমা হোমওয়ার্ক</option><option value="bestRes">কোনো মাসে ফলাফল (%)</option><option value="ayat">মোট মুখস্থ আয়াত</option><option value="custom">✏️ নিজের নিয়ম লিখব (গণনা আমি দেব)</option></select></div>
         <div id="bg_nw" style="display:none"><label>কতটি / কত%</label><input id="bg_need" inputmode="numeric" value="5"></div>
-        <div><label>কাদের জন্য</label><select id="bg_t"></select></div>
+        <div><label>কাদের জন্য</label><select id="bg_t" onchange="bgTarget()"></select></div>
       </div>
-      <details id="bg_sd" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">👤 নির্দিষ্ট শিক্ষার্থী ও প্রত্যেকের আলাদা স্ট্যান্ডার্ড (ঐচ্ছিক)</summary>
-        <div class="help" style="margin-top:6px">কাউকে টিক দিলে ব্যাজটি <b>শুধু টিক-দেওয়া শিক্ষার্থীদের</b> জন্য হবে (ক্লাস-বাছাই বাদ যাবে)। টিক-দেওয়া প্রত্যেকের পাশে আলাদা সংখ্যা/স্ট্যান্ডার্ড লিখতে পারবেন — ফাঁকা রাখলে উপরের "কতটি / কত%" ধরা হবে। কাউকে টিক না দিলে ব্যাজটি আগের মতো পুরো ক্লাসের জন্য থাকবে।</div>
+      <div id="bg_uw" style="display:none;margin-top:6px"><label>আপনার নিয়ম (যেমন: গল্প পড়া শেষ করা)</label><input id="bg_u" maxlength="60" placeholder="যেমন: একটি গল্প পড়া শেষ"><div class="help">এই নিয়মের গণনা পোর্টাল নিজে ধরতে পারে না — ব্যাজ তৈরির পর তালিকার "📈 অগ্রগতি দিন" বোতামে প্রত্যেকের গণনা লিখবেন। গণনা "কতটি / কত%"-এর সমান হলে ব্যাজ নিজে থেকে পাবে ও অভিনন্দন-বার্তা যাবে।</div></div>
+      <div id="bg_sd" style="display:none;margin-top:8px"><b>👤 শিক্ষার্থী বাছুন</b>
+        <div class="help" style="margin-top:6px">যত জনকে খুশি টিক দিন (এমনকি মাত্র ১ জন)। ব্যাজটি <b>শুধু টিক-দেওয়া শিক্ষার্থীদের</b> জন্য হবে। চাইলে প্রত্যেকের পাশে আলাদা স্ট্যান্ডার্ড লিখুন — ফাঁকা রাখলে উপরের "কতটি / কত%" ধরা হবে।</div>
         <div class="row" style="gap:8px;flex-wrap:wrap"><select id="bgs_c" onchange="bgsDraw()"><option value="">সব ক্লাস</option></select><input id="bgs_q" placeholder="🔍 নাম/ID" oninput="bgsDraw()"><span id="bgs_n" class="help"></span></div>
         <div id="bgs_box" style="max-height:320px;overflow:auto;margin-top:8px"></div>
-      </details>
+      </div>
       <label class="chk" style="display:inline-flex;gap:6px;margin-top:8px"><input type="checkbox" id="bg_a" checked style="width:auto"> চালু (ছাত্রদের দেখান)</label>
       <div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="bgSave()">💾 সংরক্ষণ</button><button class="btn ghost" onclick="bgReset()">নতুন করে শুরু</button><span id="bg_msg" class="help"></span></div>
     </div>
@@ -2513,17 +2514,18 @@ async function slTimesSave() {
 
 // ===== এডমিনের নিজের ব্যাজ =====
 let BG = { badges: [], awards: {}, students: [], classes: [] }, BGA = null, BGS = { pick: {}, need: {} };
-const BGM = { best: 'টানা উপস্থিত ক্লাস', perfect: 'পূর্ণ-উপস্থিতির মাস', ontime: 'সময়মতো জমা হোমওয়ার্ক', bestRes: 'কোনো মাসে ফলাফল %', ayat: 'মোট মুখস্থ আয়াত' };
+const BGM = { best: 'টানা উপস্থিত ক্লাস', perfect: 'পূর্ণ-উপস্থিতির মাস', ontime: 'সময়মতো জমা হোমওয়ার্ক', bestRes: 'কোনো মাসে ফলাফল %', ayat: 'মোট মুখস্থ আয়াত', custom: 'নিজের নিয়ম' };
 async function bgLoad() {
   try {
     const r = await call('adminBadges', TOKEN);
     if (!r.ok) { if (r.error === 'SESSION') return expired(); $('bg_list').innerHTML = `<div class="card err">${esc(r.error)}</div>`; return; }
     BG = r; $('bgs_c').innerHTML = '<option value="">সব ক্লাস</option>' + r.classes.map(c => `<option>${esc(c)}</option>`).join(''); bgsDraw();
-    $('bg_t').innerHTML = '<option value="">সব ক্লাস</option>' + BG.classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    $('bg_t').innerHTML = '<option value="">সব ক্লাস</option>' + BG.classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__stu">👤 নির্দিষ্ট শিক্ষার্থী (নিজে বাছব)</option>';
     bgRender();
   } catch (e) { $('bg_list').innerHTML = '<div class="card err">লোড করা যায়নি।</div>'; }
 }
-function bgKind() { const r = $('bg_k').value === 'rule'; $('bg_rw').style.display = r ? '' : 'none'; $('bg_nw').style.display = r ? '' : 'none'; }
+function bgKind() { const r = $('bg_k').value === 'rule'; $('bg_rw').style.display = r ? '' : 'none'; $('bg_nw').style.display = r ? '' : 'none'; $('bg_uw').style.display = r && $('bg_m').value === 'custom' ? '' : 'none'; }
+function bgTarget() { $('bg_sd').style.display = $('bg_t').value === '__stu' ? '' : 'none'; if ($('bg_t').value === '__stu') bgsDraw(); }
 function bgsDraw() {
   const c = $('bgs_c').value, q = $('bgs_q').value.trim().toLowerCase();
   $('bgs_box').innerHTML = BG.students.filter(s => (!c || s.cls === c) && (!q || (s.name + ' ' + s.id).toLowerCase().includes(q))).map(s => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><label style="display:flex;gap:8px;align-items:center;flex:1;margin:0"><input type="checkbox" style="width:auto" ${BGS.pick[s.id] ? 'checked' : ''} onchange="bgsPick('${esc(s.id)}',this.checked)"> ${esc(s.name)} <span class="help">${esc(s.id)} • ${esc(s.cls)}</span></label><input type="number" min="1" inputmode="numeric" placeholder="স্ট্যান্ডার্ড" value="${esc(BGS.need[s.id] || '')}" ${BGS.pick[s.id] ? '' : 'disabled'} onchange="bgsNeed('${esc(s.id)}',this.value)" style="width:110px;padding:5px 6px"></div>`).join('') || '<div class="help">কেউ নেই</div>';
@@ -2531,21 +2533,23 @@ function bgsDraw() {
 }
 function bgsPick(id, on) { if (on) BGS.pick[id] = 1; else { delete BGS.pick[id]; delete BGS.need[id]; } bgsDraw(); }
 function bgsNeed(id, v) { v = parseInt(v, 10); if (v > 0) BGS.need[id] = v; else delete BGS.need[id]; }
-function bgReset() { BGS = { pick: {}, need: {} }; if ($('bgs_box')) bgsDraw(); $('bg_id').value = ''; $('bg_ic').value = '🌟'; ['bg_n', 'bg_ne', 'bg_d'].forEach(i => $(i).value = ''); $('bg_k').value = 'manual'; $('bg_need').value = '5'; $('bg_t').value = ''; $('bg_a').checked = true; bgKind(); }
+function bgReset() { BGS = { pick: {}, need: {} }; if ($('bgs_box')) bgsDraw(); $('bg_u').value = ''; $('bg_id').value = ''; $('bg_ic').value = '🌟'; ['bg_n', 'bg_ne', 'bg_d'].forEach(i => $(i).value = ''); $('bg_k').value = 'manual'; $('bg_need').value = '5'; $('bg_t').value = ''; $('bg_a').checked = true; bgKind(); bgTarget(); }
 function bgRender() {
   $('bg_list').innerHTML = BG.badges.length ? '<div class="card"><h3>আপনার বানানো ব্যাজ</h3><div class="scroll"><table><tr><th></th><th>নাম</th><th>ধরন</th><th>কাদের</th><th>পেয়েছে</th><th></th></tr>' +
     BG.badges.map((b, j) => `<tr><td style="font-size:24px">${esc(b.ic)}</td><td><b>${esc(b.n)}</b>${b.d ? '<div class="help">' + esc(b.d) + '</div>' : ''}${b.active ? '' : ' <span class="badge">বন্ধ</span>'}</td>` +
-      `<td>${b.kind === 'rule' ? '⚙️ ' + esc(BGM[b.metric] || '') + ' ≥ ' + b.need : '🖐 হাতে'}</td><td>${(b.students || []).length ? '👤 ' + b.students.length + ' জন' + (Object.keys(b.needs || {}).length ? ' (আলাদা স্ট্যান্ডার্ড)' : '') : esc(b.target || 'সব ক্লাস')}</td><td>${b.kind === 'rule' ? 'স্বয়ংক্রিয়' : (BG.awards[b.id] || []).length + ' জন'}</td>` +
-      `<td style="white-space:nowrap">${b.kind === 'manual' ? `<button class="btn sm" onclick="bgAwardOpen(${j})">🎁 দিন</button> ` : ''}<button class="btn sm ghost" onclick="bgEdit(${j})">✏️</button> <button class="btn sm ghost" onclick="bgDel(${j})">🗑</button></td></tr>`).join('') + '</table></div></div>' : '';
+      `<td>${b.kind === 'rule' ? '⚙️ ' + esc(b.metric === 'custom' ? (b.unit || 'নিজের নিয়ম') : (BGM[b.metric] || '')) + ' ≥ ' + b.need : '🖐 হাতে'}</td><td>${(b.students || []).length ? '👤 ' + b.students.length + ' জন' + (Object.keys(b.needs || {}).length ? ' (আলাদা স্ট্যান্ডার্ড)' : '') : esc(b.target || 'সব ক্লাস')}</td><td>${b.kind === 'rule' ? (b.metric === 'custom' ? 'গণনা নিজে' : 'স্বয়ংক্রিয়') : (BG.awards[b.id] || []).length + ' জন'}</td>` +
+      `<td style="white-space:nowrap">${b.kind === 'manual' ? `<button class="btn sm" onclick="bgAwardOpen(${j})">🎁 দিন</button> ` : (b.metric === 'custom' ? `<button class="btn sm" onclick="bgProgOpen(${j})">📈 অগ্রগতি দিন</button> ` : '')}<button class="btn sm ghost" onclick="bgEdit(${j})">✏️</button> <button class="btn sm ghost" onclick="bgDel(${j})">🗑</button></td></tr>`).join('') + '</table></div></div>' : '';
 }
 function bgEdit(j) {
-  const b = BG.badges[j]; BGS = { pick: {}, need: Object.assign({}, b.needs || {}) }; (b.students || []).forEach(x => BGS.pick[x] = 1); bgsDraw(); if ((b.students || []).length) $('bg_sd').open = true; $('bg_id').value = b.id; $('bg_ic').value = b.ic; $('bg_n').value = b.n; $('bg_ne').value = b.ne; $('bg_d').value = b.d; $('bg_k').value = b.kind;
-  if (b.metric) $('bg_m').value = b.metric; $('bg_need').value = b.need; $('bg_t').value = b.target; $('bg_a').checked = b.active; bgKind(); window.scrollTo(0, 0);
+  const b = BG.badges[j]; BGS = { pick: {}, need: Object.assign({}, b.needs || {}) }; (b.students || []).forEach(x => BGS.pick[x] = 1); bgsDraw(); $('bg_u').value = b.unit || ''; $('bg_id').value = b.id; $('bg_ic').value = b.ic; $('bg_n').value = b.n; $('bg_ne').value = b.ne; $('bg_d').value = b.d; $('bg_k').value = b.kind;
+  if (b.metric) $('bg_m').value = b.metric; $('bg_need').value = b.need; $('bg_t').value = (b.students || []).length ? '__stu' : b.target; $('bg_a').checked = b.active; bgKind(); bgTarget(); window.scrollTo(0, 0);
 }
 async function bgSave() {
+  const stu = $('bg_t').value === '__stu';
+  if (stu && !Object.keys(BGS.pick).length) { say('bg_msg', 'অন্তত একজন শিক্ষার্থীকে টিক দিন', true); return; }
   say('bg_msg', 'সংরক্ষণ হচ্ছে…');
   try {
-    const r = await call('adminBadgeSave', TOKEN, { id: $('bg_id').value, ic: $('bg_ic').value, n: $('bg_n').value, ne: $('bg_ne').value, d: $('bg_d').value, kind: $('bg_k').value, metric: $('bg_m').value, need: $('bg_need').value, target: $('bg_t').value, active: $('bg_a').checked, students: Object.keys(BGS.pick), needs: BGS.need });
+    const r = await call('adminBadgeSave', TOKEN, { id: $('bg_id').value, ic: $('bg_ic').value, n: $('bg_n').value, ne: $('bg_ne').value, d: $('bg_d').value, kind: $('bg_k').value, metric: $('bg_m').value, need: $('bg_need').value, target: stu ? '' : $('bg_t').value, active: $('bg_a').checked, unit: $('bg_u').value, students: stu ? Object.keys(BGS.pick) : [], needs: stu ? BGS.need : {} });
     if (!r.ok) { if (r.error === 'SESSION') return expired(); say('bg_msg', r.error, true); return; }
     say('bg_msg', 'সংরক্ষিত ✓'); bgReset(); await bgLoad();
   } catch (e) { say('bg_msg', 'ব্যর্থ', true); }
@@ -2707,6 +2711,33 @@ async function siteLoadVer() {
   try { const r = await call('adminSiteLoadVer', TOKEN, n); if (!r.ok) { if (r.error === 'SESSION') return expired(); say('st_msg', r.error, true); return; } ST.cfg = sfill(r.cfg); siteSecs(); siteMisc(); sitePush(); say('st_msg', 'সংস্করণ ' + n + ' খোলা হয়েছে — চালু করতে "প্রকাশ করুন" চাপুন'); } catch (e) { say('st_msg', 'ব্যর্থ', true); }
 }
 function siteDefault() { if (!confirm('শুরুর ডিজাইনে ফিরবেন? (প্রকাশ না করা পর্যন্ত সাইটে বদলাবে না)')) return; ST.cfg = sfill(JSON.parse(JSON.stringify(ST.def))); ST.open = ''; siteSecs(); siteMisc(); sitePush(); }
+
+let BGP = null;
+async function bgProgOpen(j) {
+  const b = BG.badges[j]; const el = $('bg_award'); el.style.display = ''; el.innerHTML = '<div class="help">লোড হচ্ছে…</div>';
+  try {
+    const r = await call('adminBadgeProgress', TOKEN, b.id);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); el.innerHTML = '<div class="err">' + esc(r.error) + '</div>'; return; }
+    BGP = { b, r, map: {} };
+    el.innerHTML = `<h3>📈 ${esc(b.ic)} ${esc(b.n)} — ${esc(r.unit)} (লক্ষ্য: ${r.need})</h3><div class="help">প্রত্যেকের এখন পর্যন্ত মোট গণনা লিখুন (যেমন ৩)। লক্ষ্যে পৌঁছালে ব্যাজ নিজে থেকে পাবে ও অভিনন্দন-বার্তা যাবে।</div><div class="row" style="gap:8px;flex-wrap:wrap"><input id="bgp_q" placeholder="🔍 নাম/ID" oninput="bgProgDraw()"></div><div id="bgp_box" style="max-height:360px;overflow:auto;margin-top:8px"></div><div class="row" style="margin-top:8px;gap:8px"><button class="btn" onclick="bgProgSave()">✅ সংরক্ষণ</button><button class="btn ghost" onclick="$('bg_award').style.display='none'">বন্ধ</button><span id="bgp_m" class="help"></span></div>`;
+    bgProgDraw(); el.scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { el.innerHTML = '<div class="err">লোড করা যায়নি</div>'; }
+}
+function bgProgDraw() {
+  const q = $('bgp_q').value.trim().toLowerCase();
+  $('bgp_box').innerHTML = BGP.r.students.filter(s => !q || (s.name + ' ' + s.id).toLowerCase().includes(q)).map(s => { const nd = s.need || BGP.r.need, v = BGP.map[s.id] !== undefined ? BGP.map[s.id] : s.count;
+    return `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><div style="flex:1">${esc(s.name)} <span class="help">${esc(s.id)} • ${esc(s.cls)}</span></div><span class="help">লক্ষ্য ${nd}</span><input type="number" min="0" inputmode="numeric" value="${esc(v || '')}" onchange="bgProgSet('${esc(s.id)}',this.value)" style="width:90px;padding:5px 6px"></div>`; }).join('') || '<div class="help">কেউ নেই</div>';
+}
+function bgProgSet(id, v) { BGP.map[id] = parseInt(v, 10) || 0; $('bgp_m').textContent = Object.keys(BGP.map).length + 'টি বদল'; }
+async function bgProgSave() {
+  if (!Object.keys(BGP.map).length) { $('bgp_m').textContent = 'কোনো বদল নেই'; return; }
+  $('bgp_m').textContent = 'সংরক্ষণ হচ্ছে…';
+  try {
+    const r = await call('adminBadgeProgressSet', TOKEN, BGP.b.id, BGP.map);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); $('bgp_m').textContent = r.error; return; }
+    $('bgp_m').textContent = 'সংরক্ষিত ✓' + (r.reached ? ' — ' + r.reached + ' জন নতুন ব্যাজ পেল, বার্তা গেছে' : ''); BGP.map = {}; bgProgOpen(BG.badges.findIndex(x => x.id === BGP.b.id));
+  } catch (e) { $('bgp_m').textContent = 'ব্যর্থ'; }
+}
 </script>
 </body>
 </html>
