@@ -990,6 +990,7 @@ var HR = {
     <button class="tab" id="nav_req" onclick="view('req')">🔔 পেমেন্ট অনুরোধ<span id="reqCnt"></span></button>
     <button class="tab" id="nav_site" onclick="view('site')">🌐 ওয়েবসাইট</button>
     <button class="tab" id="nav_bdg" onclick="view('bdg')">🏅 ব্যাজ</button>
+    <button class="tab" id="nav_rec" onclick="view('rec')">🎬 রেকর্ডেড ক্লাস</button>
     <button class="tab" id="nav_slots" onclick="view('slots')">🗓️ টিচার স্লট</button>
     <button class="tab" id="nav_vis" onclick="view('vis')">👁️ ভিজিট</button>
     <button class="tab" id="nav_qa" onclick="view('qa')">💬 প্রশ্ন<span id="qaCnt"></span></button>
@@ -1212,6 +1213,7 @@ var HR = {
       <div class="stprev"><div class="row" style="gap:6px;margin-bottom:6px"><button class="btn sm ghost" onclick="siteDev('390px')">📱 ফোন</button><button class="btn sm ghost" onclick="siteDev('100%')">💻 কম্পিউটার</button></div><iframe id="st_fr" title="প্রিভিউ"></iframe></div>
     </div>
   </div>
+  <div id="v_rec" style="display:none"><div id="rc_root"></div></div>
   <div id="v_bdg" style="display:none">
     <div id="bb_root"></div>
     <details class="card" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">⚙️ বিল্ট-ইন ১০টি ব্যাজের স্ট্যান্ডার্ড বদলান (সবার / ক্লাস / একক শিক্ষার্থী)</summary><div id="bi_root" style="margin-top:8px"></div></details>
@@ -1482,10 +1484,10 @@ async function del(i) {
   } catch (e) { alert('ডিলিট করা যায়নি।'); }
 }
 /* ================= নতুন: ভিউ বদল ================= */
-const VIEWS = ['site', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+const VIEWS = ['site', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
@@ -2619,6 +2621,43 @@ async function biSet(k, level, key, val) {
     if (!r.ok) { if (r.error === 'SESSION') return expired(); biDraw(); say('bi_msg', r.error, true); return; }
     BI.cfg = r.cfg; biDraw(); say('bi_msg', 'সংরক্ষিত ✓'); bbMount('bb_root');
   } catch (e) { say('bi_msg', 'ব্যর্থ', true); }
+}
+
+/* ===== রেকর্ডেড ক্লাস ম্যানেজার (এডমিন ও শিক্ষক) ===== */
+const RCM = { d: null, root: 'rc_root', edit: '', msg: '' };
+const RCMX = {
+  bn: { t: 'রেকর্ডেড ক্লাস', sub: 'টেলিগ্রাম/ইউটিউব/ড্রাইভের ভিডিও-লিংক যোগ করুন। শিক্ষার্থী নিজের ক্লাসের ভিডিও পোর্টালেই দেখবে।', cls: 'কোন ক্লাস', all: 'সব ক্লাস', subj: 'বিষয় (যেমন: কুরআন)', title: 'শিরোনাম *', link: 'ভিডিওর লিংক * (https://…)', note: 'নোট (ঐচ্ছিক)', save: '💾 সংরক্ষণ', upd: '💾 আপডেট', cancel: 'বাতিল', my: 'যোগ করা ভিডিও', none: 'এখনো কোনো ভিডিও নেই', del: 'মুছবেন?', tip: '💡 টেলিগ্রামে রেকর্ড করা ভিডিও চ্যানেলে/গ্রুপে পোস্ট করে পোস্টের লিংক কপি করুন (ভিডিওতে ডান-ক্লিক/⋯ → Copy Link)। ইউটিউবে "Unlisted" আপলোড করলে পোর্টালেই প্লেয়ারে চলবে।', ok: 'সংরক্ষিত ✓', ed: '✏️', dl: '🗑️' },
+  en: { t: 'Recorded classes', sub: 'Add Telegram/YouTube/Drive video links. Students watch their class videos inside the portal.', cls: 'Class', all: 'All classes', subj: 'Subject (e.g. Quran)', title: 'Title *', link: 'Video link * (https://…)', note: 'Note (optional)', save: '💾 Save', upd: '💾 Update', cancel: 'Cancel', my: 'Added videos', none: 'No videos yet', del: 'Delete?', tip: '💡 Post the Telegram recording to your channel/group and copy the post link. YouTube "Unlisted" videos play inside the portal.', ok: 'Saved ✓', ed: '✏️', dl: '🗑️' }
+};
+function rcL() { return RCMX[typeof lang !== 'undefined' && lang === 'en' ? 'en' : 'bn']; }
+async function rcMount(root) {
+  RCM.root = root || RCM.root; const el = document.getElementById(RCM.root); if (!el) return;
+  try { const r = await call('recList', TOKEN); if (r.ok) RCM.d = r; else if (r.error === 'SESSION' && typeof expired === 'function') return expired(); } catch (e) { }
+  rcDraw();
+}
+function rcDraw() {
+  const el = document.getElementById(RCM.root), L = rcL(); if (!el || !RCM.d) return;
+  const d = RCM.d, e = d.rows.filter(r => r.RecID === RCM.edit)[0] || {};
+  const sc = String(e.StudentID || '');
+  const opts = (d.canAll ? '<option value="ALL"' + (sc === 'ALL' ? ' selected' : '') + '>' + L.all + '</option>' : '') + d.classes.map(c => '<option value="CLASS:' + esc(c) + '"' + (sc === 'CLASS:' + c ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  const grp = {}; d.rows.forEach(r => { (grp[r.Subject || '—'] = grp[r.Subject || '—'] || []).push(r); });
+  el.innerHTML = '<div class="card"><h3>🎬 ' + L.t + '</h3><div class="help">' + L.sub + '</div>' +
+    '<div style="display:grid;gap:8px;margin-top:8px"><select id="rc_sc">' + opts + '</select><input id="rc_su" maxlength="60" placeholder="' + L.subj + '" value="' + esc(e.Subject || '') + '"><input id="rc_ti" maxlength="150" placeholder="' + L.title + '" value="' + esc(e.Title || '') + '"><input id="rc_li" placeholder="' + L.link + '" value="' + esc(e.Link || '') + '"><input id="rc_da" type="date" value="' + esc(e.Date || d.today) + '"><input id="rc_no" maxlength="300" placeholder="' + L.note + '" value="' + esc(e.Note || '') + '">' +
+    '<div><button class="btn" onclick="rcSave()">' + (RCM.edit ? L.upd : L.save) + '</button> ' + (RCM.edit ? '<button class="btn ghost" onclick="RCM.edit=\'\';rcDraw()">' + L.cancel + '</button>' : '') + ' <span id="rc_msg" class="help">' + esc(RCM.msg) + '</span></div></div><div class="help" style="margin-top:8px">' + L.tip + '</div></div>' +
+    '<div class="card"><h3>' + L.my + '</h3>' + (d.rows.length ? Object.keys(grp).map(k => '<div style="font-weight:700;margin:8px 0 4px">' + esc(k) + '</div>' + grp[k].map(r => '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef0f5"><div style="flex:1;min-width:0"><div><b>' + esc(r.Title) + '</b></div><div style="font-size:12px;color:#6b7686">' + esc(String(r.StudentID).replace('CLASS:', '').replace('ALL', L.all)) + ' · ' + esc(r.Date) + ' · ' + esc(r.Kind) + '</div></div><button class="btn sm ghost" onclick="RCM.edit=\'' + esc(r.RecID) + '\';rcDraw();window.scrollTo(0,0)">' + L.ed + '</button><button class="btn sm ghost" onclick="rcDel(\'' + esc(r.RecID) + '\')">' + L.dl + '</button></div>').join('')).join('') : '<div class="help">' + L.none + '</div>') + '</div>';
+}
+async function rcSave() {
+  const g = i => document.getElementById(i).value, L = rcL();
+  const m = document.getElementById('rc_msg'); m.textContent = '…';
+  try {
+    const r = await call('recSave', TOKEN, { id: RCM.edit, scope: g('rc_sc'), subject: g('rc_su'), title: g('rc_ti'), link: g('rc_li'), date: g('rc_da'), note: g('rc_no') });
+    if (!r.ok) { if (r.error === 'SESSION' && typeof expired === 'function') return expired(); m.textContent = r.error; m.style.color = '#c0392b'; return; }
+    RCM.edit = ''; RCM.msg = L.ok; await rcMount();
+  } catch (e) { m.textContent = 'network'; }
+}
+async function rcDel(id) {
+  if (!confirm(rcL().del)) return;
+  try { const r = await call('recDel', TOKEN, id); if (r.ok) rcMount(); else alert(r.error); } catch (e) { }
 }
 
 // ===== এডমিনের নিজের ব্যাজ =====
