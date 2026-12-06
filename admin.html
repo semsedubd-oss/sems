@@ -1213,6 +1213,8 @@ var HR = {
     </div>
   </div>
   <div id="v_bdg" style="display:none">
+    <div id="bb_root"></div>
+    <details class="card" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">⚙️ বিল্ট-ইন ১০টি ব্যাজের স্ট্যান্ডার্ড বদলান (সবার / ক্লাস / একক শিক্ষার্থী)</summary><div id="bi_root" style="margin-top:8px"></div></details>
     <div class="card">
       <h3>🏅 নতুন ব্যাজ</h3>
       <div class="help">আগের ১০টি ব্যাজ আগের মতোই থাকবে। এখানে নিজের ব্যাজ বানান — <b>হাতে দেওয়া</b> (যেমন "সেরা তিলাওয়াত") অথবা <b>স্বয়ংক্রিয়</b> (নিয়ম পূরণ হলে নিজে থেকে মিলবে)। ছাত্র-অভিভাবকের হোম পাতার ব্যাজ অংশে দেখাবে।</div>
@@ -1483,7 +1485,7 @@ async function del(i) {
 const VIEWS = ['site', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') bgLoad(); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
@@ -2160,12 +2162,16 @@ function atRender() {
     const c = atCounts(sl);
     return '<div class="card"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
-      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div></td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
+      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
   }).join('');
+}
+function atHw(s) {
+  const h = s.hw; if (!h || (!h.t && !h.p)) return '';
+  return '<div style="font-size:12px;color:#6b7686;margin-top:2px">📚 এই মাসে হোমওয়ার্ক: <b>' + h.d + '/' + h.t + '</b>' + (h.p ? ' · <span style="color:#c0392b;font-weight:700">⚠️ আগের ' + h.p + 'টি জমা বাকি</span>' : '') + '</div>';
 }
 function atAyat(si, j, v) { const s = AT.slots[si].students[j]; s.ayat = v; if (v && !s.status) s.status = 'Present'; setTimeout(atRender, 0); }
 function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el.dataset.v; atRender(); }
@@ -2512,6 +2518,109 @@ async function slTimesSave() {
   } catch (e) { say('sl_tm', 'ব্যর্থ', true); }
 }
 
+/* ===== ব্যাজ অগ্রগতি বোর্ড: কে কোন ব্যাজ পেতে কতটুকু পিছিয়ে (এডমিন ও শিক্ষক) ===== */
+const BB = { d: null, root: 'bb_root', f: { c: '', b: '', s: 'gap', q: '' }, open: '', err: '' };
+const BBX = {
+  bn: { t: 'ব্যাজ অগ্রগতি বোর্ড', sub: 'কে কোন ব্যাজ পেতে কতটুকু পিছিয়ে আছে এক নজরে। সবুজ ✓ = পেয়েছে; অন্যগুলোতে বর্তমান/প্রয়োজন।', allC: 'সব ক্লাস', allB: 'সব ব্যাজ (ছক)', sGap: 'বেশি পিছিয়ে আগে', sName: 'নাম অনুযায়ী', q: '🔍 নাম/ID', stu: 'শিক্ষার্থী', hw: 'হোমওয়ার্ক (এ মাস)', got: 'পেয়েছে', left: 'আর', none: 'কোনো শিক্ষার্থী নেই', load: 'লোড হচ্ছে…', prev: 'আগের', pend: 'টি জমা বাকি', cur: 'এখন', need: 'দরকার', rem: 'বাকি', done: 'পেয়েছে ✓', off: 'এই ব্যাজ প্রযোজ্য নয়', ref: '🔄 রিফ্রেশ', ayat: 'মুখস্থ আয়াত', no: 'নেই' },
+  en: { t: 'Badge progress board', sub: 'Who is how far from each badge. Green ✓ = earned; others show current/needed.', allC: 'All classes', allB: 'All badges (grid)', sGap: 'Most behind first', sName: 'By name', q: '🔍 Name/ID', stu: 'Student', hw: 'Homework (this month)', got: 'Earned', left: 'left', none: 'No students', load: 'Loading…', prev: 'earlier', pend: 'not submitted', cur: 'Now', need: 'Need', rem: 'Left', done: 'Earned ✓', off: 'Not applicable', ref: '🔄 Refresh', ayat: 'Verses memorized', no: 'none' }
+};
+function bbLang() { return typeof lang !== 'undefined' && lang === 'en' ? 'en' : 'bn'; }
+function bbN(n) { return typeof dg === 'function' && bbLang() === 'bn' ? dg(n) : String(n); }
+async function bbMount(root) {
+  BB.root = root || BB.root; const el = document.getElementById(BB.root); if (!el) return;
+  const L = BBX[bbLang()]; if (!BB.d) el.innerHTML = '<div class="card"><div class="help">' + L.load + '</div></div>';
+  try { const r = await call('badgeBoard', TOKEN); if (r.ok) { BB.d = r; BB.err = ''; } else if (r.error === 'SESSION' && typeof expired === 'function') return expired(); else BB.err = r.error || 'error'; } catch (e) { BB.err = 'network'; }
+  bbDraw();
+}
+function bbCols() {
+  const bn = bbLang() === 'bn', d = BB.d;
+  return d.defs.map(x => ({ key: 'b:' + x.k, ic: x.ic, n: bn ? x.n : x.ne, pct: x.pct, flag: x.flag, get: r => { const o = r.b[x.k]; return o && !o.off ? o : null; } }))
+    .concat(d.custom.map(x => ({ key: 'c:' + x.id, ic: x.ic, n: bn ? x.n : (x.ne || x.n), pct: x.pct, flag: x.manual, get: r => r.c[x.id] || null })));
+}
+function bbF(k, v) { BB.f[k] = v; if (k !== 'q') BB.open = ''; bbDraw(true); }
+function bbOpen(id) { BB.open = BB.open === id ? '' : id; bbDraw(true); }
+function bbDraw(keepFocus) {
+  const el = document.getElementById(BB.root); if (!el) return;
+  const L = BBX[bbLang()];
+  if (!BB.d) { el.innerHTML = BB.err ? '<div class="card err">' + esc(BB.err) + '</div>' : ''; return; }
+  const d = BB.d, cols = bbCols(), f = BB.f, q = f.q.trim().toLowerCase();
+  const classes = [...new Set(d.rows.map(r => r.cls).filter(Boolean))];
+  let rows = d.rows.filter(r => (!f.c || r.cls === f.c) && (!q || (r.name + ' ' + r.id).toLowerCase().includes(q)));
+  const earned = (r) => cols.filter(c => { const o = c.get(r); return o && o.c >= o.n; }).length;
+  const total = (r) => cols.filter(c => c.get(r)).length;
+  const hwCell = r => { const h = r.hw || {}; return (h.t || h.p) ? '<div style="font-size:12px;color:#6b7686;margin-top:2px">📚 ' + bbN(h.d) + '/' + bbN(h.t) + (h.p ? ' <span style="color:#c0392b;font-weight:700">⚠️ ' + L.prev + ' ' + bbN(h.p) + L.pend + '</span>' : '') + '</div>' : ''; };
+  const rem = (o) => Math.max(0, o.n - o.c);
+  let body = '';
+  const sel = f.b ? cols.filter(c => c.key === f.b)[0] : null;
+  if (sel) {
+    rows = rows.filter(r => sel.get(r));
+    rows.sort(f.s === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => { const x = sel.get(a), y = sel.get(b); return (y.c >= y.n ? 0 : (y.n - y.c) / y.n) - (x.c >= x.n ? 0 : (x.n - x.c) / x.n) || a.name.localeCompare(b.name); });
+    body = '<table class="tbl" style="width:100%"><tr><th>' + L.stu + '</th><th>' + L.cur + '/' + L.need + '</th><th></th></tr>' + rows.map(r => {
+      const o = sel.get(r), ok = o.c >= o.n, pc = Math.min(100, Math.round(o.c / o.n * 100));
+      return '<tr><td><b>' + esc(r.name) + '</b><div style="font-size:12px;color:#6b7686;margin-top:2px">' + esc(r.cls) + ' · ' + esc(r.id) + '</div>' + hwCell(r) + '</td><td style="white-space:nowrap">' + (sel.flag ? (ok ? '✓' : '✗') : bbN(Math.min(o.c, 99999)) + '/' + bbN(o.n) + (sel.pct ? '%' : '')) + '</td><td style="min-width:120px">' + (ok ? '<span style="color:#1e8449;font-weight:700">' + L.done + '</span>' : '<div style="background:#e8ecf3;border-radius:8px;height:8px"><div style="width:' + pc + '%;background:#e67e22;height:8px;border-radius:8px"></div></div><div style="font-size:12px;color:#6b7686;margin-top:2px">' + (sel.flag ? '' : L.left + ' ' + bbN(rem(o)) + (sel.pct ? '%' : '')) + '</div>') + '</td></tr>';
+    }).join('') + '</table>';
+  } else {
+    rows.sort(f.s === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => (earned(a) - earned(b)) || a.name.localeCompare(b.name));
+    body = '<div style="overflow-x:auto"><table class="tbl" style="width:100%;min-width:' + (170 + cols.length * 52) + 'px"><tr><th style="text-align:left">' + L.stu + '</th>' + cols.map(c => '<th title="' + esc(c.n) + '" style="text-align:center;font-size:20px;padding:4px 3px">' + esc(c.ic) + '</th>').join('') + '<th>' + L.got + '</th></tr>' + rows.map(r => {
+      const ex = BB.open === r.id;
+      let h = '<tr onclick="bbOpen(\'' + esc(r.id) + '\')" style="cursor:pointer"><td><b>' + esc(r.name) + '</b><div style="font-size:12px;color:#6b7686;margin-top:2px">' + esc(r.cls) + ' · ' + esc(r.id) + '</div>' + hwCell(r) + '</td>' + cols.map(c => {
+        const o = c.get(r); if (!o) return '<td style="text-align:center;color:#b5bcc9">–</td>';
+        const ok = o.c >= o.n;
+        return '<td style="text-align:center;white-space:nowrap;font-size:12px;' + (ok ? 'background:#e3f6ea;color:#1e8449;font-weight:700' : 'background:#fff4e5;color:#b9630a') + '" title="' + esc(c.n) + (ok ? '' : ': ' + L.left + ' ' + (c.flag ? '' : bbN(rem(o)))) + '">' + (ok ? '✓' : (c.flag ? '✗' : bbN(Math.min(o.c, 99999)) + '/' + bbN(o.n))) + '</td>';
+      }).join('') + '<td style="text-align:center;font-weight:700">' + bbN(earned(r)) + '/' + bbN(total(r)) + '</td></tr>';
+      if (ex) {
+        const left = cols.filter(c => { const o = c.get(r); return o && o.c < o.n; });
+        h += '<tr><td colspan="' + (cols.length + 2) + '" style="background:#f7f9fd"><div style="font-size:12px;color:#6b7686;margin-top:2px">' + L.ayat + ': <b>' + bbN(r.ayat || 0) + '</b></div>' + (left.length ? left.map(c => { const o = c.get(r); return '<div style="padding:3px 0">' + esc(c.ic) + ' <b>' + esc(c.n) + '</b> — ' + (c.flag ? L.no : bbN(Math.min(o.c, 99999)) + '/' + bbN(o.n) + (c.pct ? '%' : '') + ' · ' + L.left + ' <b>' + bbN(rem(o)) + (c.pct ? '%' : '') + '</b>') + '</div>'; }).join('') : '<b style="color:#1e8449">✓ ' + L.done + '</b>') + '</td></tr>';
+      }
+      return h;
+    }).join('') + '</table></div>';
+  }
+  const fo = document.activeElement && document.activeElement.id === 'bb_q';
+  el.innerHTML = '<div class="card"><h3>🏅 ' + L.t + '</h3><div class="help">' + L.sub + '</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><select onchange="bbF(\'c\',this.value)"><option value="">' + L.allC + '</option>' + classes.map(c => '<option' + (c === f.c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+    '<select onchange="bbF(\'b\',this.value)"><option value="">' + L.allB + '</option>' + cols.map(c => '<option value="' + esc(c.key) + '"' + (c.key === f.b ? ' selected' : '') + '>' + esc(c.ic + ' ' + c.n) + '</option>').join('') + '</select>' +
+    '<select onchange="bbF(\'s\',this.value)"><option value="gap"' + (f.s === 'gap' ? ' selected' : '') + '>' + L.sGap + '</option><option value="name"' + (f.s === 'name' ? ' selected' : '') + '>' + L.sName + '</option></select>' +
+    '<input id="bb_q" placeholder="' + L.q + '" value="' + esc(f.q) + '" oninput="bbF(\'q\',this.value)" style="max-width:160px"><button class="btn sm ghost" onclick="bbMount()">' + L.ref + '</button></div>' +
+    (rows.length ? body : '<div class="help">' + L.none + '</div>') + '</div>';
+  if (fo) { const i = document.getElementById('bb_q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+}
+/* ===== বিল্ট-ইন ব্যাজের স্ট্যান্ডার্ড সম্পাদনা (সবার / ক্লাস / একক শিক্ষার্থী) ===== */
+let BI = { defs: [], cfg: {}, open: '', lv: 'cls' };
+function biInit() { BI.defs = (BG.builtin || {}).defs || []; BI.cfg = (BG.builtin || {}).cfg || {}; biDraw(); }
+function biDraw() {
+  const el = $('bi_root'); if (!el) return;
+  const nm = id => { const s = BG.students.filter(x => x.id === id)[0]; return s ? s.name + ' (' + s.cls + ')' : id; };
+  el.innerHTML = '<div class="help">প্রতিটি ব্যাজের "দরকার" সংখ্যা এখানে বদলান। অগ্রাধিকার: <b>একক শিক্ষার্থী › ক্লাস › সবার মান › মূল মান</b>। ফাঁকা রাখলে মূল মান। ব্যাজ লুকাতে "বন্ধ" টিক দিন।</div>' +
+    '<div class="scroll"><table class="tbl" style="width:100%"><tr><th></th><th>ব্যাজ</th><th>মূল</th><th>সবার জন্য</th><th>বন্ধ</th><th></th></tr>' + BI.defs.map(d => {
+      const c = BI.cfg[d.k] || {}, off = c.def === -1, ov = (c.cls ? Object.keys(c.cls).length : 0) + (c.stu ? Object.keys(c.stu).length : 0);
+      let h = '<tr><td style="font-size:22px">' + esc(d.ic) + '</td><td><b>' + esc(d.n) + '</b><div style="font-size:12px;color:#6b7686;margin-top:2px">' + esc(d.u) + '</div></td><td>' + d.need + (d.m === 'bestRes' ? '%' : '') + '</td><td>' + (d.m === 'improve' ? '–' : '<input type="number" min="1" style="width:80px" value="' + (c.def > 0 ? c.def : '') + '" placeholder="' + d.need + '" onchange="biSet(\'' + d.k + '\',\'def\',\'\',this.value)">') + '</td><td><input type="checkbox" style="width:auto"' + (off ? ' checked' : '') + ' onchange="biSet(\'' + d.k + '\',\'def\',\'\',this.checked?-1:\'\')"></td><td><button class="btn sm ' + (BI.open === d.k ? '' : 'ghost') + '" onclick="biOpen(\'' + d.k + '\')">ক্লাস/শিক্ষার্থী' + (ov ? ' (' + ov + ')' : '') + '</button></td></tr>';
+      if (BI.open === d.k) {
+        const items = [];
+        Object.keys(c.cls || {}).forEach(k => items.push(['cls', k, '🏫 ক্লাস: ' + k, c.cls[k]]));
+        Object.keys(c.stu || {}).forEach(k => items.push(['stu', k, '👤 ' + nm(k), c.stu[k]]));
+        h += '<tr><td colspan="6" style="background:#f7f9fd">' + (items.length ? items.map(i => '<div style="padding:3px 0">' + esc(i[2]) + ' → <b>' + (i[3] === -1 ? 'বন্ধ (লুকানো)' : i[3] + (d.m === 'bestRes' ? '%' : '')) + '</b> <button class="btn sm ghost" onclick="biSet(\'' + d.k + '\',\'' + i[0] + '\',\'' + esc(i[1]) + '\',\'\')">✕</button></div>').join('') : '<div class="help">এখনো আলাদা মান নেই।</div>') +
+          '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><select id="bi_lv" onchange="BI.lv=this.value;biDraw()"><option value="cls"' + (BI.lv === 'cls' ? ' selected' : '') + '>ক্লাস ভিত্তিক</option><option value="stu"' + (BI.lv === 'stu' ? ' selected' : '') + '>একক শিক্ষার্থী</option></select>' +
+          '<select id="bi_key">' + (BI.lv === 'cls' ? BG.classes.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('') : BG.students.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name + ' — ' + s.cls) + '</option>').join('')) + '</select>' +
+          '<input id="bi_val" type="number" min="1" placeholder="নতুন সংখ্যা" style="width:110px"><label class="chk" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="bi_off" style="width:auto"> বন্ধ</label><button class="btn sm" onclick="biAdd(\'' + d.k + '\')">➕ যোগ</button></div></td></tr>';
+      }
+      return h;
+    }).join('') + '</table></div><div id="bi_msg" class="help"></div>';
+}
+function biOpen(k) { BI.open = BI.open === k ? '' : k; biDraw(); }
+function biAdd(k) {
+  const off = $('bi_off').checked, v = $('bi_val').value.trim();
+  if (!off && !(parseInt(v, 10) > 0)) { say('bi_msg', 'সংখ্যা লিখুন অথবা "বন্ধ" টিক দিন', true); return; }
+  biSet(k, BI.lv, $('bi_key').value, off ? -1 : parseInt(v, 10));
+}
+async function biSet(k, level, key, val) {
+  say('bi_msg', 'সংরক্ষণ হচ্ছে…');
+  try {
+    const r = await call('adminBuiltinBadgeSave', TOKEN, k, level, key, val);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); biDraw(); say('bi_msg', r.error, true); return; }
+    BI.cfg = r.cfg; biDraw(); say('bi_msg', 'সংরক্ষিত ✓'); bbMount('bb_root');
+  } catch (e) { say('bi_msg', 'ব্যর্থ', true); }
+}
+
 // ===== এডমিনের নিজের ব্যাজ =====
 let BG = { badges: [], awards: {}, students: [], classes: [] }, BGA = null, BGS = { pick: {}, need: {} };
 const BGM = { best: 'টানা উপস্থিত ক্লাস', perfect: 'পূর্ণ-উপস্থিতির মাস', ontime: 'সময়মতো জমা হোমওয়ার্ক', bestRes: 'কোনো মাসে ফলাফল %', ayat: 'মোট মুখস্থ আয়াত', custom: 'নিজের নিয়ম' };
@@ -2521,7 +2630,7 @@ async function bgLoad() {
     if (!r.ok) { if (r.error === 'SESSION') return expired(); $('bg_list').innerHTML = `<div class="card err">${esc(r.error)}</div>`; return; }
     BG = r; $('bgs_c').innerHTML = '<option value="">সব ক্লাস</option>' + r.classes.map(c => `<option>${esc(c)}</option>`).join(''); bgsDraw();
     $('bg_t').innerHTML = '<option value="">সব ক্লাস</option>' + BG.classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__stu">👤 নির্দিষ্ট শিক্ষার্থী (নিজে বাছব)</option>';
-    bgRender();
+    bgRender(); biInit();
   } catch (e) { $('bg_list').innerHTML = '<div class="card err">লোড করা যায়নি।</div>'; }
 }
 function bgKind() { const r = $('bg_k').value === 'rule'; $('bg_rw').style.display = r ? '' : 'none'; $('bg_nw').style.display = r ? '' : 'none'; $('bg_uw').style.display = r && $('bg_m').value === 'custom' ? '' : 'none'; }
