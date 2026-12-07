@@ -2174,6 +2174,8 @@ function lvMark() {
     if (live && !old && h) { const s = document.createElement('span'); s.className = 'lvb'; s.textContent = en ? '🔴 Live now' : '🔴 চলছে'; h.insertBefore(s, h.firstChild); }
     else if (!live && old) old.remove();
   });
+  const cards = [...document.querySelectorAll('.slotcard')];
+  if (cards.length > 1) { const par = cards[0].parentNode, want = cards.slice().sort((a, b) => (b.classList.contains('live') - a.classList.contains('live')) || (+a.dataset.i - +b.dataset.i)); if (want.some((c, i) => c !== cards[i]) && cards.every(c => c.parentNode === par)) { const anchor = cards[cards.length - 1].nextSibling; want.forEach(c => par.insertBefore(c, anchor)); } }
 }
 setInterval(lvMark, 20000);
 function atRender() {
@@ -2181,7 +2183,7 @@ function atRender() {
   if (!AT) { $('at_slots').innerHTML = ''; return; }
   $('at_slots').innerHTML = AT.slots.map((sl, si) => {
     const c = atCounts(sl);
-    return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
+    return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-i="' + si + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
       '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + ntBox(si, j, s, sl, AT.date, 'at') + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
