@@ -2164,13 +2164,50 @@ function atRender() {
     const c = atCounts(sl);
     return '<div class="card"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
-      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
+      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + ntBox(si, j, s, sl, AT.date, 'at') + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
   }).join('');
 }
+/* ===== দেরি/আগে-ত্যাগ ও অভিভাবককে জানানো (WhatsApp/SMS লিংক, বিনা খরচে) ===== */
+let NTO = '';
+function ntNum(p) { // বাংলাদেশি নম্বর -> আন্তর্জাতিক (88017…)
+  let d = String(p || '').replace(/[^0-9]/g, ''); if (!d) return '';
+  if (d.indexOf('880') === 0) return d; if (d.charAt(0) === '0') return '88' + d; if (d.length === 10 && d.charAt(0) === '1') return '880' + d; return d;
+}
+function ntLim(sl) { return Number(sl.lim) > 0 ? Number(sl.lim) : 10; }
+function ntNeed(s, sl) { return s.status === 'Absent' || Number(s.late) > ntLim(sl) || Number(s.early) > ntLim(sl); }
+function ntMsg(s, sl, date, to) {
+  const who = to === 'p' ? 'আপনার সন্তান ' + s.name : s.name, d = date.split('-').reverse().join('/'), sub = sl.Subject || 'ক্লাস';
+  const parts = [];
+  if (s.status === 'Absent') parts.push(who + ' আজ (' + d + ') ' + sub + ' ক্লাসে অনুপস্থিত ছিল।');
+  else {
+    if (Number(s.late) > ntLim(sl)) parts.push(who + ' আজ (' + d + ') ' + sub + ' ক্লাসে ' + s.late + ' মিনিট দেরিতে যোগ দিয়েছে।');
+    if (Number(s.early) > ntLim(sl)) parts.push(who + ' আজ (' + d + ') ' + sub + ' ক্লাস শেষ হওয়ার ' + s.early + ' মিনিট আগে ক্লাস ত্যাগ করেছে।');
+  }
+  return 'আসসালামু আলাইকুম। ' + parts.join(' ') + ' — SEMS Academy';
+}
+function ntBox(si, j, s, sl, date, fx) { // fx = 'at' (admin) বা 'att' (শিক্ষক)
+  let h = '';
+  if (s.status === 'Present') h += '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.late || '') + '" placeholder="দেরি (মি.)" title="কত মিনিট দেরিতে ঢুকেছে (ঐচ্ছিক)" onchange="ntSet(\'' + fx + '\',' + si + ',' + j + ',\'late\',this.value)" style="width:96px;padding:4px 6px;font-size:12px"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.early || '') + '" placeholder="আগে গেছে (মি.)" title="কত মিনিট আগে ক্লাস ছেড়েছে (ঐচ্ছিক)" onchange="ntSet(\'' + fx + '\',' + si + ',' + j + ',\'early\',this.value)" style="width:120px;padding:4px 6px;font-size:12px"></div>';
+  if (ntNeed(s, sl)) {
+    const k = si + '-' + j, open = NTO === k;
+    h += '<div style="margin-top:4px"><button class="btn sm ' + (open ? '' : 'ghost') + '" onclick="ntTog(\'' + k + '\',\'' + fx + '\')">📲 জানান</button></div>';
+    if (open) {
+      const mk = (to, ph, lab) => { const n = ntNum(ph); if (!n) return '<span style="font-size:12px;color:#b5bcc9;margin-right:8px">' + lab + ': নম্বর নেই</span>'; const m = encodeURIComponent(ntMsg(s, sl, date, to)); return '<a class="btn sm ghost" style="margin:2px 4px 2px 0" target="_blank" rel="noopener" href="https://wa.me/' + n + '?text=' + m + '">💬 ' + lab + ' WhatsApp</a><a class="btn sm ghost" style="margin:2px 4px 2px 0" href="sms:+' + n + '?body=' + m + '">✉️ ' + lab + ' SMS</a>'; };
+      h += '<div style="margin-top:4px">' + mk('p', s.pph, 'অভিভাবক') + '<br>' + mk('s', s.ph, 'ছাত্র') + '</div>';
+    }
+  }
+  return h;
+}
+function ntTog(k, fx) { NTO = NTO === k ? '' : k; fx === 'at' ? atRender() : render(); }
+function ntSet(fx, si, j, f, v) {
+  const s = (fx === 'at' ? AT : ATT).slots[si].students[j]; v = String(v || '').trim(); s[f] = (parseInt(v, 10) > 0 && parseInt(v, 10) <= 999) ? String(parseInt(v, 10)) : '';
+  setTimeout(fx === 'at' ? atRender : render, 0);
+}
+
 function atHw(s) {
   const h = s.hw; if (!h || (!h.t && !h.p)) return '';
   return '<div style="font-size:12px;color:#6b7686;margin-top:2px">📚 এই মাসে হোমওয়ার্ক: <b>' + h.d + '/' + h.t + '</b>' + (h.p ? ' · <span style="color:#c0392b;font-weight:700">⚠️ আগের ' + h.p + 'টি জমা বাকি</span>' : '') + '</div>';
@@ -2179,7 +2216,7 @@ function atAyat(si, j, v) { const s = AT.slots[si].students[j]; s.ayat = v; if (
 function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el.dataset.v; atRender(); }
 function atAllP(si) { AT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); atRender(); }
 async function atSave(si) {
-  const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status, ayat: s.ayat || '' }));
+  const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status, ayat: s.ayat || '', late: s.late || '', early: s.early || '' }));
   if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim() && !sl.quiz) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
   try {
     const r = await call('adminAttSave', TOKEN, AT.date, si, sl.Subject, marks, sl.topic || '', sl.hw || '', sl.quiz || '', sl.due || '', Object.fromEntries(sl.students.map(s => [s.id, s.quiz || ''])), sl.hwLink || '');
