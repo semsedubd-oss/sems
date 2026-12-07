@@ -2111,7 +2111,7 @@ function tAtt() {
   const B = (si, j, v, cls, label, on) => '<button class="abtn ' + cls + (on ? ' on' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + v + '" onclick="attSet(this)">' + label + '</button>';
   ATT.slots.forEach((sl, si) => {
     const c = attCnt(sl);
-    h += '<div class="card"><h3>' + esc(sl.Subject || '') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.extra ? ' <span class="badge">' + t('mkTag') + '</span> <button class="btn ghost sm" onclick="mkDel(' + si + ')">× ' + t('mkDel') + '</button>' : '') + '</h3>' +
+    h += '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-d="' + esc(ATT.date) + '"><h3>' + esc(sl.Subject || '') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.extra ? ' <span class="badge">' + t('mkTag') + '</span> <button class="btn ghost sm" onclick="mkDel(' + si + ')">× ' + t('mkDel') + '</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="attAllP(' + si + ')">' + t('attAll') + '</button><span class="s" style="color:var(--mut)">' + t('attP2') + ' ' + dg(c.p) + ' • ' + t('attA2') + ' ' + dg(c.a) + ' • ' + t('attL2') + ' ' + dg(c.l) + ' • ' + t('attLeft') + ' ' + dg(c.n) + '</span></div>' +
       sl.students.map((s, j) => { const k = String(s.status).toLowerCase();
         return '<div class="item" style="flex-wrap:wrap"><div><div class="t">' + esc(s.name) + '</div><div class="s">' + esc(s.id) + '</div>' + attHw(s) + ntBox(si, j, s, sl, ATT.date, 'att') + '</div><div><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="' + t('ayPh') + '" title="' + t('ayTip') + '" onchange="attAyat(' + si + ',' + j + ',this.value)" style="width:72px;margin-right:6px;padding:5px 6px"> ' + B(si, j, 'Present', 'p', t('attP'), k === 'present') + B(si, j, 'Absent', 'a', t('attA'), k === 'absent') + B(si, j, 'Leave', 'l', t('attL'), k === 'leave') + '</div></div>'; }).join('') +
@@ -2165,6 +2165,23 @@ function ntSet(fx, si, j, f, v) {
   setTimeout(fx === 'at' ? atRender : render, 0);
 }
 
+
+/* ===== চলমান ক্লাস চিহ্নিত করা ===== */
+function lvMin(s, apd) { const m = String(s || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i); if (!m) return null; let h = +m[1]; const ap = (m[3] || apd || '').toUpperCase(); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return h * 60 + (+m[2]); }
+function lvMark() {
+  if (!document.getElementById('lvCss')) { const st = document.createElement('style'); st.id = 'lvCss'; st.textContent = '.slotcard.live{border:2px solid #1e8449!important;box-shadow:0 0 0 4px rgba(30,132,73,.15)!important;background:linear-gradient(180deg,#effaf3,#fff 90px)!important}.lvb{display:inline-block;background:#1e8449;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:6px;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.45}}'; document.head.appendChild(st); }
+  const n = new Date(), p2 = x => ('0' + x).slice(-2), today = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), now = n.getHours() * 60 + n.getMinutes(), en = typeof lang !== 'undefined' && lang === 'en';
+  document.querySelectorAll('.slotcard').forEach(c => {
+    const ts = String(c.dataset.t || '').match(/\d{1,2}:\d{2}\s*(?:AM|PM)?/gi) || [];
+    let live = false;
+    if (ts.length >= 2 && c.dataset.d === today) { const ap = (ts[1].match(/AM|PM/i) || [''])[0]; let a = lvMin(ts[0], ap), b = lvMin(ts[1]); if (a !== null && b !== null) { if (a > b && !/AM|PM/i.test(ts[0])) a -= 720; if (b <= a) b += 1440; live = now >= a && now < b; } }
+    c.classList.toggle('live', live);
+    const h = c.querySelector('h3'), old = c.querySelector('.lvb');
+    if (live && !old && h) { const s = document.createElement('span'); s.className = 'lvb'; s.textContent = en ? '🔴 Live now' : '🔴 চলছে'; h.insertBefore(s, h.firstChild); }
+    else if (!live && old) old.remove();
+  });
+}
+setInterval(lvMark, 20000);
 function attHw(s) {
   const h = s.hw; if (!h || (!h.t && !h.p)) return '';
   return '<div class="s" style="margin-top:2px">📚 ' + t('hwMo') + ': <b>' + dg(h.d) + '/' + dg(h.t) + '</b>' + (h.p ? ' · <span style="color:#c0392b;font-weight:700">⚠️ ' + t('hwPrev') + ' ' + dg(h.p) + t('hwNotSub') + '</span>' : '') + '</div>';
@@ -2217,6 +2234,7 @@ function renderTeacher() {
   if (TAB === 'bdg') { if (BB.d) bbDraw(); else bbMount('bb_root'); }
   if (TAB === 'rec') rcMount('rc_root');
   if (TAB === 'msg') { if (MG.d) mgDraw(); else mgMount('mg_root'); }
+  lvMark();
 }
 async function tView(id) {
   try {
