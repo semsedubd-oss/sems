@@ -2159,12 +2159,29 @@ function atCounts(sl) {
   return c;
 }
 AX.redraw = function () { if (typeof AT !== 'undefined' && AT) atRender(); }; AX.reload = function () { atLoad(); };
+
+/* ===== চলমান ক্লাস চিহ্নিত করা ===== */
+function lvMin(s, apd) { const m = String(s || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i); if (!m) return null; let h = +m[1]; const ap = (m[3] || apd || '').toUpperCase(); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return h * 60 + (+m[2]); }
+function lvMark() {
+  if (!document.getElementById('lvCss')) { const st = document.createElement('style'); st.id = 'lvCss'; st.textContent = '.slotcard.live{border:2px solid #1e8449!important;box-shadow:0 0 0 4px rgba(30,132,73,.15)!important;background:linear-gradient(180deg,#effaf3,#fff 90px)!important}.lvb{display:inline-block;background:#1e8449;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:6px;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.45}}'; document.head.appendChild(st); }
+  const n = new Date(), p2 = x => ('0' + x).slice(-2), today = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), now = n.getHours() * 60 + n.getMinutes(), en = typeof lang !== 'undefined' && lang === 'en';
+  document.querySelectorAll('.slotcard').forEach(c => {
+    const ts = String(c.dataset.t || '').match(/\d{1,2}:\d{2}\s*(?:AM|PM)?/gi) || [];
+    let live = false;
+    if (ts.length >= 2 && c.dataset.d === today) { const ap = (ts[1].match(/AM|PM/i) || [''])[0]; let a = lvMin(ts[0], ap), b = lvMin(ts[1]); if (a !== null && b !== null) { if (a > b && !/AM|PM/i.test(ts[0])) a -= 720; if (b <= a) b += 1440; live = now >= a && now < b; } }
+    c.classList.toggle('live', live);
+    const h = c.querySelector('h3'), old = c.querySelector('.lvb');
+    if (live && !old && h) { const s = document.createElement('span'); s.className = 'lvb'; s.textContent = en ? '🔴 Live now' : '🔴 চলছে'; h.insertBefore(s, h.firstChild); }
+    else if (!live && old) old.remove();
+  });
+}
+setInterval(lvMark, 20000);
 function atRender() {
   $('at_ms').innerHTML = MS.html(atRender);
   if (!AT) { $('at_slots').innerHTML = ''; return; }
   $('at_slots').innerHTML = AT.slots.map((sl, si) => {
     const c = atCounts(sl);
-    return '<div class="card"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
+    return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
       '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + ntBox(si, j, s, sl, AT.date, 'at') + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
@@ -2172,6 +2189,7 @@ function atRender() {
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
   }).join('');
+  lvMark();
 }
 /* ===== দেরি/আগে-ত্যাগ ও অভিভাবককে জানানো (WhatsApp/SMS লিংক, বিনা খরচে) ===== */
 let NTO = '';
