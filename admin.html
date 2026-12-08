@@ -608,7 +608,7 @@ var QE = {
     QE.g('qeTbl').innerHTML = '<tr><th>ধরন</th><th>নাম</th><th>ক্লাস</th><th>বিষয়</th><th>প্রশ্ন</th><th>অংশ নিয়েছে</th><th>দেখানো</th><th></th></tr>' +
       (r.quizzes.length ? r.quizzes.map(function (q, i) {
         return '<tr><td>' + (q.kind === 'exam' ? '🎯 পরীক্ষা' : '📝 অনুশীলন') + '</td><td>' + QE.e(q.title) + '</td><td>' + (q.students ? '👤 ' + q.students + ' জন' : QE.e(q.cls || 'সব')) + '</td><td>' + QE.e(q.subject) + '</td><td>' + q.count + '</td><td>' + q.attempts + (q.avg !== null ? ' • গড় ' + q.avg + '%' : '') + '</td><td>' + (q.published ? '✅' : '🔒 গোপন') + '</td>' +
-          '<td style="white-space:nowrap"><button class="btn ghost sm" onclick="QE.edit(' + i + ')">✏️</button> <button class="btn ghost sm" onclick="QE.res(' + i + ')">📊</button> <button class="btn ghost sm" onclick="QE.del(' + i + ')">🗑</button></td></tr>';
+          '<td style="white-space:nowrap">' + (q.own === false ? '' : '<button class="btn ghost sm" onclick="QE.edit(' + i + ')">✏️</button> ') + '<button class="btn ghost sm" onclick="QE.res(' + i + ')" title="ফল দেখুন ও নম্বর দিন">📊</button>' + (q.own === false ? ' <span style="font-size:11px;color:#6b7686">অন্যের তৈরি</span>' : ' <button class="btn ghost sm" onclick="QE.del(' + i + ')">🗑</button>') + '</td></tr>';
       }).join('') : '<tr><td colspan="8" style="color:#777;text-align:center;padding:16px">এই মাসে কোনো কুইজ নেই। "+ নতুন কুইজ" চাপুন।</td></tr>');
   },
   stu: null, pick: {},
@@ -652,9 +652,14 @@ var QE = {
   async res(i) {
     var q = QE.list[i], r; try { r = await call('adminQuizResults', TOKEN, q.id); } catch (x) { return alert('লোড করা যায়নি'); }
     if (!r.ok) return alert(r.error);
-    QE.g('qeRT').textContent = q.title + ' — ফল';
-    QE.g('qeRTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>নম্বর</th></tr>' + (r.rows.length ? r.rows.map(function (x) { return '<tr><td>' + QE.e(x.id) + '</td><td>' + QE.e(x.name) + '</td><td>' + QE.e(x.cls) + '</td><td>' + x.score + '/' + x.total + '</td></tr>'; }).join('') : '<tr><td colspan="4" style="color:#777;text-align:center">কেউ এখনো অংশ নেয়নি</td></tr>');
+    QE.resQ = q.id;
+    QE.g('qeRT').textContent = q.title + ' — ফল ও নম্বর';
+    QE.g('qeRTbl').innerHTML = '<tr><th>ID</th><th>নাম</th><th>ক্লাস</th><th>নম্বর (পূর্ণ ' + r.total + ')</th></tr>' + (r.rows.length ? r.rows.map(function (x) { return '<tr><td>' + QE.e(x.id) + '</td><td>' + QE.e(x.name) + '</td><td>' + QE.e(x.cls) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="' + r.total + '" step="0.5" value="' + (x.score === null ? '' : x.score) + '" placeholder="—" style="width:70px" data-sid="' + QE.e(x.id) + '" onchange="QE.setScore(this)"> / ' + r.total + (x.done ? '' : ' <span style="font-size:11px;color:#b9630a">অংশ নেয়নি</span>') + ' <span class="qe-sv" style="font-size:12px"></span></td></tr>'; }).join('') : '<tr><td colspan="4" style="color:#777;text-align:center">কোনো ছাত্র নেই</td></tr>');
     QE.g('qeResOv').classList.add('show');
+  },
+  async setScore(el) {
+    var sv = el.parentNode.querySelector('.qe-sv'); sv.textContent = '…'; sv.style.color = '#6b7686';
+    try { var r = await call('adminQuizScoreSet', TOKEN, QE.resQ, el.dataset.sid, el.value); if (!r.ok) { sv.textContent = r.error; sv.style.color = '#c0392b'; return; } sv.textContent = '✓'; sv.style.color = '#1e8449'; } catch (x) { sv.textContent = 'ব্যর্থ'; sv.style.color = '#c0392b'; }
   },
   async makeExam() {
     var ym = QE.g('qeMonth').value, cls = QE.g('qeCls').value; if (!ym) return;
