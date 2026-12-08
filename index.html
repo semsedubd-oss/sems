@@ -1338,7 +1338,7 @@ function render() {
   $('tabs').innerHTML = tabs.map(k => `<button class="tab ${k === TAB ? 'on' : ''}" onclick="setTab('${k}')">${t(k)}${k === 'notices' && nbUnseen() > 0 ? ' <span class="cnt">' + dg(nbUnseen()) + '</span>' : ''}${k === 'homework' && hwPendCount() > 0 ? ' <span class="cnt">' + dg(hwPendCount()) + '</span>' : ''}</button>`).join('');
   $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, rec, media, library, ask})[TAB]();
 }
-function setTab(k) { TAB = k; if (k === 'bdg') BB.d = null; if (k === 'msg') MG.d = null; QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') attLoad(); if (k === 'rem') remLoad(); }
+function setTab(k) { TAB = k; if (k === 'bdg') BB.d = null; if (k === 'msg') MG.d = null; if (k === 'hw' && DATA && DATA.role === 'teacher') setTimeout(tHwRefresh, 0); QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') attLoad(); if (k === 'rem') remLoad(); }
 
 function home() {
   const d = DATA, notice = (lang === 'bn' ? S.NoticeBn : S.Notice) || '';
@@ -1657,11 +1657,14 @@ function tHw() {
     '<label style="margin-top:8px">' + t('hwLink') + '</label><input id="ht_l" placeholder="https://">' +
     '<div class="row" style="margin-top:10px"><button class="btn" onclick="hwGive()">' + t('hwGive') + '</button></div></div>';
   const list = (DATA.homework || []).slice().reverse();
-  h += '<div class="card"><h3>' + t('hwMine') + '</h3>' + (list.length ? list.map(x =>
+  h += '<div class="card"><h3>' + t('hwMine') + ' <button class="btn sm ghost" style="float:right" onclick="tHwRefresh(true)">⟳</button></h3>' + (list.length ? list.map(x =>
     '<div class="item" style="flex-wrap:wrap"><div><div class="t">' + esc(x.Title) + '</div><div class="s">' + esc(x.Subject || '') + ' • ' + esc(x.Target) + (x.DueDate ? ' • ' + t('hwDue') + ': ' + isoFmt(x.DueDate) : '') + '</div>' +
     '<div style="margin-top:4px"><span class="badge">' + t('hwCount') + ' ' + dg(x.submitted) + '/' + dg(x.total) + '</span> <span class="badge ok">' + t('hwRev') + ' ' + dg(x.reviewed) + '</span></div></div>' +
     '<div class="row" style="gap:6px"><button class="btn sm" data-id="' + esc(x.HWID) + '" onclick="tSubs(this.dataset.id)">' + t('hwSubs') + '</button><button class="btn sm ghost" data-id="' + esc(x.HWID) + '" onclick="tHwDel(this.dataset.id)">' + t('hwDel') + '</button></div></div>').join('') : '<div class="empty">' + t('hwNone') + '</div>') + '</div>';
   return h;
+}
+async function tHwRefresh(manual) { // জমার সংখ্যা সর্বশেষ অবস্থায় আনা (লগইনের পর শিক্ষার্থী জমা দিলে পুরোনো থেকে যায়)
+  try { const r = await call('teacherHwList', TOKEN); if (r.ok) { DATA.homework = r.homework; if (TAB === 'hw' && !HWT.sub && !(document.activeElement && /^ht_/.test(document.activeElement.id || ''))) render(); if (manual) flash('✓'); } } catch (e) { if (manual) flash(t('errNet')); }
 }
 async function hwGive() {
   const d = { target: $('ht_to').value, subject: $('ht_s').value, title: $('ht_t').value, details: $('ht_d').value, due: $('ht_due').value, link: $('ht_l').value };
