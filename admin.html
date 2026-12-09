@@ -929,6 +929,88 @@ var HR = {
 };
 </script>
 
+<script>
+/* ===== হাজিরা পাতা: শিক্ষার্থীর মাসভিত্তিক ইতিহাস (শিক্ষক + এডমিন) ===== */
+var SH = {
+  sel: {}, c: {},
+  MN: ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'],
+  bn: function (v) { return String(v).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(d); }); },
+  months: function () {
+    var o = [], n = new Date(), y = n.getFullYear(), m = n.getMonth();
+    for (var i = 0; i < 24; i++) { o.push({ v: y + '-' + ('0' + (m + 1)).slice(-2), l: SH.MN[m] + ' ' + SH.bn(y) }); m--; if (m < 0) { m = 11; y--; } }
+    return o;
+  },
+  pick: async function (el) {
+    var id = el.getAttribute('data-id'), ym = el.value; SH.sel[id] = ym;
+    if (!ym) { if (AX.redraw) AX.redraw(); return; }
+    var k = id + '|' + ym;
+    if (!SH.c[k] || SH.c[k].err) { SH.c[k] = { load: 1 }; if (AX.redraw) AX.redraw(); try { var r = await call('stuMonthLog', TOKEN, id, ym); SH.c[k] = r.ok ? r : { err: r.error === 'SESSION' ? 'সেশন শেষ — আবার লগইন করুন' : (r.error || 'লোড হয়নি') }; } catch (x) { SH.c[k] = { err: 'লোড করা যায়নি — আবার চেষ্টা করুন' }; } }
+    if (AX.redraw) AX.redraw();
+  },
+  select: function (id) {
+    var e = AX.e, cur = SH.sel[id] || '';
+    return '<div style="margin-top:4px"><select data-id="' + e(id) + '" onchange="SH.pick(this)" style="font-size:12px;padding:4px 6px;max-width:190px"><option value="">📅 মাসের ইতিহাস দেখুন…</option>' +
+      SH.months().map(function (m) { return '<option value="' + m.v + '"' + (cur === m.v ? ' selected' : '') + '>' + m.l + '</option>'; }).join('') + '</select></div>';
+  },
+  dm: function (iso) { var a = String(iso).split('-'); return a.length === 3 ? a[2] + '/' + a[1] : iso; },
+  panel: function (id) {
+    var ym = SH.sel[id]; if (!ym) return '';
+    var e = AX.e, d = SH.c[id + '|' + ym], bx = 'background:#f6f8ff;border:1px solid #dfe5fb;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13px;line-height:1.5;width:100%;box-sizing:border-box';
+    if (!d || d.load) return '<div style="' + bx + '">লোড হচ্ছে…</div>';
+    if (d.err) return '<div style="' + bx + ';color:#c0392b">' + e(d.err) + '</div>';
+    var ic = { present: '✅', absent: '❌', leave: '🟡' }, h = '<div style="' + bx + '"><b>' + e(d.name) + ' — ' + SH.MN[+ym.slice(5) - 1] + ' ' + SH.bn(ym.slice(0, 4)) + '</b>';
+    h += '<div style="margin:4px 0">উপস্থিত <b>' + SH.bn(d.att.p) + '</b> • অনুপস্থিত <b>' + SH.bn(d.att.a) + '</b> • ছুটি <b>' + SH.bn(d.att.l) + '</b> &nbsp;|&nbsp; হোমওয়ার্ক জমা <b>' + SH.bn(d.hwDone) + '/' + SH.bn(d.hws.length) + '</b>' + (d.total.full ? ' &nbsp;|&nbsp; পরীক্ষা <b>' + SH.bn(d.total.got) + '/' + SH.bn(d.total.full) + ' (' + SH.bn(d.total.pct) + '%)</b>' : '') + '</div>';
+    h += '<div style="margin-top:6px"><b>📖 ক্লাসে যা পড়ানো হয়েছে</b></div>';
+    h += d.classes.length ? d.classes.map(function (c) { return '<div style="padding:3px 0;border-top:1px dashed #dfe5fb">' + (ic[c.st] || '▫️') + ' <span style="color:#6b7686">' + SH.bn(SH.dm(c.date)) + (c.subject ? ' • ' + e(c.subject) : '') + '</span>' + (c.topic ? '<br>' + e(c.topic) : '') + (c.hw ? '<br><span style="color:#8a5a00">📝 ' + e(c.hw) + '</span>' : '') + '</div>'; }).join('') : '<div class="help">এই মাসে কোনো ক্লাসের তথ্য নেই।</div>';
+    h += '<div style="margin-top:8px"><b>📝 হোমওয়ার্ক</b></div>';
+    h += d.hws.length ? d.hws.map(function (x) { return '<div style="padding:3px 0;border-top:1px dashed #dfe5fb">' + (x.done ? '✅ সম্পন্ন' : '❌ অসম্পন্ন') + ' <span style="color:#6b7686">' + SH.bn(SH.dm(x.date)) + (x.subject ? ' • ' + e(x.subject) : '') + '</span><br>' + e(x.title) + (x.marks ? ' <b>(' + e(x.marks) + ')</b>' : '') + '</div>'; }).join('') : '<div class="help">এই মাসে কোনো হোমওয়ার্ক নেই।</div>';
+    h += '<div style="margin-top:8px"><b>🏆 মাসিক পরীক্ষা</b></div>';
+    h += d.exams.length ? d.exams.map(function (x) { return '<div style="padding:3px 0;border-top:1px dashed #dfe5fb">' + e(x.exam || 'পরীক্ষা') + (x.subject ? ' • ' + e(x.subject) : '') + ': <b>' + (x.marks === '' ? '—' : SH.bn(x.marks)) + '/' + SH.bn(x.full || '—') + '</b>' + (x.grade ? ' (' + e(x.grade) + ')' : '') + '</div>'; }).join('') : '<div class="help">এই মাসের পরীক্ষার নম্বর এখনো দেওয়া হয়নি।</div>';
+    return h + '</div>';
+  }
+};
+
+/* ===== এডমিনের হাজিরা পাতায় পরবর্তী/চলমান ক্লাসের কাউনডাউন (বাংলাদেশ সময়) ===== */
+var CD = {
+  rows: [], t: null,
+  DY: ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'], DB: ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র'],
+  now: function () {
+    try { var o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date()).forEach(function (x) { o[x.type] = +x.value; }); return new Date(o.year, o.month - 1, o.day, o.hour, o.minute, o.second); } catch (x) { return new Date(); }
+  },
+  di: function (d) { d = String(d || '').trim().toLowerCase(); var i = CD.DY.indexOf(d.slice(0, 3)); if (i >= 0) return i; for (i = 0; i < 7; i++) if (d.indexOf(CD.DB[i]) === 0) return i; return -1; },
+  rng: function (s) {
+    s = String(s || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); });
+    var m = s.match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?/gi); if (!m || m.length < 2) return null;
+    var f = function (x, apd) { var q = x.match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i), h = +q[1], ap = (q[3] || apd || '').toUpperCase(); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return h * 60 + (+q[2]); };
+    var ap2 = (m[1].match(/AM|PM/i) || [''])[0], a = f(m[0], ap2), b = f(m[1]); if (!/AM|PM/i.test(m[0]) && a > b) a -= 720; if (b <= a) b += 1440; return [a, b];
+  },
+  left: function (ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, b = SH.bn;
+    return d > 0 ? b(d) + ' দিন ' + b(h) + ' ঘণ্টা ' + b(m) + ' মিনিট' : h > 0 ? b(h) + ' ঘণ্টা ' + b(m) + ' মিনিট ' + b(x) + ' সেকেন্ড' : b(m) + ' মিনিট ' + b(x) + ' সেকেন্ড';
+  },
+  html: function () {
+    var n = CD.now(), on = [], nx = null;
+    CD.rows.forEach(function (r) {
+      var i = CD.di(r.Day), p = CD.rng(r.Time); if (i < 0 || p === null) return; var js = (i + 6) % 7;
+      for (var off = 0; off <= 7; off++) {
+        var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + off); if (d.getDay() !== js) continue;
+        var st = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, p[0]), en = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, p[1]);
+        if (en > n) { var o = { r: r, st: st, en: en }; if (st <= n) on.push(o); else if (!nx || st < nx.st) nx = o; break; }
+      }
+    });
+    var e = AX.e, bx = function (bg, a, b, c) { return '<div style="border-radius:16px;padding:14px 16px;margin:0 0 14px;color:#fff;background:' + bg + ';box-shadow:0 4px 14px rgba(0,0,0,.18)"><div style="font-weight:700;font-size:15px">' + a + '</div><div style="font-weight:700;font-size:18px;margin:4px 0">' + b + '</div><div style="font-size:15px">' + c + '</div></div>'; };
+    if (on.length) return bx('linear-gradient(135deg,#0a7a3a,#19b45a)', '🔴 এখন ক্লাস চলছে', on.map(function (y) { return e(y.r.Subject) + (y.r.Class ? ' (' + e(y.r.Class) + ')' : ''); }).join(', ') + ' &nbsp;•&nbsp; ' + e(on[0].r.Time), 'ক্লাস শেষ হতে: <b>' + CD.left(on[0].en - n) + '</b>');
+    if (nx) {
+      var t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), dd = Math.round((new Date(nx.st.getFullYear(), nx.st.getMonth(), nx.st.getDate()) - t0) / 86400000);
+      return bx('linear-gradient(135deg,#0009b5,#3b4fe0)', '⏰ পরবর্তী ক্লাস', e(nx.r.Subject) + (nx.r.Class ? ' (' + e(nx.r.Class) + ')' : '') + ' &nbsp;•&nbsp; ' + (dd === 0 ? 'আজ' : dd === 1 ? 'আগামীকাল' : e(nx.r.Day)) + ', ' + e(nx.r.Time), 'শুরু হতে: <b>' + CD.left(nx.st - n) + '</b>');
+    }
+    return '';
+  },
+  draw: function () { var el = document.getElementById('at_cd'); if (el) el.innerHTML = CD.html(); },
+  start: function (rows) { CD.rows = rows || []; CD.draw(); if (!CD.t) CD.t = setInterval(function () { if (!document.hidden) CD.draw(); }, 1000); }
+};
+</script>
+
 <style>.gt input,.gt select{padding:6px 8px;font-size:14px;width:100px}.gt td,.gt th{white-space:nowrap}.gt .due{font-weight:700;color:var(--blue2)}.wrow{padding:8px 0;border-top:1px solid #eef0fb}.wrow:first-of-type{border-top:0}
 .wbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .wab{display:inline-block;padding:7px 12px;border-radius:10px;background:#1faa59;color:#fff;font-weight:600;font-size:13px;text-decoration:none}
@@ -1123,6 +1205,7 @@ var HR = {
   <!-- ===== শিক্ষার্থীদের পেমেন্ট অনুরোধ ===== -->
   <!-- ===== মাসিক রিপোর্ট ও সার্টিফিকেট ===== -->
   <div id="v_att" style="display:none">
+    <div id="at_cd"></div>
     <div class="card">
       <h3>📋 দৈনিক হাজিরা</h3>
       <p class="help">তারিখ বেছে নিলে ওই বারের রুটিন অনুযায়ী ক্লাসগুলো আসবে। ছাত্রের পাশে উপস্থিত/অনুপস্থিত/ছুটি বেছে "সংরক্ষণ" চাপুন। শিক্ষকও নিজের ক্লাসের হাজিরা নিজের পেজ থেকে নিতে পারেন।</p>
@@ -2135,7 +2218,7 @@ async function atLoad() {
   $('at_msg').textContent = 'লোড হচ্ছে…'; AT = null;
   let r; try { r = await call('adminAttLoad', TOKEN, d); } catch (e) { $('at_msg').textContent = 'লোড করা যায়নি।'; return; }
   if (!r.ok) { if (r.error === 'SESSION') return expired(); $('at_msg').textContent = r.error; return; }
-  AT = r; $('at_msg').textContent = r.slots.length ? '' : 'এই বারে রুটিনে কোনো ক্লাস নেই (Routine শিটের Day ঘর দেখুন)।';
+  AT = r; CD.start(r.routine); $('at_msg').textContent = r.slots.length ? '' : 'এই বারে রুটিনে কোনো ক্লাস নেই (Routine শিটের Day ঘর দেখুন)।';
   atRender(); atExtraForm();
 }
 function atExtraForm() {
@@ -2192,8 +2275,8 @@ function atRender() {
     const c = atCounts(sl);
     return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-i="' + si + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
-      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + ntBox(si, j, s, sl, AT.date, 'at') + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
-        AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>').join('') + '</table></div>' +
+      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + ntBox(si, j, s, sl, AT.date, 'at') + SH.select(s.id) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
+        AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>' + (SH.sel[s.id] ? '<tr><td colspan="2" style="padding-top:0">' + SH.panel(s.id) + '</td></tr>' : '')).join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
