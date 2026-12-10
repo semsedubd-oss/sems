@@ -1624,7 +1624,9 @@ function openForm(i) {
     const v = row && !isSecret && row[f] !== undefined ? row[f] : '';
     const ro = (name === 'Students' && (f === 'ParentLastLogin' || f === 'ParentAccess' || f === 'PIN' || f === 'ParentPIN')) || (name === 'Students' && f === 'StudentID' && row) || (name === 'Admins' && f === 'Username' && row) || (name === 'Settings' && f === 'Key' && row);
     const hint = (name === 'Students' && (f === 'PIN' || f === 'ParentPIN')) ? ' (শুধু দেখার জন্য — বদলাতে NewPIN / NewParentPIN ঘর ব্যবহার করুন)' : f === 'NewParentPIN' ? (row ? ' (অভিভাবকের PIN — ফাঁকা = অপরিবর্তিত, - দিলে অভিভাবক লগইন বন্ধ)' : ' (অভিভাবকের PIN — ঐচ্ছিক, কমপক্ষে ৪ অক্ষর, ছাত্রের PIN থেকে আলাদা)') : isSecret ? (row ? ' (ফাঁকা = অপরিবর্তিত)' : ' (কমপক্ষে ৪ অক্ষর)') : '';
-    const input = MULTI.includes(f) ? `<textarea rows="2" data-f="${f}">${esc(v)}</textarea>`
+    const isPer = /person|পার্সোন|পার্সন|একক|solo/i.test(String(v));
+    const input = (name === 'Students' && f === 'StudyMode') ? `<select data-f="${f}"><option value="In Batch"${isPer ? '' : ' selected'}>👥 ইন ব্যাচ (ব্যাচের সাথে একসাথে)</option><option value="In Person"${isPer ? ' selected' : ''}>👤 ইন পার্সোন (আলাদা আলাদা)</option></select>`
+      : MULTI.includes(f) ? `<textarea rows="2" data-f="${f}">${esc(v)}</textarea>`
       : `<input data-f="${f}" value="${esc(v)}" ${ro ? 'readonly style="background:#f0f0f0"' : ''} ${isSecret ? 'autocomplete="new-password"' : ''} ${f === 'Status' ? 'list="dl-Status"' : ''}>`;
     const up = f === 'Link' ? `<div class="row" style="margin-top:6px"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upEdit(this)"><span class="upe"></span></div>` : '';
     return `<label>${esc(f)}${hint}</label>${input}${up}`;
