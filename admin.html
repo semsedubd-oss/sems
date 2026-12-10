@@ -1053,7 +1053,7 @@ var PL = {
   match: function (u, sl) {
     if (PL.adm && sl.Teacher && String(sl.Teacher).toLowerCase().indexOf(String(u.tname).toLowerCase()) < 0) return false;
     var sc = String(sl.scope || '').trim().toLowerCase();
-    if (sc.indexOf('class:') === 0) return u.kind === 'batch' && String(u.cls).trim().toLowerCase() === sc.slice(6).trim();
+    if (sc.indexOf('class:') === 0) { var cn = sc.slice(6).trim(); return u.kind === 'batch' && (String(u.cls).trim().toLowerCase() === cn || (u.cls0 || []).indexOf(cn) >= 0); }
     if (sc === 'all' || sc === '') return u.kind === 'batch';
     return u.ids.some(function (i) { return String(i).toLowerCase() === sc; });
   },
@@ -1084,6 +1084,21 @@ var PL = {
     PL.ensure(); var d = PL.d; if (!d || !d.enabled || !(d.late || d.soon)) return '';
     return '<div class="card" style="background:' + (d.late ? '#fdeaea' : '#fff4dc') + ';cursor:pointer" onclick="setTab(\'att\')"><b>🎯 ' + (d.late ? '❌ ' + SH.bn(d.late) + 'টি লক্ষ্য দেরি' : '') + (d.late && d.soon ? ' • ' : '') + (d.soon ? '⏰ ' + SH.bn(d.soon) + 'টি শীঘ্রই' : '') + '</b><div class="help">কুইজ/এসাইনমেন্ট/পরীক্ষার প্রশ্ন তৈরি বাকি — হাজিরা পাতায় বিস্তারিত দেখুন 👆</div></div>';
   }
+};
+</script>
+
+<script>
+/* ===== ক্লাস স্থগিত (শুধু এডমিন সেট করতে পারে; শিক্ষক শুধু দেখে) ===== */
+AX.offBlock = function (sl, si) {
+  var e = AX.e;
+  if (sl.off) return '<div style="background:#fff4dc;border:1px solid #f0d28a;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:13px">⏸ <b>ক্লাস স্থগিত</b>' + (sl.off.note ? ' — ' + e(sl.off.note) : '') + ' <span class="help">(এই কার্ডের সবার জন্য প্রযোজ্য; হাজিরা নেওয়া যাবে না)</span>' + (PL.adm ? ' <button class="btn sm ghost" type="button" onclick="AX.offSet(' + si + ',false)">▶ স্থগিত তুলুন</button>' : '') + '</div>';
+  return PL.adm ? '<div style="margin:4px 0"><button class="btn sm ghost" type="button" onclick="AX.offSet(' + si + ',true)">⏸ ক্লাস স্থগিত করুন</button></div>' : '';
+};
+AX.offSet = async function (si, on) {
+  var sl = AT.slots[si], note = '';
+  if (on) { note = prompt('"' + sl.Class + '" — ' + sl.Subject + ' ক্লাস (' + AT.date + ') স্থগিত হবে। এটি কার্ডের সব শিক্ষার্থীর জন্য প্রযোজ্য।\n\nকারণ লিখুন (ঐচ্ছিক):', ''); if (note === null) return; }
+  else if (!confirm('স্থগিত তুলে নিয়ে ক্লাস চালু করবেন?')) return;
+  try { var r = await call('adminClassOff', TOKEN, AT.date, si, sl.Subject, on, note); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); return; } atLoad(); } catch (x) { alert('সংরক্ষণ হয়নি'); }
 };
 </script>
 
@@ -1625,19 +1640,27 @@ function openForm(i) {
     const ro = (name === 'Students' && (f === 'ParentLastLogin' || f === 'ParentAccess' || f === 'PIN' || f === 'ParentPIN')) || (name === 'Students' && f === 'StudentID' && row) || (name === 'Admins' && f === 'Username' && row) || (name === 'Settings' && f === 'Key' && row);
     const hint = (name === 'Students' && (f === 'PIN' || f === 'ParentPIN')) ? ' (শুধু দেখার জন্য — বদলাতে NewPIN / NewParentPIN ঘর ব্যবহার করুন)' : f === 'NewParentPIN' ? (row ? ' (অভিভাবকের PIN — ফাঁকা = অপরিবর্তিত, - দিলে অভিভাবক লগইন বন্ধ)' : ' (অভিভাবকের PIN — ঐচ্ছিক, কমপক্ষে ৪ অক্ষর, ছাত্রের PIN থেকে আলাদা)') : isSecret ? (row ? ' (ফাঁকা = অপরিবর্তিত)' : ' (কমপক্ষে ৪ অক্ষর)') : '';
     const isPer = /person|পার্সোন|পার্সন|একক|solo/i.test(String(v));
-    const input = (name === 'Students' && f === 'StudyMode') ? `<select data-f="${f}"><option value="In Batch"${isPer ? '' : ' selected'}>👥 ইন ব্যাচ (ব্যাচের সাথে একসাথে)</option><option value="In Person"${isPer ? ' selected' : ''}>👤 ইন পার্সোন (আলাদা আলাদা)</option></select>`
+    const isPer0 = /person|পার্সোন|পার্সন|একক|solo/i.test(String((row && row.StudyMode) || ''));
+    const batchNames = [...new Set(ROWS.map(r => String(r.Batch || '').trim()).filter(Boolean))].sort();
+    const curB = String((row && row.Batch) || '').trim(), showNew = !batchNames.length || (curB && batchNames.indexOf(curB) < 0);
+    const input = (name === 'Students' && f === 'Batch') ? `<div id="batchWrap" style="display:${isPer0 ? 'none' : ''}"><label>Batch — ব্যাচের নাম <span class="help">(ইন ব্যাচ হলে; আগের নাম বাছুন বা নতুন লিখুন)</span></label><select id="batchSel" onchange="batchPick()">${batchNames.length ? '<option value="">— ব্যাচ বাছুন —</option>' : ''}${batchNames.map(n => `<option value="${esc(n)}"${n === curB ? ' selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new"${showNew ? ' selected' : ''}>✏️ নতুন ব্যাচের নাম লিখুন…</option></select><input data-f="Batch" id="batchIn" value="${esc(curB)}" placeholder="ব্যাচের নাম লিখুন" style="margin-top:6px;${showNew ? '' : 'display:none'}"></div>`
+      : (name === 'Students' && f === 'StudyMode') ? `<select data-f="${f}" onchange="batchToggle(this.value)"><option value="In Batch"${isPer ? '' : ' selected'}>👥 ইন ব্যাচ (ব্যাচের সাথে একসাথে)</option><option value="In Person"${isPer ? ' selected' : ''}>👤 ইন পার্সোন (আলাদা আলাদা)</option></select>`
       : MULTI.includes(f) ? `<textarea rows="2" data-f="${f}">${esc(v)}</textarea>`
       : `<input data-f="${f}" value="${esc(v)}" ${ro ? 'readonly style="background:#f0f0f0"' : ''} ${isSecret ? 'autocomplete="new-password"' : ''} ${f === 'Status' ? 'list="dl-Status"' : ''}>`;
     const up = f === 'Link' ? `<div class="row" style="margin-top:6px"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upEdit(this)"><span class="upe"></span></div>` : '';
+    if (name === 'Students' && f === 'Batch') return input;
     return `<label>${esc(f)}${hint}</label>${input}${up}`;
   }).join('');
   showErr('mErr', ''); $('modal').classList.add('show');
 }
+function batchPick() { const s = $('batchSel'), i = $('batchIn'); if (!s || !i) return; if (s.value === '__new') { i.style.display = ''; i.value = ''; i.focus(); } else { i.value = s.value; i.style.display = 'none'; } }
+function batchToggle(v) { const w = $('batchWrap'); if (w) w.style.display = /person/i.test(v) ? 'none' : ''; }
 function closeForm() { $('modal').classList.remove('show'); }
 
 async function save() {
   const data = {};
   document.querySelectorAll('#mFields [data-f]').forEach(el => data[el.dataset.f] = el.value.trim());
+  if (data.StudyMode !== undefined && /person/i.test(data.StudyMode) && data.Batch !== undefined) data.Batch = '';
   $('saveBtn').disabled = true; showErr('mErr', '');
   try {
     const r = await call('adminSave', TOKEN, $('sheetSel').value, EDIT_ROW, data);
@@ -1673,14 +1696,14 @@ var PA = {
     var h = '<div class="card"><h3>⚙️ লক্ষ্যের সেটিংস</h3><div class="help">এই মাস থেকে হিসাব শুরু হবে। প্রতিটি শিক্ষার্থী (ইন পার্সোন) বা ব্যাচের (ইন ব্যাচ) জন্য শিক্ষকের কাছে মাসে নির্দিষ্ট সংখ্যক কুইজ/এসাইনমেন্ট এবং প্রতি কয়েক মাসে একটি সেমিস্টার ফাইনাল পরীক্ষার টার্গেট দেখাবে। খালি রাখলে সুবিধাটি বন্ধ থাকবে।</div>' +
       '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><div><label>স্টাডি মাস (শুরু)</label><input type="month" id="pa_st" value="' + e(c.start) + '"></div><div><label>মাসে কুইজ/এসাইনমেন্ট</label><input type="number" id="pa_per" min="1" max="10" value="' + e(c.per) + '" style="width:90px"></div><div><label>সেমিস্টার (মাস)</label><input type="number" id="pa_sem" min="1" max="12" value="' + e(c.sem) + '" style="width:90px"></div><div><label>রিমাইন্ডার (ঘণ্টা)</label><input type="number" id="pa_hr" min="0" max="20" value="' + e(c.hour) + '" style="width:90px"></div><button class="btn" onclick="PA.save()">সংরক্ষণ</button></div><div class="help" id="pa_msg">' + e(PA.msg) + '</div></div>';
     h += '<div class="card"><h3>👥 শিক্ষার্থীর ধরন — ইন পার্সোন / ইন ব্যাচ</h3><div class="help">ইন পার্সোন: ক্লাসের পড়া, হোমওয়ার্ক, কুইজ, এসাইনমেন্ট, ব্যাজ, পরীক্ষা সবই ওই শিক্ষার্থীর জন্য আলাদা আলাদা তৈরি হবে। ইন ব্যাচ: ক্লাস/ব্যাচের সবাইকে একসাথে (এক সেটিংসে) দেওয়া হবে। এখন ইন পার্সোন: <b>' + np + '</b> জন।</div>' +
-      '<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><select id="pa_cl" onchange="PA.cls=this.value;PA.draw()"><option value="">সব ক্লাস/ব্যাচ</option>' + Object.keys(cl).sort().map(function (k) { return '<option' + (PA.cls === k ? ' selected' : '') + ' value="' + e(k) + '">' + e(k) + '</option>'; }).join('') + '</select><input id="pa_q" placeholder="🔍 নাম/ID" value="' + e(PA.q) + '" oninput="PA.q=this.value;PA.drawList()" style="width:160px"><button class="btn sm ghost" onclick="PA.bulk(\'person\')">দেখানো সবাইকে 👤 ইন পার্সোন</button><button class="btn sm ghost" onclick="PA.bulk(\'batch\')">দেখানো সবাইকে 👥 ইন ব্যাচ</button></div><div id="pa_list"></div></div>';
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><select id="pa_cl" onchange="PA.cls=this.value;PA.draw()"><option value="">সব ক্লাস/ব্যাচ</option>' + Object.keys(cl).sort().map(function (k) { return '<option' + (PA.cls === k ? ' selected' : '') + ' value="' + e(k) + '">' + e(k) + '</option>'; }).join('') + '</select><input id="pa_q" placeholder="🔍 নাম/ID" value="' + e(PA.q) + '" oninput="PA.q=this.value;PA.drawList()" style="width:160px"><button class="btn sm ghost" onclick="PA.bulk(\'person\')">দেখানো সবাইকে 👤 ইন পার্সোন</button><button class="btn sm ghost" onclick="PA.bulk(\'batch\')">দেখানো সবাইকে 👥 ইন ব্যাচ</button><button class="btn sm ghost" onclick="PA.bulkBatch()">🏷️ দেখানো সবাইকে ব্যাচের নাম দিন</button></div><div id="pa_list"></div></div>';
     h += '<div id="pa_units"></div>';
     el.innerHTML = h; PA.drawList(); PA.drawUnits();
   },
   drawList: function () {
     var e = PA.e, L = (PA.stu || []).filter(function (s) { return (!PA.cls || (s.cls || '—') === PA.cls) && (!PA.q || (s.name + ' ' + s.id).toLowerCase().indexOf(PA.q.toLowerCase()) >= 0); });
     var box = $('pa_list'); if (!box) return;
-    box.innerHTML = L.length ? '<div class="scroll"><table class="tbl">' + L.slice(0, 300).map(function (s) { return '<tr><td><b>' + e(s.name) + '</b><div class="help">' + e(s.id) + ' • ' + e(s.cls || '—') + '</div></td><td><select data-id="' + e(s.id) + '" onchange="PA.one(this)"><option value="batch"' + (s.mode === 'batch' ? ' selected' : '') + '>👥 ইন ব্যাচ</option><option value="person"' + (s.mode === 'person' ? ' selected' : '') + '>👤 ইন পার্সোন</option></select></td></tr>'; }).join('') + '</table></div>' : '<div class="help">কেউ নেই</div>';
+    box.innerHTML = L.length ? '<div class="scroll"><table class="tbl">' + L.slice(0, 300).map(function (s) { return '<tr><td><b>' + e(s.name) + '</b><div class="help">' + e(s.id) + ' • ' + e(s.cls || '—') + (s.mode === 'batch' && s.batch ? ' • ব্যাচ: <b>' + e(s.batch) + '</b>' : '') + '</div></td><td><select data-id="' + e(s.id) + '" onchange="PA.one(this)"><option value="batch"' + (s.mode === 'batch' ? ' selected' : '') + '>👥 ইন ব্যাচ</option><option value="person"' + (s.mode === 'person' ? ' selected' : '') + '>👤 ইন পার্সোন</option></select></td></tr>'; }).join('') + '</table></div>' : '<div class="help">কেউ নেই</div>';
   },
   drawUnits: function () {
     var box = $('pa_units'); if (!box) return; var d = PL.d;
@@ -1701,8 +1724,13 @@ var PA = {
     if (!L.length) return; if (!confirm(L.length + ' জনকে ' + (mode === 'person' ? 'ইন পার্সোন' : 'ইন ব্যাচ') + ' করবেন?')) return;
     await PA.set(L.map(function (s) { return s.id; }), mode);
   },
-  set: async function (ids, mode) {
-    try { var r = await call('adminStuModeSet', TOKEN, ids, mode); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); } else { var m = {}; ids.forEach(function (i) { m[i] = 1; }); PA.stu.forEach(function (s) { if (m[s.id]) s.mode = mode; }); PL.reload(); } } catch (x) { alert('সংরক্ষণ হয়নি'); }
+  bulkBatch: async function () {
+    var L = (PA.stu || []).filter(function (s) { return (!PA.cls || (s.cls || '—') === PA.cls) && (!PA.q || (s.name + ' ' + s.id).toLowerCase().indexOf(PA.q.toLowerCase()) >= 0); });
+    if (!L.length) return; var n = prompt(L.length + ' জনের ব্যাচের নাম লিখুন (এরা ইন ব্যাচ হয়ে যাবে):', ''); if (n === null || !n.trim()) return;
+    await PA.set(L.map(function (s) { return s.id; }), 'batch', n.trim());
+  },
+  set: async function (ids, mode, batch) {
+    try { var r = await call('adminStuModeSet', TOKEN, ids, mode, batch); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); } else { var m = {}; ids.forEach(function (i) { m[i] = 1; }); PA.stu.forEach(function (s) { if (m[s.id]) { s.mode = mode; if (mode === 'person') s.batch = ''; else if (batch) s.batch = batch; } }); PL.reload(); } } catch (x) { alert('সংরক্ষণ হয়নি'); }
     PA.draw();
   }
 };
@@ -2361,7 +2389,7 @@ function atExtraForm() {
     '<div><label>সময়</label><input id="ax_time" placeholder="06:00 PM - 06:40 PM" style="width:170px"></div>' +
     '<div><label>শিক্ষক</label><select id="ax_t"><option value="">—</option>' + (AT.teachers || []).map(n => '<option>' + esc(n) + '</option>').join('') + '</select></div>' +
     '<button class="btn" onclick="atExtraAdd()">যোগ করুন</button></div>' +
-    '<div class="help">যোগ করলে নিচে ক্লাসটি আসবে; সেখানেই হাজিরা, পড়ানো বিষয় ও হোমওয়ার্ক দিন। মূল দিনের ক্লাস না হলে সেখানে সবাইকে "ছুটি" দিন।</div></details>';
+    '<div class="help">যোগ করলে নিচে ক্লাসটি আসবে; সেখানেই হাজিরা, পড়ানো বিষয় ও হোমওয়ার্ক দিন। মূল দিনের ক্লাস না হলে মূল ক্লাসের কার্ডে "⏸ ক্লাস স্থগিত করুন" চাপুন (পুরো ব্যাচের জন্য প্রযোজ্য)।</div></details>';
 }
 async function atExtraAdd() {
   try {
@@ -2406,7 +2434,7 @@ function atRender() {
   $('at_slots').innerHTML = AT.slots.map((sl, si) => {
     const c = atCounts(sl);
     return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-i="' + si + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
-      PL.forSlot(sl) + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
+      AX.offBlock(sl, si) + PL.forSlot(sl) + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
       '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b>' + PL.modeTag(s) + '<div class="help">' + esc(s.id) + '</div>' + atHw(s) + PL.stuChip(s.id, sl) + ntBox(si, j, s, sl, AT.date, 'at') + SH.select(s.id) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>' + (SH.sel[s.id] ? '<tr><td colspan="2" style="padding-top:0">' + SH.panel(s.id) + '</td></tr>' : '')).join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
@@ -2460,6 +2488,7 @@ function atAyat(si, j, v) { const s = AT.slots[si].students[j]; s.ayat = v; if (
 function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el.dataset.v; atRender(); }
 function atAllP(si) { AT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); atRender(); }
 async function atSave(si) {
+  if (AT.slots[si].off) return alert('⏸ এই ক্লাস স্থগিত — আগে "স্থগিত তুলুন" চাপুন।');
   const sl = AT.slots[si], marks = sl.students.filter(s => s.status).map(s => ({ id: s.id, status: s.status, ayat: s.ayat || '', late: s.late || '', early: s.early || '' }));
   if (!marks.length && !(sl.topic || '').trim() && !(sl.hw || '').trim() && !sl.quiz) return alert('হাজিরা বাছুন অথবা পড়ানো বিষয়/হোমওয়ার্ক লিখুন।');
   try {
