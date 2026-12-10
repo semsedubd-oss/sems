@@ -1016,11 +1016,11 @@ var CD = {
 var PL = {
   d: null, busy: false, open: {}, adm: false,
   ensure: async function () {
-    if (PL.d || PL.busy) return; PL.busy = true;
-    try { var r = await call('planGet', TOKEN); PL.d = (r && r.ok) ? r : { enabled: false, units: [], err: 1 }; } catch (x) { PL.d = { enabled: false, units: [], err: 1 }; }
-    PL.busy = false; if (AX.redraw) AX.redraw(); if (PL.onLoad) PL.onLoad();
+    if (PL.busy || (PL.d && Date.now() - (PL.t || 0) < 60000)) return; PL.busy = true;
+    try { var r = await call('planGet', TOKEN); PL.d = (r && r.ok) ? r : { enabled: false, units: [], err: (r && r.error) || 'অজানা ত্রুটি' }; } catch (x) { PL.d = { enabled: false, units: [], err: 'সংযোগ হয়নি' }; }
+    PL.t = Date.now(); PL.busy = false; if (AX.redraw) AX.redraw(); if (PL.onLoad) PL.onLoad();
   },
-  reload: function () { PL.d = null; PL.ensure(); },
+  reload: function () { PL.d = null; PL.t = 0; PL.ensure(); },
   tog: function (k) { PL.open[k] = !PL.open[k]; if (AX.redraw) AX.redraw(); if (PL.onLoad) PL.onLoad(); },
   go: function (what) {
     if (PL.adm) { view(what === 'hw' ? 'hwa' : 'quiz'); } else { setTab(what === 'hw' ? 'hw' : 'quiz'); }
@@ -1072,8 +1072,10 @@ var PL = {
   modeTag: function (s) { return s && s.mode === 'person' ? ' <span class="badge" style="background:#f3e8ff;color:#6b21a8">👤 ইন পার্সোন</span>' : ' <span class="badge" style="background:#eef1f8;color:#5a6577">👥 ইন ব্যাচ</span>'; },
   card: function () { // শিক্ষকের হাজিরা পাতার উপরের সারাংশ
     PL.ensure(); var d = PL.d; if (!d) return '';
-    if (!d.enabled) return d.err ? '' : '<div class="card" style="background:#f6f8ff"><div class="help">🎯 লক্ষ্য/টার্গেট এখনো চালু হয়নি — এডমিন "স্টাডি মাস" ঠিক করলে এখানে কুইজ, এসাইনমেন্ট ও সেমিস্টার পরীক্ষার টাইমলাইন দেখাবে।</div></div>';
-    if (!d.units.length) return '';
+    var note = function (bg, txt) { return '<div class="card" style="background:' + bg + '"><div class="help">' + txt + ' <button class="btn sm ghost" type="button" onclick="PL.reload()">⟳</button></div></div>'; };
+    if (d.err) return note('#fdeaea', '⚠️ 🎯 লক্ষ্য লোড হয়নি (' + AX.e(String(d.err)) + ')। আপডেটে Apps Script-এ <b>New version</b> দিয়ে Deploy করা হয়েছে কি না দেখুন, তারপর ⟳ চাপুন।');
+    if (!d.enabled) return note('#f6f8ff', '🎯 লক্ষ্য/টার্গেট এখনো চালু হয়নি — এডমিন পাতায় <b>"🎯 লক্ষ্য ও ধরন"</b> ট্যাবে <b>স্টাডি মাস</b> ঠিক করে সংরক্ষণ করলে এখানে কুইজ, এসাইনমেন্ট ও সেমিস্টার পরীক্ষার টাইমলাইন দেখাবে।');
+    if (!d.units.length) return note('#f6f8ff', '🎯 কোনো লক্ষ্য পাওয়া যায়নি — রুটিন শিটে আপনার নামে (Teacher ঘরে আপনার নাম বা ID) ক্লাস আছে কি না এবং এই মাসে ক্লাসের দিন আছে কি না দেখুন।');
     var bad = d.late ? '#fdeaea' : d.soon ? '#fff4dc' : '#eef9f1';
     var h = '<div class="card" style="background:' + bad + '"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">🎯 আমার লক্ষ্য ও টাইমলাইন</h3><span><button class="btn sm ghost" type="button" onclick="PL.tog(\'_all\')">' + (PL.open._all ? 'লুকান' : 'সব দেখুন') + '</button> <button class="btn sm ghost" type="button" onclick="PL.reload()">⟳</button></span></div>' +
       '<div class="help" style="margin:4px 0">' + (d.late ? '<b style="color:#c0392b">❌ ' + SH.bn(d.late) + 'টি দেরি</b> • ' : '') + (d.soon ? '<b style="color:#a86500">⏰ ' + SH.bn(d.soon) + 'টি শীঘ্রই</b> • ' : '') + (d.late || d.soon ? '' : '✅ সব ঠিক আছে • ') + 'প্রতি মাসে ' + SH.bn(d.cfg.per) + 'টি কুইজ/এসাইনমেন্ট, প্রতি ' + SH.bn(d.cfg.sem) + ' মাসে সেমিস্টার ফাইনাল</div>';
