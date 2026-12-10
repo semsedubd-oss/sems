@@ -619,7 +619,7 @@ var QE = {
   stuDraw: function () {
     var q = (QE.g('qeSq').value || '').trim().toLowerCase(), L = (QE.stu || []).filter(function (s) { return !q || (s.name + ' ' + s.id + ' ' + s.cls).toLowerCase().indexOf(q) >= 0; });
     QE.g('qeStuBox').innerHTML = L.length ? L.slice(0, 200).map(function (s) {
-      return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" ' + (QE.pick[s.id] ? 'checked ' : '') + 'onchange="QE.stuTog(\'' + QE.e(s.id) + '\',this.checked)"> ' + QE.e(s.name) + ' <span class="qe-help">' + QE.e(s.id) + ' • ' + QE.e(s.cls) + '</span></label>';
+      return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" ' + (QE.pick[s.id] ? 'checked ' : '') + 'onchange="QE.stuTog(\'' + QE.e(s.id) + '\',this.checked)"> ' + QE.e(s.name) + (s.mode === 'person' ? ' 👤' : '') + ' <span class="qe-help">' + QE.e(s.id) + ' • ' + QE.e(s.cls) + '</span></label>';
     }).join('') : '<span class="qe-help">কেউ পাওয়া যায়নি</span>';
     var n = Object.keys(QE.pick).length;
     QE.g('qeStuSel').textContent = n ? '✅ ' + n + ' জন বাছা হয়েছে — কুইজ শুধু এদের কাছেই যাবে' : 'কাউকে না বাছলে উপরের ক্লাসের সবাই কুইজ পাবে';
@@ -1011,6 +1011,82 @@ var CD = {
 };
 </script>
 
+<script>
+/* ===== শিক্ষণ-লক্ষ্য (ইন পার্সোন / ইন ব্যাচ): মাসে ৩টি কুইজ/এসাইনমেন্ট + সেমিস্টার ফাইনাল — টার্গেট ও টাইমলাইন ===== */
+var PL = {
+  d: null, busy: false, open: {}, adm: false,
+  ensure: async function () {
+    if (PL.d || PL.busy) return; PL.busy = true;
+    try { var r = await call('planGet', TOKEN); PL.d = (r && r.ok) ? r : { enabled: false, units: [], err: 1 }; } catch (x) { PL.d = { enabled: false, units: [], err: 1 }; }
+    PL.busy = false; if (AX.redraw) AX.redraw(); if (PL.onLoad) PL.onLoad();
+  },
+  reload: function () { PL.d = null; PL.ensure(); },
+  tog: function (k) { PL.open[k] = !PL.open[k]; if (AX.redraw) AX.redraw(); if (PL.onLoad) PL.onLoad(); },
+  go: function (what) {
+    if (PL.adm) { view(what === 'hw' ? 'hwa' : 'quiz'); } else { setTab(what === 'hw' ? 'hw' : 'quiz'); }
+  },
+  ic: { done: '✅', late: '❌', soon: '⏰', pending: '⏳' },
+  col: { done: ['#e8f7ee', '#1a8f4a'], late: ['#fdeaea', '#c0392b'], soon: ['#fff4dc', '#a86500'], pending: ['#eef1f8', '#5a6577'] },
+  dm: function (iso) { return SH.bn(String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7)); },
+  chip: function (t, lab) {
+    var c = PL.col[t.st] || PL.col.pending, e = AX.e, txt = t.st === 'done' ? (t.k === 'hw' ? '📝 ' : '🧠 ') + e(String(t.t || '').slice(0, 16)) : PL.dm(t.due) + (t.st === 'late' ? ' দেরি' : '');
+    return '<span title="' + e(t.st === 'done' ? t.t : 'শেষ তারিখ ' + t.due) + '" style="display:inline-block;background:' + c[0] + ';color:' + c[1] + ';border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;font-size:12px;font-weight:600">' + PL.ic[t.st] + ' ' + (lab || '') + txt + '</span>';
+  },
+  mo: function (ym) { return SH.MN[+ym.slice(5, 7) - 1]; },
+  count: function (u) { var m = u.months[u.months.length - 1]; return m ? { d: m.tasks.filter(function (t) { return t.st === 'done'; }).length, n: m.tasks.length } : { d: 0, n: 0 }; },
+  semLine: function (u) {
+    var m = u.sem; if (!m) return '';
+    var left = Math.round((Date.parse(m.due + 'T00:00:00Z') - Date.parse(PL.d.today + 'T00:00:00Z')) / 86400000);
+    return '<div style="margin-top:6px"><span class="help">🎓 সেমিস্টার ফাইনাল #' + SH.bn(m.no) + ' (' + PL.mo(m.from) + '–' + PL.mo(m.to) + '):</span> ' + PL.chip({ st: m.st, due: m.due, t: m.t, k: 'quiz' }) + (m.st === 'done' ? '' : '<span class="help" style="margin-left:6px">' + (left >= 0 ? SH.bn(left) + ' দিন বাকি' : SH.bn(-left) + ' দিন দেরি') + '</span>') + '</div>';
+  },
+  unit: function (u) {
+    var e = AX.e, h = '<div style="background:#f6f8ff;border:1px solid #dfe5fb;border-radius:12px;padding:9px 11px;margin:6px 0;font-size:13px;width:100%;box-sizing:border-box"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b>🎯 ' + e(u.label) + '</b><span class="badge">' + (u.kind === 'person' ? '👤 ইন পার্সোন' : '👥 ইন ব্যাচ (' + SH.bn(u.ids.length) + ' জন)') + '</span>' + (PL.adm ? '<span class="badge">' + e(u.tname) + '</span>' : '') + '</div>';
+    u.months.forEach(function (m, i) {
+      var last = i === u.months.length - 1;
+      if (!last && m.tasks.every(function (t) { return t.st === 'done'; })) return;
+      h += '<div style="margin-top:6px"><span class="help">' + PL.mo(m.ym) + (last ? '' : ' (আগের মাসের বাকি)') + ' • ' + SH.bn(m.n) + 'টি ক্লাস:</span> ' + (m.tasks.length ? m.tasks.map(function (t) { return PL.chip(t); }).join('') : '<span class="help">ক্লাস নেই</span>') + '</div>';
+    });
+    h += PL.semLine(u);
+    h += '<div style="margin-top:6px"><button class="btn sm ghost" type="button" onclick="PL.go(\'quiz\')">➕ কুইজ / MCQ / পরীক্ষা</button> <button class="btn sm ghost" type="button" onclick="PL.go(\'hw\')">➕ এসাইনমেন্ট</button></div></div>';
+    return h;
+  },
+  match: function (u, sl) {
+    if (PL.adm && sl.Teacher && String(sl.Teacher).toLowerCase().indexOf(String(u.tname).toLowerCase()) < 0) return false;
+    var sc = String(sl.scope || '').trim().toLowerCase();
+    if (sc.indexOf('class:') === 0) return u.kind === 'batch' && String(u.cls).trim().toLowerCase() === sc.slice(6).trim();
+    if (sc === 'all' || sc === '') return u.kind === 'batch';
+    return u.ids.some(function (i) { return String(i).toLowerCase() === sc; });
+  },
+  forSlot: function (sl) { // ব্যাচ কার্ড / একক-ছাত্র কার্ডের লক্ষ্য
+    PL.ensure(); if (!PL.d || !PL.d.enabled) return '';
+    var L = PL.d.units.filter(function (u) { return PL.match(u, sl); });
+    return L.map(function (u) { return PL.unit(u); }).join('');
+  },
+  stuChip: function (id, sl) { // ইন পার্সোন শিক্ষার্থীর নামের নিচে সংক্ষিপ্ত লক্ষ্য
+    if (!PL.d || !PL.d.enabled) return '';
+    var u = PL.d.units.filter(function (x) { return x.kind === 'person' && String(x.ids[0]) === String(id) && (!PL.adm || !sl.Teacher || String(sl.Teacher).toLowerCase().indexOf(String(x.tname).toLowerCase()) >= 0); })[0];
+    if (!u) return '';
+    var c = PL.count(u), k = 'p' + u.key, sm = u.sem ? ' • 🎓 ' + PL.ic[u.sem.st] : '';
+    return '<div style="margin-top:4px"><button class="btn sm ghost" type="button" style="font-size:12px;padding:3px 8px" onclick="PL.tog(\'' + AX.e(k) + '\')">🎯 ' + SH.bn(c.d) + '/' + SH.bn(c.n) + (u.late ? ' <span style="color:#c0392b">❌' + SH.bn(u.late) + '</span>' : '') + sm + '</button></div>' + (PL.open[k] ? PL.unit(u) : '');
+  },
+  modeTag: function (s) { return s && s.mode === 'person' ? ' <span class="badge" style="background:#f3e8ff;color:#6b21a8">👤 ইন পার্সোন</span>' : ' <span class="badge" style="background:#eef1f8;color:#5a6577">👥 ইন ব্যাচ</span>'; },
+  card: function () { // শিক্ষকের হাজিরা পাতার উপরের সারাংশ
+    PL.ensure(); var d = PL.d; if (!d) return '';
+    if (!d.enabled) return d.err ? '' : '<div class="card" style="background:#f6f8ff"><div class="help">🎯 লক্ষ্য/টার্গেট এখনো চালু হয়নি — এডমিন "স্টাডি মাস" ঠিক করলে এখানে কুইজ, এসাইনমেন্ট ও সেমিস্টার পরীক্ষার টাইমলাইন দেখাবে।</div></div>';
+    if (!d.units.length) return '';
+    var bad = d.late ? '#fdeaea' : d.soon ? '#fff4dc' : '#eef9f1';
+    var h = '<div class="card" style="background:' + bad + '"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">🎯 আমার লক্ষ্য ও টাইমলাইন</h3><span><button class="btn sm ghost" type="button" onclick="PL.tog(\'_all\')">' + (PL.open._all ? 'লুকান' : 'সব দেখুন') + '</button> <button class="btn sm ghost" type="button" onclick="PL.reload()">⟳</button></span></div>' +
+      '<div class="help" style="margin:4px 0">' + (d.late ? '<b style="color:#c0392b">❌ ' + SH.bn(d.late) + 'টি দেরি</b> • ' : '') + (d.soon ? '<b style="color:#a86500">⏰ ' + SH.bn(d.soon) + 'টি শীঘ্রই</b> • ' : '') + (d.late || d.soon ? '' : '✅ সব ঠিক আছে • ') + 'প্রতি মাসে ' + SH.bn(d.cfg.per) + 'টি কুইজ/এসাইনমেন্ট, প্রতি ' + SH.bn(d.cfg.sem) + ' মাসে সেমিস্টার ফাইনাল</div>';
+    if (PL.open._all || d.late) d.units.forEach(function (u) { if (PL.open._all || u.late) h += PL.unit(u); });
+    return h + '</div>';
+  },
+  banner: function () { // শিক্ষকের রুটিন (হোম) পাতায় সংক্ষিপ্ত সতর্কতা
+    PL.ensure(); var d = PL.d; if (!d || !d.enabled || !(d.late || d.soon)) return '';
+    return '<div class="card" style="background:' + (d.late ? '#fdeaea' : '#fff4dc') + ';cursor:pointer" onclick="setTab(\'att\')"><b>🎯 ' + (d.late ? '❌ ' + SH.bn(d.late) + 'টি লক্ষ্য দেরি' : '') + (d.late && d.soon ? ' • ' : '') + (d.soon ? '⏰ ' + SH.bn(d.soon) + 'টি শীঘ্রই' : '') + '</b><div class="help">কুইজ/এসাইনমেন্ট/পরীক্ষার প্রশ্ন তৈরি বাকি — হাজিরা পাতায় বিস্তারিত দেখুন 👆</div></div>';
+  }
+};
+</script>
+
 <style>.gt input,.gt select{padding:6px 8px;font-size:14px;width:100px}.gt td,.gt th{white-space:nowrap}.gt .due{font-weight:700;color:var(--blue2)}.wrow{padding:8px 0;border-top:1px solid #eef0fb}.wrow:first-of-type{border-top:0}
 .wbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .wab{display:inline-block;padding:7px 12px;border-radius:10px;background:#1faa59;color:#fff;font-weight:600;font-size:13px;text-decoration:none}
@@ -1078,6 +1154,7 @@ var CD = {
     <button class="tab" id="nav_site" onclick="view('site')">🌐 ওয়েবসাইট</button>
     <button class="tab" id="nav_bdg" onclick="view('bdg')">🏅 ব্যাজ</button>
     <button class="tab" id="nav_hwa" onclick="view('hwa')">📝 হোমওয়ার্ক জমা</button>
+    <button class="tab" id="nav_plan" onclick="view('plan')">🎯 লক্ষ্য ও ধরন</button>
     <button class="tab" id="nav_msg" onclick="view('msg')">📲 বার্তা পাঠান</button>
     <button class="tab" id="nav_rec" onclick="view('rec')">🎬 রেকর্ডেড ক্লাস</button>
     <button class="tab" id="nav_slots" onclick="view('slots')">🗓️ টিচার স্লট</button>
@@ -1304,6 +1381,7 @@ var CD = {
     </div>
   </div>
   <div id="v_hwa" style="display:none"><div id="hwa_root"></div></div>
+  <div id="v_plan" style="display:none"><div id="pa_root"></div></div>
   <div id="v_msg" style="display:none"><div id="mg_root"></div></div>
   <div id="v_rec" style="display:none"><div id="rc_root"></div></div>
   <div id="v_bdg" style="display:none">
@@ -1575,11 +1653,62 @@ async function del(i) {
     else { flash('ডিলিট হয়েছে'); loadList(); }
   } catch (e) { alert('ডিলিট করা যায়নি।'); }
 }
+
+/* ===== 🎯 লক্ষ্য ও শিক্ষার্থীর ধরন (এডমিন) ===== */
+var PA = {
+  cfg: null, stu: null, cls: '', q: '', msg: '',
+  e: function (x) { return AX.e(x); },
+  mount: async function () {
+    $('pa_root').innerHTML = '<div class="card">লোড হচ্ছে…</div>';
+    try { var r = await call('adminPlanCfg', TOKEN); if (!r.ok) { if (r.error === 'SESSION') return expired(); } PA.cfg = r.ok ? r : { start: '', per: 3, sem: 4, hour: 9 }; var s = await call('adminStuModes', TOKEN); PA.stu = s.ok ? s.students : []; } catch (x) { PA.cfg = PA.cfg || { start: '', per: 3, sem: 4, hour: 9 }; PA.stu = PA.stu || []; }
+    PL.reload(); PA.draw();
+  },
+  draw: function () {
+    var el = $('pa_root'); if (!el || !PA.cfg) return; var e = PA.e, c = PA.cfg, y = el.firstChild ? window.scrollY : 0;
+    var cl = {}; (PA.stu || []).forEach(function (s) { cl[s.cls || '—'] = 1; });
+    var L = (PA.stu || []).filter(function (s) { return (!PA.cls || (s.cls || '—') === PA.cls) && (!PA.q || (s.name + ' ' + s.id).toLowerCase().indexOf(PA.q.toLowerCase()) >= 0); });
+    var np = (PA.stu || []).filter(function (s) { return s.mode === 'person'; }).length;
+    var h = '<div class="card"><h3>⚙️ লক্ষ্যের সেটিংস</h3><div class="help">এই মাস থেকে হিসাব শুরু হবে। প্রতিটি শিক্ষার্থী (ইন পার্সোন) বা ব্যাচের (ইন ব্যাচ) জন্য শিক্ষকের কাছে মাসে নির্দিষ্ট সংখ্যক কুইজ/এসাইনমেন্ট এবং প্রতি কয়েক মাসে একটি সেমিস্টার ফাইনাল পরীক্ষার টার্গেট দেখাবে। খালি রাখলে সুবিধাটি বন্ধ থাকবে।</div>' +
+      '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><div><label>স্টাডি মাস (শুরু)</label><input type="month" id="pa_st" value="' + e(c.start) + '"></div><div><label>মাসে কুইজ/এসাইনমেন্ট</label><input type="number" id="pa_per" min="1" max="10" value="' + e(c.per) + '" style="width:90px"></div><div><label>সেমিস্টার (মাস)</label><input type="number" id="pa_sem" min="1" max="12" value="' + e(c.sem) + '" style="width:90px"></div><div><label>রিমাইন্ডার (ঘণ্টা)</label><input type="number" id="pa_hr" min="0" max="20" value="' + e(c.hour) + '" style="width:90px"></div><button class="btn" onclick="PA.save()">সংরক্ষণ</button></div><div class="help" id="pa_msg">' + e(PA.msg) + '</div></div>';
+    h += '<div class="card"><h3>👥 শিক্ষার্থীর ধরন — ইন পার্সোন / ইন ব্যাচ</h3><div class="help">ইন পার্সোন: ক্লাসের পড়া, হোমওয়ার্ক, কুইজ, এসাইনমেন্ট, ব্যাজ, পরীক্ষা সবই ওই শিক্ষার্থীর জন্য আলাদা আলাদা তৈরি হবে। ইন ব্যাচ: ক্লাস/ব্যাচের সবাইকে একসাথে (এক সেটিংসে) দেওয়া হবে। এখন ইন পার্সোন: <b>' + np + '</b> জন।</div>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><select id="pa_cl" onchange="PA.cls=this.value;PA.draw()"><option value="">সব ক্লাস/ব্যাচ</option>' + Object.keys(cl).sort().map(function (k) { return '<option' + (PA.cls === k ? ' selected' : '') + ' value="' + e(k) + '">' + e(k) + '</option>'; }).join('') + '</select><input id="pa_q" placeholder="🔍 নাম/ID" value="' + e(PA.q) + '" oninput="PA.q=this.value;PA.drawList()" style="width:160px"><button class="btn sm ghost" onclick="PA.bulk(\'person\')">দেখানো সবাইকে 👤 ইন পার্সোন</button><button class="btn sm ghost" onclick="PA.bulk(\'batch\')">দেখানো সবাইকে 👥 ইন ব্যাচ</button></div><div id="pa_list"></div></div>';
+    h += '<div id="pa_units"></div>';
+    el.innerHTML = h; PA.drawList(); PA.drawUnits();
+  },
+  drawList: function () {
+    var e = PA.e, L = (PA.stu || []).filter(function (s) { return (!PA.cls || (s.cls || '—') === PA.cls) && (!PA.q || (s.name + ' ' + s.id).toLowerCase().indexOf(PA.q.toLowerCase()) >= 0); });
+    var box = $('pa_list'); if (!box) return;
+    box.innerHTML = L.length ? '<div class="scroll"><table class="tbl">' + L.slice(0, 300).map(function (s) { return '<tr><td><b>' + e(s.name) + '</b><div class="help">' + e(s.id) + ' • ' + e(s.cls || '—') + '</div></td><td><select data-id="' + e(s.id) + '" onchange="PA.one(this)"><option value="batch"' + (s.mode === 'batch' ? ' selected' : '') + '>👥 ইন ব্যাচ</option><option value="person"' + (s.mode === 'person' ? ' selected' : '') + '>👤 ইন পার্সোন</option></select></td></tr>'; }).join('') + '</table></div>' : '<div class="help">কেউ নেই</div>';
+  },
+  drawUnits: function () {
+    var box = $('pa_units'); if (!box) return; var d = PL.d;
+    if (!d) { box.innerHTML = '<div class="card help">লক্ষ্যের অবস্থা লোড হচ্ছে…</div>'; return; }
+    if (!d.enabled) { box.innerHTML = '<div class="card help">স্টাডি মাস ঠিক করে সংরক্ষণ করলে এখানে সব শিক্ষকের লক্ষ্যের অবস্থা দেখা যাবে।</div>'; return; }
+    var by = {}; d.units.forEach(function (u) { (by[u.tname] = by[u.tname] || []).push(u); });
+    box.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🎯 শিক্ষকদের লক্ষ্যের অবস্থা</h3><button class="btn sm ghost" onclick="PL.reload()">⟳ রিফ্রেশ</button></div><div class="help">❌ দেরি ' + SH.bn(d.late) + ' • ⏰ শীঘ্রই ' + SH.bn(d.soon) + '</div>' +
+      Object.keys(by).map(function (n) { var late = by[n].reduce(function (a, u) { return a + u.late; }, 0); return '<details style="margin-top:8px"' + (late ? ' open' : '') + '><summary><b>' + PA.e(n) + '</b> <span class="help">(' + SH.bn(by[n].length) + 'টি ইউনিট' + (late ? ' • ❌ ' + SH.bn(late) : '') + ')</span></summary>' + by[n].map(function (u) { return PL.unit(u); }).join('') + '</details>'; }).join('') + '</div>';
+  },
+  save: async function () {
+    var d = { start: $('pa_st').value, per: $('pa_per').value, sem: $('pa_sem').value, hour: $('pa_hr').value };
+    try { var r = await call('adminPlanCfgSave', TOKEN, d); if (!r.ok) { if (r.error === 'SESSION') return expired(); PA.msg = r.error; } else { PA.cfg = { start: d.start, per: +d.per || 3, sem: +d.sem || 4, hour: +d.hour || 9 }; PA.msg = '✅ সংরক্ষিত'; PL.reload(); } } catch (x) { PA.msg = 'সংরক্ষণ হয়নি'; }
+    var m = $('pa_msg'); if (m) m.textContent = PA.msg;
+  },
+  one: async function (el) { await PA.set([el.getAttribute('data-id')], el.value); },
+  bulk: async function (mode) {
+    var L = (PA.stu || []).filter(function (s) { return (!PA.cls || (s.cls || '—') === PA.cls) && (!PA.q || (s.name + ' ' + s.id).toLowerCase().indexOf(PA.q.toLowerCase()) >= 0); });
+    if (!L.length) return; if (!confirm(L.length + ' জনকে ' + (mode === 'person' ? 'ইন পার্সোন' : 'ইন ব্যাচ') + ' করবেন?')) return;
+    await PA.set(L.map(function (s) { return s.id; }), mode);
+  },
+  set: async function (ids, mode) {
+    try { var r = await call('adminStuModeSet', TOKEN, ids, mode); if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); } else { var m = {}; ids.forEach(function (i) { m[i] = 1; }); PA.stu.forEach(function (s) { if (m[s.id]) s.mode = mode; }); PL.reload(); } } catch (x) { alert('সংরক্ষণ হয়নি'); }
+    PA.draw();
+  }
+};
 /* ================= নতুন: ভিউ বদল ================= */
-const VIEWS = ['site', 'hwa', 'msg', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+const VIEWS = ['site', 'plan', 'hwa', 'msg', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'msg') mgMount('mg_root'); else if (v === 'hwa') { HWA.sub = null; hwaLoad(); } else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'msg') mgMount('mg_root'); else if (v === 'hwa') { HWA.sub = null; hwaLoad(); } else if (v === 'plan') PA.mount(); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
@@ -2218,7 +2347,7 @@ async function atLoad() {
   $('at_msg').textContent = 'লোড হচ্ছে…'; AT = null;
   let r; try { r = await call('adminAttLoad', TOKEN, d); } catch (e) { $('at_msg').textContent = 'লোড করা যায়নি।'; return; }
   if (!r.ok) { if (r.error === 'SESSION') return expired(); $('at_msg').textContent = r.error; return; }
-  AT = r; CD.start(r.routine); $('at_msg').textContent = r.slots.length ? '' : 'এই বারে রুটিনে কোনো ক্লাস নেই (Routine শিটের Day ঘর দেখুন)।';
+  AT = r; PL.d = null; CD.start(r.routine); $('at_msg').textContent = r.slots.length ? '' : 'এই বারে রুটিনে কোনো ক্লাস নেই (Routine শিটের Day ঘর দেখুন)।';
   atRender(); atExtraForm();
 }
 function atExtraForm() {
@@ -2248,7 +2377,8 @@ function atCounts(sl) {
   sl.students.forEach(s => { if (c[s.status] !== undefined) c[s.status]++; else c.none++; });
   return c;
 }
-AX.redraw = function () { if (typeof AT !== 'undefined' && AT) atRender(); }; AX.reload = function () { atLoad(); };
+AX.redraw = function () { if (typeof AT !== 'undefined' && AT) atRender(); };
+PL.adm = true; PL.onLoad = function () { if (document.getElementById('v_plan') && document.getElementById('v_plan').style.display !== 'none') PA.drawUnits(); }; AX.reload = function () { atLoad(); };
 
 /* ===== চলমান ক্লাস চিহ্নিত করা ===== */
 function lvMin(s, apd) { const m = String(s || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i); if (!m) return null; let h = +m[1]; const ap = (m[3] || apd || '').toUpperCase(); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return h * 60 + (+m[2]); }
@@ -2274,8 +2404,8 @@ function atRender() {
   $('at_slots').innerHTML = AT.slots.map((sl, si) => {
     const c = atCounts(sl);
     return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-i="' + si + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
-      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
-      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b><div class="help">' + esc(s.id) + '</div>' + atHw(s) + ntBox(si, j, s, sl, AT.date, 'at') + SH.select(s.id) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
+      PL.forSlot(sl) + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
+      '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b>' + PL.modeTag(s) + '<div class="help">' + esc(s.id) + '</div>' + atHw(s) + PL.stuChip(s.id, sl) + ntBox(si, j, s, sl, AT.date, 'at') + SH.select(s.id) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
         AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>' + (SH.sel[s.id] ? '<tr><td colspan="2" style="padding-top:0">' + SH.panel(s.id) + '</td></tr>' : '')).join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
