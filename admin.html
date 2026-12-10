@@ -1649,9 +1649,36 @@ function openForm(i) {
       : `<input data-f="${f}" value="${esc(v)}" ${ro ? 'readonly style="background:#f0f0f0"' : ''} ${isSecret ? 'autocomplete="new-password"' : ''} ${f === 'Status' ? 'list="dl-Status"' : ''}>`;
     const up = f === 'Link' ? `<div class="row" style="margin-top:6px"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upEdit(this)"><span class="upe"></span></div>` : '';
     if (name === 'Students' && f === 'Batch') return input;
+    if (SCOPE_SHEETS.indexOf(name) >= 0 && f === 'StudentID') return `<label>StudentID — কার জন্য? <span class="help">(ইন পার্সোন = একজন শিক্ষার্থী, ইন ব্যাচ = ব্যাচ/ক্লাসের সবাই)</span></label>${scopeBlock(v)}`;
     return `<label>${esc(f)}${hint}</label>${input}${up}`;
   }).join('');
   showErr('mErr', ''); $('modal').classList.add('show');
+  if ($('scBox')) { scRender(); scLoad(); }
+}
+const SCOPE_SHEETS = ['Routine', 'Materials', 'OnlineClasses', 'Notices', 'Library', 'Media', 'Results', 'Progress'];
+let SCL = null;
+function scopeBlock(v) {
+  v = String(v || '').trim(); const k = v.toLowerCase(), kind = (k === '' || k === 'all') ? 'all' : k.indexOf('class:') === 0 ? 'batch' : 'person';
+  return `<div id="scBox"><select id="scKind" onchange="scRender(true)"><option value="all"${kind === 'all' ? ' selected' : ''}>🌐 সবার জন্য</option><option value="batch"${kind === 'batch' ? ' selected' : ''}>👥 ইন ব্যাচ (ব্যাচ/ক্লাসের সবার জন্য)</option><option value="person"${kind === 'person' ? ' selected' : ''}>👤 ইন পার্সোন (একজন শিক্ষার্থীর জন্য)</option></select><div id="scPick" style="margin-top:6px"></div><input type="hidden" data-f="StudentID" id="scIn" value="${esc(v || 'ALL')}"></div>`;
+}
+async function scLoad() {
+  if (!SCL) { try { const r = await call('adminStuModes', TOKEN); if (r.ok) SCL = r.students; } catch (e) {} }
+  if (!SCL) SCL = []; if ($('scBox')) scRender();
+}
+function scRender(changed) {
+  const kind = $('scKind').value, inp = $('scIn'), box = $('scPick'); let cur = changed ? '' : inp.value.trim();
+  if (kind === 'all') { inp.value = 'ALL'; box.innerHTML = '<div class="help">সব শিক্ষার্থী এটি দেখবে।</div>'; return; }
+  const L = SCL || [];
+  if (kind === 'batch') {
+    const names = [...new Set(L.map(s => s.batch).filter(Boolean).concat(L.map(s => s.cls).filter(Boolean)))].sort(), cv = cur.toLowerCase().indexOf('class:') === 0 ? cur.slice(6).trim() : '';
+    if (cv && names.indexOf(cv) < 0) names.unshift(cv);
+    box.innerHTML = `<select id="scSel" onchange="$('scIn').value=this.value?'CLASS:'+this.value:''"><option value="">— ব্যাচ/ক্লাস বাছুন —</option>${names.map(n => `<option value="${esc(n)}"${n === cv ? ' selected' : ''}>${esc(n)}${L.some(s => s.batch === n) ? ' (ব্যাচ)' : ' (ক্লাস)'}</option>`).join('')}</select>`;
+    inp.value = cv ? 'CLASS:' + cv : '';
+  } else {
+    const cv = (cur.toLowerCase() === 'all' || cur.toLowerCase().indexOf('class:') === 0) ? '' : cur;
+    box.innerHTML = `<select id="scSel" onchange="$('scIn').value=this.value"><option value="">— শিক্ষার্থী বাছুন —</option>${L.map(s => `<option value="${esc(s.id)}"${String(s.id) === cv ? ' selected' : ''}>${esc(s.id)} — ${esc(s.name)}${s.mode === 'person' ? ' 👤' : s.batch ? ' (' + esc(s.batch) + ')' : ''}</option>`).join('')}</select>`;
+    inp.value = cv;
+  }
 }
 function batchPick() { const s = $('batchSel'), i = $('batchIn'); if (!s || !i) return; if (s.value === '__new') { i.style.display = ''; i.value = ''; i.focus(); } else { i.value = s.value; i.style.display = 'none'; } }
 function batchToggle(v) { const w = $('batchWrap'); if (w) w.style.display = /person/i.test(v) ? 'none' : ''; }
