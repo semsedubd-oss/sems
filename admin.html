@@ -1737,6 +1737,7 @@ var PA = {
   drawUnits: function () {
     var box = $('pa_units'); if (!box) return; var d = PL.d;
     if (!d) { box.innerHTML = '<div class="card help">লক্ষ্যের অবস্থা লোড হচ্ছে…</div>'; return; }
+    if (d.err) { box.innerHTML = '<div class="card" style="color:#b91c1c">⚠️ লক্ষ্যের হিসাব আনা যায়নি: ' + PA.e(d.err) + '<div class="help">Code.gs নতুন করে Deploy (New version) করা আছে কি দেখুন।</div></div>'; return; }
     if (!d.enabled) { box.innerHTML = '<div class="card help">স্টাডি মাস ঠিক করে সংরক্ষণ করলে এখানে সব শিক্ষকের লক্ষ্যের অবস্থা দেখা যাবে।</div>'; return; }
     var by = {}; d.units.forEach(function (u) { (by[u.tname] = by[u.tname] || []).push(u); });
     box.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🎯 শিক্ষকদের লক্ষ্যের অবস্থা</h3><button class="btn sm ghost" onclick="PL.reload()">⟳ রিফ্রেশ</button></div><div class="help">❌ দেরি ' + SH.bn(d.late) + ' • ⏰ শীঘ্রই ' + SH.bn(d.soon) + '</div>' +
@@ -1745,7 +1746,7 @@ var PA = {
   save: async function () {
     var d = { start: $('pa_st').value, per: $('pa_per').value, sem: $('pa_sem').value, hour: $('pa_hr').value };
     try { var r = await call('adminPlanCfgSave', TOKEN, d); if (!r.ok) { if (r.error === 'SESSION') return expired(); PA.msg = r.error; } else { PA.cfg = { start: d.start, per: +d.per || 3, sem: +d.sem || 4, hour: +d.hour || 9 }; PA.msg = '✅ সংরক্ষিত'; PL.reload(); } } catch (x) { PA.msg = 'সংরক্ষণ হয়নি'; }
-    var m = $('pa_msg'); if (m) m.textContent = PA.msg;
+    var m = $('pa_msg'); if (m) m.textContent = PA.msg; PL.t = 0; PL.d = null; PA.drawUnits(); PL.ensure();
   },
   one: async function (el) { await PA.set([el.getAttribute('data-id')], el.value); },
   bulk: async function (mode) {
