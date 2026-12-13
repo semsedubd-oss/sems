@@ -1104,6 +1104,134 @@ AX.offSet = async function (si, on) {
 };
 </script>
 
+<style>
+.fd-card{background:#fff;border:1px solid #e3e5f2;border-radius:14px;padding:12px;margin:0 0 12px}
+.fd-h{display:flex;align-items:center;gap:10px}.fd-h .nm{font-weight:700;line-height:1.2}.fd-h .tm{font-size:12px;color:#5b6078}
+.fd-av{border-radius:50%;object-fit:cover;background:#0009b5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;overflow:hidden}
+.fd-st{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px}.fd-st>div{flex:none;text-align:center;width:66px;cursor:pointer;font-size:12px}
+.fd-ring{padding:3px;border-radius:50%;background:linear-gradient(135deg,#0009b5,#e67e22);display:inline-block}.fd-ring.pl{background:#cfd3ea}.fd-ring>.fd-av{border:2px solid #fff}
+.fd-tx{white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.fd-med{width:100%;border-radius:10px;display:block;max-height:480px;object-fit:contain;background:#f2f3fa}
+.fd-fr{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+.fd-ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fd-ac button{border:1px solid #d9dcef;background:#fff;border-radius:18px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
+.fd-ac button.on{background:#e8ebff;border-color:#0009b5;color:#0009b5}.fd-ac .ok{background:#0a7d3b;color:#fff;border-color:#0a7d3b}.fd-ac .no{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.fd-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+.fd-box{background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:16px}
+.fd-box textarea,.fd-box input[type=text]{width:100%;box-sizing:border-box;border:1px solid #d9dcef;border-radius:10px;padding:9px;font:inherit}
+.fd-rule{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.fd-sv{background:#101223;color:#fff}.fd-sv .fd-tx{font-size:18px}
+</style>
+<script>
+const FD = {
+  d: null, root: '', tab: 'feed', busy: false, c: null, msg: '',
+  e: s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])),
+  idok: s => /^[0-9a-f-]{8}$/i.test(String(s)),
+  tm(v) { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); if (!m) return ''; let h = +m[4]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m[3] + '/' + m[2] + ' ' + (h < 10 ? '0' : '') + h + ':' + m[5] + ' ' + ap; },
+  av(key, name, sz) {
+    sz = sz || 40; const a = FD.d && FD.d.av && FD.d.av[key] && FD.d.av[key].a;
+    if (a) return '<img class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px" src="' + FD.e(a) + '">';
+    return '<div class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .45) + 'px">' + FD.e((String(name || '?').trim()[0] || '?').toUpperCase()) + '</div>';
+  },
+  async mount(root) { FD.root = root || FD.root; FD.tab = 'feed'; FD.first = true; if (FD.d) FD.draw(); await FD.load(); },
+  async load() {
+    try { const r = await call('feedLoad', TOKEN); if (r && r.ok) { FD.d = r; if (FD.first && r.me.mod && r.pending.length) FD.tab = 'pend'; FD.first = false; } else if (r && r.error === 'SESSION') { FD.msg = 'সেশন শেষ, আবার লগইন করুন'; } else FD.msg = (r && r.error) || 'ফিড আনা যায়নি'; }
+    catch (e) { FD.msg = 'ইন্টারনেট/সার্ভার সমস্যা: ' + e.message; }
+    FD.draw();
+  },
+  media(p) {
+    if (p.mt === 'image' && p.fid) return '<img class="fd-med" loading="lazy" src="https://drive.google.com/thumbnail?id=' + FD.e(p.fid) + '&sz=w1000">';
+    if (p.mt === 'video' && p.fid) return '<iframe class="fd-fr" loading="lazy" allowfullscreen src="https://drive.google.com/file/d/' + FD.e(p.fid) + '/preview"></iframe>';
+    if (p.yt) return '<iframe class="fd-fr" loading="lazy" allowfullscreen src="https://www.youtube-nocookie.com/embed/' + FD.e(p.yt) + '?rel=0"></iframe>' + (p.ytt ? '<div class="help">▶️ ' + FD.e(p.ytt) + '</div>' : '');
+    return '';
+  },
+  card(p, modView) {
+    const me = FD.d.me, st = p.st === 'pending' ? '<span class="badge warn">⏳ অনুমোদনের অপেক্ষায়</span>' : p.st === 'rejected' ? '<span class="badge bad">❌ বাতিল' + (p.note ? ': ' + FD.e(p.note) : '') + '</span>' : p.st === 'hidden' ? '<span class="badge bad">🚩 রিপোর্টের কারণে লুকানো</span>' : '';
+    const ac = [];
+    if (p.st === 'approved') ac.push('<button class="' + (p.liked ? 'on' : '') + '" onclick="FD.act(\'' + p.id + '\',\'like\')">👍 ' + (p.likes || '') + '</button>');
+    if (!p.mine && p.st === 'approved' && !p.reported) ac.push('<button onclick="FD.act(\'' + p.id + '\',\'report\')">🚩 রিপোর্ট</button>');
+    if (p.reported) ac.push('<span class="help">রিপোর্ট করা হয়েছে</span>');
+    if (modView) { ac.push('<button class="ok" onclick="FD.act(\'' + p.id + '\',\'approve\')">✅ অনুমোদন</button><button class="no" onclick="FD.rej(\'' + p.id + '\')">❌ বাতিল</button>'); }
+    if (p.mine || me.mod) ac.push('<button onclick="FD.del(\'' + p.id + '\')">🗑 মুছুন</button>');
+    if (me.mod && !p.mine) ac.push('<button onclick="FD.avrm(\'' + p.id + '\')">🖼 ছবি সরান</button>');
+    return '<div class="fd-card"><div class="fd-h">' + FD.av(p.key, p.name, 40) + '<div style="flex:1"><div class="nm">' + FD.e(p.name) + (p.kind === 'story' ? ' <span class="badge">স্টোরি</span>' : '') + '</div><div class="tm">' + FD.tm(p.at) + (p.rep ? ' • 🚩 ' + p.rep + ' রিপোর্ট' : '') + '</div></div>' + st + '</div>' +
+      (p.text ? '<div class="fd-tx">' + FD.e(p.text) + '</div>' : '') + FD.media(p) + '<div class="fd-ac">' + ac.join('') + '</div></div>';
+  },
+  draw() {
+    const root = document.getElementById(FD.root); if (!root) return;
+    if (!FD.d) { root.innerHTML = '<div class="card">' + (FD.msg ? '<span style="color:#b91c1c">' + FD.e(FD.msg) + '</span>' : '⏳ লোড হচ্ছে…') + '</div>'; return; }
+    const d = FD.d, me = d.me, pc = d.pending.length;
+    let h = '<div class="fd-card"><div class="fd-h"><div style="cursor:pointer" onclick="FD.editProfile()">' + FD.av(me.key, me.name, 46) + '</div><div style="flex:1"><div class="nm">' + FD.e(me.name) + '</div><div class="tm">📷 ছবি ও পরিচিতি বদলাতে ছবিতে চাপুন</div></div></div>' +
+      (me.post ? '<div class="fd-ac"><button onclick="FD.compose(\'post\')">✍️ পোস্ট লিখুন</button><button onclick="FD.compose(\'story\')">📖 স্টোরি দিন</button></div>' : '<div class="help">অভিভাবকগণ শুধু দেখতে পারবেন।</div>') + '</div>';
+    if (FD.msg) h += '<div class="card" style="color:#b91c1c">' + FD.e(FD.msg) + '</div>';
+    const sg = {}, order = []; d.stories.forEach(s => { if (!sg[s.key]) { sg[s.key] = []; order.push(s.key); } sg[s.key].push(s); });
+    if (order.length) h += '<div class="fd-st">' + order.map(k => '<div onclick="FD.story(\'' + FD.e(k) + '\')"><span class="fd-ring' + (sg[k][0].st !== 'approved' ? ' pl' : '') + '">' + FD.av(k, sg[k][0].name, 54) + '</span><div>' + FD.e((sg[k][0].name || '').split(' ')[0]) + '</div></div>').join('') + '</div>';
+    if (me.mod) h += '<div class="fd-ac" style="margin:0 0 10px"><button class="' + (FD.tab === 'feed' ? 'on' : '') + '" onclick="FD.tab=\'feed\';FD.draw()">📰 ফিড</button><button class="' + (FD.tab === 'pend' ? 'on' : '') + '" onclick="FD.tab=\'pend\';FD.draw()">🛡 অনুমোদন' + (pc ? ' (' + pc + ')' : '') + '</button></div>';
+    if (me.mod && FD.tab === 'pend') h += pc ? d.pending.map(p => FD.card(p, true)).join('') : '<div class="card">অনুমোদনের অপেক্ষায় কিছু নেই ✅</div>';
+    else h += d.posts.length ? d.posts.map(p => FD.card(p, false)).join('') : '<div class="card">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই দিন!</div>';
+    root.innerHTML = h;
+  },
+  async act(id, a, note) {
+    if (!FD.idok(id) || FD.busy) return; FD.busy = true; FD.msg = '';
+    try { const r = await call('feedAct', TOKEN, id, a, note || ''); if (!r || !r.ok) FD.msg = (r && r.error) || 'ব্যর্থ'; } catch (e) { FD.msg = e.message; }
+    FD.busy = false; await FD.load();
+  },
+  rej(id) { const n = prompt('বাতিলের কারণ (ছোট করে):', 'নিয়ম অনুযায়ী নয়'); if (n !== null) FD.act(id, 'reject', n); },
+  del(id) { if (confirm('মুছে ফেলবেন?')) FD.act(id, 'del'); },
+  avrm(id) { if (confirm('এই ব্যক্তির প্রোফাইল ছবি সরাবেন?')) FD.act(id, 'avrm'); },
+  close() { const o = document.getElementById('fdOv'); if (o) o.remove(); },
+  ov(html, cls) { FD.close(); const o = document.createElement('div'); o.id = 'fdOv'; o.className = 'fd-ov'; o.innerHTML = '<div class="fd-box ' + (cls || '') + '">' + html + '</div>'; o.onclick = e => { if (e.target === o) FD.close(); }; document.body.appendChild(o); return o; },
+  story(key) {
+    const L = FD.d.stories.filter(s => s.key === key); if (!L.length) return; let i = 0;
+    const show = () => { const s = L[i]; FD.ov('<div class="fd-h">' + FD.av(s.key, s.name, 40) + '<div style="flex:1"><div class="nm">' + FD.e(s.name) + '</div><div class="tm" style="color:#bbb">' + FD.tm(s.at) + ' • ' + (i + 1) + '/' + L.length + '</div></div><button class="btn sm ghost" onclick="FD.close()">✕</button></div>' + (s.text ? '<div class="fd-tx">' + FD.e(s.text) + '</div>' : '') + FD.media(s) + '<div class="fd-ac"><button ' + (i ? '' : 'disabled') + ' id="svP">◀</button><button ' + (i < L.length - 1 ? '' : 'disabled') + ' id="svN">▶</button>' + (s.mine || FD.d.me.mod ? '<button onclick="FD.del(\'' + s.id + '\');">🗑</button>' : '') + '</div>', 'fd-sv'); const p = document.getElementById('svP'), n = document.getElementById('svN'); if (p) p.onclick = () => { i--; show(); }; if (n) n.onclick = () => { i++; show(); }; };
+    show();
+  },
+  compose(kind) {
+    FD.c = { kind: kind, img: null, vid: null };
+    FD.ov('<h3 style="margin:0 0 6px">' + (kind === 'story' ? '📖 নতুন স্টোরি (২৪ ঘণ্টা থাকবে)' : '✍️ নতুন পোস্ট') + '</h3><div class="fd-rule">✅ শুধু শিক্ষণীয় বিষয় (পড়া, দোয়া, আয়াত, জ্ঞান, নোট)।<br>🚫 গান/মিউজিক/নাশিদ-ব্যাকগ্রাউন্ড সুর, হারাম বা অশালীন কিছু নয়। অন্যের ছবি/ভিডিও নয়।<br>🛡 আপনার পোস্ট এডমিন/শিক্ষক দেখে অনুমোদন দিলে তবেই সবাই দেখবে।</div>' +
+      '<textarea id="fdTx" rows="4" maxlength="' + (kind === 'story' ? 300 : 1000) + '" placeholder="কী শিখলেন/শেয়ার করতে চান?"></textarea>' +
+      '<div class="fd-ac"><button onclick="document.getElementById(\'fdImg\').click()">🖼 ছবি</button><button onclick="document.getElementById(\'fdVid\').click()">🎞 ভিডিও (≤৮MB)</button></div>' +
+      '<input id="fdImg" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="FD.pickImg(this)"><input id="fdVid" type="file" accept="video/mp4,video/webm" style="display:none" onchange="FD.pickVid(this)">' +
+      '<div id="fdPrev" class="help" style="margin:6px 0"></div><input id="fdYt" type="text" placeholder="অথবা ইউটিউব লিংক (https://youtu.be/…)" style="margin-top:4px">' +
+      '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input id="fdOk" type="checkbox" style="width:auto"> আমি নিয়ম মেনে পোস্ট করছি</label><div id="fdErr" style="color:#b91c1c;margin-top:6px"></div>' +
+      '<div class="fd-ac" style="margin-top:10px"><button class="ok" id="fdGo" onclick="FD.submit()">পাঠান</button><button onclick="FD.close()">বাতিল</button></div>');
+  },
+  readB64(file) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1] || ''); f.onerror = () => rej(new Error('ফাইল পড়া যায়নি')); f.readAsDataURL(file); }); },
+  resize(file, max, q, square) {
+    return new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { let w = im.width, h = im.height, sx = 0, sy = 0, sw = w, sh = h; if (square) { const m = Math.min(w, h); sx = (w - m) / 2; sy = (h - m) / 2; sw = sh = m; w = h = max; } else { const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k); } const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => rej(new Error('ছবি খোলা যায়নি')); im.src = u; });
+  },
+  async pickImg(inp) { const f = inp.files[0]; if (!f) return; try { const du = await FD.resize(f, 1000, .75, false); FD.c.img = { mime: 'image/jpeg', b64: du.split(',')[1] }; FD.c.vid = null; document.getElementById('fdPrev').innerHTML = '<img src="' + du + '" style="max-width:100%;max-height:180px;border-radius:8px">'; } catch (e) { document.getElementById('fdErr').textContent = e.message; } },
+  async pickVid(inp) { const f = inp.files[0]; if (!f) return; const er = document.getElementById('fdErr'); er.textContent = ''; if (f.size > 8 * 1024 * 1024) { er.textContent = 'ভিডিও ৮ MB-এর বেশি। ইউটিউব লিংক দিন।'; inp.value = ''; return; } if (['video/mp4', 'video/webm'].indexOf(f.type) < 0) { er.textContent = 'শুধু MP4/WEBM ভিডিও'; inp.value = ''; return; } try { FD.c.vid = { mime: f.type, b64: await FD.readB64(f) }; FD.c.img = null; document.getElementById('fdPrev').textContent = '🎞 ' + f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)'; } catch (e) { er.textContent = e.message; } },
+  async submit() {
+    const er = document.getElementById('fdErr'), go = document.getElementById('fdGo'); er.textContent = '';
+    if (!document.getElementById('fdOk').checked) { er.textContent = 'নিয়ম মানার ঘরে টিক দিন'; return; }
+    go.disabled = true; go.textContent = 'পাঠানো হচ্ছে…';
+    try {
+      const r = await call('feedPost', TOKEN, { kind: FD.c.kind, text: document.getElementById('fdTx').value, img: FD.c.img, vid: FD.c.vid, yt: document.getElementById('fdYt').value });
+      if (r && r.ok) { FD.close(); FD.msg = r.status === 'pending' ? '✅ পাঠানো হয়েছে। এডমিন/শিক্ষক অনুমোদন দিলে সবাই দেখবে।' : ''; await FD.load(); return; }
+      er.textContent = (r && r.error) || 'ব্যর্থ হয়েছে';
+    } catch (e) { er.textContent = 'সমস্যা: ' + e.message; }
+    go.disabled = false; go.textContent = 'পাঠান';
+  },
+  async editProfile() {
+    FD.ov('<div class="help">⏳ লোড হচ্ছে…</div>'); let p = null;
+    try { p = await call('profGet', TOKEN); } catch (e) {}
+    if (!p || !p.ok) { FD.ov('<div style="color:#b91c1c">প্রোফাইল আনা যায়নি</div><div class="fd-ac"><button onclick="FD.close()">বন্ধ</button></div>'); return; }
+    FD.pf = { avatar: p.avatar || '', key: p.key, name: p.name };
+    FD.ov('<h3 style="margin:0 0 8px">👤 আমার প্রোফাইল</h3><div style="text-align:center"><div id="pfAv"></div><div class="fd-ac" style="justify-content:center"><button onclick="document.getElementById(\'pfF\').click()">📷 ছবি বাছাই</button><button onclick="FD.pf.avatar=\'\';FD.pfDraw()">ছবি মুছুন</button></div><input id="pfF" type="file" accept="image/*" style="display:none" onchange="FD.pickAv(this)"></div>' +
+      '<div class="help" style="margin:8px 0 4px">নিজের পরিচিতি (সর্বোচ্চ ১২০ অক্ষর)</div><input id="pfB" type="text" maxlength="120" value="' + FD.e(p.bio) + '"><div class="fd-rule">শুধু নিজের শালীন ছবি দিন। অন্যের ছবি বা অনুপযুক্ত ছবি এডমিন/শিক্ষক সরিয়ে দেবেন।</div><div id="pfE" style="color:#b91c1c"></div>' +
+      '<div class="fd-ac"><button class="ok" onclick="FD.pfSave()">সংরক্ষণ</button><button onclick="FD.close()">বন্ধ</button></div>');
+    FD.pfDraw();
+  },
+  pfDraw() { const e = document.getElementById('pfAv'); if (!e) return; const a = FD.pf.avatar; e.innerHTML = a ? '<img class="fd-av" style="width:96px;height:96px;margin:0 auto 8px" src="' + FD.e(a) + '">' : '<div class="fd-av" style="width:96px;height:96px;font-size:42px;margin:0 auto 8px">' + FD.e((FD.pf.name.trim()[0] || '?').toUpperCase()) + '</div>'; },
+  async pickAv(inp) { const f = inp.files[0]; if (!f) return; try { FD.pf.avatar = await FD.resize(f, 96, .7, true); FD.pfDraw(); } catch (e) { document.getElementById('pfE').textContent = e.message; } },
+  async pfSave() {
+    const er = document.getElementById('pfE'); er.textContent = '';
+    try { const r = await call('profSave', TOKEN, FD.pf.avatar, document.getElementById('pfB').value); if (r && r.ok) { FD.close(); FD.myAv = null; if (FD.root && document.getElementById(FD.root)) FD.load(); if (typeof openProfile === 'function' && document.getElementById('profBox')) openProfile(); return; } er.textContent = (r && r.error) || 'ব্যর্থ'; } catch (e) { er.textContent = e.message; }
+  },
+  async fillAv(id) { try { const p = await call('profGet', TOKEN), el = document.getElementById(id); if (el && p && p.ok && p.avatar) el.innerHTML = '<img class="fd-av" style="width:72px;height:72px;margin:0 auto 8px" src="' + FD.e(p.avatar) + '">'; } catch (e) {} }
+};
+</script>
+
 <style>.gt input,.gt select{padding:6px 8px;font-size:14px;width:100px}.gt td,.gt th{white-space:nowrap}.gt .due{font-weight:700;color:var(--blue2)}.wrow{padding:8px 0;border-top:1px solid #eef0fb}.wrow:first-of-type{border-top:0}
 .wbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .wab{display:inline-block;padding:7px 12px;border-radius:10px;background:#1faa59;color:#fff;font-weight:600;font-size:13px;text-decoration:none}
@@ -1173,6 +1301,7 @@ AX.offSet = async function (si, on) {
     <button class="tab" id="nav_bdg" onclick="view('bdg')">🏅 ব্যাজ</button>
     <button class="tab" id="nav_hwa" onclick="view('hwa')">📝 হোমওয়ার্ক জমা</button>
     <button class="tab" id="nav_plan" onclick="view('plan')">🎯 লক্ষ্য ও ধরন</button>
+    <button class="tab" id="nav_feed" onclick="view('feed')">📰 ফিড ও অনুমোদন</button>
     <button class="tab" id="nav_msg" onclick="view('msg')">📲 বার্তা পাঠান</button>
     <button class="tab" id="nav_rec" onclick="view('rec')">🎬 রেকর্ডেড ক্লাস</button>
     <button class="tab" id="nav_slots" onclick="view('slots')">🗓️ টিচার স্লট</button>
@@ -1400,6 +1529,7 @@ AX.offSet = async function (si, on) {
   </div>
   <div id="v_hwa" style="display:none"><div id="hwa_root"></div></div>
   <div id="v_plan" style="display:none"><div id="pa_root"></div></div>
+  <div id="v_feed" style="display:none"><div id="fd_root"></div></div>
   <div id="v_msg" style="display:none"><div id="mg_root"></div></div>
   <div id="v_rec" style="display:none"><div id="rc_root"></div></div>
   <div id="v_bdg" style="display:none">
@@ -1767,10 +1897,10 @@ var PA = {
   }
 };
 /* ================= নতুন: ভিউ বদল ================= */
-const VIEWS = ['site', 'plan', 'hwa', 'msg', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+const VIEWS = ['site', 'plan', 'feed', 'hwa', 'msg', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'msg') mgMount('mg_root'); else if (v === 'hwa') { HWA.sub = null; hwaLoad(); } else if (v === 'plan') PA.mount(); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'feed') FD.mount('fd_root'); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'msg') mgMount('mg_root'); else if (v === 'hwa') { HWA.sub = null; hwaLoad(); } else if (v === 'plan') PA.mount(); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
