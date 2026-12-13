@@ -1120,6 +1120,8 @@ AX.offSet = async function (si, on) {
 .fd-box textarea,.fd-box input[type=text]{width:100%;box-sizing:border-box;border:1px solid #d9dcef;border-radius:10px;padding:9px;font:inherit}
 .fd-rule{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
 .fd-sv{background:#101223;color:#fff}
+button.busy,.btn.busy{opacity:.65;pointer-events:none;position:relative}button.busy::after,.btn.busy::after{content:'';display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fdsp .7s linear infinite;vertical-align:-2px}@keyframes fdsp{to{transform:rotate(360deg)}}
+#bzov{position:fixed;inset:0;z-index:98;background:rgba(255,255,255,.55);display:none;align-items:center;justify-content:center;font-weight:700;color:#0009b5}#bzov div{background:#fff;border:1px solid #d9dcef;border-radius:14px;padding:14px 20px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 button:active,.btn:active,.fd-ac button:active{transform:scale(.96);opacity:.8}
 #ldbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;background:linear-gradient(90deg,#0009b5,#e67e22,#0009b5);background-size:200% 100%;animation:ldb 1s linear infinite;display:none}@keyframes ldb{to{background-position:-200% 0}}
 .fd-sh{border:1px solid #e3e5f2;border-radius:10px;padding:8px;margin-top:8px;background:#fafbff}
@@ -1128,6 +1130,7 @@ button:active,.btn:active,.fd-ac button:active{transform:scale(.96);opacity:.8}
 </style>
 <script>
 (function () { let n = 0; const bar = document.createElement('div'); bar.id = 'ldbar'; document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bar)); window.ldBar = d => { n = Math.max(0, n + d); if (!bar.parentNode && document.body) document.body.appendChild(bar); bar.style.display = n ? 'block' : 'none'; }; })();
+window.bzOv = function (on, msg) { let o = document.getElementById('bzov'); if (!o) { o = document.createElement('div'); o.id = 'bzov'; document.body.appendChild(o); } o.innerHTML = '<div>⏳ ' + (msg || 'লোড হচ্ছে…') + '</div>'; o.style.display = on ? 'flex' : 'none'; };
 const FD = {
   cm: {}, tmp: 0,
   d: null, root: '', tab: 'feed', busy: false, c: null, msg: '',
@@ -1743,7 +1746,7 @@ const call0 = (fn, ...a) => (typeof google !== 'undefined' && google.script && g
   ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a))
   : fetch(window.EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: a }) })
     .then(r => r.json()).then(j => { if (j && j.e) throw new Error(j.e); return j ? j.r : null; });
-const call = (...a) => { if (window.ldBar) ldBar(1); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); }; q.then(done, done); return q; };
+const call = (...a) => { if (window.ldBar) ldBar(1); const ae = document.activeElement, bt = ae && ae.tagName === 'BUTTON' && ae.classList.contains('btn') && !ae.disabled ? ae : null; if (bt) bt.classList.add('busy'); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); if (bt) bt.classList.remove('busy'); }; q.then(done, done); return q; };
 
 const HELP = {
   Students: 'Student যোগ করুন ও PIN সেট/রিসেট করুন (PIN ফাঁকা রাখলে পুরনো PIN থাকবে)। Status = Active হলে তবেই লগইন করতে পারবে। টেবিলের PIN / ParentPIN কলামে বর্তমান PIN দেখা যায় (যাদের PIN আগে থেকে ছিল তাদের ঘর ফাঁকা — Edit করে NewPIN দিলে দেখা যাবে)। ছাত্র/অভিভাবক নিজে PIN বদলালে নতুন PIN-ই এখানে দেখাবে। 💬 বোতামে ID-PIN-লিংকসহ WhatsApp বার্তা পাঠানো যায়।',
