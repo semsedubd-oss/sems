@@ -1147,6 +1147,7 @@ AX.offSet = async function (si, on) {
     <input id="au" autocomplete="username" autocapitalize="off">
     <label>Password</label>
     <input id="ap" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer"><input type="checkbox" id="rem" checked style="width:auto;margin:0"> এই ডিভাইসে লগইন মনে রাখো</label>
     <div id="loginErr" class="err" style="display:none"></div>
     <button class="btn" id="loginBtn" style="width:100%;margin-top:16px;padding:12px" onclick="login()">Login</button>
   </div>
@@ -1579,6 +1580,7 @@ async function init() {
   try { const s = await call('getPublicSettings'); if (s.AcademyName) $('brandName').textContent = s.AcademyName;
     if (s.LogoURL) $('logoBox').innerHTML = `<img alt="logo" src="${esc(s.LogoURL)}">`; } catch (e) {}
   let tk = ''; try { tk = sessionStorage.getItem('sems_atk') || ''; } catch (e) {}
+  if (!tk) { let rt = ''; try { rt = localStorage.getItem('sems_art') || ''; } catch (e) {} if (rt) { try { const r = await call('resumeSession', rt); if (r && r.ok && r.role === 'admin') { TOKEN = r.token; try { sessionStorage.setItem('sems_atk', TOKEN); } catch (e) {} tk = TOKEN; } else if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_art'); } catch (e) {} } } catch (e) {} } }
   if (tk) { TOKEN = tk; enter(['Students','Progress','Payments','Results','Routine','Materials','Library','Media','OnlineClasses','Settings','Teachers','Attendance','Notices','Homework','Submissions','Admins']); }
 }
 function enter(sheets) {
@@ -1592,13 +1594,13 @@ async function login() {
   if (!u || !p) return showErr('loginErr', 'Username ও Password দিন।');
   $('loginBtn').disabled = true;
   try {
-    const r = await call('adminLogin', u, p);
+    const r = await call('adminLogin', u, p, !!($('rem') && $('rem').checked));
     if (!r.ok) showErr('loginErr', r.error === 'LOCKED' ? 'অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।' : 'Username বা Password ভুল।');
-    else { TOKEN = r.token; try { sessionStorage.setItem('sems_atk', TOKEN); } catch (e) {} $('ap').value = ''; enter(r.sheets); }
+    else { TOKEN = r.token; try { sessionStorage.setItem('sems_atk', TOKEN); } catch (e) {} try { if (r.rt) localStorage.setItem('sems_art', r.rt); else localStorage.removeItem('sems_art'); } catch (e) {} $('ap').value = ''; enter(r.sheets); }
   } catch (e) { showErr('loginErr', 'সমস্যা হয়েছে, আবার চেষ্টা করুন।'); }
   $('loginBtn').disabled = false;
 }
-async function logout() { try { await call('adminLogout', TOKEN); } catch (e) {} expired(); showErr('loginErr', ''); }
+async function logout() { try { const rt = localStorage.getItem('sems_art'); if (rt) await call('forgetDevice', rt); localStorage.removeItem('sems_art'); } catch (e) {} try { await call('adminLogout', TOKEN); } catch (e) {} expired(); showErr('loginErr', ''); }
 
 function debounce() { clearTimeout(timer); timer = setTimeout(loadList, 350); }
 
