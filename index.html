@@ -1182,6 +1182,8 @@ AX.offSet = async function (si, on) {
 .fd-box textarea,.fd-box input[type=text]{width:100%;box-sizing:border-box;border:1px solid #d9dcef;border-radius:10px;padding:9px;font:inherit}
 .fd-rule{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
 .fd-sv{background:#101223;color:#fff}
+button.busy,.btn.busy{opacity:.65;pointer-events:none;position:relative}button.busy::after,.btn.busy::after{content:'';display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fdsp .7s linear infinite;vertical-align:-2px}@keyframes fdsp{to{transform:rotate(360deg)}}
+#bzov{position:fixed;inset:0;z-index:98;background:rgba(255,255,255,.55);display:none;align-items:center;justify-content:center;font-weight:700;color:#0009b5}#bzov div{background:#fff;border:1px solid #d9dcef;border-radius:14px;padding:14px 20px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 button:active,.btn:active,.fd-ac button:active{transform:scale(.96);opacity:.8}
 #ldbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;background:linear-gradient(90deg,#0009b5,#e67e22,#0009b5);background-size:200% 100%;animation:ldb 1s linear infinite;display:none}@keyframes ldb{to{background-position:-200% 0}}
 .fd-sh{border:1px solid #e3e5f2;border-radius:10px;padding:8px;margin-top:8px;background:#fafbff}
@@ -1190,6 +1192,7 @@ button:active,.btn:active,.fd-ac button:active{transform:scale(.96);opacity:.8}
 </style>
 <script>
 (function () { let n = 0; const bar = document.createElement('div'); bar.id = 'ldbar'; document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bar)); window.ldBar = d => { n = Math.max(0, n + d); if (!bar.parentNode && document.body) document.body.appendChild(bar); bar.style.display = n ? 'block' : 'none'; }; })();
+window.bzOv = function (on, msg) { let o = document.getElementById('bzov'); if (!o) { o = document.createElement('div'); o.id = 'bzov'; document.body.appendChild(o); } o.innerHTML = '<div>⏳ ' + (msg || 'লোড হচ্ছে…') + '</div>'; o.style.display = on ? 'flex' : 'none'; };
 const FD = {
   cm: {}, tmp: 0,
   d: null, root: '', tab: 'feed', busy: false, c: null, msg: '',
@@ -1509,7 +1512,7 @@ const call0 = (fn, ...a) => (typeof google !== 'undefined' && google.script && g
   ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a))
   : fetch(window.EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: a }) })
     .then(r => r.json()).then(j => { if (j && j.e) throw new Error(j.e); return j ? j.r : null; });
-const call = (...a) => { if (window.ldBar) ldBar(1); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); }; q.then(done, done); return q; };
+const call = (...a) => { if (window.ldBar) ldBar(1); const ae = document.activeElement, bt = ae && ae.tagName === 'BUTTON' && ae.classList.contains('btn') && !ae.disabled ? ae : null; if (bt) bt.classList.add('busy'); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); if (bt) bt.classList.remove('busy'); }; q.then(done, done); return q; };
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -1538,16 +1541,29 @@ async function init() {
   applyLang();
   let tk = ''; try { tk = sessionStorage.getItem('sems_tk') || ''; } catch (e) {}
   if (AS_TOK) { TOKEN = AS_TOK; await loadData(true); return; }
+  let snap = null; try { snap = JSON.parse(localStorage.getItem('sems_snap') || 'null'); } catch (e) {}
+  if (snap && snap.role && (tk || rtGet())) {
+    DATA = snap; TAB = 'home'; $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = ''; $('pinBtn').style.display = ''; $('profBtn').style.display = isRO() ? 'none' : ''; render();
+    if (tk) { TOKEN = tk; await loadData(true, true); } else await resumeRt(true);
+    return;
+  }
   if (tk) { TOKEN = tk; await loadData(true); } else await resumeRt();
+}
+function prefetchAll() {
+  if (!DATA || !d_ok(DATA) || QS !== null && BB.d && RCM.d) return;
+  setTimeout(async () => { try { if (QS === null) { const r = await call('studentQuestions', TOKEN); if (r && r.ok) QS = r.rows; } } catch (e) {} }, 100);
+  setTimeout(async () => { try { if (!BB.d) { const r = await call('badgeBoard', TOKEN); if (r && r.ok) BB.d = r; } } catch (e) {} }, 700);
+  setTimeout(async () => { try { if (!RCM.d) { const r = await call('recList', TOKEN); if (r && r.ok) RCM.d = r; } } catch (e) {} }, 1300);
+  setTimeout(() => { try { FD.load(true); } catch (e) {} }, 1900);
 }
 let RT_TRIED = false;
 function rtGet() { try { return localStorage.getItem('sems_rt') || ''; } catch (e) { return ''; } }
-async function resumeRt() {
+async function resumeRt(bg) {
   if (RT_TRIED || AS_TOK) return false; const rt = rtGet(); if (!rt) return false; RT_TRIED = true;
   try {
     const r = await call('resumeSession', rt);
-    if (r && r.ok) { TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {} await loadData(true); return true; }
-    if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); } catch (e) {} }
+    if (r && r.ok) { TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {} await loadData(true, bg); return true; }
+    if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); localStorage.removeItem('sems_snap'); } catch (e) {} if (bg) toLogin(); }
   } catch (e) {}
   return false;
 }
@@ -1571,11 +1587,14 @@ async function login() {
   } catch (e) { showErr(t('errNet')); }
   $('loginBtn').disabled = false;
 }
-async function loadData(silent) {
+async function loadData(silent, bg) {
   try {
     const r = await call('getStudentData', TOKEN);
-    if (!r.ok) { if (await resumeRt()) return; if (!silent) showErr(t('errSession')); return toLogin(); }
-    RT_TRIED = false; DATA = r; TAB = 'home'; if (!isRO() && !AS_TOK) setTimeout(() => { try { FD.load(true); } catch (e) {} }, 1200); QS = null; QDRAFT = ''; QMSG = null; PFOPEN = false; PFMSG = null; FIL.progress = FIL.payments = FIL.results = 'all'; LIBQ = ''; LIBCAT = '';
+    if (!r.ok) { if (await resumeRt(bg)) return; if (!silent) showErr(t('errSession')); return toLogin(); }
+    RT_TRIED = false; DATA = r; if (!AS_TOK && !isRO()) { try { localStorage.setItem('sems_snap', JSON.stringify(r)); } catch (e) {} }
+    if (!isRO() && !AS_TOK) setTimeout(prefetchAll, 900);
+    if (bg) { render(); return; }
+    TAB = 'home'; QS = null; QDRAFT = ''; QMSG = null; PFOPEN = false; PFMSG = null; FIL.progress = FIL.payments = FIL.results = 'all'; LIBQ = ''; LIBCAT = '';
     $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = AS_TOK ? 'none' : ''; $('pinBtn').style.display = AS_TOK ? 'none' : ''; $('profBtn').style.display = AS_TOK || isRO() ? 'none' : '';
     render();
     QZ.list = null; if (d_ok(r)) qzLoad(true);
@@ -1692,7 +1711,7 @@ async function savePin() {
   } catch (er) { bad('errNet'); }
   $('pn_s').disabled = false;
 }
-async function logout() { closeProf(); try { const rt = rtGet(); if (rt) await call('forgetDevice', rt); localStorage.removeItem('sems_rt'); } catch (e) {} try { await call('studentLogout', TOKEN); } catch (e) {} if (TGS.poll) clearInterval(TGS.poll); TGS = { loaded: false, busy: false, linked: 0, ready: true, url: '', poll: null }; REML = null; toLogin(); showErr(''); }
+async function logout() { closeProf(); try { const rt = rtGet(); if (rt) await call('forgetDevice', rt); localStorage.removeItem('sems_rt'); } catch (e) {} try { localStorage.removeItem('sems_snap'); } catch (e) {} try { await call('studentLogout', TOKEN); } catch (e) {} if (TGS.poll) clearInterval(TGS.poll); TGS = { loaded: false, busy: false, linked: 0, ready: true, url: '', poll: null }; REML = null; toLogin(); showErr(''); }
 
 /* ---------- helpers ---------- */
 const DAYS_EN = ['sat','sun','mon','tue','wed','thu','fri'];
@@ -1770,7 +1789,7 @@ function render() {
   $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, rec, media, library, ask, feed: () => '<div id="fd_root"></div>'})[TAB]();
   if (TAB === 'feed') FD.mount('fd_root');
 }
-function setTab(k) { TAB = k; if (k === 'bdg') BB.d = null; if (k === 'msg') MG.d = null; if (k === 'hw' && DATA && DATA.role === 'teacher') setTimeout(tHwRefresh, 0); QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') { PL.d = null; attLoad(); } if (k === 'rem') remLoad(); }
+function setTab(k) { TAB = k; if (k === 'msg') MG.d = null; if (k === 'hw' && DATA && DATA.role === 'teacher') setTimeout(tHwRefresh, 0); QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') { PL.d = null; attLoad(); } if (k === 'rem') remLoad(); }
 
 function home() {
   const d = DATA, notice = (lang === 'bn' ? S.NoticeBn : S.Notice) || '';
@@ -1823,17 +1842,17 @@ function quiz() {
     (pr.length ? `<div class="card"><h3>📝 ${t('qzPrac')}</h3><div class="help">${t('qzFirst')}</div>${pr.map(item).join('')}</div>` : '');
 }
 async function qzOpen(id, start) {
-  if (QZ.busy) return; QZ.busy = true;
+  if (QZ.busy) return; QZ.busy = true; bzOv(true, 'কুইজ খোলা হচ্ছে…');
   try {
     const r = await call('quizOpen', TOKEN, id, !!start);
-    QZ.busy = false;
+    QZ.busy = false; bzOv(false);
     if (!r.ok) return flash(r.error === 'PARENT' ? t('qzParent') : (r.error === 'SESSION' ? t('errSession') : t('errNet')));
     const q = r.quiz;
     if (q.meta) { if (!confirm(t('qzWarn').replace('{m}', dg(q.minutes)))) return; return qzOpen(id, true); }
     QR = { q: q, lang: lang, ans: q.questions.map(() => -1), mode: q.done ? 'review' : 'take', mine: q.mine || [], res: q.done ? { score: q.score, total: q.total } : null, rec: !q.done };
     if (q.kind === 'exam' && !q.done) { QR.end = Date.now() + (q.remaining || 0) * 1000; clearInterval(QTM); QTM = setInterval(qzTick, 1000); }
     qzShow();
-  } catch (e) { QZ.busy = false; flash(t('errNet')); }
+  } catch (e) { QZ.busy = false; bzOv(false); flash(t('errNet')); }
 }
 function qzTick() {
   const el = $('qzTm'); if (!QR || QR.mode !== 'take' || !QR.end) { clearInterval(QTM); return; }
@@ -1887,16 +1906,16 @@ async function qzSubmit(auto) {
     const cor = QR.q.questions.map(x => x.a); let s = 0; QR.ans.forEach((a, i) => { if (a === cor[i]) s++; });
     QR.mine = QR.ans.slice(); QR.res = { score: s, total: cor.length, correct: cor }; QR.mode = 'result'; QR.rec = false; $('qzBox').scrollTop = 0; return qzShow();
   }
-  QZ.busy = true; clearInterval(QTM);
+  QZ.busy = true; clearInterval(QTM); bzOv(true, 'উত্তর জমা হচ্ছে…');
   try {
     const r = await call('quizSubmit', TOKEN, QR.q.id, QR.ans, QR.lang);
-    QZ.busy = false;
+    QZ.busy = false; bzOv(false);
     if (!r.ok) { flash(r.error === 'SESSION' ? t('errSession') : t('errNet')); if (QR.q.kind === 'exam' && QR.end) { QTM = setInterval(qzTick, 1000); } return; }
     QR.mine = QR.ans.slice(); QR.res = { score: r.score, total: r.total, correct: r.correct }; QR.q.questions.forEach((x, i) => { x.a = r.correct[i]; }); QR.mode = 'result'; QR.rec = r.counted; QR.late = !!r.late;
     const it = (QZ.list || []).filter(x => x.id === QR.q.id)[0]; if (it) { it.done = true; it.score = r.score; it.total = r.total; }
     // প্রথমবার না হলে সঠিক উত্তর সার্ভার দিয়েছে; নিজের আগের উত্তর অজানা — তাই দেখানো উত্তরগুলো এখনকার
     $('qzBox').scrollTop = 0; qzShow();
-  } catch (e) { QZ.busy = false; flash(t('errNet')); if (QR.q.kind === 'exam' && QR.end) { QTM = setInterval(qzTick, 1000); } }
+  } catch (e) { QZ.busy = false; bzOv(false); flash(t('errNet')); if (QR.q.kind === 'exam' && QR.end) { QTM = setInterval(qzTick, 1000); } }
 }
 function qzCloseBox() {
   if (QR && QR.mode === 'take' && QR.q.kind === 'exam' && !confirm(t('qzLeave'))) return;
@@ -2218,7 +2237,7 @@ function bbLang() { return typeof lang !== 'undefined' && lang === 'en' ? 'en' :
 function bbN(n) { return typeof dg === 'function' && bbLang() === 'bn' ? dg(n) : String(n); }
 async function bbMount(root) {
   BB.root = root || BB.root; const el = document.getElementById(BB.root); if (!el) return;
-  const L = BBX[bbLang()]; if (!BB.d) el.innerHTML = '<div class="card"><div class="help">' + L.load + '</div></div>';
+  const L = BBX[bbLang()]; if (!BB.d) el.innerHTML = '<div class="card"><div class="help">' + L.load + '</div></div>'; else bbDraw();
   try { const r = await call('badgeBoard', TOKEN); if (r.ok) { BB.d = r; BB.err = ''; } else if (r.error === 'SESSION' && typeof expired === 'function') return expired(); else BB.err = r.error || 'error'; } catch (e) { BB.err = 'network'; }
   bbDraw();
 }
@@ -2284,6 +2303,7 @@ const RCMX = {
 function rcL() { return RCMX[typeof lang !== 'undefined' && lang === 'en' ? 'en' : 'bn']; }
 async function rcMount(root) {
   RCM.root = root || RCM.root; const el = document.getElementById(RCM.root); if (!el) return;
+  if (RCM.d) rcDraw();
   try { const r = await call('recList', TOKEN); if (r.ok) RCM.d = r; else if (r.error === 'SESSION' && typeof expired === 'function') return expired(); } catch (e) { }
   rcDraw();
 }
