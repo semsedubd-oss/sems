@@ -1174,6 +1174,7 @@ AX.offSet = async function (si, on) {
   <div class="brand"><span id="brandName">SEMS Academy</span><small id="brandTag"></small></div>
   <div class="sp"></div>
   <button class="btn ghost sm" id="langBtn" onclick="toggleLang()">বাংলা</button>
+  <button class="btn ghost sm" id="profBtn" style="display:none" onclick="openProfile()">👤</button>
   <button class="btn ghost sm" id="pinBtn" style="display:none" onclick="openPin()">🔑 <span data-i18n="pinBtn">PIN</span></button>
   <button class="btn sm" id="logoutBtn" style="display:none" onclick="logout()" data-i18n="logout">Logout</button>
 </div>
@@ -1189,6 +1190,7 @@ AX.offSet = async function (si, on) {
     <label data-i18n="pin">PIN</label>
     <input id="pin" type="password" autocomplete="current-password" inputmode="numeric" onkeydown="if(event.key==='Enter')login()">
     <div class="help" style="margin-top:6px" data-i18n="pinHint"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer"><input type="checkbox" id="rem" checked style="width:auto;margin:0"> <span id="remTx">এই ডিভাইসে লগইন মনে রাখো</span></label>
     <div id="loginErr" class="err" style="display:none"></div>
     <button class="btn" id="loginBtn" style="width:100%;margin-top:16px;padding:12px" onclick="login()" data-i18n="login">Login</button>
     <div style="text-align:center;margin-top:14px"><a href="#" onclick="showAdm();return false" style="font-weight:700;color:#0009b5;text-decoration:none">📝 নতুন ভর্তি আবেদন / New admission</a></div>
@@ -1344,7 +1346,18 @@ async function init() {
   applyLang();
   let tk = ''; try { tk = sessionStorage.getItem('sems_tk') || ''; } catch (e) {}
   if (AS_TOK) { TOKEN = AS_TOK; await loadData(true); return; }
-  if (tk) { TOKEN = tk; await loadData(true); }
+  if (tk) { TOKEN = tk; await loadData(true); } else await resumeRt();
+}
+let RT_TRIED = false;
+function rtGet() { try { return localStorage.getItem('sems_rt') || ''; } catch (e) { return ''; } }
+async function resumeRt() {
+  if (RT_TRIED || AS_TOK) return false; const rt = rtGet(); if (!rt) return false; RT_TRIED = true;
+  try {
+    const r = await call('resumeSession', rt);
+    if (r && r.ok) { TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {} await loadData(true); return true; }
+    if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); } catch (e) {} }
+  } catch (e) {}
+  return false;
 }
 
 /* ---------- auth ---------- */
@@ -1355,11 +1368,12 @@ async function login() {
   if (!id || !pin) return showErr(t('errEmpty'));
   $('loginBtn').disabled = true;
   try {
-    const r = await call('studentLogin', id, pin);
+    const r = await call('studentLogin', id, pin, !!($('rem') && $('rem').checked));
     if (!r.ok) { showErr(r.error === 'LOCKED' ? t('errLocked') : r.error === 'EMPTY' ? t('errEmpty') : t('errInvalid')); }
     else {
       TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {}
-      $('pin').value = '';
+      try { if (r.rt) localStorage.setItem('sems_rt', r.rt); else localStorage.removeItem('sems_rt'); } catch (e) {}
+      RT_TRIED = false; $('pin').value = '';
       await loadData();
     }
   } catch (e) { showErr(t('errNet')); }
@@ -1368,9 +1382,9 @@ async function login() {
 async function loadData(silent) {
   try {
     const r = await call('getStudentData', TOKEN);
-    if (!r.ok) { if (!silent) showErr(t('errSession')); return toLogin(); }
-    DATA = r; TAB = 'home'; QS = null; QDRAFT = ''; QMSG = null; PFOPEN = false; PFMSG = null; FIL.progress = FIL.payments = FIL.results = 'all'; LIBQ = ''; LIBCAT = '';
-    $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = AS_TOK ? 'none' : ''; $('pinBtn').style.display = AS_TOK ? 'none' : '';
+    if (!r.ok) { if (await resumeRt()) return; if (!silent) showErr(t('errSession')); return toLogin(); }
+    RT_TRIED = false; DATA = r; TAB = 'home'; QS = null; QDRAFT = ''; QMSG = null; PFOPEN = false; PFMSG = null; FIL.progress = FIL.payments = FIL.results = 'all'; LIBQ = ''; LIBCAT = '';
+    $('loginView').style.display = 'none'; $('dashView').style.display = 'block'; $('logoutBtn').style.display = AS_TOK ? 'none' : ''; $('pinBtn').style.display = AS_TOK ? 'none' : ''; $('profBtn').style.display = AS_TOK || isRO() ? 'none' : '';
     render();
     QZ.list = null; if (d_ok(r)) qzLoad(true);
   } catch (e) { showErr(t('errNet')); toLogin(); }
@@ -1412,7 +1426,7 @@ async function admSubmit() {
 }
 function toLogin() {
   DATA = null; TOKEN = ''; QS = null; clearInterval(QTIMER); try { sessionStorage.removeItem('sems_tk'); } catch (e) {}
-  $('dashView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none'; $('pinBtn').style.display = 'none';
+  $('dashView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; $('profBtn').style.display = 'none';
 }
 function openPin() {
   closePin();
@@ -1425,6 +1439,50 @@ function openPin() {
     '<div class="help" style="margin-top:6px">' + t('pinNote') + '</div><div id="pn_m" style="margin-top:8px;font-weight:600"></div>' +
     '<div class="row" style="margin-top:10px"><button class="btn" id="pn_s" onclick="savePin()">' + t('pinSave') + '</button><button class="btn ghost" onclick="closePin()">' + t('pinCancel') + '</button></div></div>';
   document.body.appendChild(d);
+}
+
+/* ---------- এলার্ট কার্ড ও প্রোফাইল ---------- */
+function alertItems() {
+  if (!DATA || DATA.role === 'teacher' || isRO()) return [];
+  const bn = lang === 'bn', today = isoToday(), it = [], dd = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+  (DATA.homework || []).forEach(h => {
+    const s = hwState(h); if (s !== 'none' && s !== 'redo') return;
+    const du = (String(h.DueDate || '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0], late = du && du < today, soon = du && !late && dd(du, today) <= 2;
+    it.push({ lv: late ? 3 : soon ? 2 : 1, ic: '📚', tab: 'homework', tx: (s === 'redo' ? (bn ? 'আবার জমা দিন: ' : 'Resubmit: ') : (bn ? 'হোমওয়ার্ক বাকি: ' : 'Homework due: ')) + (h.Title || '') + (du ? ' (' + isoFmt(du) + (late ? (bn ? ', দেরি' : ', late') : '') + ')' : '') });
+  });
+  (QZ.list || []).forEach(q => {
+    if (q.done) return; const ex = q.kind === 'exam';
+    it.push({ lv: ex ? 2 : 1, ic: ex ? '📝' : '🧠', tab: 'quiz', tx: (ex ? (bn ? 'পরীক্ষা বাকি: ' : 'Exam pending: ') : (bn ? 'কুইজ বাকি: ' : 'Quiz pending: ')) + (q.title || '') + (q.started ? (bn ? ' (শুরু করেছেন, শেষ করুন)' : ' (started, finish it)') : '') });
+  });
+  const lim = new Date(Date.parse(today + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10);
+  (DATA.attendance || []).forEach(a => { if (String(a.status).toLowerCase() === 'absent' && a.date >= lim) it.push({ lv: 2, ic: '🚫', tab: '', tx: (bn ? 'ক্লাস মিস: ' : 'Missed class: ') + (a.subject || '') + ' (' + isoFmt(a.date) + ')' }); });
+  it.sort((x, y) => y.lv - x.lv);
+  return it;
+}
+function alertCard() {
+  const it = alertItems(); if (!it.length) return '';
+  const bn = lang === 'bn', top = it[0].lv, col = top >= 3 ? '#c0392b' : top === 2 ? '#d68910' : '#0009b5', n = it.length;
+  return '<div class="card" style="border-left:5px solid ' + col + '"><h3 style="margin-top:0">🔔 ' + (bn ? 'আপনার জন্য এলার্ট' : 'Alerts for you') + ' <span class="cnt">' + dg(n) + '</span></h3>' +
+    it.slice(0, 6).map(x => '<div class="item" style="' + (x.tab ? 'cursor:pointer' : '') + '"' + (x.tab ? ' onclick="setTab(\'' + x.tab + '\')"' : '') + '><div><div class="t">' + x.ic + ' ' + esc(x.tx) + '</div></div>' + (x.lv >= 3 ? '<span class="badge bad">' + (bn ? 'জরুরি' : 'Urgent') + '</span>' : x.lv === 2 ? '<span class="badge warn">' + (bn ? 'শীঘ্র' : 'Soon') + '</span>' : '') + '</div>').join('') +
+    (n > 6 ? '<div class="help" style="margin-top:6px">' + (bn ? 'আরও ' : '+') + dg(n - 6) + (bn ? 'টি আছে' : ' more') + '</div>' : '') + '</div>';
+}
+function closeProf() { const d = $('profBox'); if (d) d.remove(); }
+function openProfile() {
+  closeProf(); if (!DATA) return;
+  const bn = lang === 'bn', d = DATA, s = d.student || {}, tch = d.role === 'teacher', nm = s.name || '';
+  const att = d.attendance || [], tot = att.filter(a => ['present', 'absent', 'leave'].indexOf(String(a.status).toLowerCase()) >= 0).length, pr = att.filter(a => String(a.status).toLowerCase() === 'present').length;
+  const roleTx = tch ? (bn ? 'শিক্ষক' : 'Teacher') : d.role === 'parent' ? (bn ? 'অভিভাবক' : 'Parent') : (bn ? 'শিক্ষার্থী' : 'Student');
+  const row = (k, v) => v ? '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eee"><span class="muted">' + k + '</span><b style="text-align:right">' + esc(String(v)) + '</b></div>' : '';
+  const remOn = !!rtGet(), na = alertItems().length;
+  const b = document.createElement('div'); b.id = 'profBox';
+  b.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px';
+  b.innerHTML = '<div class="card" style="max-width:400px;width:100%;max-height:90vh;overflow:auto">' +
+    '<div style="text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:#0009b5;color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px">' + esc((nm.trim()[0] || '?').toUpperCase()) + '</div><h3 style="margin:0">' + esc(nm) + '</h3><span class="badge">' + roleTx + '</span></div>' +
+    '<div style="margin-top:10px">' + row('ID', s.id) + (tch ? row(bn ? 'বিষয়' : 'Subjects', d.teacher && d.teacher.subjects) : row(bn ? 'ক্লাস' : 'Class', s.cls) + row(bn ? 'ব্যাচ' : 'Batch', s.batch) + (tot ? row(bn ? 'উপস্থিতি' : 'Attendance', dg(Math.round(pr * 100 / tot)) + '% (' + dg(pr) + '/' + dg(tot) + ')') : '') + (na ? row(bn ? 'বাকি এলার্ট' : 'Open alerts', dg(na)) : '')) +
+    row(bn ? 'এই ডিভাইস' : 'This device', remOn ? (bn ? '✅ লগইন মনে রাখা আছে' : '✅ Remembered') : (bn ? 'মনে রাখা নেই' : 'Not remembered')) + '</div>' +
+    '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="closeProf();openPin()">🔑 PIN</button><button class="btn sm" onclick="logout()">' + (bn ? 'লগআউট (এই ডিভাইস ভুলে যাও)' : 'Logout & forget device') + '</button><button class="btn sm ghost" onclick="closeProf()">' + (bn ? 'বন্ধ' : 'Close') + '</button></div></div>';
+  b.onclick = e => { if (e.target === b) closeProf(); };
+  document.body.appendChild(b);
 }
 function closePin() { const d = $('pinBox'); if (d) d.remove(); }
 async function savePin() {
@@ -1442,7 +1500,7 @@ async function savePin() {
   } catch (er) { bad('errNet'); }
   $('pn_s').disabled = false;
 }
-async function logout() { try { await call('studentLogout', TOKEN); } catch (e) {} if (TGS.poll) clearInterval(TGS.poll); TGS = { loaded: false, busy: false, linked: 0, ready: true, url: '', poll: null }; REML = null; toLogin(); showErr(''); }
+async function logout() { closeProf(); try { const rt = rtGet(); if (rt) await call('forgetDevice', rt); localStorage.removeItem('sems_rt'); } catch (e) {} try { await call('studentLogout', TOKEN); } catch (e) {} if (TGS.poll) clearInterval(TGS.poll); TGS = { loaded: false, busy: false, linked: 0, ready: true, url: '', poll: null }; REML = null; toLogin(); showErr(''); }
 
 /* ---------- helpers ---------- */
 const DAYS_EN = ['sat','sun','mon','tue','wed','thu','fri'];
@@ -1522,7 +1580,7 @@ function setTab(k) { TAB = k; if (k === 'bdg') BB.d = null; if (k === 'msg') MG.
 
 function home() {
   const d = DATA, notice = (lang === 'bn' ? S.NoticeBn : S.Notice) || '';
-  let h = `<div class="clsslot">${clsBox()}</div>`;
+  let h = alertCard() + `<div class="clsslot">${clsBox()}</div>`;
   if (notice) h += `<div class="card"><h3>${t('notice')}</h3><div class="notice">${esc(notice)}</div></div>`;
   h += offCard();
   if (d.role === 'parent') h += parSummary();
