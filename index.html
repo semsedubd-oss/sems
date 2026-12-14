@@ -1549,6 +1549,31 @@ async function init() {
   }
   if (tk) { TOKEN = tk; await loadData(true); } else await resumeRt();
 }
+/* ---------- অটো-আপডেট: প্রতি ~১০ সেকেন্ডে হালকা ping; ডেটা বদলালে পেছনে নতুন তথ্য আনে ---------- */
+let VER = null, LASTACT = Date.now(), PPEND = false, PIDLE = 0;
+['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { LASTACT = Date.now(); }, { passive: true }));
+function pollBusy() {
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'button') return true;
+  if (document.getElementById('fdOv') || document.getElementById('profBox')) return true;
+  if (typeof QR !== 'undefined' && QR && QR.mode === 'take') return true;
+  return false;
+}
+async function pollTick() {
+  if (document.hidden || !DATA || !TOKEN || !d_ok(DATA) || AS_TOK || QZ.busy) return;
+  if (Date.now() - LASTACT > 600000 && (++PIDLE % 6)) return;
+  try {
+    const r = await call0('ping'), v = r && r.v; if (!v) return;
+    if (VER === null) { VER = v; return; }
+    if (v !== VER || PPEND) { if (pollBusy()) { PPEND = true; return; } PPEND = false; VER = v; await pollRefresh(); }
+  } catch (e) {}
+}
+async function pollRefresh() {
+  const y = window.scrollY; await loadData(true, true);
+  try { if (TAB === 'feed') FD.load(true); else if (TAB === 'quiz') qzLoad(true); else if (TAB === 'bdg') bbMount('bb_root'); else if (TAB === 'ask') loadQs(); } catch (e) {}
+  window.scrollTo(0, y);
+}
+setInterval(pollTick, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { PIDLE = 0; pollTick(); } });
 function prefetchAll() {
   if (!DATA || !d_ok(DATA) || QS !== null && BB.d && RCM.d) return;
   setTimeout(async () => { try { if (QS === null) { const r = await call('studentQuestions', TOKEN); if (r && r.ok) QS = r.rows; } } catch (e) {} }, 100);
