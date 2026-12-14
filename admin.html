@@ -1419,7 +1419,9 @@ const FD = {
       <select id="sheetSel" style="width:auto;min-width:170px" onchange="loadList()"></select>
       <input id="q" placeholder="খুঁজুন (Student ID, নাম, মাস...)" style="flex:1 1 180px;min-width:150px" oninput="debounce()">
       <button class="btn" onclick="openForm(null)">+ নতুন যোগ করুন</button>
+      <button class="btn ghost" id="catBtn" style="display:none" onclick="catMgr()">🗂 বিভাগ এক করুন / নাম বদলান</button>
     </div>
+    <div id="catPanel"></div>
     <div class="help" id="helpBox"></div>
     <div id="msg"></div>
   </div>
@@ -1809,6 +1811,7 @@ async function loadList() {
     const r = await call('adminList', TOKEN, name, $('q').value);
     if (!r.ok) { if (r.error === 'SESSION') return expired(); $('listBox').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
     FIELDS = r.fields; ROWS = r.rows; SECRET_FIELDS = r.secretFields || []; PORTAL = r.portal || '';
+    $('catBtn').style.display = FIELDS.indexOf('Category') >= 0 ? '' : 'none'; $('catPanel').innerHTML = '';
     renderList();
   } catch (e) { $('listBox').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
 }
@@ -1826,6 +1829,45 @@ function catHtml(attr, cur, list) {
   return `<div class="catw" data-attr='${attr}'><select onchange="catPick(this)">${list.length ? '<option value="">— বিভাগ বাছুন —</option>' : ''}${list.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new"${showNew ? ' selected' : ''}>✏️ নতুন বিভাগ লিখুন…</option></select><input ${attr} value="${esc(cur)}" placeholder="নতুন বিভাগের নাম লিখুন" style="margin-top:6px;${showNew ? '' : 'display:none'}"></div>`;
 }
 function catPick(s) { const i = s.parentNode.querySelector('input'); if (!i) return; if (s.value === '__new') { i.style.display = ''; i.value = ''; i.focus(); } else { i.value = s.value; i.style.display = 'none'; } }
+let CATROWS = [];
+async function catMgr() {
+  const sh = $('sheetSel').value, box = $('catPanel');
+  box.innerHTML = '<div class="empty">লোড হচ্ছে...</div>';
+  try {
+    const r = await call('adminList', TOKEN, sh, '');
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); box.innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+    CATROWS = r.rows;
+  } catch (e) { box.innerHTML = '<div class="err">লোড করা যায়নি।</div>'; return; }
+  const cnt = {}; CATROWS.forEach(x => { const c = String(x.Category || '').trim(); if (c) cnt[c] = (cnt[c] || 0) + 1; });
+  const names = catUniq(Object.keys(cnt));
+  box.innerHTML = `<div style="margin:10px 0;padding:12px;border:1px solid #cdd3ee;border-radius:12px;background:#f7f8ff">
+    <b>🗂 বিভাগ এক করুন / নাম বদলান</b>
+    <div class="help">নিচের বিভাগের সব বই নতুন নামের বিভাগে চলে যাবে। নতুন নামে আগে থেকে বিভাগ থাকলে দুটি এক হয়ে যাবে, না থাকলে শুধু নাম বদলাবে।</div>
+    <label>যে বিভাগটি বদলাবেন</label>
+    <select id="cmFrom"><option value="">— বাছুন —</option>${names.map(n => `<option value="${esc(n)}">${esc(n)} (${cnt[n]}টি)</option>`).join('')}</select>
+    <label>নতুন নাম (তালিকা থেকে বাছুন, অথবা নতুন লিখুন)</label>
+    <input id="cmTo" list="cmList" placeholder="যেমন: Arabic Story for Kids"><datalist id="cmList">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="row" style="margin-top:8px"><button class="btn" id="cmGo" onclick="catApply()">✅ প্রয়োগ করুন</button><button class="btn ghost" onclick="$('catPanel').innerHTML=''">বন্ধ</button><span id="cmMsg"></span></div></div>`;
+}
+async function catApply() {
+  const sh = $('sheetSel').value, from = $('cmFrom').value.trim(), to = $('cmTo').value.trim();
+  if (!from) return say('cmMsg', 'কোন বিভাগটি বদলাবেন তা বাছুন', 1);
+  if (!to) return say('cmMsg', 'নতুন নাম দিন', 1);
+  if (from === to) return say('cmMsg', 'দুটি নাম একই', 1);
+  const rows = CATROWS.filter(x => String(x.Category || '').trim() === from);
+  if (!confirm(`"${from}" বিভাগের ${rows.length}টি আইটেম "${to}" বিভাগে যাবে। ঠিক আছে?`)) return;
+  $('cmGo').disabled = true; let done = 0;
+  const cols = FIELDS.filter(f => SECRET_FIELDS.indexOf(f) < 0);
+  try {
+    for (const x of rows) {
+      const d = {}; cols.forEach(c => { d[c] = x[c] === undefined || x[c] === null ? '' : String(x[c]); }); d.Category = to;
+      const r = await call('adminSave', TOKEN, sh, x._row, d);
+      if (!r.ok) { if (r.error === 'SESSION') return expired(); say('cmMsg', `${done}টি হয়েছে, তারপর ব্যর্থ: ${r.error}`, 1); $('cmGo').disabled = false; return; }
+      done++; say('cmMsg', `${done}/${rows.length}...`);
+    }
+  } catch (e) { say('cmMsg', `${done}টি হয়েছে, তারপর ব্যর্থ`, 1); $('cmGo').disabled = false; return; }
+  delete CATS[sh]; flash(`${done}টি আইটেম "${to}" বিভাগে গেছে ✓`); await loadList(); catMgr();
+}
 async function catRefresh(root, sh) {
   const had = !!CATS[sh], l = await catLoad(sh), w = root && root.querySelector('.catw');
   if (had || !l.length || !w || !w.isConnected) return;
