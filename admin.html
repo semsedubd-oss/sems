@@ -1813,6 +1813,24 @@ async function loadList() {
   } catch (e) { $('listBox').innerHTML = '<div class="err">লোড করা যায়নি।</div>'; }
 }
 let PORTAL = '';
+/* বিভাগ (Category) ড্রপডাউন: আগের বিভাগ বাছুন বা নতুন লিখুন */
+const CATS = {};
+function catUniq(a) { return [...new Set(a.map(x => String(x || '').trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'bn')); }
+async function catLoad(sh) {
+  if (CATS[sh]) return CATS[sh];
+  try { const r = await call('adminList', TOKEN, sh, ''); if (r && r.ok) CATS[sh] = catUniq(r.rows.map(x => x.Category)); } catch (e) {}
+  return CATS[sh] || [];
+}
+function catHtml(attr, cur, list) {
+  cur = String(cur || '').trim(); const showNew = !list.length || (cur && list.indexOf(cur) < 0);
+  return `<div class="catw" data-attr='${attr}'><select onchange="catPick(this)">${list.length ? '<option value="">— বিভাগ বাছুন —</option>' : ''}${list.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new"${showNew ? ' selected' : ''}>✏️ নতুন বিভাগ লিখুন…</option></select><input ${attr} value="${esc(cur)}" placeholder="নতুন বিভাগের নাম লিখুন" style="margin-top:6px;${showNew ? '' : 'display:none'}"></div>`;
+}
+function catPick(s) { const i = s.parentNode.querySelector('input'); if (!i) return; if (s.value === '__new') { i.style.display = ''; i.value = ''; i.focus(); } else { i.value = s.value; i.style.display = 'none'; } }
+async function catRefresh(root, sh) {
+  const had = !!CATS[sh], l = await catLoad(sh), w = root && root.querySelector('.catw');
+  if (had || !l.length || !w || !w.isConnected) return;
+  const i = w.querySelector('input'); w.outerHTML = catHtml(w.dataset.attr, i.value, catUniq(l.concat(sh === $('sheetSel').value ? ROWS.map(r => r.Category) : [])));
+}
 // ছাত্র/অভিভাবককে ID-PIN-লিংক পাঠানোর WhatsApp বোতাম (PIN সাধারণ লেখায় থাকলে)
 function stuWa(r) {
   const msg = (who, pin) => 'আসসালামু আলাইকুম। SEMS Academy পোর্টাল লগইন তথ্য (' + who + '):\nID: ' + r.StudentID + '\nPIN: ' + pin + (PORTAL ? '\n🔗 ' + PORTAL : '') + '\n\nলগইনের পর চাইলে PIN বদলে নিতে পারবেন।';
@@ -1850,9 +1868,11 @@ function openForm(i) {
     const up = f === 'Link' ? `<div class="row" style="margin-top:6px"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upEdit(this)"><span class="upe"></span></div>` : '';
     if (name === 'Students' && f === 'Batch') return input;
     if (SCOPE_SHEETS.indexOf(name) >= 0 && f === 'StudentID') return `<label>StudentID — কার জন্য? <span class="help">(ইন পার্সোন = একজন শিক্ষার্থী, ইন ব্যাচ = ব্যাচ/ক্লাসের সবাই)</span></label>${scopeBlock(v)}`;
+    if (f === 'Category') return `<label>${esc(f)} <span class="help">(আগের বিভাগ বাছুন বা নতুন লিখুন)</span></label>${catHtml('data-f="Category"', v, catUniq((CATS[name] || []).concat(ROWS.map(r => r.Category))))}`;
     return `<label>${esc(f)}${hint}</label>${input}${up}`;
   }).join('');
   showErr('mErr', ''); $('modal').classList.add('show');
+  if (FIELDS.indexOf('Category') >= 0) catRefresh($('mFields'), name);
   if ($('scBox')) { scRender(); scLoad(); }
 }
 const SCOPE_SHEETS = ['Routine', 'Materials', 'OnlineClasses', 'Notices', 'Library', 'Media', 'Results', 'Progress'];
@@ -1892,7 +1912,7 @@ async function save() {
   try {
     const r = await call('adminSave', TOKEN, $('sheetSel').value, EDIT_ROW, data);
     if (!r.ok) { if (r.error === 'SESSION') { closeForm(); return expired(); } showErr('mErr', r.error); }
-    else { closeForm(); flash('সংরক্ষিত হয়েছে ✓'); loadList(); }
+    else { closeForm(); delete CATS[$('sheetSel').value]; flash('সংরক্ষিত হয়েছে ✓'); loadList(); }
   } catch (e) { showErr('mErr', 'সংরক্ষণ করা যায়নি।'); }
   $('saveBtn').disabled = false;
 }
@@ -2179,10 +2199,12 @@ function renderBc() {
     else if (ty === 'day') inp = `<select data-bf="${n}">${['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(o => `<option>${o}</option>`).join('')}</select>`;
     else if (ty === 'file') inp = `<input data-bf="${n}" placeholder="https://... লিংক বসান, অথবা নিচে PDF বাছুন">
         <div class="row" style="margin-top:6px"><input type="file" id="bcFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="width:auto" onchange="upFile(this)"><span id="upMsg"></span></div>`;
+    else if (n === 'Category') inp = catHtml('data-bf="Category"', '', CATS[sh] || []);
     else inp = `<input data-bf="${n}">`;
     return `<label>${lb}</label>${inp}`;
   }).join('');
   showErr('bcErr', '');
+  if (BC[sh].some(f => f[0] === 'Category')) catRefresh($('bcFields'), sh);
 }
 function upFile(el) {
   const f = el.files[0]; if (!f) return;
@@ -2212,9 +2234,7 @@ async function saveBc() {
     const r = await call('adminBroadcast', TOKEN, sh, $('bc_target').value, data);
     if (!r.ok) { if (r.error === 'SESSION') return expired(); showErr('bcErr', r.error); }
     else {
-      say('bcMsg', 'যোগ হয়েছে ✓');
-      document.querySelectorAll('#bcFields input[data-bf]:not([type=month]):not([type=date]), #bcFields textarea').forEach(el => { el.value = ''; });
-      const fl = $('bcFile'); if (fl) fl.value = '';
+      delete CATS[sh]; renderBc(); say('bcMsg', 'যোগ হয়েছে ✓');
     }
   } catch (e) { showErr('bcErr', 'যোগ করা যায়নি।'); }
   $('bcBtn').disabled = false;
