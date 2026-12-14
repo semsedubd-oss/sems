@@ -1825,10 +1825,9 @@ function stuWa(r) {
 function renderList() {
   const cols = FIELDS.filter(f => SECRET_FIELDS.indexOf(f) < 0);
   if (!ROWS.length) { $('listBox').innerHTML = '<div class="empty">কোনো ডেটা নেই।</div>'; return; }
-  $('listBox').innerHTML = `<table class="tbl"><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}<th></th></tr>` +
-    ROWS.map((r, i) => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}<td style="white-space:nowrap">
-      ${$('sheetSel').value === 'Students' ? stuWa(r) : ''}<button class="btn ghost sm" onclick="openForm(${i})">Edit</button>
-      <button class="btn danger sm" onclick="del(${i})">Delete</button></td></tr>`).join('') + '</table>';
+  const cell = (c, r) => { const v = r[c]; if (/link|url/i.test(c) && /^https?:\/\//i.test(String(v || ''))) return `<a href="${esc(v)}" target="_blank" rel="noopener" title="${esc(v)}">🔗 খুলুন</a>`; return esc(v); };
+  $('listBox').innerHTML = `<style>.tbl td.act{position:sticky;left:0;background:#fff;z-index:1;box-shadow:2px 0 4px rgba(0,0,0,.08)}.tbl th.act{position:sticky;left:0;background:#f2f3fa;z-index:2}</style><table class="tbl"><tr><th class="act">কাজ</th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>` +
+    ROWS.map((r, i) => `<tr><td class="act" style="white-space:nowrap"><button class="btn ghost sm" onclick="openForm(${i})">✏️ Edit</button> <button class="btn danger sm" onclick="del(${i})">🗑 Delete</button>${$('sheetSel').value === 'Students' ? ' ' + stuWa(r) : ''}</td>${cols.map(c => `<td>${cell(c, r)}</td>`).join('')}</tr>`).join('') + '</table>';
 }
 
 function openForm(i) {
