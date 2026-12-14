@@ -76,6 +76,18 @@ a.btn{text-decoration:none;display:inline-block}
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:16px 12px;margin-top:10px}
+.bk{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bkc{display:block;text-decoration:none;color:inherit}
+.bkcv{aspect-ratio:3/4;border-radius:3px 8px 8px 3px;overflow:hidden;background:#e9ebf7;box-shadow:0 6px 14px rgba(16,18,35,.28),inset 5px 0 6px -3px rgba(0,0,0,.35);border-left:4px solid rgba(0,0,0,.25);transition:transform .15s}
+.bkc:active .bkcv,.bkc:hover .bkcv{transform:translateY(-3px)}
+.bkcv img{width:100%;height:100%;object-fit:cover;display:block}
+.bkfb{width:100%;height:100%;box-sizing:border-box;padding:12px 10px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.bkft{font-weight:700;font-size:15px;line-height:1.25;word-break:break-word}.bkfa{font-size:11px;opacity:.85}.bkfi{font-size:22px}
+.bkt{font-weight:700;font-size:14px;line-height:1.25;margin-top:6px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bks{font-size:12px;color:#5b6078;word-break:break-word}.bkb{display:flex;gap:6px;margin-top:4px}
+</style>
+<style>
 details.fold{padding:0}
 details.fold>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;color:var(--blue2);display:flex;justify-content:space-between;align-items:center;gap:8px}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -1957,17 +1969,26 @@ function driveDl(u) { // Google Drive "view" লিংককে সরাসর�
   else { const m = u.match(/[?&]id=([A-Za-z0-9_-]+)/); if (m) id = m[1]; }
   return id ? 'https:' + '//drive.google.com/uc?export=download&id=' + id : u;
 }
+function driveId(u) {
+  u = String(u || '').trim(); if (u.indexOf('drive.google.com') < 0) return '';
+  let m = u.match(/\/d\/([A-Za-z0-9_-]{15,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{15,})/); return m ? m[1] : '';
+}
 function libList() {
   const q = LIBQ.trim().toLowerCase();
   const rows = (DATA.library || []).filter(r => (!LIBCAT || String(r.Category).trim() === LIBCAT) &&
     (!q || [r.Title, r.Author, r.Category, r.Note].some(x => String(x || '').toLowerCase().includes(q))));
   if (!rows.length) return `<div class="empty">${t('libNone')}</div>`;
-  return rows.slice().reverse().map(r => {
-    const u = safeUrl(r.Link), d = u ? safeUrl(driveDl(String(r.Link).trim())) : '';
-    return `<div class="item"><div><div class="t">📕 ${esc(r.Title)}</div><div class="s">${r.Category ? `<span class="badge">${esc(r.Category)}</span> ` : ''}${r.Author ? t('by') + ' ' + esc(r.Author) : ''}${r.Note ? '<br>' + esc(r.Note) : ''}</div></div>
-      <div class="row" style="gap:6px;flex-wrap:nowrap">${u ? `<a class="btn ghost sm" href="${u}" target="_blank" rel="noopener">${t('libOpen')}</a><a class="btn sm" href="${d}" target="_blank" rel="noopener">⬇ ${t('libDl')}</a>` : ''}</div></div>`;
-  }).join('');
+  return '<div class="bkgrid">' + rows.slice().reverse().map(r => {
+    const u = safeUrl(r.Link), d = u ? safeUrl(driveDl(String(r.Link).trim())) : '', id = driveId(r.Link), ttl = String(r.Title || '');
+    let h = 0; for (let i = 0; i < ttl.length; i++) h = (h * 31 + ttl.charCodeAt(i)) % 360;
+    const fb = `<div class="bkfb" style="background:linear-gradient(145deg,hsl(${h},55%,38%),hsl(${(h + 40) % 360},60%,26%))"><div class="bkft">${esc(ttl)}</div>${r.Author ? `<div class="bkfa">${esc(r.Author)}</div>` : ''}<div class="bkfi">📕</div></div>`;
+    const cover = id ? `<img loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=${id}&sz=w500" onerror="this.outerHTML=this.nextElementSibling.innerHTML">` + `<template>${fb}</template>` : fb;
+    return `<div class="bk"><${u ? 'a href="' + u + '" target="_blank" rel="noopener"' : 'div'} class="bkc" title="${esc(ttl)}"><div class="bkcv">${cover}</div></${u ? 'a' : 'div'}>
+      <div class="bkt">${esc(ttl)}</div><div class="bks">${r.Author ? esc(r.Author) : '&nbsp;'}</div>${r.Category ? `<span class="badge">${esc(r.Category)}</span>` : ''}${r.Note ? `<div class="bks">${esc(r.Note)}</div>` : ''}
+      ${u ? `<div class="bkb"><a class="btn ghost sm" href="${u}" target="_blank" rel="noopener">${t('libOpen')}</a><a class="btn sm" href="${d}" target="_blank" rel="noopener">⬇</a></div>` : ''}</div>`;
+  }).join('') + '</div>';
 }
+
 function library() {
   const all = DATA.library || [];
   if (!all.length) return empty();
