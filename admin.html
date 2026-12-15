@@ -1923,6 +1923,7 @@ const HELP = {
   Results: 'মাসিক পরীক্ষার নম্বর। একই Month + Exam এর বিষয়গুলো একসাথে দেখাবে ও মোট হিসাব হবে।',
   Routine: 'ক্লাস রুটিন। Day যেমন: Saturday বা শনিবার। Time যেমন: 04:00 PM - 05:00 PM।',
   Media: 'কুরআন তেলাওয়াত, হাদিস, ইসলামিক ভিডিও। YouTube/Drive/mp3/mp4/অন্য সাইটের লিংক দিন, অথবা Note এ আয়াত/হাদিসের টেক্সট লিখুন — ছাত্র পোর্টালের ভেতরেই দেখবে/পড়বে। সবার জন্য হলে StudentID এ ALL লিখুন।',
+  LangLessons: 'ভাষা গেমের নতুন পাঠ। Course = ar (আরবি) বা en (ইংরেজি)। Unit = ইউনিটের নাম (একই নাম দিলে একই ইউনিটে যাবে)। Title = পাঠের নাম। Items = প্রতি লাইনে একটি শব্দ: শব্দ | বাংলা অর্থ | উচ্চারণ (ঐচ্ছিক)। Sents = প্রতি লাইনে একটি বাক্য: বাক্য | বাংলা অর্থ (ঐচ্ছিক)। Order = ক্রম নম্বর (ছোট আগে)। Status = Inactive দিলে লুকানো থাকবে।',
   Library: 'লাইব্রেরির PDF বই। Category দিয়ে বিভাগ হয়। সবার জন্য হলে StudentID এ ALL লিখুন।',
   Materials: 'পড়ার উপকরণ (Google Drive লিংক ইত্যাদি)। সবার জন্য হলে StudentID এ ALL লিখুন।',
   Attendance: 'দৈনিক হাজিরা (সাধারণত হাজিরা ট্যাব বা শিক্ষকের পেজ থেকে ওঠে)। Status: Present / Absent / Leave। ভুল ঠিক করতে এখানে সরাসরি বদলানো যায়।',
@@ -1934,7 +1935,7 @@ const HELP = {
   Admins: 'শিক্ষক/অ্যাডমিন অ্যাকাউন্ট। Password ফাঁকা রাখলে পুরনোটাই থাকবে।',
   Settings: 'সাইটের নাম, লোগো লিংক (LogoURL), নোটিশ ইত্যাদি। Key এর নাম বদলাবেন না।'
 };
-const MULTI = ['Topic', 'Note', 'Value'];
+const MULTI = ['Topic', 'Note', 'Value', 'Items', 'Sents'];
 let TOKEN = '', FIELDS = [], ROWS = [], SECRET_FIELDS = [], EDIT_ROW = 0, timer = null;
 
 function showErr(id, m) { const e = $(id); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
