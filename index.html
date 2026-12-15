@@ -1539,6 +1539,283 @@ const FD = {
 };
 </script>
 
+<style>
+.lg{max-width:560px;margin:0 auto}
+.lg-sw{display:flex;gap:8px;margin-bottom:10px}.lg-sw button{flex:1;border:2px solid #d9dcef;background:#fff;border-radius:14px;padding:10px;font:inherit;font-weight:700;cursor:pointer}.lg-sw button.on{border-color:#0009b5;background:#eef0ff;color:#0009b5}
+.lg-st{display:flex;gap:8px;margin-bottom:8px}.lg-st>div{flex:1;background:#fff;border:1px solid #e3e5f2;border-radius:14px;padding:8px 6px;text-align:center;font-weight:700;font-size:15px}.lg-st small{display:block;font-weight:400;color:#5b6078;font-size:11px}
+.lg-st button{flex:1;border:1px solid #f0d58a;background:#fff7e0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+.lg-goal{background:#fff;border:1px solid #e3e5f2;border-radius:14px;padding:8px 12px;margin-bottom:12px;font-size:13px}.lg-bar{height:10px;border-radius:6px;background:#e3e5f2;overflow:hidden;margin-top:6px}.lg-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:6px;transition:width .3s}
+.lg-un{margin:14px 0 6px;background:#0009b5;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700}.lg-un small{display:block;font-weight:400;opacity:.85}
+.lg-path{display:flex;flex-direction:column;align-items:center;gap:34px;padding:12px 0 22px}
+.lg-n{width:74px;height:74px;border-radius:50%;border:0;font-size:26px;cursor:pointer;color:#fff;background:#0009b5;box-shadow:0 6px 0 #00066b;position:relative;font-family:inherit}.lg-n:active{transform:translateY(4px);box-shadow:0 2px 0 #00066b}
+.lg-n.done{background:#f5b301;box-shadow:0 6px 0 #b98700}.lg-n.lock{background:#cfd3ea;box-shadow:0 6px 0 #a9aed0;cursor:not-allowed}.lg-n.cur{animation:lgp 1.4s infinite}@keyframes lgp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.lg-n small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:#333;font-weight:700}.lg-n .s{position:absolute;top:-8px;right:-6px;font-size:13px;background:#fff;color:#b98700;border-radius:10px;padding:1px 5px;border:1px solid #f0d58a}
+#lgPlay{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column}
+.lg-top{display:flex;align-items:center;gap:10px;padding:12px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}.lg-top .x{border:0;background:none;font-size:22px;cursor:pointer;color:#5b6078}
+.lg-pb{flex:1;height:14px;background:#e3e5f2;border-radius:8px;overflow:hidden}.lg-pb i{display:block;height:100%;background:#22c55e;border-radius:8px;transition:width .3s}.lg-hp{font-weight:700;color:#e11d48}
+.lg-body{flex:1;overflow:auto;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;padding:6px 16px 16px}
+.lg-q{font-size:20px;font-weight:700;margin:8px 0 14px}.lg-big{font-size:34px;text-align:center;margin:10px 0 18px;font-weight:700;line-height:1.5}
+.lg-ar{direction:rtl;font-family:'Noto Naskh Arabic','Amiri','Traditional Arabic','Scheherazade New',serif}
+.lg-o{display:block;width:100%;text-align:left;border:2px solid #d9dcef;border-bottom-width:4px;background:#fff;border-radius:14px;padding:13px 14px;margin:8px 0;font:inherit;font-size:18px;cursor:pointer}.lg-o.ar{text-align:center;font-size:26px;direction:rtl}
+.lg-o.sel{border-color:#0009b5;background:#eef0ff}.lg-o.ok{border-color:#16a34a;background:#dcfce7}.lg-o.bad{border-color:#dc2626;background:#fee2e2}.lg-o:disabled{cursor:default}
+.lg-sp{display:block;margin:0 auto 14px;border:0;border-radius:50%;width:88px;height:88px;background:#0009b5;color:#fff;font-size:38px;cursor:pointer;box-shadow:0 6px 0 #00066b}.lg-sp:active{transform:translateY(4px);box-shadow:0 2px 0 #00066b}
+.lg-ft{padding:12px 16px 18px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}.lg-ft.ok{background:#dcfce7}.lg-ft.bad{background:#fee2e2}.lg-ft b{display:block;margin-bottom:8px;font-size:17px}.lg-ft.ok b{color:#15803d}.lg-ft.bad b{color:#b91c1c}
+.lg-go{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#16a34a;cursor:pointer;box-shadow:0 4px 0 #0f7a36}.lg-go:disabled{background:#cfd3ea;box-shadow:0 4px 0 #a9aed0;cursor:not-allowed}.lg-ft.bad .lg-go{background:#dc2626;box-shadow:0 4px 0 #991b1b}
+.lg-skip{display:block;margin:8px auto 0;border:0;background:none;color:#5b6078;font:inherit;cursor:pointer;text-decoration:underline}
+.lg-mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lg-mt .lg-o{margin:0;font-size:17px;text-align:center;padding:12px 6px}.lg-mt .lg-o.ar{font-size:24px}.lg-mt .gone{visibility:hidden}
+.lg-ans{min-height:58px;border-top:2px solid #e3e5f2;border-bottom:2px solid #e3e5f2;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin:10px 0;align-items:center}.lg-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.lg-tile{border:2px solid #d9dcef;border-bottom-width:4px;background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-size:19px;cursor:pointer}.lg-tile.ar{font-size:26px}.lg-tile.used{visibility:hidden}
+.lg-ti{width:100%;box-sizing:border-box;border:2px solid #d9dcef;border-radius:14px;padding:14px;font:inherit;font-size:20px}
+.lg-lw{display:flex;align-items:center;gap:10px;background:#f7f8ff;border:1px solid #e3e5f2;border-radius:12px;padding:8px 12px;margin:8px 0}.lg-lw .w{flex:1}.lg-lw .w b{font-size:22px}.lg-lw .w span{display:block;color:#5b6078;font-size:14px}.lg-lw button{border:0;background:#0009b5;color:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:16px}
+.lg-fin{text-align:center;padding:30px 10px}.lg-fin .st{font-size:56px;letter-spacing:6px}.lg-fin h2{margin:10px 0}.lg-fin .row2{display:flex;gap:10px;justify-content:center;margin:16px 0}.lg-fin .row2>div{background:#f7f8ff;border:1px solid #e3e5f2;border-radius:14px;padding:10px 16px;font-weight:700}
+.lg-shake{animation:lgs .3s}@keyframes lgs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lg-bd{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f8}.lg-bd.me{background:#eef0ff;border-radius:10px}.lg-bd .r{width:28px;text-align:center;font-weight:700}.lg-bd .n{flex:1}.lg-bd .x{font-weight:700;color:#0009b5}
+</style>
+<script>
+/* ===== আরবি ও ইংরেজি শেখার গেম (Duolingo-স্টাইল) ===== */
+const LG_BASE = {
+  ar: { id: 'ar', n: 'আরবি', flag: '🇸🇦', dir: 'rtl', lang: 'ar-SA', units: [
+    { t: 'আরবি বর্ণমালা', ls: [
+      { id: 'ar-l1', t: 'অক্ষর ১', nt: 1, v: [['ا', 'আলিফ'], ['ب', 'বা'], ['ت', 'তা'], ['ث', 'সা'], ['ج', 'জীম'], ['ح', 'হা (বড় হা)'], ['خ', 'খা']] },
+      { id: 'ar-l2', t: 'অক্ষর ২', nt: 1, v: [['د', 'দাল'], ['ذ', 'যাল'], ['ر', 'রা'], ['ز', 'যা'], ['س', 'সীন'], ['ش', 'শীন'], ['ص', 'সোয়াদ']] },
+      { id: 'ar-l3', t: 'অক্ষর ৩', nt: 1, v: [['ض', 'দোয়াদ'], ['ط', 'তোয়া'], ['ظ', 'যোয়া'], ['ع', 'আইন'], ['غ', 'গাইন'], ['ف', 'ফা'], ['ق', 'ক্বাফ']] },
+      { id: 'ar-l4', t: 'অক্ষর ৪', nt: 1, v: [['ك', 'কাফ'], ['ل', 'লাম'], ['م', 'মীম'], ['ن', 'নূন'], ['ه', 'হা (ছোট হা)'], ['و', 'ওয়াও'], ['ي', 'ইয়া']] } ] },
+    { t: 'প্রথম শব্দ', ls: [
+      { id: 'ar-w1', t: 'চেনা জিনিস', v: [['كتاب', 'বই', 'কিতাব'], ['قلم', 'কলম', 'কলম'], ['باب', 'দরজা', 'বাব'], ['بيت', 'ঘর', 'বাইত'], ['ماء', 'পানি', 'মা'], ['شمس', 'সূর্য', 'শামস'], ['قمر', 'চাঁদ', 'কামার']] },
+      { id: 'ar-w2', t: 'ছেলে-মেয়ে', v: [['ولد', 'ছেলে', 'ওয়ালাদ'], ['بنت', 'মেয়ে', 'বিনত'], ['معلم', 'শিক্ষক', 'মুআল্লিম'], ['طالب', 'ছাত্র', 'তালিব'], ['مدرسة', 'স্কুল', 'মাদরাসা'], ['مسجد', 'মসজিদ', 'মাসজিদ']] } ] },
+    { t: 'পরিবার', ls: [
+      { id: 'ar-f1', t: 'আপনজন', v: [['أب', 'বাবা', 'আব'], ['أم', 'মা', 'উম্ম'], ['أخ', 'ভাই', 'আখ'], ['أخت', 'বোন', 'উখত'], ['جد', 'দাদা/নানা', 'জাদ্দ'], ['جدة', 'দাদি/নানি', 'জাদ্দা'], ['عم', 'চাচা', 'আম্ম'], ['خال', 'মামা', 'খাল']] } ] },
+    { t: 'সংখ্যা', ls: [
+      { id: 'ar-n1', t: '১ থেকে ৫', v: [['واحد', 'এক (১)', 'ওয়াহিদ'], ['اثنان', 'দুই (২)', 'ইসনান'], ['ثلاثة', 'তিন (৩)', 'সালাসা'], ['أربعة', 'চার (৪)', 'আরবাআ'], ['خمسة', 'পাঁচ (৫)', 'খামসা']] },
+      { id: 'ar-n2', t: '৬ থেকে ১০', v: [['ستة', 'ছয় (৬)', 'সিত্তা'], ['سبعة', 'সাত (৭)', 'সাবআ'], ['ثمانية', 'আট (৮)', 'সামানিয়া'], ['تسعة', 'নয় (৯)', 'তিসআ'], ['عشرة', 'দশ (১০)', 'আশারা']] } ] },
+    { t: 'রং', ls: [
+      { id: 'ar-c1', t: 'রঙের নাম', v: [['أحمر', 'লাল', 'আহমার'], ['أزرق', 'নীল', 'আযরাক'], ['أخضر', 'সবুজ', 'আখদার'], ['أصفر', 'হলুদ', 'আসফার'], ['أبيض', 'সাদা', 'আবইয়াদ'], ['أسود', 'কালো', 'আসওয়াদ']] } ] },
+    { t: 'সালাম ও সাধারণ কথা', ls: [
+      { id: 'ar-g1', t: 'শুভেচ্ছা', v: [['السلام عليكم', 'আপনাদের ওপর শান্তি বর্ষিত হোক', 'আসসালামু আলাইকুম'], ['وعليكم السلام', 'আপনাদের ওপরও শান্তি বর্ষিত হোক', 'ওয়া আলাইকুমুস সালাম'], ['صباح الخير', 'শুভ সকাল', 'সাবাহুল খাইর'], ['شكرا', 'ধন্যবাদ', 'শুকরান'], ['مرحبا', 'স্বাগতম', 'মারহাবা'], ['نعم', 'হ্যাঁ', 'না\'আম'], ['لا', 'না', 'লা']] },
+      { id: 'ar-g2', t: 'দ্বীনি কথা', v: [['الحمد لله', 'সমস্ত প্রশংসা আল্লাহর', 'আলহামদুলিল্লাহ'], ['بسم الله', 'আল্লাহর নামে', 'বিসমিল্লাহ'], ['قرآن', 'কুরআন', 'কুরআন'], ['صلاة', 'নামাজ', 'সালাত'], ['صوم', 'রোজা', 'সাওম'], ['دعاء', 'দোয়া', 'দুআ']] } ] },
+    { t: 'শরীর ও প্রাণী', ls: [
+      { id: 'ar-b1', t: 'শরীরের অঙ্গ', v: [['رأس', 'মাথা', 'রা\'স'], ['عين', 'চোখ', 'আইন'], ['أذن', 'কান', 'উযুন'], ['أنف', 'নাক', 'আনফ'], ['فم', 'মুখ', 'ফাম'], ['يد', 'হাত', 'ইয়াদ'], ['رجل', 'পা', 'রিজল']] },
+      { id: 'ar-a1', t: 'প্রাণী', v: [['قطة', 'বিড়াল', 'কিত্তা'], ['كلب', 'কুকুর', 'কালব'], ['حصان', 'ঘোড়া', 'হিসান'], ['بقرة', 'গরু', 'বাকারা'], ['جمل', 'উট', 'জামাল'], ['أسد', 'সিংহ', 'আসাদ'], ['سمكة', 'মাছ', 'সামাকা']] },
+      { id: 'ar-a2', t: 'খাবার', v: [['خبز', 'রুটি', 'খুবয'], ['لبن', 'দুধ', 'লাবান'], ['تمر', 'খেজুর', 'তামর'], ['تفاح', 'আপেল', 'তুফফাহ'], ['موز', 'কলা', 'মাওয'], ['بيض', 'ডিম', 'বাইদ']] } ] },
+    { t: 'ছোট বাক্য', ls: [
+      { id: 'ar-s1', t: 'প্রথম বাক্য', v: [], s: [['هذا كتاب', 'এটি একটি বই'], ['هذا قلم', 'এটি একটি কলম'], ['أنا طالب', 'আমি একজন ছাত্র'], ['أنا مسلم', 'আমি একজন মুসলিম'], ['الله أكبر', 'আল্লাহ সবচেয়ে মহান']] },
+      { id: 'ar-s2', t: 'আরও বাক্য', v: [], s: [['هذا بيت كبير', 'এটি একটি বড় ঘর'], ['هذا باب جديد', 'এটি একটি নতুন দরজা'], ['أبي معلم', 'আমার বাবা একজন শিক্ষক'], ['أمي في البيت', 'আমার মা ঘরে আছেন'], ['أنا أحب القرآن', 'আমি কুরআন ভালোবাসি']] } ] }
+  ] },
+  en: { id: 'en', n: 'ইংরেজি', flag: '🇬🇧', dir: 'ltr', lang: 'en-US', units: [
+    { t: 'শুরুর কথা', ls: [
+      { id: 'en-g1', t: 'শুভেচ্ছা', v: [['Hello', 'হ্যালো'], ['Goodbye', 'বিদায়'], ['Please', 'দয়া করে'], ['Thank you', 'ধন্যবাদ'], ['Sorry', 'দুঃখিত'], ['Yes', 'হ্যাঁ'], ['No', 'না']] } ] },
+    { t: 'পরিবার', ls: [
+      { id: 'en-f1', t: 'আপনজন', v: [['Father', 'বাবা'], ['Mother', 'মা'], ['Brother', 'ভাই'], ['Sister', 'বোন'], ['Son', 'ছেলে'], ['Daughter', 'মেয়ে']] },
+      { id: 'en-f2', t: 'আত্মীয়', v: [['Grandfather', 'দাদা/নানা'], ['Grandmother', 'দাদি/নানি'], ['Uncle', 'চাচা/মামা'], ['Aunt', 'ফুফু/খালা'], ['Cousin', 'চাচাতো/মামাতো ভাইবোন'], ['Friend', 'বন্ধু']] } ] },
+    { t: 'সংখ্যা ও রং', ls: [
+      { id: 'en-n1', t: 'সংখ্যা ১–১০', v: [['One', 'এক'], ['Two', 'দুই'], ['Three', 'তিন'], ['Four', 'চার'], ['Five', 'পাঁচ'], ['Six', 'ছয়'], ['Seven', 'সাত'], ['Eight', 'আট']] },
+      { id: 'en-c1', t: 'রং', v: [['Red', 'লাল'], ['Blue', 'নীল'], ['Green', 'সবুজ'], ['Yellow', 'হলুদ'], ['White', 'সাদা'], ['Black', 'কালো']] } ] },
+    { t: 'খাবার ও প্রাণী', ls: [
+      { id: 'en-d1', t: 'খাবার', v: [['Rice', 'ভাত'], ['Bread', 'রুটি'], ['Water', 'পানি'], ['Milk', 'দুধ'], ['Egg', 'ডিম'], ['Fish', 'মাছ'], ['Mango', 'আম']] },
+      { id: 'en-a1', t: 'প্রাণী', v: [['Cat', 'বিড়াল'], ['Dog', 'কুকুর'], ['Cow', 'গরু'], ['Horse', 'ঘোড়া'], ['Bird', 'পাখি'], ['Lion', 'সিংহ'], ['Elephant', 'হাতি']] } ] },
+    { t: 'স্কুল', ls: [
+      { id: 'en-s1', t: 'স্কুলের জিনিস', v: [['Book', 'বই'], ['Pen', 'কলম'], ['Teacher', 'শিক্ষক'], ['Student', 'ছাত্র/ছাত্রী'], ['School', 'স্কুল'], ['Bag', 'ব্যাগ'], ['Exam', 'পরীক্ষা']] } ] },
+    { t: 'প্রতিদিনের কাজ', ls: [
+      { id: 'en-v1', t: 'ক্রিয়া ১', v: [['Eat', 'খাওয়া'], ['Drink', 'পান করা'], ['Read', 'পড়া'], ['Write', 'লেখা'], ['Go', 'যাওয়া'], ['Come', 'আসা']] },
+      { id: 'en-v2', t: 'ক্রিয়া ২', v: [['Sleep', 'ঘুমানো'], ['Play', 'খেলা'], ['Run', 'দৌড়ানো'], ['Sit', 'বসা'], ['Stand', 'দাঁড়ানো'], ['Open', 'খোলা']] } ] },
+    { t: 'ছোট বাক্য', ls: [
+      { id: 'en-t1', t: 'প্রথম বাক্য', v: [], s: [['I am a student', 'আমি একজন ছাত্র'], ['This is my book', 'এটি আমার বই'], ['She is my sister', 'সে আমার বোন'], ['He reads a book', 'সে একটি বই পড়ে'], ['I drink water', 'আমি পানি পান করি']] },
+      { id: 'en-t2', t: 'আরও বাক্য', v: [], s: [['We go to school', 'আমরা স্কুলে যাই'], ['They play football', 'তারা ফুটবল খেলে'], ['My father is a teacher', 'আমার বাবা একজন শিক্ষক'], ['The cat is black', 'বিড়ালটি কালো'], ['I like mangoes', 'আমি আম পছন্দ করি']] } ] }
+  ] }
+};
+const LG = {
+  course: 'ar', p: null, custom: [], CS: null, root: '', S: null, goal: 30, loaded: false,
+  E: s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])),
+  sh(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  key() { try { return 'sems_lg_' + ((typeof DATA !== 'undefined' && DATA && DATA.student && DATA.student.id) || 'x'); } catch (e) { return 'sems_lg_x'; } },
+  cget() { try { return JSON.parse(localStorage.getItem(LG.key()) || 'null'); } catch (e) { return null; } },
+  cset() { try { localStorage.setItem(LG.key(), JSON.stringify({ p: LG.p, custom: LG.custom, course: LG.course, q: LG.q || [] })); } catch (e) {} },
+  hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h).toString(36); },
+  build() {
+    const CS = JSON.parse(JSON.stringify(LG_BASE));
+    LG.custom.slice().sort((a, b) => a.o - b.o).forEach(r => {
+      const C = CS[r.c]; if (!C) return; let u = C.units.filter(x => x.t === r.u)[0]; if (!u) { u = { t: r.u, ls: [] }; C.units.push(u); }
+      const v = String(r.i || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0] && a[1]).map(a => [a[0], a[1], a[2] || '']);
+      const s = String(r.s || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0] && a[1]);
+      if (v.length || s.length) u.ls.push({ id: 'x' + LG.hash(r.c + '|' + r.u + '|' + r.t), t: r.t, v: v, s: s });
+    });
+    LG.CS = CS;
+  },
+  flat(c) { const out = []; LG.CS[c].units.forEach(u => u.ls.forEach(l => out.push(l))); return out; },
+  stars(n) { return n >= 3 ? '⭐⭐⭐' : n === 2 ? '⭐⭐' : '⭐'; },
+  async mount(root) {
+    LG.root = root || LG.root; const c = LG.cget();
+    if (c) { LG.p = LG.p || c.p; LG.custom = LG.custom.length ? LG.custom : (c.custom || []); LG.q = c.q || []; if (!LG.loaded && c.course) LG.course = c.course; }
+    if (!LG.p) LG.p = { xp: 0, streak: 0, best: 0, done: {}, dayXP: 0, weekXP: 0, today: false };
+    LG.build(); LG.draw(); await LG.load();
+  },
+  async load() {
+    try {
+      await LG.flush();
+      const r = await (window.call0 || call)('langGet', TOKEN);
+      if (r && r.ok) { LG.p = r.p; LG.custom = r.custom || []; LG.loaded = true; LG.build(); LG.cset(); if (!LG.S) LG.draw(); }
+    } catch (e) {}
+  },
+  draw() {
+    const el = document.getElementById(LG.root); if (!el || !LG.CS) return; const p = LG.p, C = LG.CS[LG.course], E = LG.E, fl = LG.flat(LG.course);
+    const cur = fl.findIndex(l => !p.done[l.id]); const pct = Math.min(100, Math.round(p.dayXP / LG.goal * 100));
+    const pat = [0, 38, 60, 38, 0, -38, -60, -38];
+    let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
+      '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
+      '<div class="lg-goal">🎯 আজকের লক্ষ্য: <b>' + Math.min(p.dayXP, LG.goal) + '/' + LG.goal + ' XP</b>' + (p.dayXP >= LG.goal ? ' ✅ পূরণ!' : '') + '<div class="lg-bar"><i style="width:' + pct + '%"></i></div></div>';
+    let idx = 0;
+    C.units.forEach((u, ui) => {
+      h += '<div class="lg-un">ইউনিট ' + (ui + 1) + '<small>' + E(u.t) + '</small></div><div class="lg-path">';
+      u.ls.forEach(l => {
+        const i = idx++, done = p.done[l.id] || 0, state = done ? 'done' : (i === cur || (cur < 0 && false)) ? 'cur' : (i < cur || cur < 0) ? 'done' : 'lock';
+        const st = done ? 'done' : (i === cur ? 'cur' : 'lock');
+        h += '<button class="lg-n ' + st + '" style="margin-left:' + (pat[i % 8] * 2) + 'px" onclick="LG.open(\'' + l.id + '\')">' + (st === 'lock' ? '🔒' : st === 'cur' ? '▶' : '✓') + (done ? '<span class="s">' + LG.stars(done) + '</span>' : '') + '<small>' + E(l.t) + '</small></button>';
+      });
+      h += '</div><div style="height:8px"></div>';
+    });
+    el.innerHTML = h + '<div class="help" style="text-align:center;margin-top:14px">🔊 উচ্চারণ শুনতে ফোনের আওয়াজ চালু রাখুন। শব্দ শেখার পর ক্লাসে শিক্ষককে শুনিয়ে দিন।</div></div>';
+  },
+  setC(k) { LG.course = k; LG.cset(); LG.draw(); window.scrollTo(0, 0); },
+  open(id) {
+    const fl = LG.flat(LG.course), i = fl.findIndex(l => l.id === id); if (i < 0) return; const first = fl.findIndex(l => !LG.p.done[l.id]);
+    if (LG.p.done[id] || i === first || first < 0) LG.start(fl[i]); else LG.toast('🔒 আগের পাঠগুলো শেষ করুন');
+  },
+  toast(m) { let t = document.getElementById('lgToast'); if (!t) { t = document.createElement('div'); t.id = 'lgToast'; t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#101223;color:#fff;border-radius:20px;padding:10px 18px;z-index:99;font-weight:700'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(LG.tt); LG.tt = setTimeout(() => { t.style.display = 'none'; }, 1800); },
+  /* ---- বলা (TTS) ---- */
+  ttsOk(C) { try { if (!('speechSynthesis' in window)) return false; const v = speechSynthesis.getVoices() || []; return v.some(x => String(x.lang).toLowerCase().indexOf(C.lang.slice(0, 2)) === 0); } catch (e) { return false; } },
+  speak(t, C) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = C.lang; u.rate = .8; speechSynthesis.speak(u); } catch (e) {} },
+  /* ---- পাঠ থেকে ব্যায়াম তৈরি ---- */
+  pool(C, key) { const a = []; C.units.forEach(u => u.ls.forEach(l => (key === 's' ? (l.s || []) : (l.v || [])).forEach(x => a.push({ t: x[0], m: x[1], r: x[2] || '' })))); return a; },
+  opts(w, key, pool) {
+    const seen = {}; seen[w[key]] = 1; const d = [];
+    LG.sh(pool).forEach(x => { if (d.length < 3 && !seen[x[key]]) { seen[x[key]] = 1; d.push(x[key]); } });
+    return LG.sh([w[key]].concat(d));
+  },
+  gen(L, C) {
+    const v = (L.v || []).map(a => ({ t: a[0], m: a[1], r: a[2] || '' })), ss = (L.s || []).map(a => ({ t: a[0], m: a[1] })), ex = [], pw = LG.pool(C), ps = LG.pool(C, 's'), tts = !L.nt && LG.ttsOk(C);
+    v.forEach(w => ex.push({ k: 'mc', d: 't2m', w: w, o: LG.opts(w, 'm', pw) }));
+    if (v.length >= 3) ex.push({ k: 'match', ws: LG.sh(v).slice(0, 5) });
+    v.forEach((w, i) => ex.push(i % 2 === 0 && tts ? { k: 'listen', w: w, o: LG.opts(w, 't', pw) } : { k: 'mc', d: 'm2t', w: w, o: LG.opts(w, 't', pw) }));
+    if (C.id === 'en') LG.sh(v).slice(0, 3).forEach(w => ex.push({ k: 'type', w: w }));
+    ss.forEach(s => { ex.push({ k: 'mc', d: 's2m', w: s, o: LG.opts(s, 'm', ps.length > 3 ? ps : ps.concat(ss)) }); });
+    ss.forEach(s => ex.push({ k: 'build', s: s, bank: LG.sh(s.t.split(' ').map((x, i) => ({ x: x, i: i }))) }));
+    return ex.slice(0, 18);
+  },
+  /* ---- খেলা ---- */
+  start(L) {
+    const C = LG.CS[LG.course], ex = LG.gen(L, C);
+    LG.S = { L: L, C: C, ex: ex, i: -1, hearts: 5, mist: 0, n0: ex.length, ck: null, sel: null };
+    let o = document.getElementById('lgPlay'); if (!o) { o = document.createElement('div'); o.id = 'lgPlay'; document.body.appendChild(o); }
+    document.body.style.overflow = 'hidden'; LG.learn();
+  },
+  quit() { if (LG.S && LG.S.i > 0 && !LG.S.fin && !confirm('এখন বের হলে এই পাঠের অগ্রগতি হারাবে। বের হবেন?')) return; LG.closePlay(); },
+  closePlay() { const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.S = null; try { speechSynthesis.cancel(); } catch (e) {} LG.draw(); },
+  top() { const S = LG.S, pct = Math.round(Math.max(0, S.i) / S.ex.length * 100); return '<div class="lg-top"><button class="x" onclick="LG.quit()">✕</button><div class="lg-pb"><i style="width:' + pct + '%"></i></div><span class="lg-hp">❤️ ' + S.hearts + '</span></div>'; },
+  ar(C) { return C.dir === 'rtl' ? ' lg-ar' : ''; },
+  learn() {
+    const S = LG.S, C = S.C, E = LG.E, o = document.getElementById('lgPlay'), items = (S.L.v || []), sen = (S.L.s || []);
+    const row = (t, m, r) => '<div class="lg-lw"><div class="w"><b class="' + LG.ar(C).trim() + '">' + E(t) + '</b><span>' + E(m) + (r ? ' • ' + E(r) : '') + '</span></div>' + (S.L.nt ? '' : '<button onclick="LG.speak(this.dataset.t,LG.S.C)" data-t="' + E(t) + '">🔊</button>') + '</div>';
+    o.innerHTML = LG.top() + '<div class="lg-body"><div class="lg-q">📖 আগে শিখে নিন: ' + E(S.L.t) + '</div>' + items.map(a => row(a[0], a[1], a[2])).join('') + sen.map(a => row(a[0], a[1], '')).join('') + '</div><div class="lg-ft"><button class="lg-go" onclick="LG.next()">শুরু করি</button></div>';
+  },
+  step() {
+    const S = LG.S, e = S.ex[S.i], C = S.C, E = LG.E, o = document.getElementById('lgPlay'); S.ck = null; S.sel = null; S.sk = 0;
+    let b = '', ft = '<div class="lg-ft"><button class="lg-go" id="lgChk" disabled onclick="LG.check()">যাচাই করুন</button></div>', ar = LG.ar(C);
+    if (e.k === 'mc') {
+      const tgtShown = e.d === 't2m' || e.d === 's2m', big = tgtShown ? e.w.t : e.w.m, optAr = !tgtShown && C.dir === 'rtl';
+      b = '<div class="lg-q">' + (e.d === 't2m' ? 'এটির অর্থ কী?' : e.d === 's2m' ? 'বাক্যটির অর্থ কী?' : 'আরবিতে/ইংরেজিতে কোনটি?').replace('আরবিতে/ইংরেজিতে', C.id === 'ar' ? 'আরবিতে' : 'ইংরেজিতে') + '</div><div class="lg-big' + (tgtShown ? ar : '') + '">' + E(big) + '</div>' +
+        (tgtShown && !S.L.nt && e.d === 't2m' ? '<button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="LG.speak(' + "'" + E(e.w.t).replace(/'/g, "\\'") + "'" + ',LG.S.C)">🔊</button>' : '') +
+        e.o.map((t, i) => '<button class="lg-o' + (optAr ? ' ar' : '') + '" data-i="' + i + '" onclick="LG.pick(' + i + ')">' + E(t) + '</button>').join('');
+    } else if (e.k === 'listen') {
+      b = '<div class="lg-q">যা শুনছেন সেটি বাছুন</div><button class="lg-sp" onclick="LG.speak(LG.S.ex[LG.S.i].w.t,LG.S.C)">🔊</button>' + e.o.map((t, i) => '<button class="lg-o' + (C.dir === 'rtl' ? ' ar' : '') + '" data-i="' + i + '" onclick="LG.pick(' + i + ')">' + E(t) + '</button>').join('') + '<button class="lg-skip" onclick="LG.skip()">🔇 শুনতে পাচ্ছি না — বাদ দিন</button>';
+      setTimeout(() => { if (LG.S && LG.S.ex[LG.S.i] === e) LG.speak(e.w.t, C); }, 250);
+    } else if (e.k === 'match') {
+      e.L = LG.sh(e.ws.map((w, i) => i)); e.R = LG.sh(e.ws.map((w, i) => i)); e.done = {}; e.a = null; e.bb = null;
+      b = '<div class="lg-q">জোড়া মিলান</div><div class="lg-mt" id="lgMt"></div>'; ft = '<div class="lg-ft" id="lgFt"></div>';
+    } else if (e.k === 'type') {
+      b = '<div class="lg-q">ইংরেজিতে লিখুন</div><div class="lg-big">' + E(e.w.m) + '</div><input class="lg-ti" id="lgTi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="এখানে লিখুন…" oninput="document.getElementById(\'lgChk\').disabled=!this.value.trim()" onkeydown="if(event.key===\'Enter\'&&this.value.trim())LG.check()">';
+    } else if (e.k === 'build') {
+      e.ans = []; b = '<div class="lg-q">' + (C.id === 'ar' ? 'আরবিতে' : 'ইংরেজিতে') + ' সাজান</div><div class="lg-big" style="font-size:22px">' + E(e.s.m) + '</div><div class="lg-ans' + ar + '" id="lgAns"></div><div class="lg-bank' + ar + '" id="lgBank"></div>';
+    }
+    o.innerHTML = LG.top() + '<div class="lg-body" id="lgBody">' + b + '</div>' + ft;
+    if (e.k === 'match') LG.mDraw(); if (e.k === 'build') LG.bDraw(); if (e.k === 'type') { const t = document.getElementById('lgTi'); if (t) t.focus(); }
+  },
+  next() {
+    const S = LG.S; if (!S) return; if (S.hearts <= 0) return LG.fail();
+    S.i++; if (S.i >= S.ex.length) return LG.finish(); LG.step();
+  },
+  pick(i) { const S = LG.S; if (!S || S.ck) return; S.sel = i; document.querySelectorAll('#lgPlay .lg-o').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); const c = document.getElementById('lgChk'); if (c) c.disabled = false; },
+  skip() { const S = LG.S; if (!S) return; S.i++; if (S.i >= S.ex.length) return LG.finish(); LG.step(); },
+  norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9' ]/g, '').trim().replace(/\s+/g, ' '); },
+  check() {
+    const S = LG.S, e = S.ex[S.i]; if (!S || S.ck) return; let ok = false, ans = '';
+    if (e.k === 'mc') { const tgtShown = e.d === 't2m' || e.d === 's2m'; ans = tgtShown ? e.w.m : e.w.t; ok = e.o[S.sel] === ans; document.querySelectorAll('#lgPlay .lg-o').forEach(b => { b.disabled = true; const t = e.o[+b.dataset.i]; if (t === ans) b.classList.add('ok'); else if (+b.dataset.i === S.sel) b.classList.add('bad'); }); }
+    else if (e.k === 'listen') { ans = e.w.t; ok = e.o[S.sel] === ans; document.querySelectorAll('#lgPlay .lg-o').forEach(b => { b.disabled = true; const t = e.o[+b.dataset.i]; if (t === ans) b.classList.add('ok'); else if (+b.dataset.i === S.sel) b.classList.add('bad'); }); }
+    else if (e.k === 'type') { ans = e.w.t; const ti = document.getElementById('lgTi'); ok = LG.norm(ti.value) === LG.norm(ans); ti.disabled = true; }
+    else if (e.k === 'build') { ans = e.s.t; ok = e.ans.map(i => e.s.t.split(' ')[i]).join(' ') === e.s.t; }
+    LG.verdict(ok, ans, e);
+  },
+  verdict(ok, ans, e) {
+    const S = LG.S; S.ck = { ok: ok };
+    if (!ok) { S.hearts--; S.mist++; if (!e.retry && e.k !== 'match') S.ex.push(Object.assign({}, e, { retry: 1, ans: [], bank: e.bank ? LG.sh(e.bank) : undefined })); const h = document.querySelector('#lgPlay .lg-hp'); if (h) h.textContent = '❤️ ' + S.hearts; }
+    const ft = document.getElementById('lgFt') || document.querySelector('#lgPlay .lg-ft'); const E = LG.E, rtl = S.C.dir === 'rtl';
+    const last = S.hearts <= 0;
+    ft.className = 'lg-ft ' + (ok ? 'ok' : 'bad'); ft.id = 'lgFt';
+    ft.innerHTML = '<b>' + (ok ? '✅ সঠিক!' : '❌ ভুল' + (ans ? ' — সঠিক উত্তর:' : '')) + '</b>' + (!ok && ans ? '<div style="margin-bottom:10px;font-size:18px;font-weight:700' + (rtl && S.ex[S.i].k !== 'mc' ? ';direction:rtl' : '') + '">' + E(ans) + '</div>' : '') + '<button class="lg-go" onclick="LG.next()">' + (last ? 'এগিয়ে যান' : 'চালিয়ে যান') + '</button>';
+    const pb = document.querySelector('#lgPlay .lg-pb i'); if (pb) pb.style.width = Math.round((S.i + 1) / S.ex.length * 100) + '%';
+    if (!ok) { const body = document.getElementById('lgBody'); if (body) { body.classList.add('lg-shake'); setTimeout(() => body.classList.remove('lg-shake'), 350); } }
+  },
+  /* ---- জোড়া মিলান ---- */
+  mDraw() {
+    const S = LG.S, e = S.ex[S.i], C = S.C, ar = C.dir === 'rtl', el = document.getElementById('lgMt'); if (!el) return; const E = LG.E;
+    const mk = (idx, side) => { const w = e.ws[idx], gone = e.done[idx] ? ' gone' : '', sel = (side === 'l' ? e.a === idx : e.bb === idx) ? ' sel' : ''; return '<button class="lg-o' + (side === 'l' && ar ? ' ar' : '') + gone + sel + '" onclick="LG.mPick(\'' + side + '\',' + idx + ')">' + E(side === 'l' ? w.t : w.m) + '</button>'; };
+    el.innerHTML = e.L.map((li, k) => mk(li, 'l') + mk(e.R[k], 'r')).join('');
+  },
+  mPick(side, idx) {
+    const S = LG.S, e = S.ex[S.i]; if (!S || S.ck || e.done[idx] && false) return; if (side === 'l') e.a = idx; else e.bb = idx;
+    if (e.a != null && e.bb != null) {
+      if (e.a === e.bb) { e.done[e.a] = 1; e.a = e.bb = null; LG.mDraw(); if (Object.keys(e.done).length === e.ws.length) LG.verdict(true, '', e); }
+      else { S.hearts--; S.mist++; e.a = e.bb = null; const h = document.querySelector('#lgPlay .lg-hp'); if (h) h.textContent = '❤️ ' + S.hearts; LG.mDraw(); const m = document.getElementById('lgMt'); if (m) { m.classList.add('lg-shake'); setTimeout(() => m.classList.remove('lg-shake'), 350); } if (S.hearts <= 0) LG.fail(); }
+    } else LG.mDraw();
+  },
+  /* ---- বাক্য সাজান ---- */
+  bDraw() {
+    const S = LG.S, e = S.ex[S.i], E = LG.E, a = document.getElementById('lgAns'), b = document.getElementById('lgBank'); if (!a) return; const ar = LG.ar(S.C).trim();
+    a.innerHTML = e.ans.map((i, k) => '<button class="lg-tile ' + ar + '" onclick="LG.bRm(' + k + ')">' + E(e.s.t.split(' ')[i]) + '</button>').join('');
+    b.innerHTML = e.bank.map(t => '<button class="lg-tile ' + ar + (e.ans.indexOf(t.i) >= 0 ? ' used' : '') + '" onclick="LG.bAdd(' + t.i + ')">' + E(t.x) + '</button>').join('');
+    const c = document.getElementById('lgChk'); if (c) c.disabled = !e.ans.length;
+  },
+  bAdd(i) { const e = LG.S.ex[LG.S.i]; if (LG.S.ck || e.ans.indexOf(i) >= 0) return; e.ans.push(i); LG.bDraw(); },
+  bRm(k) { const e = LG.S.ex[LG.S.i]; if (LG.S.ck) return; e.ans.splice(k, 1); LG.bDraw(); },
+  /* ---- শেষ ---- */
+  fail() {
+    const S = LG.S, o = document.getElementById('lgPlay'); S.fin = 1;
+    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">💔</div><h2>হার্ট শেষ!</h2><p>চিন্তা নেই, আবার চেষ্টা করুন। ভুলগুলো থেকেই শেখা হয়।</p></div></div><div class="lg-ft"><button class="lg-go" onclick="var L=LG.S.L;LG.closePlay();LG.start(L)">আবার চেষ্টা করি</button><button class="lg-skip" onclick="LG.closePlay()">পাঠ তালিকায় ফিরি</button></div>';
+  },
+  finish() {
+    const S = LG.S, o = document.getElementById('lgPlay'), p = LG.p, id = S.L.id; S.fin = 1;
+    const stars = S.mist === 0 ? 3 : S.mist <= 2 ? 2 : 1, perfect = S.mist === 0, first = !p.done[id], gain = first ? 10 + (perfect ? 5 : 0) : 5;
+    p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
+    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush();
+    const acc = Math.max(0, Math.round((S.n0 - Math.min(S.mist, S.n0)) / S.n0 * 100));
+    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>পাঠ সম্পন্ন! 🎉</h2><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন পাঠ' : 'পুনরাবৃত্তি') + '</small></div><div>🎯 ' + acc + '%<br><small>সঠিক</small></div><div>🔥 ' + p.streak + '<br><small>দিনের স্ট্রিক</small></div></div>' + (p.dayXP >= LG.goal && p.dayXP - gain < LG.goal ? '<p>🎉 আজকের লক্ষ্য পূরণ হয়েছে, মাশা-আল্লাহ!</p>' : '') + '</div></div><div class="lg-ft"><button class="lg-go" onclick="LG.closePlay()">চালিয়ে যান</button><button class="lg-skip" onclick="var L=LG.S.L;LG.closePlay();LG.start(L)">আবার করি</button></div>';
+  },
+  async flush() {
+    if (LG.fl || !(LG.q || []).length) return; LG.fl = 1;
+    try { while ((LG.q || []).length) { const x = LG.q[0], r = await (window.call0 || call)('langSave', TOKEN, x.l, x.s, !!x.p); if (r && r.ok) { LG.q.shift(); LG.p = Object.assign({}, r.p, { done: Object.assign({}, r.p.done, LG.p.done) }); LG.cset(); } else if (r && r.error && r.error !== 'SESSION') { LG.q.shift(); } else break; } } catch (e) {}
+    LG.fl = 0; LG.cset();
+  },
+  async board() {
+    const ov = document.createElement('div'); ov.className = 'fd-ov'; ov.style.zIndex = 90; ov.innerHTML = '<div class="fd-box"><h3 style="margin:0 0 8px">🏆 এই সপ্তাহের সেরা</h3><div id="lgBd" class="help">⏳ লোড হচ্ছে…</div><div class="fd-ac"><button onclick="this.closest(\'.fd-ov\').remove()">বন্ধ</button></div></div>'; ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
+    try {
+      const r = await call('langBoard', TOKEN), el = document.getElementById('lgBd'); if (!el) return; if (!r || !r.ok) { el.textContent = (r && r.error) || 'আনা যায়নি'; return; }
+      el.className = ''; const med = ['🥇', '🥈', '🥉'];
+      el.innerHTML = r.list.length ? r.list.map(x => '<div class="lg-bd' + (x.me ? ' me' : '') + '"><div class="r">' + (med[x.rank - 1] || x.rank) + '</div><div class="n">' + LG.E(x.name) + (x.me ? ' (আপনি)' : '') + '<br><small style="color:#5b6078">🔥 ' + x.streak + ' দিন</small></div><div class="x">' + x.xp + ' XP</div></div>').join('') + (r.me && r.me.rank > 15 ? '<div class="help">আপনার অবস্থান: #' + r.me.rank + ' (' + r.me.xp + ' XP)</div>' : '') : '<div class="help">এই সপ্তাহে এখনো কেউ XP পায়নি। আপনিই প্রথম হোন! 💪</div>';
+    } catch (e) {}
+  }
+};
+try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
+</script>
+
 </head>
 <body>
 
@@ -1658,7 +1935,7 @@ const T = {
     recentPay:'Unpaid months & latest month', recentResult:'Recent Month Result', receipt:'Receipt', printRcpt:'Print / Save as PDF', closeBtn:'Close', rcptTitle:'Payment Receipt', rno:'Receipt No', stName:'Student', rnote:'This is a computer-generated receipt.',
     askTitle:'Ask a Question', askHow:'Write your question for the teacher. The answer will appear here after the teacher reviews it.', askPh:'Type your question...', askBtn:'Send question', askSent:'Question sent. The answer will appear here.', waBtn:'Open WhatsApp chat', refresh:'Refresh', myQs:'My questions', waiting:'Waiting for the teacher', answered:'Answered', closed:'Closed', qErr_EMPTY:'Please write your question.', qErr_LIMIT:"You have reached the daily question limit. Please try tomorrow.", qErr_OFF:'Questions are turned off right now.', qErr_NOSHEET:'Not set up yet. Please tell the admin.', ask:'Ask',
     clsLive:'Class in progress now', clsEnds:'Ends in', clsNext:'Next class', clsIn:'Starts in', clsToday:'Today', clsTomo:'Tomorrow', dU:'d', hU:'h', mU:'min', sU:'s', liveB:'LIVE', joinNow:'Join class', clsTap:'Tap here to join the class',
-    feed:'📰 Feed', ayPh:'Ayat', msgTab:'Message', rec:'Recorded classes', recNone:'No recorded classes yet', recOther:'Other', recWatch:'Watch', recOpen:'Open in new tab', hwMo:'Homework this month', hwPrev:'earlier:', hwNotSub:' not submitted', bbTab:'Badges', ayTip:'Verses memorized today (optional)', ayTot:'Total memorized', ayUnit:'verses', library:'Library', notices:'Notices', homework:'Homework', nbAll:'All notices', pinned:'Pinned', hwPend:'Pending homework', hwDue:'Due', hwSubmit:'Submit', hwResub:'Submit again', hwText:'Your answer / note', hwLink:'Link (optional)', hwFile:'Photo or PDF (optional)', hwSent:'Submitted', hwNot:'Not submitted', hwRev:'Reviewed', hwRedo:'Redo', hwLate:'Overdue', hwMarks:'Marks', hwFb:'Teacher feedback', hwNone:'No homework.', hwOpen:'Open', hwSending:'Sending…', hwBig:'File too big or wrong type', hwNew:'Give new homework', hwTitle:'Title', hwDetails:'Details', hwSubj:'Subject', hwTo:'For', hwDueD:'Due date', hwGive:'Give homework', hwMine:'My homework', hwSubs:'Submissions', hwDel:'Delete', hwRevB:'Reviewed', hwRedoB:'Ask redo', hwGiven:'Homework given', hwBack:'Back', hwCount:'submitted', hwAskDel:'Delete this homework and its submissions?', att:'Attendance', attP:'✔ Present', attA:'✖ Absent', attL:'Leave', attAll:'Mark all present', attSave:'Save', mkTitle:'Add makeup / extra class', mkSub:'Subject', mkTime:'Time', mkWho:'For', mkAdd:'Add', mkTag:'Makeup', mkDel:'Remove', attTopic:'Taught today', attHw:'Homework given', hwLbl:'Homework', attSaved:'Saved', attNone:'No class on this date in your routine.', attMonth:'Attendance', attHist:'Recent', attAllBtn:'Show all', attP2:'Present', attA2:'Absent', attL2:'Leave', attLoad:'Loading…', attLeft:'not marked', students:'Students', tToday:'Today classes', tWeek:'Weekly routine', tClass:'Class', tNone:'No classes are assigned to you in the routine yet.', tView:'View', tBack:'Back', tViewing:'Viewing (read only)', aViewing:'Admin view (read only)', tTeach:'Teacher', tCnt:'students', tBackBtn:'← Back to my list', pwaBtn:'Install as app', pwaTitle:'Keep this portal on your phone', pwaA:'Android (Chrome): tap the ⋮ menu → Add to Home screen (or Install app) → Add.', pwaI:'iPhone (Safari): tap the Share button → Add to Home Screen → Add.', pwaC:'Copy link', pwaOk:'Copied', parentMode:'Guardian view', pinHint:'Students/guardians: Student ID + PIN. Teachers: Teacher ID + PIN.', parSummary:'Child summary', parDue:'Total due', parClear:'All clear', parLast:'Latest lesson', parAtt:'Attendance', parScore:'Exam score', media:'Recitation & Videos', mdPlay:'Play', mdRead:'Read', mdNew:'Open in new tab', mdHint:'If the video does not load, use the new-tab button.', mdNone:'Nothing here yet.', mdAll:'All', libSearch:'Search books...', libAll:'All', libDl:'Download', libOpen:'Read', libNone:'No books found.', by:'by', bdTitle:'My badges', bdDone:'Earned ✓', chTitle:'Progress chart', chResult:'Result % by month', chAtt:'Attendance % by month', tgTitle:'Telegram reminders', tgInfo:'Get automatic reminders in your own Telegram: before class starts and the day before homework is due.', tgOnBtn:'Turn on', tgAdd:'Link another phone', tgOpen:'👉 Open Telegram and tap START', tgWait:'After you tap START in Telegram, this page updates by itself.', tgDone:'Telegram reminders are on', tgOn:'Telegram reminders are on.', tgOffBtn:'Turn off', tgNoBot:'Telegram reminders are not set up yet. Ask the admin.', rem:'Reminders', waTitle:'WhatsApp one-tap list', waInfo:'Tap a green button — WhatsApp opens with the message ready. Just press send.',
+    lg:'🎮 Language Game', feed:'📰 Feed', ayPh:'Ayat', msgTab:'Message', rec:'Recorded classes', recNone:'No recorded classes yet', recOther:'Other', recWatch:'Watch', recOpen:'Open in new tab', hwMo:'Homework this month', hwPrev:'earlier:', hwNotSub:' not submitted', bbTab:'Badges', ayTip:'Verses memorized today (optional)', ayTot:'Total memorized', ayUnit:'verses', library:'Library', notices:'Notices', homework:'Homework', nbAll:'All notices', pinned:'Pinned', hwPend:'Pending homework', hwDue:'Due', hwSubmit:'Submit', hwResub:'Submit again', hwText:'Your answer / note', hwLink:'Link (optional)', hwFile:'Photo or PDF (optional)', hwSent:'Submitted', hwNot:'Not submitted', hwRev:'Reviewed', hwRedo:'Redo', hwLate:'Overdue', hwMarks:'Marks', hwFb:'Teacher feedback', hwNone:'No homework.', hwOpen:'Open', hwSending:'Sending…', hwBig:'File too big or wrong type', hwNew:'Give new homework', hwTitle:'Title', hwDetails:'Details', hwSubj:'Subject', hwTo:'For', hwDueD:'Due date', hwGive:'Give homework', hwMine:'My homework', hwSubs:'Submissions', hwDel:'Delete', hwRevB:'Reviewed', hwRedoB:'Ask redo', hwGiven:'Homework given', hwBack:'Back', hwCount:'submitted', hwAskDel:'Delete this homework and its submissions?', att:'Attendance', attP:'✔ Present', attA:'✖ Absent', attL:'Leave', attAll:'Mark all present', attSave:'Save', mkTitle:'Add makeup / extra class', mkSub:'Subject', mkTime:'Time', mkWho:'For', mkAdd:'Add', mkTag:'Makeup', mkDel:'Remove', attTopic:'Taught today', attHw:'Homework given', hwLbl:'Homework', attSaved:'Saved', attNone:'No class on this date in your routine.', attMonth:'Attendance', attHist:'Recent', attAllBtn:'Show all', attP2:'Present', attA2:'Absent', attL2:'Leave', attLoad:'Loading…', attLeft:'not marked', students:'Students', tToday:'Today classes', tWeek:'Weekly routine', tClass:'Class', tNone:'No classes are assigned to you in the routine yet.', tView:'View', tBack:'Back', tViewing:'Viewing (read only)', aViewing:'Admin view (read only)', tTeach:'Teacher', tCnt:'students', tBackBtn:'← Back to my list', pwaBtn:'Install as app', pwaTitle:'Keep this portal on your phone', pwaA:'Android (Chrome): tap the ⋮ menu → Add to Home screen (or Install app) → Add.', pwaI:'iPhone (Safari): tap the Share button → Add to Home Screen → Add.', pwaC:'Copy link', pwaOk:'Copied', parentMode:'Guardian view', pinHint:'Students/guardians: Student ID + PIN. Teachers: Teacher ID + PIN.', parSummary:'Child summary', parDue:'Total due', parClear:'All clear', parLast:'Latest lesson', parAtt:'Attendance', parScore:'Exam score', media:'Recitation & Videos', mdPlay:'Play', mdRead:'Read', mdNew:'Open in new tab', mdHint:'If the video does not load, use the new-tab button.', mdNone:'Nothing here yet.', mdAll:'All', libSearch:'Search books...', libAll:'All', libDl:'Download', libOpen:'Read', libNone:'No books found.', by:'by', bdTitle:'My badges', bdDone:'Earned ✓', chTitle:'Progress chart', chResult:'Result % by month', chAtt:'Attendance % by month', tgTitle:'Telegram reminders', tgInfo:'Get automatic reminders in your own Telegram: before class starts and the day before homework is due.', tgOnBtn:'Turn on', tgAdd:'Link another phone', tgOpen:'👉 Open Telegram and tap START', tgWait:'After you tap START in Telegram, this page updates by itself.', tgDone:'Telegram reminders are on', tgOn:'Telegram reminders are on.', tgOffBtn:'Turn off', tgNoBot:'Telegram reminders are not set up yet. Ask the admin.', rem:'Reminders', waTitle:'WhatsApp one-tap list', waInfo:'Tap a green button — WhatsApp opens with the message ready. Just press send.',
     reports:'Reports', monthlyReport:'Monthly Progress Report', marksheet:'Marksheet Certificate', viewDoc:'View', pdfBtn:'PDF', imgBtn:'Image', docsHow:'Your monthly report and marksheet appear here when your teacher publishes them. You can download them as PDF or as an image.',
     allMonths:'All months', wholeYear:'Whole year', showMonth:'Show:', yearSummary:'Yearly Summary', year:'Year'
   },
@@ -1677,7 +1954,7 @@ const T = {
     recentPay:'বকেয়া ও সর্বশেষ মাসের পেমেন্ট', recentResult:'সর্বশেষ মাসের রেজাল্ট', receipt:'রিসিট', printRcpt:'প্রিন্ট / PDF সেভ', closeBtn:'বন্ধ করুন', rcptTitle:'পেমেন্ট রিসিট', rno:'রিসিট নং', stName:'শিক্ষার্থী', rnote:'এটি কম্পিউটার-জেনারেটেড রিসিট।',
     askTitle:'প্রশ্ন করুন', askHow:'শিক্ষকের জন্য আপনার প্রশ্ন লিখুন। শিক্ষক দেখে উত্তর দিলে এখানেই উত্তর আসবে।', askPh:'আপনার প্রশ্ন লিখুন...', askBtn:'প্রশ্ন পাঠান', askSent:'প্রশ্ন পাঠানো হয়েছে। উত্তর এখানেই আসবে।', waBtn:'WhatsApp-এ চ্যাট খুলুন', refresh:'রিফ্রেশ', myQs:'আমার প্রশ্ন', waiting:'শিক্ষকের উত্তরের অপেক্ষায়', answered:'উত্তর এসেছে', closed:'বন্ধ', qErr_EMPTY:'প্রশ্ন লিখুন।', qErr_LIMIT:'আজকের প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করুন।', qErr_OFF:'এখন প্রশ্ন করা বন্ধ আছে।', qErr_NOSHEET:'এখনো সেটআপ হয়নি। অ্যাডমিনকে জানান।', ask:'প্রশ্ন',
     clsLive:'এখন ক্লাসের নির্ধারিত সময় চলছে', clsEnds:'শেষ হতে বাকি', clsNext:'পরবর্তী ক্লাস', clsIn:'শুরু হতে বাকি', clsToday:'আজ', clsTomo:'আগামীকাল', dU:'দিন', hU:'ঘণ্টা', mU:'মিনিট', sU:'সেকেন্ড', liveB:'চলছে', joinNow:'ক্লাসে যোগ দিন', clsTap:'ক্লাসে ঢুকতে এখানে চাপুন',
-    feed:'📰 ফিড', ayPh:'আয়াত', msgTab:'বার্তা', rec:'রেকর্ডেড ক্লাস', recNone:'এখনো কোনো রেকর্ডেড ক্লাস নেই', recOther:'অন্যান্য', recWatch:'দেখুন', recOpen:'নতুন ট্যাবে খুলুন', hwMo:'এ মাসে হোমওয়ার্ক', hwPrev:'আগের', hwNotSub:'টি জমা বাকি', bbTab:'ব্যাজ', ayTip:'আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)', ayTot:'মোট মুখস্থ', ayUnit:'আয়াত', library:'লাইব্রেরি', notices:'নোটিশ', homework:'হোমওয়ার্ক', nbAll:'সব নোটিশ', pinned:'গুরুত্বপূর্ণ', hwPend:'বাকি হোমওয়ার্ক', hwDue:'জমার শেষ তারিখ', hwSubmit:'জমা দিন', hwResub:'আবার জমা দিন', hwText:'আপনার উত্তর / মন্তব্য', hwLink:'লিংক (ঐচ্ছিক)', hwFile:'ছবি বা PDF (ঐচ্ছিক)', hwSent:'জমা হয়েছে', hwNot:'জমা হয়নি', hwRev:'দেখা হয়েছে', hwRedo:'আবার করুন', hwLate:'সময় পেরিয়েছে', hwMarks:'নম্বর', hwFb:'শিক্ষকের মন্তব্য', hwNone:'কোনো হোমওয়ার্ক নেই।', hwOpen:'খুলুন', hwSending:'পাঠানো হচ্ছে…', hwBig:'ফাইল বড় বা ভুল ধরনের', hwNew:'নতুন হোমওয়ার্ক দিন', hwTitle:'শিরোনাম', hwDetails:'বিস্তারিত', hwSubj:'বিষয়', hwTo:'কার জন্য', hwDueD:'জমার তারিখ', hwGive:'হোমওয়ার্ক দিন', hwMine:'আমার দেওয়া হোমওয়ার্ক', hwSubs:'জমা', hwDel:'মুছুন', hwRevB:'দেখা হয়েছে', hwRedoB:'আবার করতে বলুন', hwGiven:'হোমওয়ার্ক দেওয়া হয়েছে', hwBack:'ফিরে যান', hwCount:'জমা', hwAskDel:'এই হোমওয়ার্ক ও এর সব জমা মুছে যাবে। ঠিক আছে?', att:'হাজিরা', attP:'✔ উপস্থিত', attA:'✖ অনুপস্থিত', attL:'ছুটি', attAll:'সবাই উপস্থিত', attSave:'সংরক্ষণ', mkTitle:'মেকআপ / অতিরিক্ত ক্লাস যোগ করুন', mkSub:'বিষয়', mkTime:'সময়', mkWho:'কাদের ক্লাস', mkAdd:'যোগ করুন', mkTag:'মেকআপ', mkDel:'সরান', attTopic:'আজ কী পড়ানো হয়েছে', attHw:'হোমওয়ার্ক', hwLbl:'হোমওয়ার্ক', attSaved:'সংরক্ষণ হয়েছে', attNone:'এই তারিখে আপনার রুটিনে কোনো ক্লাস নেই।', attMonth:'উপস্থিতি', attHist:'সাম্প্রতিক', attAllBtn:'সব দেখুন', attP2:'উপস্থিত', attA2:'অনুপস্থিত', attL2:'ছুটি', attLoad:'লোড হচ্ছে…', attLeft:'বাকি', students:'ছাত্র-তালিকা', tToday:'আজকের ক্লাস', tWeek:'সাপ্তাহিক রুটিন', tClass:'ক্লাস', tNone:'রুটিনে আপনার নামে এখনও কোনো ক্লাস দেওয়া হয়নি।', tView:'দেখুন', tBack:'ফিরে যান', tViewing:'এর তথ্য দেখছেন (শুধু দেখা)', aViewing:'অ্যাডমিন হিসেবে দেখছেন (শুধু দেখা)', tTeach:'শিক্ষক', tCnt:'জন ছাত্র', tBackBtn:'← আমার তালিকায় ফিরুন', pwaBtn:'📲 ফোনে অ্যাপের মতো রাখুন', pwaTitle:'পোর্টাল ফোনের হোম স্ক্রিনে রাখুন', pwaA:'অ্যান্ড্রয়েড (Chrome): ওপরের ডান কোণের ⋮ মেনু → Add to Home screen (বা Install app) → Add চাপুন।', pwaI:'আইফোন (Safari): নিচের Share বাটন → Add to Home Screen → Add চাপুন।', pwaC:'লিংক কপি করুন', pwaOk:'কপি হয়েছে', parentMode:'অভিভাবক', pinHint:'ছাত্র/অভিভাবক: Student ID ও PIN। শিক্ষক: Teacher ID ও PIN। অভিভাবক নিজের অভিভাবক-PIN দেবেন।', parSummary:'সন্তানের সারাংশ', parDue:'মোট বকেয়া', parClear:'কোনো বকেয়া নেই', parLast:'সর্বশেষ পড়া', parAtt:'উপস্থিতি', parScore:'পরীক্ষার নম্বর', media:'তেলাওয়াত ও ভিডিও', mdPlay:'▶ চালান', mdRead:'📖 পড়ুন', mdNew:'নতুন ট্যাবে খুলুন', mdHint:'ভিডিও না চললে "নতুন ট্যাবে খুলুন" বাটন চাপুন।', mdNone:'এখনও কিছু যোগ করা হয়নি।', mdAll:'সব', libSearch:'বই খুঁজুন...', libAll:'সব', libDl:'ডাউনলোড', libOpen:'পড়ুন', libNone:'কোনো বই পাওয়া যায়নি।', by:'লেখক:', bdTitle:'আমার ব্যাজ', bdDone:'অর্জিত ✓', chTitle:'অগ্রগতির গ্রাফ', chResult:'মাসভিত্তিক ফলাফল (%)', chAtt:'মাসভিত্তিক উপস্থিতি (%)', tgTitle:'Telegram রিমাইন্ডার', tgInfo:'ক্লাস শুরুর আগে এবং হোমওয়ার্ক জমার আগের দিন নিজের Telegram-এ নিজে থেকে বার্তা পান।', tgOnBtn:'চালু করুন', tgAdd:'আরেকটি ফোন যুক্ত করুন', tgOpen:'👉 Telegram খুলে START চাপুন', tgWait:'Telegram-এ START চাপার পর এই পেজ নিজে থেকেই বদলে যাবে।', tgDone:'Telegram রিমাইন্ডার চালু হয়েছে', tgOn:'Telegram রিমাইন্ডার চালু আছে।', tgOffBtn:'বন্ধ করুন', tgNoBot:'Telegram রিমাইন্ডার এখনও চালু করা হয়নি। অ্যাডমিনকে জানান।', rem:'🔔 রিমাইন্ডার', waTitle:'WhatsApp এক-ট্যাপ তালিকা', waInfo:'সবুজ বাটনে চাপ দিন — বার্তা তৈরি অবস্থায় WhatsApp খুলবে, শুধু সেন্ড চাপুন।',
+    lg:'🎮 ভাষা গেম', feed:'📰 ফিড', ayPh:'আয়াত', msgTab:'বার্তা', rec:'রেকর্ডেড ক্লাস', recNone:'এখনো কোনো রেকর্ডেড ক্লাস নেই', recOther:'অন্যান্য', recWatch:'দেখুন', recOpen:'নতুন ট্যাবে খুলুন', hwMo:'এ মাসে হোমওয়ার্ক', hwPrev:'আগের', hwNotSub:'টি জমা বাকি', bbTab:'ব্যাজ', ayTip:'আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)', ayTot:'মোট মুখস্থ', ayUnit:'আয়াত', library:'লাইব্রেরি', notices:'নোটিশ', homework:'হোমওয়ার্ক', nbAll:'সব নোটিশ', pinned:'গুরুত্বপূর্ণ', hwPend:'বাকি হোমওয়ার্ক', hwDue:'জমার শেষ তারিখ', hwSubmit:'জমা দিন', hwResub:'আবার জমা দিন', hwText:'আপনার উত্তর / মন্তব্য', hwLink:'লিংক (ঐচ্ছিক)', hwFile:'ছবি বা PDF (ঐচ্ছিক)', hwSent:'জমা হয়েছে', hwNot:'জমা হয়নি', hwRev:'দেখা হয়েছে', hwRedo:'আবার করুন', hwLate:'সময় পেরিয়েছে', hwMarks:'নম্বর', hwFb:'শিক্ষকের মন্তব্য', hwNone:'কোনো হোমওয়ার্ক নেই।', hwOpen:'খুলুন', hwSending:'পাঠানো হচ্ছে…', hwBig:'ফাইল বড় বা ভুল ধরনের', hwNew:'নতুন হোমওয়ার্ক দিন', hwTitle:'শিরোনাম', hwDetails:'বিস্তারিত', hwSubj:'বিষয়', hwTo:'কার জন্য', hwDueD:'জমার তারিখ', hwGive:'হোমওয়ার্ক দিন', hwMine:'আমার দেওয়া হোমওয়ার্ক', hwSubs:'জমা', hwDel:'মুছুন', hwRevB:'দেখা হয়েছে', hwRedoB:'আবার করতে বলুন', hwGiven:'হোমওয়ার্ক দেওয়া হয়েছে', hwBack:'ফিরে যান', hwCount:'জমা', hwAskDel:'এই হোমওয়ার্ক ও এর সব জমা মুছে যাবে। ঠিক আছে?', att:'হাজিরা', attP:'✔ উপস্থিত', attA:'✖ অনুপস্থিত', attL:'ছুটি', attAll:'সবাই উপস্থিত', attSave:'সংরক্ষণ', mkTitle:'মেকআপ / অতিরিক্ত ক্লাস যোগ করুন', mkSub:'বিষয়', mkTime:'সময়', mkWho:'কাদের ক্লাস', mkAdd:'যোগ করুন', mkTag:'মেকআপ', mkDel:'সরান', attTopic:'আজ কী পড়ানো হয়েছে', attHw:'হোমওয়ার্ক', hwLbl:'হোমওয়ার্ক', attSaved:'সংরক্ষণ হয়েছে', attNone:'এই তারিখে আপনার রুটিনে কোনো ক্লাস নেই।', attMonth:'উপস্থিতি', attHist:'সাম্প্রতিক', attAllBtn:'সব দেখুন', attP2:'উপস্থিত', attA2:'অনুপস্থিত', attL2:'ছুটি', attLoad:'লোড হচ্ছে…', attLeft:'বাকি', students:'ছাত্র-তালিকা', tToday:'আজকের ক্লাস', tWeek:'সাপ্তাহিক রুটিন', tClass:'ক্লাস', tNone:'রুটিনে আপনার নামে এখনও কোনো ক্লাস দেওয়া হয়নি।', tView:'দেখুন', tBack:'ফিরে যান', tViewing:'এর তথ্য দেখছেন (শুধু দেখা)', aViewing:'অ্যাডমিন হিসেবে দেখছেন (শুধু দেখা)', tTeach:'শিক্ষক', tCnt:'জন ছাত্র', tBackBtn:'← আমার তালিকায় ফিরুন', pwaBtn:'📲 ফোনে অ্যাপের মতো রাখুন', pwaTitle:'পোর্টাল ফোনের হোম স্ক্রিনে রাখুন', pwaA:'অ্যান্ড্রয়েড (Chrome): ওপরের ডান কোণের ⋮ মেনু → Add to Home screen (বা Install app) → Add চাপুন।', pwaI:'আইফোন (Safari): নিচের Share বাটন → Add to Home Screen → Add চাপুন।', pwaC:'লিংক কপি করুন', pwaOk:'কপি হয়েছে', parentMode:'অভিভাবক', pinHint:'ছাত্র/অভিভাবক: Student ID ও PIN। শিক্ষক: Teacher ID ও PIN। অভিভাবক নিজের অভিভাবক-PIN দেবেন।', parSummary:'সন্তানের সারাংশ', parDue:'মোট বকেয়া', parClear:'কোনো বকেয়া নেই', parLast:'সর্বশেষ পড়া', parAtt:'উপস্থিতি', parScore:'পরীক্ষার নম্বর', media:'তেলাওয়াত ও ভিডিও', mdPlay:'▶ চালান', mdRead:'📖 পড়ুন', mdNew:'নতুন ট্যাবে খুলুন', mdHint:'ভিডিও না চললে "নতুন ট্যাবে খুলুন" বাটন চাপুন।', mdNone:'এখনও কিছু যোগ করা হয়নি।', mdAll:'সব', libSearch:'বই খুঁজুন...', libAll:'সব', libDl:'ডাউনলোড', libOpen:'পড়ুন', libNone:'কোনো বই পাওয়া যায়নি।', by:'লেখক:', bdTitle:'আমার ব্যাজ', bdDone:'অর্জিত ✓', chTitle:'অগ্রগতির গ্রাফ', chResult:'মাসভিত্তিক ফলাফল (%)', chAtt:'মাসভিত্তিক উপস্থিতি (%)', tgTitle:'Telegram রিমাইন্ডার', tgInfo:'ক্লাস শুরুর আগে এবং হোমওয়ার্ক জমার আগের দিন নিজের Telegram-এ নিজে থেকে বার্তা পান।', tgOnBtn:'চালু করুন', tgAdd:'আরেকটি ফোন যুক্ত করুন', tgOpen:'👉 Telegram খুলে START চাপুন', tgWait:'Telegram-এ START চাপার পর এই পেজ নিজে থেকেই বদলে যাবে।', tgDone:'Telegram রিমাইন্ডার চালু হয়েছে', tgOn:'Telegram রিমাইন্ডার চালু আছে।', tgOffBtn:'বন্ধ করুন', tgNoBot:'Telegram রিমাইন্ডার এখনও চালু করা হয়নি। অ্যাডমিনকে জানান।', rem:'🔔 রিমাইন্ডার', waTitle:'WhatsApp এক-ট্যাপ তালিকা', waInfo:'সবুজ বাটনে চাপ দিন — বার্তা তৈরি অবস্থায় WhatsApp খুলবে, শুধু সেন্ড চাপুন।',
     reports:'রিপোর্ট ও সার্টিফিকেট', monthlyReport:'মাসিক প্রোগ্রেস রিপোর্ট', marksheet:'মার্কশিট সার্টিফিকেট', viewDoc:'দেখুন', pdfBtn:'PDF', imgBtn:'ছবি', docsHow:'শিক্ষক প্রকাশ করলে আপনার মাসিক রিপোর্ট ও মার্কশিট এখানে আসবে। PDF অথবা ছবি হিসেবে ডাউনলোড করতে পারবেন।',
     allMonths:'সব মাস', wholeYear:'পুরো বছর', showMonth:'দেখুন:', yearSummary:'বছরভিত্তিক সারসংক্ষেপ', year:'সাল'
   }
@@ -1735,7 +2012,7 @@ let VER = null, LASTACT = Date.now(), PPEND = false, PIDLE = 0;
 ['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { LASTACT = Date.now(); }, { passive: true }));
 function pollBusy() {
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'button') return true;
-  if (document.getElementById('fdOv') || document.getElementById('profBox')) return true;
+  if (document.getElementById('fdOv') || document.getElementById('profBox') || document.getElementById('lgPlay')) return true;
   if (typeof QR !== 'undefined' && QR && QR.mode === 'take') return true;
   return false;
 }
@@ -1842,7 +2119,7 @@ async function admSubmit() {
   $('admBtn').disabled = false;
 }
 function toLogin() {
-  DATA = null; TOKEN = ''; QS = null; clearInterval(QTIMER); try { sessionStorage.removeItem('sems_tk'); } catch (e) {}
+  DATA = null; TOKEN = ''; QS = null; try { LG.p = null; LG.custom = []; LG.loaded = false; LG.q = []; } catch (e) {} clearInterval(QTIMER); try { sessionStorage.removeItem('sems_tk'); } catch (e) {}
   $('dashView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; $('profBtn').style.display = 'none';
 }
 function openPin() {
@@ -1991,9 +2268,11 @@ function render() {
   const tabs1 = (d.role === 'student' || d.role === 'parent') ? tabs0.slice(0, 8).concat(['quiz'], tabs0.slice(8)) : tabs0;
   const tabs = [].concat.apply([], tabs1.map(k => k === 'learn' ? ['learn', 'rec'] : [k]));
   if (d.role === 'student' || d.role === 'parent') tabs.splice(1, 0, 'feed');
+  if (d.role === 'student') tabs.splice(2, 0, 'lg');
   $('tabs').innerHTML = tabs.map(k => `<button class="tab ${k === TAB ? 'on' : ''}" onclick="setTab('${k}')">${t(k)}${k === 'notices' && nbUnseen() > 0 ? ' <span class="cnt">' + dg(nbUnseen()) + '</span>' : ''}${k === 'homework' && hwPendCount() > 0 ? ' <span class="cnt">' + dg(hwPendCount()) + '</span>' : ''}</button>`).join('');
-  $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, rec, media, library, ask, feed: () => '<div id="fd_root"></div>'})[TAB]();
+  $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, rec, media, library, ask, feed: () => '<div id="fd_root"></div>', lg: () => '<div id="lg_root"></div>'})[TAB]();
   if (TAB === 'feed') FD.mount('fd_root');
+  if (TAB === 'lg') LG.mount('lg_root');
 }
 function setTab(k) { TAB = k; if (k === 'msg') MG.d = null; if (k === 'hw' && DATA && DATA.role === 'teacher') setTimeout(tHwRefresh, 0); QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') { PL.d = null; attLoad(); } if (k === 'rem') remLoad(); }
 
