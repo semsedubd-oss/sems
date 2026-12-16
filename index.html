@@ -1574,6 +1574,12 @@ const FD = {
 .lg-ti{width:100%;box-sizing:border-box;border:2px solid #d9dcef;border-radius:14px;padding:14px;font:inherit;font-size:20px}
 .lg-lw{display:flex;align-items:center;gap:10px;background:#f7f8ff;border:1px solid #e3e5f2;border-radius:12px;padding:8px 12px;margin:8px 0}.lg-lw .w{flex:1}.lg-lw .w b{font-size:22px}.lg-lw .w span{display:block;color:#5b6078;font-size:14px}.lg-lw button{border:0;background:#0009b5;color:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:16px}
 .lg-fin{text-align:center;padding:30px 10px}.lg-fin .st{font-size:56px;letter-spacing:6px}.lg-fin h2{margin:10px 0}.lg-fin .row2{display:flex;gap:10px;justify-content:center;margin:16px 0}.lg-fin .row2>div{background:#f7f8ff;border:1px solid #e3e5f2;border-radius:14px;padding:10px 16px;font-weight:700}
+.pw-go{display:block;width:100%;border:0;border-radius:16px;padding:12px;margin-bottom:10px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);cursor:pointer;box-shadow:0 5px 0 #5b21b6}.pw-go small{display:block;font-weight:400;font-size:12px;opacity:.9}
+.pw-pic{position:relative;width:220px;height:220px;margin:6px auto;border-radius:24px;overflow:hidden;background:#ccfbf1;border:6px solid #1f2933}.pw-pic.ok{border-color:#16a34a;animation:pwp .5s}@keyframes pwp{50%{transform:scale(1.07)}}
+.pw-em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;transition:filter .5s}
+.pw-cv{position:absolute;inset:0;display:flex}.pw-cv i{flex:1;display:flex;align-items:center;justify-content:center;background:#334e68;color:#d9e2ec;font-style:normal;font-weight:700;font-size:22px;border:2px solid #1f2933;box-sizing:border-box;transition:opacity .5s,transform .5s}.pw-cv i.off{opacity:0;transform:scale(.6);pointer-events:none}
+.pw-sl{display:flex;justify-content:center;gap:8px;margin:10px 0;flex-wrap:wrap}.pw-sl span{width:46px;height:54px;border-bottom:4px solid #0009b5;background:#f7f8ff;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}.pw-sl span.f{background:#dcfce7;border-color:#16a34a}
+.pw-tl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.pw-tl .lg-tile{font-size:26px;min-width:52px;padding:10px 12px}.pw-hint{border-color:#f59e0b!important;background:#fef3c7!important;animation:lgp 1s infinite}
 .lg-shake{animation:lgs .3s}@keyframes lgs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .lg-bd{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f8}.lg-bd.me{background:#eef0ff;border-radius:10px}.lg-bd .r{width:28px;text-align:center;font-weight:700}.lg-bd .n{flex:1}.lg-bd .x{font-weight:700;color:#0009b5}
 </style>
@@ -1690,6 +1696,7 @@ const LG = {
     const pat = [0, 38, 60, 38, 0, -38, -60, -38];
     let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
       '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
+      '<button class="pw-go" onclick="PW.start()">🧩 ছবি-শব্দ গেম<small>অক্ষর সাজিয়ে শব্দ বানাও, ছবি ফুটে উঠবে!</small></button>' +
       '<div class="lg-goal">🎯 আজকের লক্ষ্য: <b>' + Math.min(p.dayXP, LG.goal) + '/' + LG.goal + ' XP</b>' + (p.dayXP >= LG.goal ? ' ✅ পূরণ!' : '') + '<div class="lg-bar"><i style="width:' + pct + '%"></i></div></div>';
     let idx = 0;
     C.units.forEach((u, ui) => {
@@ -1863,6 +1870,65 @@ const LG = {
       el.className = ''; const med = ['🥇', '🥈', '🥉'];
       el.innerHTML = r.list.length ? r.list.map(x => '<div class="lg-bd' + (x.me ? ' me' : '') + '"><div class="r">' + (med[x.rank - 1] || x.rank) + '</div><div class="n">' + LG.E(x.name) + (x.me ? ' (আপনি)' : '') + '<br><small style="color:#5b6078">🔥 ' + x.streak + ' দিন</small></div><div class="x">' + x.xp + ' XP</div></div>').join('') + (r.me && r.me.rank > 15 ? '<div class="help">আপনার অবস্থান: #' + r.me.rank + ' (' + r.me.xp + ' XP)</div>' : '') : '<div class="help">এই সপ্তাহে এখনো কেউ XP পায়নি। আপনিই প্রথম হোন! 💪</div>';
     } catch (e) {}
+  }
+};
+/* ===== 🧩 ছবি-শব্দ গেম: অক্ষর মিলিয়ে শব্দ বানালে ছবি ফুটে ওঠে ===== */
+const PW = {
+  W: {
+    ar: [['قلم', '🖊️', 'কলম'], ['كتاب', '📖', 'বই'], ['بيت', '🏠', 'ঘর'], ['باب', '🚪', 'দরজা'], ['شمس', '☀️', 'সূর্য'],
+      ['قمر', '🌙', 'চাঁদ'], ['نجم', '⭐', 'তারা'], ['ماء', '💧', 'পানি'], ['سمك', '🐟', 'মাছ'], ['قطة', '🐱', 'বিড়াল'],
+      ['كلب', '🐶', 'কুকুর'], ['جمل', '🐪', 'উট'], ['فيل', '🐘', 'হাতি'], ['أسد', '🦁', 'সিংহ'], ['موز', '🍌', 'কলা'],
+      ['خبز', '🍞', 'রুটি'], ['نار', '🔥', 'আগুন'], ['وردة', '🌹', 'গোলাপ'], ['شجرة', '🌳', 'গাছ'], ['سيارة', '🚗', 'গাড়ি']],
+    en: [['cat', '🐱', 'বিড়াল'], ['dog', '🐶', 'কুকুর'], ['sun', '☀️', 'সূর্য'], ['moon', '🌙', 'চাঁদ'], ['star', '⭐', 'তারা'],
+      ['book', '📖', 'বই'], ['apple', '🍎', 'আপেল'], ['fish', '🐟', 'মাছ'], ['bird', '🐦', 'পাখি'], ['tree', '🌳', 'গাছ'],
+      ['house', '🏠', 'ঘর'], ['car', '🚗', 'গাড়ি'], ['milk', '🥛', 'দুধ'], ['egg', '🥚', 'ডিম'], ['bus', '🚌', 'বাস'],
+      ['ball', '⚽', 'বল'], ['cake', '🍰', 'কেক'], ['hand', '✋', 'হাত'], ['rain', '🌧️', 'বৃষ্টি'], ['flower', '🌸', 'ফুল']]
+  },
+  start() {
+    const C = LG.CS[LG.course], p = LG.p; let k = -1;
+    for (let i = 0; i < 4; i++) if (!p.done['pw-' + C.id + '-' + (i + 1)]) { k = i; break; }
+    const first = k >= 0; if (k < 0) k = Math.floor(Math.random() * 4);
+    LG.S = { pw: 1, C: C, id: 'pw-' + C.id + '-' + (k + 1), words: PW.W[C.id].slice(k * 5, k * 5 + 5), i: 0, mist: 0, first: first, fin: 0, hearts: 0 };
+    let o = document.getElementById('lgPlay'); if (!o) { o = document.createElement('div'); o.id = 'lgPlay'; document.body.appendChild(o); }
+    document.body.style.overflow = 'hidden'; PW.round();
+  },
+  round() {
+    const S = LG.S, w = S.words[S.i], chars = Array.from(w[0]), all = [];
+    PW.W[S.C.id].forEach(x => Array.from(x[0]).forEach(c => { if (chars.indexOf(c) < 0 && all.indexOf(c) < 0) all.push(c); }));
+    const tiles = LG.sh(chars.concat(LG.sh(all).slice(0, 2))).map((c, i) => ({ c: c, id: i, u: false }));
+    S.cur = { w: w, chars: chars, pos: 0, tiles: tiles, wrong: 0, done: false }; PW.draw();
+  },
+  top() {
+    const S = LG.S, c = S.cur, pct = Math.round((S.i + (c.done ? 1 : c.pos / c.chars.length)) / S.words.length * 100);
+    return '<div class="lg-top"><button class="x" onclick="LG.quit()">✕</button><div class="lg-pb"><i style="width:' + pct + '%"></i></div><button class="x" id="lgSnd" onclick="LG.tgSnd()">' + (LG.snd ? '🔊' : '🔇') + '</button></div>';
+  },
+  draw(shake) {
+    const S = LG.S, o = document.getElementById('lgPlay'); if (!S || !o) return; const c = S.cur, C = S.C, E = LG.E, N = c.chars.length, rtl = C.dir === 'rtl', dir = rtl ? ' dir="rtl"' : '';
+    const blur = c.done ? 0 : Math.round(24 * (1 - c.pos / N)), hint = c.wrong >= 2 && !c.done ? c.chars[c.pos] : null;
+    let h = PW.top() + '<div class="lg-body"><div class="lg-q" style="text-align:center">🧩 অক্ষর সাজাও, ছবি ফুটে উঠবে!</div>' +
+      '<div class="pw-pic' + (c.done ? ' ok' : '') + '"><div class="pw-em" style="filter:blur(' + blur + 'px)' + (c.done ? '' : ' grayscale(.5)') + '">' + c.w[1] + '</div><div class="pw-cv"' + dir + '>' + c.chars.map((_, i) => '<i class="' + (i < c.pos ? 'off' : '') + '">' + (i + 1) + '</i>').join('') + '</div></div>' +
+      '<div style="text-align:center;font-weight:700;margin:8px 0">বাংলা অর্থ: <span style="color:#0009b5">' + E(c.w[2]) + '</span></div>' +
+      '<div class="pw-sl' + (rtl ? ' lg-ar' : '') + (shake ? ' lg-shake' : '') + '"' + dir + '>' + c.chars.map((ch, i) => '<span class="' + (i < c.pos ? 'f' : '') + '">' + (i < c.pos ? E(ch) : '') + '</span>').join('') + '</div>';
+    if (c.done) h += '<div style="text-align:center"><div class="lg-big' + (rtl ? ' lg-ar' : '') + '" style="margin:6px 0">' + E(c.w[0]) + '</div><button class="lg-sp" style="width:64px;height:64px;font-size:28px;margin-bottom:6px" onclick="LG.speak(LG.S.cur.w[0],LG.S.C)">🔊</button></div></div><div class="lg-ft ok"><b>' + LG.pickMsg(LG.OKM) + '</b><br><br><button class="lg-go" onclick="PW.next()">' + (S.i + 1 >= S.words.length ? 'শেষ করি ✅' : 'পরের শব্দ ➜') + '</button></div>';
+    else h += '<div class="pw-tl' + (rtl ? ' lg-ar' : '') + '">' + c.tiles.map(t => '<button class="lg-tile' + (hint && t.c === hint && !t.u ? ' pw-hint' : '') + '" style="' + (t.u ? 'visibility:hidden' : '') + '" onclick="PW.tap(' + t.id + ')">' + E(t.c) + '</button>').join('') + '</div><div class="help" style="text-align:center;margin-top:10px">ঠিক অক্ষরে চাপ দিলে একটি পর্দা সরে যাবে।</div></div>';
+    o.innerHTML = h;
+  },
+  tap(id) {
+    const S = LG.S; if (!S || !S.pw) return; const c = S.cur; if (c.done) return; const t = c.tiles[id]; if (!t || t.u) return;
+    if (t.c === c.chars[c.pos]) {
+      t.u = true; c.pos++;
+      if (c.pos >= c.chars.length) { c.done = true; LG.beep('ok'); PW.draw(); setTimeout(() => { if (LG.S === S && S.cur === c && LG.snd) LG.speak(c.w[0], S.C); }, 450); }
+      else { LG.beep('ok'); PW.draw(); }
+    } else { c.wrong++; S.mist++; LG.beep('bad'); PW.draw(true); LG.toast(LG.pickMsg(LG.BADM), 1800); }
+  },
+  next() { const S = LG.S; if (!S) return; S.i++; if (S.i >= S.words.length) return PW.finish(); PW.round(); },
+  finish() {
+    const S = LG.S, o = document.getElementById('lgPlay'), p = LG.p, id = S.id; S.fin = 1;
+    const stars = S.mist === 0 ? 3 : S.mist <= 3 ? 2 : 1, perfect = S.mist === 0, first = !p.done[id], gain = first ? 10 + (perfect ? 5 : 0) : 5;
+    p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
+    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush(); LG.beep('fin');
+    const fm = stars === 3 ? 'সুবহানাল্লাহ! একটিও ভুল হয়নি! 🌟' : stars === 2 ? 'মাশা-আল্লাহ! খুব ভালো করেছ 👏' : 'আলহামদুলিল্লাহ, শেষ করেছ! আবার খেললে আরও ভালো হবে 💪';
+    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>সব ছবি ফুটে উঠেছে! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div style="font-size:34px;margin:8px 0">' + S.words.map(w => w[1]).join(' ') + '</div><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন সেট' : 'পুনরাবৃত্তি') + '</small></div><div>❌ ' + S.mist + '<br><small>ভুল</small></div><div>🔥 ' + p.streak + '<br><small>দিনের স্ট্রিক</small></div></div></div></div><div class="lg-ft"><button class="lg-go" onclick="LG.closePlay()">চালিয়ে যান</button><button class="lg-skip" onclick="LG.closePlay();PW.start()">আরেকটি সেট খেলি</button></div>';
   }
 };
 try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
