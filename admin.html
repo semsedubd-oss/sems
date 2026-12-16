@@ -1527,6 +1527,8 @@ const FD = {
     <button class="tab" id="nav_pay" onclick="view('pay')">💰 মাসিক পেমেন্ট</button>
     <button class="tab" id="nav_res" onclick="view('res')">📝 মাসিক রেজাল্ট</button>
     <button class="tab" id="nav_bc" onclick="view('bc')">📢 সবার জন্য যোগ করুন</button>
+    <button class="tab" id="nav_rb" onclick="view('rb')">📅 রুটিন বানান</button>
+    <button class="tab" id="nav_hd" onclick="view('hd')">🏖 ছুটি / ক্লাস বন্ধ</button>
     <button class="tab" id="nav_doc" onclick="view('doc')">📄 রিপোর্ট ও সার্টিফিকেট</button>
     <button class="tab" id="nav_quiz" onclick="view('quiz')">🧠 MCQ কুইজ</button>
     <button class="tab" id="nav_att" onclick="view('att')">📋 হাজিরা</button>
@@ -1642,6 +1644,10 @@ const FD = {
     <div class="row"><button class="btn" id="resSave" onclick="saveRes()">সংরক্ষণ করুন</button><span id="resMsg"></span></div>
   </div>
 
+  <!-- ===== রুটিন বানান (সব দিন একসাথে) ===== -->
+  <div id="v_rb" style="display:none"><div class="card" id="rb_root">লোড হচ্ছে…</div></div>
+  <!-- ===== ছুটি / ক্লাস বন্ধ ===== -->
+  <div id="v_hd" style="display:none"><div class="card" id="hd_root">লোড হচ্ছে…</div></div>
   <!-- ===== সবার/ক্লাসের জন্য একবারে যোগ ===== -->
   <div id="v_bc" style="display:none">
     <div class="card">
@@ -2198,10 +2204,119 @@ var PA = {
   }
 };
 /* ================= নতুন: ভিউ বদল ================= */
-const VIEWS = ['site', 'plan', 'feed', 'hwa', 'msg', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
+/* ===== 📅 রুটিন বানান (একসাথে সব দিন) ===== */
+var RB = {
+  o: null, L: [], days: {}, kind: 'all', who: '', msg: '',
+  e: function (x) { return esc(x); },
+  mount: async function () {
+    $('rb_root').innerHTML = 'লোড হচ্ছে…';
+    try { var r = await call('adminRoutineOpts', TOKEN); if (!r.ok) { if (r.error === 'SESSION') return expired(); $('rb_root').textContent = r.error || 'ত্রুটি'; return; } RB.o = r; } catch (x) { $('rb_root').textContent = 'লোড করা যায়নি।'; return; }
+    if (!RB.L.length) RB.L = [{ time: '', subject: '', teacher: '', note: '' }];
+    RB.draw();
+  },
+  opt: function (arr, cur, ph, other) {
+    var e = RB.e, h = '<option value="">' + e(ph) + '</option>', has = !cur || arr.indexOf(cur) >= 0;
+    arr.forEach(function (x) { h += '<option value="' + e(x) + '"' + (x === cur ? ' selected' : '') + '>' + e(x) + '</option>'; });
+    if (!has) h += '<option value="' + e(cur) + '" selected>' + e(cur) + '</option>';
+    return h + (other ? '<option value="__o">✏️ অন্য…</option>' : '');
+  },
+  draw: function () {
+    var e = RB.e, o = RB.o, el = $('rb_root'); if (!el || !o) return;
+    var dn = { Saturday: 'শনি', Sunday: 'রবি', Monday: 'সোম', Tuesday: 'মঙ্গল', Wednesday: 'বুধ', Thursday: 'বৃহ', Friday: 'শুক্র' };
+    var h = '<h3>📅 একসাথে সব দিনের রুটিন বানান</h3><div class="help">১) কার জন্য, ২) কোন কোন বার, ৩) ক্লাসগুলো (সময় · বিষয় · শিক্ষক) বাছুন → "রুটিন তৈরি করুন"। যে ক্লাস আগেই আছে সেটি আবার যোগ হবে না। সময়ের তালিকা "🗓️ টিচার স্লট"-এ ঠিক করা স্লট-সময় থেকে আসে।</div>';
+    h += '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><div><label>কার জন্য</label><select id="rb_k" onchange="RB.kind=this.value;RB.who=\'\';RB.draw()"><option value="all"' + (RB.kind === 'all' ? ' selected' : '') + '>🌐 সবার জন্য</option><option value="batch"' + (RB.kind === 'batch' ? ' selected' : '') + '>👥 ইন ব্যাচ (ব্যাচ/ক্লাস)</option><option value="person"' + (RB.kind === 'person' ? ' selected' : '') + '>👤 ইন পার্সোন (একজন)</option></select></div>';
+    if (RB.kind === 'batch') h += '<div><label>ব্যাচ / ক্লাস</label><select id="rb_w" onchange="RB.who=this.value"><option value="">— বাছুন —</option>' + o.classes.map(function (c) { return '<option value="CLASS:' + e(c) + '"' + (RB.who === 'CLASS:' + c ? ' selected' : '') + '>' + e(c) + '</option>'; }).join('') + '</select></div>';
+    if (RB.kind === 'person') h += '<div><label>শিক্ষার্থী</label><select id="rb_w" onchange="RB.who=this.value"><option value="">— বাছুন —</option>' + o.students.map(function (s) { return '<option value="' + e(s.id) + '"' + (RB.who === s.id ? ' selected' : '') + '>' + e(s.id) + ' — ' + e(s.name) + '</option>'; }).join('') + '</select></div>';
+    h += '</div><label style="margin-top:10px">কোন কোন বার</label><div class="row" style="gap:8px;flex-wrap:wrap">' + o.days.map(function (d) { return '<label style="display:inline-flex;gap:4px;align-items:center;background:#f2f3fa;padding:6px 10px;border-radius:10px;font-weight:600"><input type="checkbox" style="width:auto" ' + (RB.days[d] ? 'checked' : '') + ' onchange="RB.days[\'' + d + '\']=this.checked"> ' + dn[d] + '</label>'; }).join('') +
+      '</div><div style="margin-top:6px"><button class="btn ghost sm" onclick="RB.pick(1)">শনি–বৃহস্পতি</button> <button class="btn ghost sm" onclick="RB.pick(2)">সব ৭ দিন</button> <button class="btn ghost sm" onclick="RB.pick(0)">কোনোটি না</button></div>';
+    h += '<label style="margin-top:12px">ক্লাসগুলো</label>';
+    RB.L.forEach(function (l, i) {
+      h += '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:flex-end;background:#fafbff;border:1px solid #e3e6f4;border-radius:12px;padding:8px;margin-bottom:6px">' +
+        '<div style="min-width:150px;flex:1"><div class="help">সময়</div><select onchange="RB.set(' + i + ',\'time\',this)">' + RB.opt(o.times, l.time, '— সময় —', true) + '</select></div>' +
+        '<div style="min-width:130px;flex:1"><div class="help">বিষয়</div><select onchange="RB.set(' + i + ',\'subject\',this)">' + RB.opt(o.subjects, l.subject, '— বিষয় —', true) + '</select></div>' +
+        '<div style="min-width:130px;flex:1"><div class="help">শিক্ষক</div><select onchange="RB.set(' + i + ',\'teacher\',this)">' + RB.opt(o.teachers, l.teacher, '— শিক্ষক —', true) + '</select></div>' +
+        '<div style="min-width:120px;flex:1"><div class="help">মন্তব্য (ঐচ্ছিক)</div><input value="' + e(l.note) + '" maxlength="200" oninput="RB.L[' + i + '].note=this.value"></div>' +
+        '<button class="btn danger sm" onclick="RB.del(' + i + ')">✕</button></div>';
+    });
+    h += '<button class="btn ghost" onclick="RB.add()">➕ আরেকটি ক্লাস যোগ করুন</button> <button class="btn" onclick="RB.save()" id="rb_sv">✅ রুটিন তৈরি করুন</button> <span id="rb_m">' + (RB.msg ? '<span class="badge ok">' + e(RB.msg) + '</span>' : '') + '</span>';
+    h += '<div class="help" style="margin-top:8px">ভুল হলে "📋 ডেটা টেবিল → ক্লাস রুটিন" থেকে সারি এডিট/ডিলিট করতে পারবেন।</div>';
+    var y = window.scrollY; el.innerHTML = h; window.scrollTo(0, y);
+  },
+  pick: function (m) { var ds = RB.o.days; RB.days = {}; ds.forEach(function (d) { if (m === 2 || (m === 1 && d !== 'Friday')) RB.days[d] = true; }); RB.draw(); },
+  add: function () { var l = RB.L[RB.L.length - 1] || {}; RB.L.push({ time: '', subject: '', teacher: l.teacher || '', note: '' }); RB.draw(); },
+  del: function (i) { RB.L.splice(i, 1); if (!RB.L.length) RB.L = [{ time: '', subject: '', teacher: '', note: '' }]; RB.draw(); },
+  set: function (i, f, el) {
+    var v = el.value;
+    if (v === '__o') { v = (prompt(f === 'time' ? 'সময় লিখুন (যেমন 04:00 PM - 05:00 PM)' : f === 'subject' ? 'বিষয়ের নাম লিখুন' : 'শিক্ষকের নাম লিখুন') || '').trim(); if (v) { var a = RB.o[f === 'time' ? 'times' : f === 'subject' ? 'subjects' : 'teachers']; if (a.indexOf(v) < 0) a.push(v); } }
+    RB.L[i][f] = v; RB.draw();
+  },
+  save: async function () {
+    var days = RB.o.days.filter(function (d) { return RB.days[d]; }), scope = RB.kind === 'all' ? 'ALL' : RB.who;
+    if (RB.kind !== 'all' && !scope) return alert('ব্যাচ/শিক্ষার্থী বাছুন');
+    if (!days.length) return alert('কমপক্ষে একটি বার বাছুন');
+    var lines = RB.L.filter(function (l) { return l.subject || l.time; });
+    if (!lines.length || lines.some(function (l) { return !l.time || !l.subject; })) return alert('প্রতিটি ক্লাসে সময় ও বিষয় বাছুন');
+    $('rb_sv').disabled = true;
+    try {
+      var r = await call('adminRoutineBulk', TOKEN, { scope: scope, days: days, lines: lines });
+      if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); $('rb_sv').disabled = false; return; }
+      RB.msg = '✓ ' + r.added + 'টি ক্লাস যোগ হয়েছে' + (r.skipped ? ' (' + r.skipped + 'টি আগেই ছিল)' : ''); RB.L = [{ time: '', subject: '', teacher: '', note: '' }]; RB.draw();
+    } catch (x) { alert('সংরক্ষণ করা যায়নি।'); $('rb_sv').disabled = false; }
+  }
+};
+
+/* ===== 🏖 ছুটি / ক্লাস বন্ধ ===== */
+var HD = {
+  d: null, kind: 'all', msg: '',
+  e: function (x) { return esc(x); },
+  mount: async function () {
+    $('hd_root').innerHTML = 'লোড হচ্ছে…';
+    try { var r = await call('adminHolList', TOKEN); if (!r.ok) { if (r.error === 'SESSION') return expired(); $('hd_root').textContent = r.error || 'ত্রুটি'; return; } HD.d = r; } catch (x) { $('hd_root').textContent = 'লোড করা যায়নি।'; return; }
+    HD.draw();
+  },
+  draw: function () {
+    var e = HD.e, d = HD.d, el = $('hd_root'); if (!d || !el) return;
+    var T = ['সরকারি/জাতীয় ছুটি', 'ঈদের ছুটি', 'শিক্ষক অসুস্থ', 'আবহাওয়া/বন্যা', 'পরীক্ষা চলছে', 'অন্যান্য'];
+    var h = '<h3>🏖 ছুটি / ক্লাস বন্ধ (স্থগিত)</h3><div class="help">তারিখ বা তারিখের পরিসর, আর কাদের জন্য — বাছুন। ওই সময়ে রুটিনের ক্লাস স্বয়ংক্রিয়ভাবে বন্ধ হবে: হাজিরা নেওয়া যাবে না, ক্লাসের রিমাইন্ডার যাবে না, শিক্ষার্থীর হোমে "ক্লাস স্থগিত" কার্ডে দেখাবে। চাইলে নোটিশ ও টেলিগ্রাম বার্তাও যাবে।<br>শুধু একটি ক্লাস বন্ধ করতে চাইলে "📋 হাজিরা" পাতার "স্থগিত" বোতাম ব্যবহার করুন।</div>';
+    h += '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><div><label>শুরুর তারিখ *</label><input type="date" id="hd_f" value="' + e(d.today) + '"></div><div><label>শেষ তারিখ <span class="help">(এক দিন হলে একই)</span></label><input type="date" id="hd_t" value="' + e(d.today) + '"></div>' +
+      '<div><label>কাদের জন্য</label><select id="hd_k" onchange="HD.kind=this.value;HD.draw()"><option value="all"' + (HD.kind === 'all' ? ' selected' : '') + '>🌐 সবার জন্য</option><option value="batch"' + (HD.kind === 'batch' ? ' selected' : '') + '>👥 ব্যাচ/ক্লাস</option><option value="person"' + (HD.kind === 'person' ? ' selected' : '') + '>👤 একজন শিক্ষার্থী</option></select></div>';
+    if (HD.kind === 'batch') h += '<div><label>ব্যাচ / ক্লাস</label><select id="hd_w"><option value="">— বাছুন —</option>' + d.classes.map(function (c) { return '<option value="CLASS:' + e(c) + '">' + e(c) + '</option>'; }).join('') + '</select></div>';
+    if (HD.kind === 'person') h += '<div><label>শিক্ষার্থী</label><select id="hd_w"><option value="">— বাছুন —</option>' + d.students.map(function (s) { return '<option value="' + e(s.id) + '">' + e(s.id) + ' — ' + e(s.name) + '</option>'; }).join('') + '</select></div>';
+    h += '</div><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px"><div style="flex:1;min-width:180px"><label>কারণ / নাম *</label><select id="hd_ts" onchange="$(\'hd_ti\').style.display=this.value===\'অন্যান্য\'?\'\':\'none\'">' + T.map(function (x) { return '<option>' + e(x) + '</option>'; }).join('') + '</select><input id="hd_ti" placeholder="নিজে লিখুন (যেমন: শবে বরাত)" maxlength="80" style="display:none;margin-top:4px"></div>' +
+      '<div style="flex:2;min-width:200px"><label>বিস্তারিত (ঐচ্ছিক)</label><input id="hd_n" maxlength="200" placeholder="যেমন: ১৭ ডিসেম্বর থেকে ক্লাস আবার শুরু হবে"></div></div>' +
+      '<div style="margin-top:8px"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="hd_no" style="width:auto" checked> 📌 পোর্টালে নোটিশ দিন (শিক্ষার্থী ও শিক্ষকরা দেখবেন)</label><br><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="hd_tg" style="width:auto" checked> 📲 টেলিগ্রামে শিক্ষার্থী ও অভিভাবককে বার্তা পাঠান</label></div>' +
+      '<div style="margin-top:8px"><button class="btn" id="hd_sv" onclick="HD.save()">🏖 ছুটি/বন্ধ ঘোষণা করুন</button> <span id="hd_m">' + (HD.msg ? '<span class="badge ok">' + e(HD.msg) + '</span>' : '') + '</span></div>';
+    h += '<h3 style="margin-top:18px">📋 ঘোষিত ছুটি</h3>';
+    if (!d.rows.length) h += '<div class="empty">কোনো ছুটি ঘোষণা করা হয়নি।</div>';
+    else h += d.rows.map(function (r) {
+      var rg = r.from === r.to ? fmtDate(r.from) : fmtDate(r.from) + ' → ' + fmtDate(r.to);
+      return '<div class="item" style="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:8px 0' + (r.past ? ';opacity:.55' : '') + '"><div><b>' + e(r.title) + '</b> ' + (r.past ? '<span class="badge">শেষ</span>' : '') + '<div class="help">' + e(rg) + ' • ' + e(r.label) + (r.note ? ' • ' + e(r.note) : '') + '</div></div><button class="btn danger sm" onclick="HD.del(\'' + e(r.id) + '\')">বাতিল</button></div>';
+    }).join('');
+    var y = window.scrollY; el.innerHTML = h; window.scrollTo(0, y);
+  },
+  save: async function () {
+    var f = $('hd_f').value, t = $('hd_t').value || f, w = HD.kind === 'all' ? 'ALL' : ($('hd_w') ? $('hd_w').value : '');
+    var ts = $('hd_ts').value, title = ts === 'অন্যান্য' ? $('hd_ti').value.trim() : ts;
+    if (!f) return alert('শুরুর তারিখ দিন'); if (!title) return alert('কারণ লিখুন'); if (HD.kind !== 'all' && !w) return alert('ব্যাচ/শিক্ষার্থী বাছুন');
+    if (!confirm('ঘোষণা করবেন?\n' + title + ' — ' + f + (t !== f ? ' থেকে ' + t : '') + (HD.kind === 'all' ? ' (সবার জন্য)' : ''))) return;
+    $('hd_sv').disabled = true;
+    try {
+      var tgOn = $('hd_tg').checked;
+      var r = await call('adminHolSave', TOKEN, { from: f, to: t, scope: w, title: title, note: $('hd_n').value.trim(), notice: $('hd_no').checked, tg: tgOn });
+      if (!r.ok) { if (r.error === 'SESSION') return expired(); alert(r.error); $('hd_sv').disabled = false; return; }
+      HD.msg = '✓ ঘোষিত — ' + r.students + ' জন শিক্ষার্থী' + (tgOn ? (r.sent ? ', টেলিগ্রামে ' + r.sent + 'টি বার্তা গেছে' : ' (টেলিগ্রামে যুক্ত কেউ নেই বা বন্ধ)') : ''); HD.mount();
+    } catch (x) { alert('ঘোষণা করা যায়নি।'); $('hd_sv').disabled = false; }
+  },
+  del: async function (id) {
+    if (!confirm('এই ছুটি বাতিল করবেন? (ক্লাস আবার রুটিন অনুযায়ী চলবে, নোটিশ মুছে যাবে)')) return;
+    var no = confirm('শিক্ষার্থীদের টেলিগ্রামে "ছুটি বাতিল" জানাবেন?\nOK = হ্যাঁ, Cancel = না');
+    try { var r = await call('adminHolDel', TOKEN, id, no); if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error); } HD.msg = '✓ বাতিল হয়েছে'; HD.mount(); } catch (x) { alert('করা যায়নি।'); }
+  }
+};
+const VIEWS = ['rb', 'hd', 'site', 'plan', 'feed', 'hwa', 'msg', 'rec', 'bdg', 'slots', 'vis', 'quiz', 'dash', 'adm', 'crep', 'table', 'pay', 'res', 'doc', 'att', 'rem', 'vw', 'bc', 'req', 'qa'];
 function view(v) {
   VIEWS.forEach(k => { $('v_' + k).style.display = k === v ? '' : 'none'; $('nav_' + k).classList.toggle('on', k === v); });
-  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'feed') FD.mount('fd_root'); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'msg') mgMount('mg_root'); else if (v === 'hwa') { HWA.sub = null; hwaLoad(); } else if (v === 'plan') PA.mount(); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
+  if (v === 'crep') { if (!$('cr_m').value) $('cr_m').value = todayYM(); crLoad(); } else if (v === 'adm') amLoad(); else if (v === 'feed') FD.mount('fd_root'); else if (v === 'dash') dashInit(); else if (v === 'pay') initPay(); else if (v === 'res') initRes(); else if (v === 'doc') initDoc(); else if (v === 'vw') vwInit(); else if (v === 'att') atInit(); else if (v === 'rem') rmInit(); else if (v === 'bc') initBc(); else if (v === 'rb') RB.mount(); else if (v === 'hd') HD.mount(); else if (v === 'req') loadReq(); else if (v === 'qa') loadQa(); else if (v === 'vis') visLoad(); else if (v === 'slots') slLoad(); else if (v === 'bdg') { bgLoad(); bbMount('bb_root'); } else if (v === 'rec') rcMount('rc_root'); else if (v === 'msg') mgMount('mg_root'); else if (v === 'hwa') { HWA.sub = null; hwaLoad(); } else if (v === 'plan') PA.mount(); else if (v === 'site') siteLoad(); else if (v === 'quiz') QE.mount('qeRoot', { admin: true });
 }
 const MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const p2 = n => String(n).padStart(2, '0');
@@ -2748,7 +2863,7 @@ async function dashLoad() {
   if (m.noRow) h += '<div class="help">ℹ️ ' + m.noRow + ' জনের এই মাসের পেমেন্ট সারি এখনও নেই ("মাসিক পেমেন্ট" ট্যাবে ফি বসান)।</div>';
   if (a.slots.length) {
     h += '<div class="card"><h3>📋 আজকের ক্লাস ও হাজিরা</h3><div class="scroll"><table class="tbl"><tr><th>সময়</th><th>বিষয়</th><th>ক্লাস</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>বাকি</th></tr>' +
-      a.slots.map(s => '<tr><td>' + esc(s.Time) + '</td><td>' + esc(s.Subject) + '</td><td>' + esc(s.Class) + '</td><td>' + s.present + '</td><td>' + s.absent + '</td><td>' + s.leave + '</td><td>' + (s.unmarked ? '<b style="color:#c78400">' + s.unmarked + '</b>' : '0') + '</td></tr>').join('') +
+      a.slots.map(s => '<tr><td>' + esc(s.Time) + '</td><td>' + esc(s.Subject) + '</td><td>' + esc(s.Class) + '</td>' + (s.off ? '<td colspan="4"><span class="badge">⏸ বন্ধ/স্থগিত</span></td></tr>' : '<td>' + s.present + '</td><td>' + s.absent + '</td><td>' + s.leave + '</td><td>' + (s.unmarked ? '<b style="color:#c78400">' + s.unmarked + '</b>' : '0') + '</td></tr>')).join('') +
       '</table></div></div>';
   }
   h += '<div class="card"><h3>⚠️ বকেয়ার তালিকা — ' + ymLabel(r.ym) + '</h3>';
