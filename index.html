@@ -1234,7 +1234,7 @@ const FD = {
   idok: s => /^[0-9a-f-]{8}$/i.test(String(s)),
   tm(v) { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); if (!m) return ''; let h = +m[4]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m[3] + '/' + m[2] + ' ' + (h < 10 ? '0' : '') + h + ':' + m[5] + ' ' + ap; },
   av(key, name, sz) {
-    sz = sz || 40; const a = FD.d && FD.d.av && FD.d.av[key] && FD.d.av[key].a;
+    sz = sz || 40; if (String(key).indexOf('SYS:') === 0) return '<div class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .5) + 'px;background:#fff7e0">🏆</div>'; const a = FD.d && FD.d.av && FD.d.av[key] && FD.d.av[key].a;
     if (a) return '<img class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px" src="' + FD.e(a) + '">';
     return '<div class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .45) + 'px">' + FD.e((String(name || '?').trim()[0] || '?').toUpperCase()) + '</div>';
   },
@@ -1276,7 +1276,7 @@ const FD = {
     if (FD.msg) h += '<div class="card" style="color:#b91c1c">' + FD.e(FD.msg) + '</div>';
     const sg = {}, order = []; d.stories.forEach(s => { if (!sg[s.key]) { sg[s.key] = []; order.push(s.key); } sg[s.key].push(s); });
     if (order.length) h += '<div class="fd-st">' + order.map(k => '<div onclick="FD.story(\'' + FD.e(k) + '\')"><span class="fd-ring' + (sg[k][0].st !== 'approved' ? ' pl' : '') + '">' + FD.av(k, sg[k][0].name, 54) + '</span><div>' + FD.e((sg[k][0].name || '').split(' ')[0]) + '</div></div>').join('') + '</div>';
-    h += '<div class="fd-ac" style="margin:0 0 10px"><button class="' + (FD.tab === 'feed' ? 'on' : '') + '" onclick="FD.tab=\'feed\';FD.draw()">📰 সবার ফিড</button>' + (me.post ? '<button class="' + (FD.tab === 'fol' ? 'on' : '') + '" onclick="FD.tab=\'fol\';FD.draw()">👥 যাদের ফলো করি</button>' : '') + (me.mod ? '<button class="' + (FD.tab === 'pend' ? 'on' : '') + '" onclick="FD.tab=\'pend\';FD.draw()">🛡 অনুমোদন' + (pc ? ' (' + pc + ')' : '') + '</button>' : '') + '</div>';
+    h += '<div class="fd-ac" style="margin:0 0 10px"><button class="' + (FD.tab === 'feed' ? 'on' : '') + '" onclick="FD.tab=\'feed\';FD.draw()">📰 সবার ফিড</button>' + (me.post ? '<button class="' + (FD.tab === 'fol' ? 'on' : '') + '" onclick="FD.tab=\'fol\';FD.draw()">👥 যাদের ফলো করি</button>' : '') + (me.mod ? '<button class="' + (FD.tab === 'pend' ? 'on' : '') + '" onclick="FD.tab=\'pend\';FD.draw()">🛡 অনুমোদন' + (pc ? ' (' + pc + ')' : '') + '</button><button onclick="FD.lbPost()">🏆 লিডারবোর্ড পোস্ট</button>' : '') + '</div>';
     if (me.mod && FD.tab === 'pend') h += pc ? d.pending.map(p => FD.card(p, true)).join('') : '<div class="card">অনুমোদনের অপেক্ষায় কিছু নেই ✅</div>';
     else if (FD.tab === 'fol') { const fs = d.posts.filter(p => d.fo.indexOf(p.key) >= 0 || p.key === me.key); h += fs.length ? fs.map(p => FD.card(p, false)).join('') : '<div class="card">যাদের ফলো করেছেন তাদের কোনো পোস্ট নেই। উপরে <b>👥 মানুষ</b> থেকে ফলো করুন।</div>'; }
     else h += d.posts.length ? d.posts.map(p => FD.card(p, false)).join('') : '<div class="card">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই দিন!</div>';
@@ -1413,6 +1413,7 @@ const FD = {
   sync(p) { [FD.pv && FD.pv.posts, FD.one && [FD.one], FD.d && FD.d.posts, FD.d && FD.d.stories].forEach(l => (l || []).forEach(x => { if (x.id === p.id && x !== p) { x.liked = p.liked; x.likes = p.likes; x.reported = p.reported; x.cm = p.cm; } })); },
   /* --- প্রোফাইল পাতা --- */
   async profile(key) {
+    if (String(key).indexOf('SYS:') === 0) return;
     if (!(await FD.ensure())) return;
     let o = document.getElementById('fdPf'); if (!o) { o = document.createElement('div'); o.id = 'fdPf'; o.className = 'fd-pf'; document.body.appendChild(o); }
     FD.pv = null; FD.pt = 'posts'; o.innerHTML = '<div class="fd-pfbar"><button class="btn sm ghost" onclick="FD.pfClose()">←</button><span>প্রোফাইল</span></div><div class="fd-pfw"><div class="fd-cov"></div><div class="card" style="margin:10px 8px">⏳ লোড হচ্ছে…</div></div>';
@@ -1535,6 +1536,11 @@ const FD = {
   },
   async pickCover(inp) { const f = inp.files[0]; if (!f) return; try { FD.pf.cover = await FD.resizeCover(f, 640, 220); FD.pf.cd = 1; FD.cvDraw(); } catch (e) { document.getElementById('pfE').textContent = e.message; } },
   cvDraw() { const e = document.getElementById('pfCv'); if (e) e.style.backgroundImage = FD.pf.cover ? 'url("' + FD.pf.cover + '")' : ''; },
+  async lbPost() {
+    if (!confirm('এই সপ্তাহের ভাষা-গেম সেরাদের তালিকা এখনই ফিডে পোস্ট হবে। ঠিক আছে?')) return;
+    try { const r = await call('langBoardPost', TOKEN); FD.msg = r && r.ok ? '🏆 লিডারবোর্ড ফিডে পোস্ট হয়েছে ✓' : ((r && r.error) || 'ব্যর্থ হয়েছে'); if (r && r.ok) await FD.load(true); } catch (e) { FD.msg = 'সংযোগ সমস্যা'; }
+    FD.draw();
+  },
   async fillAv(id) { try { const p = await call('profGet', TOKEN), el = document.getElementById(id); if (el && p && p.ok && p.avatar) el.innerHTML = '<img class="fd-av" style="width:72px;height:72px;margin:0 auto 8px" src="' + FD.e(p.avatar) + '">'; } catch (e) {} }
 };
 </script>
@@ -1576,10 +1582,10 @@ const FD = {
 const LG_BASE = {
   ar: { id: 'ar', n: 'আরবি', flag: '🇸🇦', dir: 'rtl', lang: 'ar-SA', units: [
     { t: 'আরবি বর্ণমালা', ls: [
-      { id: 'ar-l1', t: 'অক্ষর ১', nt: 1, v: [['ا', 'আলিফ'], ['ب', 'বা'], ['ت', 'তা'], ['ث', 'সা'], ['ج', 'জীম'], ['ح', 'হা (বড় হা)'], ['خ', 'খা']] },
-      { id: 'ar-l2', t: 'অক্ষর ২', nt: 1, v: [['د', 'দাল'], ['ذ', 'যাল'], ['ر', 'রা'], ['ز', 'যা'], ['س', 'সীন'], ['ش', 'শীন'], ['ص', 'সোয়াদ']] },
-      { id: 'ar-l3', t: 'অক্ষর ৩', nt: 1, v: [['ض', 'দোয়াদ'], ['ط', 'তোয়া'], ['ظ', 'যোয়া'], ['ع', 'আইন'], ['غ', 'গাইন'], ['ف', 'ফা'], ['ق', 'ক্বাফ']] },
-      { id: 'ar-l4', t: 'অক্ষর ৪', nt: 1, v: [['ك', 'কাফ'], ['ل', 'লাম'], ['م', 'মীম'], ['ن', 'নূন'], ['ه', 'হা (ছোট হা)'], ['و', 'ওয়াও'], ['ي', 'ইয়া']] } ] },
+      { id: 'ar-l1', t: 'অক্ষর ১', nt: 1, v: [['ا', 'আলিফ', '', 'ألف'], ['ب', 'বা', '', 'باء'], ['ت', 'তা', '', 'تاء'], ['ث', 'সা', '', 'ثاء'], ['ج', 'জীম', '', 'جيم'], ['ح', 'হা (বড় হা)', '', 'حاء'], ['خ', 'খা', '', 'خاء']] },
+      { id: 'ar-l2', t: 'অক্ষর ২', nt: 1, v: [['د', 'দাল', '', 'دال'], ['ذ', 'যাল', '', 'ذال'], ['ر', 'রা', '', 'راء'], ['ز', 'যা', '', 'زاي'], ['س', 'সীন', '', 'سين'], ['ش', 'শীন', '', 'شين'], ['ص', 'সোয়াদ', '', 'صاد']] },
+      { id: 'ar-l3', t: 'অক্ষর ৩', nt: 1, v: [['ض', 'দোয়াদ', '', 'ضاد'], ['ط', 'তোয়া', '', 'طاء'], ['ظ', 'যোয়া', '', 'ظاء'], ['ع', 'আইন', '', 'عين'], ['غ', 'গাইন', '', 'غين'], ['ف', 'ফা', '', 'فاء'], ['ق', 'ক্বাফ', '', 'قاف']] },
+      { id: 'ar-l4', t: 'অক্ষর ৪', nt: 1, v: [['ك', 'কাফ', '', 'كاف'], ['ل', 'লাম', '', 'لام'], ['م', 'মীম', '', 'ميم'], ['ن', 'নূন', '', 'نون'], ['ه', 'হা (ছোট হা)', '', 'هاء'], ['و', 'ওয়াও', '', 'واو'], ['ي', 'ইয়া', '', 'ياء']] } ] },
     { t: 'প্রথম শব্দ', ls: [
       { id: 'ar-w1', t: 'চেনা জিনিস', v: [['كتاب', 'বই', 'কিতাব'], ['قلم', 'কলম', 'কলম'], ['باب', 'দরজা', 'বাব'], ['بيت', 'ঘর', 'বাইত'], ['ماء', 'পানি', 'মা'], ['شمس', 'সূর্য', 'শামস'], ['قمر', 'চাঁদ', 'কামার']] },
       { id: 'ar-w2', t: 'ছেলে-মেয়ে', v: [['ولد', 'ছেলে', 'ওয়ালাদ'], ['بنت', 'মেয়ে', 'বিনত'], ['معلم', 'শিক্ষক', 'মুআল্লিম'], ['طالب', 'ছাত্র', 'তালিব'], ['مدرسة', 'স্কুল', 'মাদরাসা'], ['مسجد', 'মসজিদ', 'মাসজিদ']] } ] },
@@ -1599,7 +1605,29 @@ const LG_BASE = {
       { id: 'ar-a2', t: 'খাবার', v: [['خبز', 'রুটি', 'খুবয'], ['لبن', 'দুধ', 'লাবান'], ['تمر', 'খেজুর', 'তামর'], ['تفاح', 'আপেল', 'তুফফাহ'], ['موز', 'কলা', 'মাওয'], ['بيض', 'ডিম', 'বাইদ']] } ] },
     { t: 'ছোট বাক্য', ls: [
       { id: 'ar-s1', t: 'প্রথম বাক্য', v: [], s: [['هذا كتاب', 'এটি একটি বই'], ['هذا قلم', 'এটি একটি কলম'], ['أنا طالب', 'আমি একজন ছাত্র'], ['أنا مسلم', 'আমি একজন মুসলিম'], ['الله أكبر', 'আল্লাহ সবচেয়ে মহান']] },
-      { id: 'ar-s2', t: 'আরও বাক্য', v: [], s: [['هذا بيت كبير', 'এটি একটি বড় ঘর'], ['هذا باب جديد', 'এটি একটি নতুন দরজা'], ['أبي معلم', 'আমার বাবা একজন শিক্ষক'], ['أمي في البيت', 'আমার মা ঘরে আছেন'], ['أنا أحب القرآن', 'আমি কুরআন ভালোবাসি']] } ] }
+      { id: 'ar-s2', t: 'আরও বাক্য', v: [], s: [['هذا بيت كبير', 'এটি একটি বড় ঘর'], ['هذا باب جديد', 'এটি একটি নতুন দরজা'], ['أبي معلم', 'আমার বাবা একজন শিক্ষক'], ['أمي في البيت', 'আমার মা ঘরে আছেন'], ['أنا أحب القرآن', 'আমি কুরআন ভালোবাসি']] } ] },
+    { t: 'যিকির ও দোয়ার শব্দ', ls: [
+      { id: 'ar-d1', t: 'প্রতিদিনের যিকির', v: [['سبحان الله', 'আল্লাহ পবিত্র', 'সুবহানাল্লাহ'], ['الحمد لله', 'সমস্ত প্রশংসা আল্লাহর', 'আলহামদুলিল্লাহ'], ['الله أكبر', 'আল্লাহ সবচেয়ে মহান', 'আল্লাহু আকবার'], ['أستغفر الله', 'আমি আল্লাহর কাছে ক্ষমা চাই', 'আস্তাগফিরুল্লাহ'], ['لا إله إلا الله', 'আল্লাহ ছাড়া কোনো ইলাহ নেই', 'লা ইলাহা ইল্লাল্লাহ'], ['آمين', 'কবুল করুন', 'আমীন']] },
+      { id: 'ar-d2', t: 'প্রশংসা ও দোয়া', v: [['ما شاء الله', 'আল্লাহ যা চেয়েছেন', 'মা শা আল্লাহ'], ['إن شاء الله', 'আল্লাহ চাইলে', 'ইন শা আল্লাহ'], ['جزاك الله خيرا', 'আল্লাহ আপনাকে উত্তম প্রতিদান দিন', 'জাযাকাল্লাহু খাইরান'], ['بارك الله فيك', 'আল্লাহ আপনাকে বরকত দিন', 'বারাকাল্লাহু ফীক'], ['بسم الله', 'আল্লাহর নামে', 'বিসমিল্লাহ'], ['السلام عليكم', 'আপনাদের ওপর শান্তি বর্ষিত হোক', 'আসসালামু আলাইকুম']] } ] },
+    { t: 'সূরার শব্দ: ফাতিহা', ls: [
+      { id: 'ar-q1', t: 'সূরা ফাতিহার শব্দ ১', v: [['الحمد', 'সমস্ত প্রশংসা', 'আল-হামদু'], ['لله', 'আল্লাহর জন্য', 'লিল্লাহ'], ['رب', 'প্রতিপালক', 'রব্ব'], ['العالمين', 'জগৎসমূহের', 'আল-আলামীন'], ['الرحمن', 'পরম করুণাময়', 'আর-রাহমান'], ['الرحيم', 'অতি দয়ালু', 'আর-রাহীম']] },
+      { id: 'ar-q2', t: 'সূরা ফাতিহার শব্দ ২', v: [['مالك', 'মালিক', 'মালিক'], ['يوم', 'দিন', 'ইয়াওম'], ['الدين', 'প্রতিদান/বিচার', 'আদ-দীন'], ['نعبد', 'আমরা ইবাদত করি', 'নাবুদু'], ['نستعين', 'আমরা সাহায্য চাই', 'নাস্তাঈন'], ['اهدنا', 'আমাদের পথ দেখান', 'ইহদিনা'], ['الصراط', 'পথ', 'আস-সিরাত'], ['المستقيم', 'সরল', 'আল-মুস্তাকীম']] },
+      { id: 'ar-q3', t: 'ফাতিহার আয়াত সাজান', v: [], s: [['الحمد لله رب العالمين', 'সমস্ত প্রশংসা আল্লাহর, যিনি সকল জগতের প্রতিপালক'], ['الرحمن الرحيم', 'পরম করুণাময়, অতি দয়ালু'], ['مالك يوم الدين', 'বিচার দিনের মালিক'], ['إياك نعبد وإياك نستعين', 'আমরা কেবল তোমারই ইবাদত করি এবং কেবল তোমারই সাহায্য চাই'], ['اهدنا الصراط المستقيم', 'আমাদের সরল পথ দেখান']] } ] },
+    { t: 'সূরা ইখলাস ও কাউসার', ls: [
+      { id: 'ar-q4', t: 'সূরা ইখলাসের শব্দ', v: [['قل', 'বলুন', 'কুল'], ['هو', 'তিনি', 'হুয়া'], ['أحد', 'এক/একক', 'আহাদ'], ['الصمد', 'অমুখাপেক্ষী', 'আস-সামাদ'], ['لم يلد', 'তিনি জন্ম দেননি', 'লাম ইয়ালিদ'], ['لم يولد', 'তাঁকে জন্ম দেওয়া হয়নি', 'লাম ইউলাদ'], ['كفوا', 'সমকক্ষ', 'কুফুওয়ান']] },
+      { id: 'ar-q5', t: 'ইখলাসের আয়াত সাজান', v: [], s: [['قل هو الله أحد', 'বলুন, তিনি আল্লাহ, এক'], ['الله الصمد', 'আল্লাহ অমুখাপেক্ষী'], ['لم يلد ولم يولد', 'তিনি কাউকে জন্ম দেননি এবং কেউ তাঁকে জন্ম দেয়নি'], ['ولم يكن له كفوا أحد', 'এবং তাঁর সমকক্ষ কেউ নেই']] },
+      { id: 'ar-q6', t: 'সূরা কাউসারের আয়াত', v: [], s: [['إنا أعطيناك الكوثر', 'নিশ্চয়ই আমি আপনাকে কাউসার দান করেছি'], ['فصل لربك وانحر', 'অতএব আপনার রবের জন্য নামাজ পড়ুন ও কুরবানি করুন'], ['إن شانئك هو الأبتر', 'নিশ্চয়ই আপনার শত্রুই লেজকাটা (নির্বংশ)']] } ] },
+    { t: 'ইসলামের পরিভাষা', ls: [
+      { id: 'ar-i1', t: 'ঈমান ও আমল', v: [['إيمان', 'বিশ্বাস', 'ঈমান'], ['إسلام', 'ইসলাম (আত্মসমর্পণ)', 'ইসলাম'], ['زكاة', 'যাকাত', 'যাকাত'], ['حج', 'হজ', 'হাজ্জ'], ['جنة', 'জান্নাত', 'জান্নাহ'], ['نار', 'আগুন/জাহান্নাম', 'নার']] },
+      { id: 'ar-i2', t: 'নবী ও ফেরেশতা', v: [['نبي', 'নবী', 'নাবিয়্যি'], ['رسول', 'রাসূল (বার্তাবাহক)', 'রাসূল'], ['ملك', 'ফেরেশতা', 'মালাক'], ['دين', 'ধর্ম/জীবনবিধান', 'দীন'], ['سورة', 'সূরা', 'সূরাহ'], ['قرآن', 'কুরআন', 'কুরআন']] } ] },
+    { t: 'সপ্তাহের দিন', ls: [
+      { id: 'ar-k1', t: 'সাত দিন', v: [['الأحد', 'রবিবার', 'আল-আহাদ'], ['الاثنين', 'সোমবার', 'আল-ইসনাইন'], ['الثلاثاء', 'মঙ্গলবার', 'আস-সুলাসা'], ['الأربعاء', 'বুধবার', 'আল-আরবিআ'], ['الخميس', 'বৃহস্পতিবার', 'আল-খামীস'], ['الجمعة', 'শুক্রবার', 'আল-জুমুআ'], ['السبت', 'শনিবার', 'আস-সাবত']] } ] },
+    { t: 'বিশেষণ ও ক্রিয়া', ls: [
+      { id: 'ar-j1', t: 'বিশেষণ', v: [['كبير', 'বড়', 'কাবীর'], ['صغير', 'ছোট', 'সগীর'], ['جديد', 'নতুন', 'জাদীদ'], ['قديم', 'পুরনো', 'কাদীম'], ['جميل', 'সুন্দর', 'জামীল'], ['طويل', 'লম্বা', 'তাবীল'], ['قصير', 'খাটো', 'কাসীর']] },
+      { id: 'ar-j2', t: 'ক্রিয়া (অতীত)', v: [['ذهب', 'সে গেল', 'যাহাবা'], ['جلس', 'সে বসল', 'জালাসা'], ['كتب', 'সে লিখল', 'কাতাবা'], ['قرأ', 'সে পড়ল', 'কারাআ'], ['أكل', 'সে খেল', 'আকালা'], ['شرب', 'সে পান করল', 'শারিবা'], ['نام', 'সে ঘুমাল', 'নামা'], ['فتح', 'সে খুলল', 'ফাতাহা']] } ] },
+    { t: 'দ্বীনি ও দৈনন্দিন বাক্য', ls: [
+      { id: 'ar-s3', t: 'দ্বীনি বাক্য', v: [], s: [['الله ربي', 'আল্লাহ আমার রব'], ['الإسلام ديني', 'ইসলাম আমার দ্বীন'], ['محمد رسول الله', 'মুহাম্মদ আল্লাহর রাসূল'], ['القرآن كتاب الله', 'কুরআন আল্লাহর কিতাব'], ['أنا أصلي في المسجد', 'আমি মসজিদে নামাজ পড়ি']] },
+      { id: 'ar-s4', t: 'প্রতিদিনের বাক্য', v: [], s: [['اسمي محمد', 'আমার নাম মুহাম্মদ'], ['أنا أقرأ الكتاب', 'আমি বইটি পড়ি'], ['هذا ولد صغير', 'এটি একটি ছোট ছেলে'], ['البيت جميل', 'ঘরটি সুন্দর'], ['الكتاب على الباب', 'বইটি দরজার ওপর']] } ] }
   ] },
   en: { id: 'en', n: 'ইংরেজি', flag: '🇬🇧', dir: 'ltr', lang: 'en-US', units: [
     { t: 'শুরুর কথা', ls: [
@@ -1680,10 +1708,31 @@ const LG = {
     const fl = LG.flat(LG.course), i = fl.findIndex(l => l.id === id); if (i < 0) return; const first = fl.findIndex(l => !LG.p.done[l.id]);
     if (LG.p.done[id] || i === first || first < 0) LG.start(fl[i]); else LG.toast('🔒 আগের পাঠগুলো শেষ করুন');
   },
-  toast(m) { let t = document.getElementById('lgToast'); if (!t) { t = document.createElement('div'); t.id = 'lgToast'; t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#101223;color:#fff;border-radius:20px;padding:10px 18px;z-index:99;font-weight:700'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(LG.tt); LG.tt = setTimeout(() => { t.style.display = 'none'; }, 1800); },
+  toast(m, ms) { let t = document.getElementById('lgToast'); if (!t) { t = document.createElement('div'); t.id = 'lgToast'; t.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#101223;color:#fff;border-radius:20px;padding:10px 18px;z-index:120;font-weight:700'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; t.style.maxWidth = '88vw'; t.style.textAlign = 'center'; clearTimeout(LG.tt); LG.tt = setTimeout(() => { t.style.display = 'none'; }, ms || 1800); },
   /* ---- বলা (TTS) ---- */
   ttsOk(C) { try { if (!('speechSynthesis' in window)) return false; const v = speechSynthesis.getVoices() || []; return v.some(x => String(x.lang).toLowerCase().indexOf(C.lang.slice(0, 2)) === 0); } catch (e) { return false; } },
-  speak(t, C) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = C.lang; u.rate = .8; speechSynthesis.speak(u); } catch (e) {} },
+  speak(t, C) {
+    try {
+      if (!('speechSynthesis' in window)) { LG.toast('এই ব্রাউজারে উচ্চারণ শোনার সুবিধা নেই', 4000); return false; }
+      const vs = speechSynthesis.getVoices() || [], v = vs.filter(x => String(x.lang).toLowerCase().replace('_', '-').indexOf(C.lang.slice(0, 2)) === 0)[0];
+      if (vs.length && !v) { LG.toast(C.id === 'ar' ? '🔇 এই ডিভাইসে আরবি ভয়েস নেই। মোবাইলে (Android/Chrome) খুললে শোনা যাবে। Windows-এ: Settings → Time & language → Speech → Add voices → Arabic' : '🔇 এই ডিভাইসে ইংরেজি ভয়েস নেই', 6000); return false; }
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = v ? v.lang : C.lang; if (v) u.voice = v; u.rate = .8; speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  },
+  sp(w) { return (w && (w.sp || w.t)) || ''; },
+  snd: (() => { try { return localStorage.getItem('sems_lgs') !== '0'; } catch (e) { return true; } })(),
+  tgSnd() { LG.snd = !LG.snd; try { localStorage.setItem('sems_lgs', LG.snd ? '1' : '0'); } catch (e) {} const b = document.getElementById('lgSnd'); if (b) b.textContent = LG.snd ? '🔊' : '🔇'; LG.toast(LG.snd ? '🔊 শব্দ চালু' : '🔇 শব্দ বন্ধ (উচ্চারণ ছাড়া)'); },
+  beep(kind) {
+    if (!LG.snd) return;
+    try {
+      const A = LG.ac = LG.ac || new (window.AudioContext || window.webkitAudioContext)(); if (A.state === 'suspended') A.resume();
+      const seq = kind === 'ok' ? [[660, 0, .12], [880, .12, .2]] : kind === 'bad' ? [[220, 0, .16], [170, .16, .26]] : [[523, 0, .13], [659, .13, .13], [784, .26, .13], [1046, .39, .3]], t = A.currentTime;
+      seq.forEach(x => { const o = A.createOscillator(), g = A.createGain(); o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = x[0]; g.gain.setValueAtTime(.0001, t + x[1]); g.gain.exponentialRampToValueAtTime(.22, t + x[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, t + x[1] + x[2]); o.connect(g); g.connect(A.destination); o.start(t + x[1]); o.stop(t + x[1] + x[2] + .05); });
+    } catch (e) {}
+  },
+  pickMsg(a) { return a[Math.floor(Math.random() * a.length)]; },
+  OKM: ['মাশা-আল্লাহ! 🌟', 'চমৎকার! 👏', 'সাবাশ! এগিয়ে যাও 🚀', 'বারাকাল্লাহু ফীক 💚', 'দারুণ! ঠিক পথেই আছো ✅', 'আলহামদুলিল্লাহ, সঠিক! 🎉', 'অসাধারণ! 💪'],
+  BADM: ['কোনো সমস্যা নেই, ভুল থেকেই শেখা হয় 💪', 'হাল ছেড়ো না, তুমি পারবে ইন-শা-আল্লাহ 🤲', 'আরেকটু মনোযোগ, পরেরবার ঠিক হবে 🌱', 'ভুল করাই শেখার প্রথম ধাপ ✨'],
   /* ---- পাঠ থেকে ব্যায়াম তৈরি ---- */
   pool(C, key) { const a = []; C.units.forEach(u => u.ls.forEach(l => (key === 's' ? (l.s || []) : (l.v || [])).forEach(x => a.push({ t: x[0], m: x[1], r: x[2] || '' })))); return a; },
   opts(w, key, pool) {
@@ -1692,7 +1741,7 @@ const LG = {
     return LG.sh([w[key]].concat(d));
   },
   gen(L, C) {
-    const v = (L.v || []).map(a => ({ t: a[0], m: a[1], r: a[2] || '' })), ss = (L.s || []).map(a => ({ t: a[0], m: a[1] })), ex = [], pw = LG.pool(C), ps = LG.pool(C, 's'), tts = !L.nt && LG.ttsOk(C);
+    const v = (L.v || []).map(a => ({ t: a[0], m: a[1], r: a[2] || '', sp: a[3] || '' })), ss = (L.s || []).map(a => ({ t: a[0], m: a[1] })), ex = [], pw = LG.pool(C), ps = LG.pool(C, 's'), tts = LG.ttsOk(C);
     v.forEach(w => ex.push({ k: 'mc', d: 't2m', w: w, o: LG.opts(w, 'm', pw) }));
     if (v.length >= 3) ex.push({ k: 'match', ws: LG.sh(v).slice(0, 5) });
     v.forEach((w, i) => ex.push(i % 2 === 0 && tts ? { k: 'listen', w: w, o: LG.opts(w, 't', pw) } : { k: 'mc', d: 'm2t', w: w, o: LG.opts(w, 't', pw) }));
@@ -1710,12 +1759,12 @@ const LG = {
   },
   quit() { if (LG.S && LG.S.i > 0 && !LG.S.fin && !confirm('এখন বের হলে এই পাঠের অগ্রগতি হারাবে। বের হবেন?')) return; LG.closePlay(); },
   closePlay() { const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.S = null; try { speechSynthesis.cancel(); } catch (e) {} LG.draw(); },
-  top() { const S = LG.S, pct = Math.round(Math.max(0, S.i) / S.ex.length * 100); return '<div class="lg-top"><button class="x" onclick="LG.quit()">✕</button><div class="lg-pb"><i style="width:' + pct + '%"></i></div><span class="lg-hp">❤️ ' + S.hearts + '</span></div>'; },
+  top() { const S = LG.S, pct = Math.round(Math.max(0, S.i) / S.ex.length * 100); return '<div class="lg-top"><button class="x" onclick="LG.quit()">✕</button><div class="lg-pb"><i style="width:' + pct + '%"></i></div><button class="x" id="lgSnd" onclick="LG.tgSnd()">' + (LG.snd ? '🔊' : '🔇') + '</button><span class="lg-hp">❤️ ' + S.hearts + '</span></div>'; },
   ar(C) { return C.dir === 'rtl' ? ' lg-ar' : ''; },
   learn() {
     const S = LG.S, C = S.C, E = LG.E, o = document.getElementById('lgPlay'), items = (S.L.v || []), sen = (S.L.s || []);
-    const row = (t, m, r) => '<div class="lg-lw"><div class="w"><b class="' + LG.ar(C).trim() + '">' + E(t) + '</b><span>' + E(m) + (r ? ' • ' + E(r) : '') + '</span></div>' + (S.L.nt ? '' : '<button onclick="LG.speak(this.dataset.t,LG.S.C)" data-t="' + E(t) + '">🔊</button>') + '</div>';
-    o.innerHTML = LG.top() + '<div class="lg-body"><div class="lg-q">📖 আগে শিখে নিন: ' + E(S.L.t) + '</div>' + items.map(a => row(a[0], a[1], a[2])).join('') + sen.map(a => row(a[0], a[1], '')).join('') + '</div><div class="lg-ft"><button class="lg-go" onclick="LG.next()">শুরু করি</button></div>';
+    const row = (t, m, r, sp) => '<div class="lg-lw"><div class="w"><b class="' + LG.ar(C).trim() + '">' + E(t) + '</b><span>' + E(m) + (r ? ' • ' + E(r) : '') + '</span></div>' + ('<button onclick="LG.speak(this.dataset.t,LG.S.C)" data-t="' + E(sp || t) + '">🔊</button>') + '</div>';
+    o.innerHTML = LG.top() + '<div class="lg-body"><div class="lg-q">📖 আগে শিখে নিন: ' + E(S.L.t) + '</div><div class="help" style="margin-bottom:6px">প্রতিটি 🔊 চেপে উচ্চারণ শুনুন ও নিজে বলুন।</div>' + items.map(a => row(a[0], a[1], a[2], a[3])).join('') + sen.map(a => row(a[0], a[1], '', '')).join('') + '</div><div class="lg-ft"><button class="lg-go" onclick="LG.next()">শুরু করি</button></div>';
   },
   step() {
     const S = LG.S, e = S.ex[S.i], C = S.C, E = LG.E, o = document.getElementById('lgPlay'); S.ck = null; S.sel = null; S.sk = 0;
@@ -1723,11 +1772,11 @@ const LG = {
     if (e.k === 'mc') {
       const tgtShown = e.d === 't2m' || e.d === 's2m', big = tgtShown ? e.w.t : e.w.m, optAr = !tgtShown && C.dir === 'rtl';
       b = '<div class="lg-q">' + (e.d === 't2m' ? 'এটির অর্থ কী?' : e.d === 's2m' ? 'বাক্যটির অর্থ কী?' : 'আরবিতে/ইংরেজিতে কোনটি?').replace('আরবিতে/ইংরেজিতে', C.id === 'ar' ? 'আরবিতে' : 'ইংরেজিতে') + '</div><div class="lg-big' + (tgtShown ? ar : '') + '">' + E(big) + '</div>' +
-        (tgtShown && !S.L.nt && e.d === 't2m' ? '<button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="LG.speak(' + "'" + E(e.w.t).replace(/'/g, "\\'") + "'" + ',LG.S.C)">🔊</button>' : '') +
+        (tgtShown ? '<button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="LG.speak(LG.sp(LG.S.ex[LG.S.i].w),LG.S.C)">🔊</button>' : '') +
         e.o.map((t, i) => '<button class="lg-o' + (optAr ? ' ar' : '') + '" data-i="' + i + '" onclick="LG.pick(' + i + ')">' + E(t) + '</button>').join('');
     } else if (e.k === 'listen') {
-      b = '<div class="lg-q">যা শুনছেন সেটি বাছুন</div><button class="lg-sp" onclick="LG.speak(LG.S.ex[LG.S.i].w.t,LG.S.C)">🔊</button>' + e.o.map((t, i) => '<button class="lg-o' + (C.dir === 'rtl' ? ' ar' : '') + '" data-i="' + i + '" onclick="LG.pick(' + i + ')">' + E(t) + '</button>').join('') + '<button class="lg-skip" onclick="LG.skip()">🔇 শুনতে পাচ্ছি না — বাদ দিন</button>';
-      setTimeout(() => { if (LG.S && LG.S.ex[LG.S.i] === e) LG.speak(e.w.t, C); }, 250);
+      b = '<div class="lg-q">যা শুনছেন সেটি বাছুন</div><button class="lg-sp" onclick="LG.speak(LG.sp(LG.S.ex[LG.S.i].w),LG.S.C)">🔊</button>' + e.o.map((t, i) => '<button class="lg-o' + (C.dir === 'rtl' ? ' ar' : '') + '" data-i="' + i + '" onclick="LG.pick(' + i + ')">' + E(t) + '</button>').join('') + '<button class="lg-skip" onclick="LG.skip()">🔇 শুনতে পাচ্ছি না — বাদ দিন</button>';
+      setTimeout(() => { if (LG.S && LG.S.ex[LG.S.i] === e) LG.speak(LG.sp(e.w), C); }, 250);
     } else if (e.k === 'match') {
       e.L = LG.sh(e.ws.map((w, i) => i)); e.R = LG.sh(e.ws.map((w, i) => i)); e.done = {}; e.a = null; e.bb = null;
       b = '<div class="lg-q">জোড়া মিলান</div><div class="lg-mt" id="lgMt"></div>'; ft = '<div class="lg-ft" id="lgFt"></div>';
@@ -1755,12 +1804,14 @@ const LG = {
     LG.verdict(ok, ans, e);
   },
   verdict(ok, ans, e) {
-    const S = LG.S; S.ck = { ok: ok };
+    const S = LG.S; const ck0 = S.ck = { ok: ok }; S.run = ok ? (S.run || 0) + 1 : 0; LG.beep(ok ? 'ok' : 'bad');
     if (!ok) { S.hearts--; S.mist++; if (!e.retry && e.k !== 'match') S.ex.push(Object.assign({}, e, { retry: 1, ans: [], bank: e.bank ? LG.sh(e.bank) : undefined })); const h = document.querySelector('#lgPlay .lg-hp'); if (h) h.textContent = '❤️ ' + S.hearts; }
     const ft = document.getElementById('lgFt') || document.querySelector('#lgPlay .lg-ft'); const E = LG.E, rtl = S.C.dir === 'rtl';
     const last = S.hearts <= 0;
     ft.className = 'lg-ft ' + (ok ? 'ok' : 'bad'); ft.id = 'lgFt';
-    ft.innerHTML = '<b>' + (ok ? '✅ সঠিক!' : '❌ ভুল' + (ans ? ' — সঠিক উত্তর:' : '')) + '</b>' + (!ok && ans ? '<div style="margin-bottom:10px;font-size:18px;font-weight:700' + (rtl && S.ex[S.i].k !== 'mc' ? ';direction:rtl' : '') + '">' + E(ans) + '</div>' : '') + '<button class="lg-go" onclick="LG.next()">' + (last ? 'এগিয়ে যান' : 'চালিয়ে যান') + '</button>';
+    const combo = ok && S.run >= 3 && S.run % 3 === 0 ? ' <span style="color:#e67e22">🔥 টানা ' + S.run + 'টি সঠিক!</span>' : '';
+    ft.innerHTML = '<b>' + (ok ? '✅ ' + LG.pickMsg(LG.OKM) + combo : '❌ ভুল' + (ans ? ' — সঠিক উত্তর:' : '')) + '</b>' + (!ok && ans ? '<div style="margin-bottom:10px;font-size:18px;font-weight:700' + (rtl && S.ex[S.i].k !== 'mc' ? ';direction:rtl' : '') + '">' + E(ans) + '</div>' : '') + (!ok ? '<div style="margin-bottom:10px;color:#7f1d1d">' + LG.pickMsg(LG.BADM) + '</div>' : '') + '<button class="lg-go" onclick="LG.next()">' + (last ? 'এগিয়ে যান' : 'চালিয়ে যান') + '</button>';
+    if (ok && (e.k === 'mc' || e.k === 'listen') && LG.snd && LG.ttsOk(S.C)) setTimeout(() => { if (LG.S === S && !S.fin && S.ck === ck0) LG.speak(e.d === 's2m' ? e.w.t : LG.sp(e.w), S.C); }, 400);
     const pb = document.querySelector('#lgPlay .lg-pb i'); if (pb) pb.style.width = Math.round((S.i + 1) / S.ex.length * 100) + '%';
     if (!ok) { const body = document.getElementById('lgBody'); if (body) { body.classList.add('lg-shake'); setTimeout(() => body.classList.remove('lg-shake'), 350); } }
   },
@@ -1774,7 +1825,7 @@ const LG = {
     const S = LG.S, e = S.ex[S.i]; if (!S || S.ck || e.done[idx] && false) return; if (side === 'l') e.a = idx; else e.bb = idx;
     if (e.a != null && e.bb != null) {
       if (e.a === e.bb) { e.done[e.a] = 1; e.a = e.bb = null; LG.mDraw(); if (Object.keys(e.done).length === e.ws.length) LG.verdict(true, '', e); }
-      else { S.hearts--; S.mist++; e.a = e.bb = null; const h = document.querySelector('#lgPlay .lg-hp'); if (h) h.textContent = '❤️ ' + S.hearts; LG.mDraw(); const m = document.getElementById('lgMt'); if (m) { m.classList.add('lg-shake'); setTimeout(() => m.classList.remove('lg-shake'), 350); } if (S.hearts <= 0) LG.fail(); }
+      else { S.hearts--; S.mist++; S.run = 0; LG.beep('bad'); e.a = e.bb = null; const h = document.querySelector('#lgPlay .lg-hp'); if (h) h.textContent = '❤️ ' + S.hearts; LG.mDraw(); const m = document.getElementById('lgMt'); if (m) { m.classList.add('lg-shake'); setTimeout(() => m.classList.remove('lg-shake'), 350); } if (S.hearts <= 0) LG.fail(); }
     } else LG.mDraw();
   },
   /* ---- বাক্য সাজান ---- */
@@ -1788,16 +1839,17 @@ const LG = {
   bRm(k) { const e = LG.S.ex[LG.S.i]; if (LG.S.ck) return; e.ans.splice(k, 1); LG.bDraw(); },
   /* ---- শেষ ---- */
   fail() {
-    const S = LG.S, o = document.getElementById('lgPlay'); S.fin = 1;
-    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">💔</div><h2>হার্ট শেষ!</h2><p>চিন্তা নেই, আবার চেষ্টা করুন। ভুলগুলো থেকেই শেখা হয়।</p></div></div><div class="lg-ft"><button class="lg-go" onclick="var L=LG.S.L;LG.closePlay();LG.start(L)">আবার চেষ্টা করি</button><button class="lg-skip" onclick="LG.closePlay()">পাঠ তালিকায় ফিরি</button></div>';
+    const S = LG.S, o = document.getElementById('lgPlay'); S.fin = 1; LG.beep('bad');
+    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">💔</div><h2>হার্ট শেষ!</h2><p>চিন্তা নেই, আবার চেষ্টা করুন। ভুলগুলো থেকেই শেখা হয়।<br><b>হাল ছেড়ো না, তুমি পারবে ইন-শা-আল্লাহ 🤲</b></p></div></div><div class="lg-ft"><button class="lg-go" onclick="var L=LG.S.L;LG.closePlay();LG.start(L)">আবার চেষ্টা করি</button><button class="lg-skip" onclick="LG.closePlay()">পাঠ তালিকায় ফিরি</button></div>';
   },
   finish() {
     const S = LG.S, o = document.getElementById('lgPlay'), p = LG.p, id = S.L.id; S.fin = 1;
     const stars = S.mist === 0 ? 3 : S.mist <= 2 ? 2 : 1, perfect = S.mist === 0, first = !p.done[id], gain = first ? 10 + (perfect ? 5 : 0) : 5;
     p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
-    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush();
+    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush(); LG.beep('fin');
+    const fm = stars === 3 ? 'সুবহানাল্লাহ! একদম নিখুঁত! 🌟' : stars === 2 ? 'মাশা-আল্লাহ! খুব ভালো করেছ 👏' : 'আলহামদুলিল্লাহ, শেষ করেছ! আবার করলে আরও ভালো হবে 💪';
     const acc = Math.max(0, Math.round((S.n0 - Math.min(S.mist, S.n0)) / S.n0 * 100));
-    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>পাঠ সম্পন্ন! 🎉</h2><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন পাঠ' : 'পুনরাবৃত্তি') + '</small></div><div>🎯 ' + acc + '%<br><small>সঠিক</small></div><div>🔥 ' + p.streak + '<br><small>দিনের স্ট্রিক</small></div></div>' + (p.dayXP >= LG.goal && p.dayXP - gain < LG.goal ? '<p>🎉 আজকের লক্ষ্য পূরণ হয়েছে, মাশা-আল্লাহ!</p>' : '') + '</div></div><div class="lg-ft"><button class="lg-go" onclick="LG.closePlay()">চালিয়ে যান</button><button class="lg-skip" onclick="var L=LG.S.L;LG.closePlay();LG.start(L)">আবার করি</button></div>';
+    o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>পাঠ সম্পন্ন! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন পাঠ' : 'পুনরাবৃত্তি') + '</small></div><div>🎯 ' + acc + '%<br><small>সঠিক</small></div><div>🔥 ' + p.streak + '<br><small>দিনের স্ট্রিক</small></div></div>' + (p.dayXP >= LG.goal && p.dayXP - gain < LG.goal ? '<p>🎉 আজকের লক্ষ্য পূরণ হয়েছে, মাশা-আল্লাহ!</p>' : '') + '</div></div><div class="lg-ft"><button class="lg-go" onclick="LG.closePlay()">চালিয়ে যান</button><button class="lg-skip" onclick="var L=LG.S.L;LG.closePlay();LG.start(L)">আবার করি</button></div>';
   },
   async flush() {
     if (LG.fl || !(LG.q || []).length) return; LG.fl = 1;
