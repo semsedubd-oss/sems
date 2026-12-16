@@ -3449,7 +3449,7 @@ function parseRange(str) { // "04:00 PM - 05:00 PM", "4-5 pm", "16:00-17:00", "�
 function clsIsOff(d, r) { // এডমিন স্থগিত করা ক্লাস বাদ
   const L = (DATA && DATA.classOff) || []; if (!L.length) return false;
   const iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), sb = String(r.Subject || '').trim().toLowerCase();
-  return L.some(x => x.date === iso && String(x.subject || '').trim().toLowerCase() === sb);
+  return L.some(x => x.date === iso && (x.all || String(x.subject || '').trim().toLowerCase() === sb));
 }
 function offCard() {
   const L = (DATA && DATA.classOff) || []; if (!L.length || (DATA.role !== 'student' && DATA.role !== 'parent')) return '';
