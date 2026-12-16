@@ -1159,7 +1159,7 @@ const FD = {
   idok: s => /^[0-9a-f-]{8}$/i.test(String(s)),
   tm(v) { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); if (!m) return ''; let h = +m[4]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m[3] + '/' + m[2] + ' ' + (h < 10 ? '0' : '') + h + ':' + m[5] + ' ' + ap; },
   av(key, name, sz) {
-    sz = sz || 40; const a = FD.d && FD.d.av && FD.d.av[key] && FD.d.av[key].a;
+    sz = sz || 40; if (String(key).indexOf('SYS:') === 0) return '<div class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .5) + 'px;background:#fff7e0">🏆</div>'; const a = FD.d && FD.d.av && FD.d.av[key] && FD.d.av[key].a;
     if (a) return '<img class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px" src="' + FD.e(a) + '">';
     return '<div class="fd-av" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .45) + 'px">' + FD.e((String(name || '?').trim()[0] || '?').toUpperCase()) + '</div>';
   },
@@ -1201,7 +1201,7 @@ const FD = {
     if (FD.msg) h += '<div class="card" style="color:#b91c1c">' + FD.e(FD.msg) + '</div>';
     const sg = {}, order = []; d.stories.forEach(s => { if (!sg[s.key]) { sg[s.key] = []; order.push(s.key); } sg[s.key].push(s); });
     if (order.length) h += '<div class="fd-st">' + order.map(k => '<div onclick="FD.story(\'' + FD.e(k) + '\')"><span class="fd-ring' + (sg[k][0].st !== 'approved' ? ' pl' : '') + '">' + FD.av(k, sg[k][0].name, 54) + '</span><div>' + FD.e((sg[k][0].name || '').split(' ')[0]) + '</div></div>').join('') + '</div>';
-    h += '<div class="fd-ac" style="margin:0 0 10px"><button class="' + (FD.tab === 'feed' ? 'on' : '') + '" onclick="FD.tab=\'feed\';FD.draw()">📰 সবার ফিড</button>' + (me.post ? '<button class="' + (FD.tab === 'fol' ? 'on' : '') + '" onclick="FD.tab=\'fol\';FD.draw()">👥 যাদের ফলো করি</button>' : '') + (me.mod ? '<button class="' + (FD.tab === 'pend' ? 'on' : '') + '" onclick="FD.tab=\'pend\';FD.draw()">🛡 অনুমোদন' + (pc ? ' (' + pc + ')' : '') + '</button>' : '') + '</div>';
+    h += '<div class="fd-ac" style="margin:0 0 10px"><button class="' + (FD.tab === 'feed' ? 'on' : '') + '" onclick="FD.tab=\'feed\';FD.draw()">📰 সবার ফিড</button>' + (me.post ? '<button class="' + (FD.tab === 'fol' ? 'on' : '') + '" onclick="FD.tab=\'fol\';FD.draw()">👥 যাদের ফলো করি</button>' : '') + (me.mod ? '<button class="' + (FD.tab === 'pend' ? 'on' : '') + '" onclick="FD.tab=\'pend\';FD.draw()">🛡 অনুমোদন' + (pc ? ' (' + pc + ')' : '') + '</button><button onclick="FD.lbPost()">🏆 লিডারবোর্ড পোস্ট</button>' : '') + '</div>';
     if (me.mod && FD.tab === 'pend') h += pc ? d.pending.map(p => FD.card(p, true)).join('') : '<div class="card">অনুমোদনের অপেক্ষায় কিছু নেই ✅</div>';
     else if (FD.tab === 'fol') { const fs = d.posts.filter(p => d.fo.indexOf(p.key) >= 0 || p.key === me.key); h += fs.length ? fs.map(p => FD.card(p, false)).join('') : '<div class="card">যাদের ফলো করেছেন তাদের কোনো পোস্ট নেই। উপরে <b>👥 মানুষ</b> থেকে ফলো করুন।</div>'; }
     else h += d.posts.length ? d.posts.map(p => FD.card(p, false)).join('') : '<div class="card">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই দিন!</div>';
@@ -1338,6 +1338,7 @@ const FD = {
   sync(p) { [FD.pv && FD.pv.posts, FD.one && [FD.one], FD.d && FD.d.posts, FD.d && FD.d.stories].forEach(l => (l || []).forEach(x => { if (x.id === p.id && x !== p) { x.liked = p.liked; x.likes = p.likes; x.reported = p.reported; x.cm = p.cm; } })); },
   /* --- প্রোফাইল পাতা --- */
   async profile(key) {
+    if (String(key).indexOf('SYS:') === 0) return;
     if (!(await FD.ensure())) return;
     let o = document.getElementById('fdPf'); if (!o) { o = document.createElement('div'); o.id = 'fdPf'; o.className = 'fd-pf'; document.body.appendChild(o); }
     FD.pv = null; FD.pt = 'posts'; o.innerHTML = '<div class="fd-pfbar"><button class="btn sm ghost" onclick="FD.pfClose()">←</button><span>প্রোফাইল</span></div><div class="fd-pfw"><div class="fd-cov"></div><div class="card" style="margin:10px 8px">⏳ লোড হচ্ছে…</div></div>';
@@ -1460,6 +1461,11 @@ const FD = {
   },
   async pickCover(inp) { const f = inp.files[0]; if (!f) return; try { FD.pf.cover = await FD.resizeCover(f, 640, 220); FD.pf.cd = 1; FD.cvDraw(); } catch (e) { document.getElementById('pfE').textContent = e.message; } },
   cvDraw() { const e = document.getElementById('pfCv'); if (e) e.style.backgroundImage = FD.pf.cover ? 'url("' + FD.pf.cover + '")' : ''; },
+  async lbPost() {
+    if (!confirm('এই সপ্তাহের ভাষা-গেম সেরাদের তালিকা এখনই ফিডে পোস্ট হবে। ঠিক আছে?')) return;
+    try { const r = await call('langBoardPost', TOKEN); FD.msg = r && r.ok ? '🏆 লিডারবোর্ড ফিডে পোস্ট হয়েছে ✓' : ((r && r.error) || 'ব্যর্থ হয়েছে'); if (r && r.ok) await FD.load(true); } catch (e) { FD.msg = 'সংযোগ সমস্যা'; }
+    FD.draw();
+  },
   async fillAv(id) { try { const p = await call('profGet', TOKEN), el = document.getElementById(id); if (el && p && p.ok && p.avatar) el.innerHTML = '<img class="fd-av" style="width:72px;height:72px;margin:0 auto 8px" src="' + FD.e(p.avatar) + '">'; } catch (e) {} }
 };
 </script>
