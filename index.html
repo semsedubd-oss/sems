@@ -1580,6 +1580,13 @@ const FD = {
 .pw-cv{position:absolute;inset:0;display:flex}.pw-cv i{flex:1;display:flex;align-items:center;justify-content:center;background:#334e68;color:#d9e2ec;font-style:normal;font-weight:700;font-size:22px;border:2px solid #1f2933;box-sizing:border-box;transition:opacity .5s,transform .5s}.pw-cv i.off{opacity:0;transform:scale(.6);pointer-events:none}
 .pw-sl{display:flex;justify-content:center;gap:8px;margin:10px 0;flex-wrap:wrap}.pw-sl span{width:46px;height:54px;border-bottom:4px solid #0009b5;background:#f7f8ff;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}.pw-sl span.f{background:#dcfce7;border-color:#16a34a}
 .pw-tl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.pw-tl .lg-tile{font-size:26px;min-width:52px;padding:10px 12px}.pw-hint{border-color:#f59e0b!important;background:#fef3c7!important;animation:lgp 1s infinite}
+.jz-su{background:#fff;border:1px solid #e3e5f2;border-radius:14px;padding:10px 12px;margin:8px 0}.jz-sh b{display:block}.jz-sh small{color:#5b6078}.jz-rd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.jz-r{position:relative;border:2px solid #d9dcef;border-bottom-width:4px;background:#f7f8ff;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-width:64px}.jz-r.done{border-color:#f5b301;background:#fff7e0}.jz-r span{display:block;font-size:11px}
+.jz-ay{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3e5f2;border-radius:14px;padding:10px;margin:8px 0}.jz-ay.on{border-color:#16a34a;background:#f0fdf4}.jz-bt{display:flex;flex-direction:column;gap:6px}
+.jz-pl,.jz-mic{border:0;border-radius:50%;width:40px;height:40px;background:#eef0ff;font-size:17px;cursor:pointer;flex:none}.jz-mic{background:#fee2e2}.jz-mic.on{background:#dc2626;color:#fff;animation:lgp 1s infinite}
+.jz-ar{flex:1;direction:rtl;text-align:right;font-size:28px;line-height:2.1}.jz-ar .g{color:#15803d}.jz-ar .r{color:#dc2626}.jz-no{font-size:20px;color:#b98700}.jz-qa{font-size:30px;margin:8px 0;text-align:center}
+.jz-bn{font-size:17px;line-height:1.6;margin-top:4px}.jz-rs{font-size:13px;font-weight:700;color:#5b6078;margin-top:2px}
+.jz-tf{background:#f7f8ff;border:1px solid #e3e5f2;border-radius:12px;padding:10px 12px;margin:8px 0}.jz-tx{white-space:pre-wrap;line-height:1.7}.jz-tx.clip{max-height:7.5em;overflow:hidden}.jz-ref{background:#fef3c7;border-radius:12px;padding:10px 12px;margin:12px 0}
 .lg-shake{animation:lgs .3s}@keyframes lgs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .lg-bd{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f8}.lg-bd.me{background:#eef0ff;border-radius:10px}.lg-bd .r{width:28px;text-align:center;font-weight:700}.lg-bd .n{flex:1}.lg-bd .x{font-weight:700;color:#0009b5}
 </style>
@@ -1696,6 +1703,7 @@ const LG = {
     const pat = [0, 38, 60, 38, 0, -38, -60, -38];
     let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
       '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.open()">📖 জুয আম্মা গেম<small>৩০ নং পারার সূরা: শোনো, তিলাওয়াত করো, অর্থ ও ব্যাখ্যা বোঝো</small></button>' +
       '<button class="pw-go" onclick="PW.start()">🧩 ছবি-শব্দ গেম<small>অক্ষর সাজিয়ে শব্দ বানাও, ছবি ফুটে উঠবে!</small></button>' +
       '<div class="lg-goal">🎯 আজকের লক্ষ্য: <b>' + Math.min(p.dayXP, LG.goal) + '/' + LG.goal + ' XP</b>' + (p.dayXP >= LG.goal ? ' ✅ পূরণ!' : '') + '<div class="lg-bar"><i style="width:' + pct + '%"></i></div></div>';
     let idx = 0;
@@ -1924,6 +1932,205 @@ const PW = {
     LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush(); LG.beep('fin');
     const fm = stars === 3 ? 'সুবহানাল্লাহ! একটিও ভুল হয়নি! 🌟' : stars === 2 ? 'মাশা-আল্লাহ! খুব ভালো করেছ 👏' : 'আলহামদুলিল্লাহ, শেষ করেছ! আবার খেললে আরও ভালো হবে 💪';
     o.innerHTML = '<div class="lg-body"><div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>সব ছবি ফুটে উঠেছে! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div style="font-size:34px;margin:8px 0">' + S.words.map(w => w[1]).join(' ') + '</div><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন সেট' : 'পুনরাবৃত্তি') + '</small></div><div>❌ ' + S.mist + '<br><small>ভুল</small></div><div>🔥 ' + p.streak + '<br><small>দিনের স্ট্রিক</small></div></div></div></div><div class="lg-ft"><button class="lg-go" onclick="LG.closePlay()">চালিয়ে যান</button><button class="lg-skip" onclick="LG.closePlay();PW.start()">আরেকটি সেট খেলি</button></div>';
+  }
+};
+/* ===== 📖 জুয আম্মা (৩০ নং পারা) গেম: শোনো → তিলাওয়াত → অর্থ → ব্যাখ্যা → কুইজ ===== */
+const JZ = {
+  SU: [[78, 40, 'আন-নাবা'], [79, 46, 'আন-নাযিআত'], [80, 42, 'আবাসা'], [81, 29, 'আত-তাকভীর'], [82, 19, 'আল-ইনফিতার'], [83, 36, 'আল-মুতাফফিফীন'], [84, 25, 'আল-ইনশিকাক'], [85, 22, 'আল-বুরূজ'], [86, 17, 'আত-ত্বারিক'], [87, 19, 'আল-আ‘লা'], [88, 26, 'আল-গাশিয়াহ'], [89, 30, 'আল-ফাজর'], [90, 20, 'আল-বালাদ'], [91, 15, 'আশ-শামস'], [92, 21, 'আল-লাইল'], [93, 11, 'আদ-দুহা'], [94, 8, 'আল-ইনশিরাহ'], [95, 8, 'আত-তীন'], [96, 19, 'আল-আলাক'], [97, 5, 'আল-কদর'], [98, 8, 'আল-বাইয়্যিনাহ'], [99, 8, 'আয-যিলযাল'], [100, 11, 'আল-আদিয়াত'], [101, 11, 'আল-কারিআহ'], [102, 8, 'আত-তাকাসুর'], [103, 3, 'আল-আসর'], [104, 9, 'আল-হুমাযাহ'], [105, 5, 'আল-ফীল'], [106, 4, 'কুরাইশ'], [107, 7, 'আল-মাঊন'], [108, 3, 'আল-কাউসার'], [109, 6, 'আল-কাফিরূন'], [110, 3, 'আন-নাসর'], [111, 5, 'আল-লাহাব'], [112, 4, 'আল-ইখলাস'], [113, 5, 'আল-ফালাক'], [114, 6, 'আন-নাস']],
+  TS: ['bn-tafsir-ahsanul-bayaan', 'bn-tafsir-abu-bakr-zakaria'],
+  TN: { 'bn-tafsir-ahsanul-bayaan': 'তাফসীর আহসানুল বায়ান', 'bn-tafsir-abu-bakr-zakaria': 'তাফসীর আবু বকর যাকারিয়া' },
+  TB: 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/',
+  S: null, au: null, sr: null, srN: 0, tk: 0,
+  rev: (() => { try { return localStorage.getItem('sems_jzo') !== '0'; } catch (e) { return true; } })(),
+  bn(x) { return String(x).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); },
+  ad(x) { return String(x).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); },
+  parts(n) { const k = Math.max(1, Math.ceil(n / 10)), b = Math.floor(n / k), x = n % k, out = []; let f = 1; for (let i = 0; i < k; i++) { const len = b + (i < x ? 1 : 0); out.push([f, f + len - 1]); f += len; } return out; },
+  order() { return JZ.rev ? JZ.SU.slice().reverse() : JZ.SU.slice(); },
+  norm(s) { return String(s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ئ/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه').replace(/ء/g, '').replace(/[^\u0621-\u064A\s]/g, '').replace(/\s+/g, ' ').trim(); },
+  nobsm(ar) { const t = String(ar).split(/\s+/).filter(Boolean); if (t.length > 4 && JZ.norm(t.slice(0, 4).join(' ')) === 'بسم الله الرحمن الرحيم') return t.slice(4).join(' '); return String(ar).trim(); },
+  lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = []; for (let j = 0; j <= n; j++) p[j] = j; for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; },
+  same(a, b) { if (a === b) return true; const L = Math.max(a.length, b.length); if (L < 4) return false; return JZ.lev(a, b) <= (L >= 8 ? 2 : 1); },
+  align(ar, said) {
+    const aw = String(ar).split(/\s+/).filter(Boolean), an = aw.map(JZ.norm), sw = JZ.norm(said).split(' ').filter(Boolean), m = an.length, n = sw.length, d = [];
+    for (let i = 0; i <= m; i++) { d[i] = []; for (let j = 0; j <= n; j++) d[i][j] = 0; }
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = JZ.same(an[i - 1], sw[j - 1]) ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
+    const fl = an.map(() => false); let i = m, j = n;
+    while (i > 0 && j > 0) { if (JZ.same(an[i - 1], sw[j - 1]) && d[i][j] === d[i - 1][j - 1] + 1) { fl[i - 1] = true; i--; j--; } else if (d[i - 1][j] >= d[i][j - 1]) i--; else j--; }
+    return { w: aw, f: fl, pct: m ? Math.round(d[m][n] / m * 100) : 0 };
+  },
+  cg(k) { try { return JSON.parse(localStorage.getItem('sems_' + k) || 'null'); } catch (e) { return null; } },
+  cs(k, v) { try { localStorage.setItem('sems_' + k, JSON.stringify(v)); } catch (e) {} },
+  async fj(u) { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('http' + r.status); return await r.json(); } finally { clearTimeout(t); } },
+  async load(s) {
+    const c = JZ.cg('jz_' + s); if (c && c.a && c.a.length) return { ayahs: c.a, ed: c.ed || {} };
+    for (const be of ['bn.bengali', 'bn.hoque']) {
+      try {
+        const j = await JZ.fj('https://api.alquran.cloud/v1/surah/' + s + '/editions/quran-uthmani,ar.alafasy,' + be), d = j && j.data; if (!Array.isArray(d)) continue;
+        const g = id => d.filter(e => e.edition && e.edition.identifier === id)[0], A = g('quran-uthmani'), U = g('ar.alafasy'), B = g(be);
+        if (!A || !B || !A.ayahs || !A.ayahs.length) continue;
+        const um = {}, bm = {}; ((U && U.ayahs) || []).forEach(x => { um[x.numberInSurah] = String(x.audio || '').replace(/^http:/, 'https:'); }); B.ayahs.forEach(x => { bm[x.numberInSurah] = String(x.text || '').trim(); });
+        const ayahs = A.ayahs.map(x => { const n = x.numberInSurah; let ar = String(x.text || '').trim(); if (s !== 1 && n === 1) ar = JZ.nobsm(ar); return { n: n, ar: ar, bn: bm[n] || '', au: um[n] || '' }; });
+        if (ayahs.some(a => !a.ar || !a.bn)) continue;
+        const ed = { bn: (B.edition.englishName || B.edition.name || '') }; JZ.cs('jz_' + s, { a: ayahs, ed: ed }); return { ayahs: ayahs, ed: ed };
+      } catch (e) {}
+    }
+    throw new Error('load');
+  },
+  tclean(t) { return String(t == null ? '' : t).replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim(); },
+  tparse(d) {
+    let arr = Array.isArray(d) ? d : (d && (d.ayahs || d.tafsir || d.verses || d.data)) || []; const m = {};
+    if (!Array.isArray(arr) && arr && typeof arr === 'object') { Object.keys(arr).forEach(k => { const t = JZ.tclean(typeof arr[k] === 'string' ? arr[k] : (arr[k] && (arr[k].text || arr[k].content))); if (+k > 0 && t) m[+k] = t; }); return m; }
+    arr.forEach(x => { if (!x) return; const n = +(x.ayah != null ? x.ayah : x.ayah_number != null ? x.ayah_number : x.verse != null ? x.verse : x.verse_number != null ? x.verse_number : x.numberInSurah != null ? x.numberInSurah : x.number), t = JZ.tclean(x.text != null ? x.text : x.content != null ? x.content : x.tafsir); if (n > 0 && t) m[n] = (m[n] ? m[n] + '\n\n' : '') + t; });
+    return m;
+  },
+  async tafsir(s) {
+    for (const slug of JZ.TS) {
+      let m = JZ.cg('jzt_' + slug + '_' + s);
+      if (!m) { try { m = JZ.tparse(await JZ.fj(JZ.TB + slug + '/' + s + '.json')); if (m && Object.keys(m).length) JZ.cs('jzt_' + slug + '_' + s, m); } catch (e) { m = null; } }
+      if (m && Object.keys(m).length) return { m: m, slug: slug };
+    }
+    return null;
+  },
+  /* ---- কাঠামো ---- */
+  shell() { let o = document.getElementById('lgPlay'); if (!o) { o = document.createElement('div'); o.id = 'lgPlay'; document.body.appendChild(o); } document.body.style.overflow = 'hidden'; return o; },
+  top(pct) { return '<div class="lg-top"><button class="x" onclick="JZ.back()">✕</button><div class="lg-pb"><i style="width:' + Math.round(pct * 100) + '%"></i></div><button class="x" id="lgSnd" onclick="LG.tgSnd()">' + (LG.snd ? '🔊' : '🔇') + '</button></div>'; },
+  frame(body, ft, pct, cls) { const o = JZ.shell(); o.innerHTML = JZ.top(pct || 0) + '<div class="lg-body">' + body + '</div>' + (ft ? '<div class="lg-ft ' + (cls || '') + '">' + ft + '</div>' : ''); const b = o.querySelector('.lg-body'); if (b) b.scrollTop = 0; },
+  close() { JZ.stop(); JZ.tk++; JZ.S = null; LG.S = null; const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.draw(); },
+  back() { const S = JZ.S; if (S && S.step >= 1 && !S.fin && !confirm('এখন বের হলে এই রাউন্ডের অগ্রগতি হারাবে। বের হবেন?')) return; if (!S) return JZ.close(); JZ.home(); },
+  stop() {
+    try { if (JZ.au) { JZ.au.onended = JZ.au.onerror = null; JZ.au.pause(); } } catch (e) {} JZ.au = null;
+    document.querySelectorAll('.jz-ay.on').forEach(e => e.classList.remove('on'));
+    try { if (JZ.sr) { JZ.sr.onend = JZ.sr.onresult = JZ.sr.onerror = null; JZ.sr.abort && JZ.sr.abort(); } } catch (e) {} JZ.sr = null;
+  },
+  audio(list, i) {
+    JZ.stop(); const a = list[i]; if (!a || !a.au) { LG.toast('🔇 এই আয়াতের অডিও পাওয়া যায়নি', 2500); return; }
+    const el = document.getElementById('jzA' + a.n) || document.getElementById('jzR' + a.n); if (el) { el.classList.add('on'); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+    const au = new Audio(a.au); JZ.au = au;
+    au.onended = () => { if (el) el.classList.remove('on'); JZ.au = null; if (list[i + 1]) JZ.audio(list, i + 1); };
+    au.onerror = () => { if (el) el.classList.remove('on'); JZ.au = null; LG.toast('🔇 অডিও চালানো যায়নি (ইন্টারনেট দেখুন)', 3000); };
+    const pr = au.play(); if (pr && pr.catch) pr.catch(() => {});
+  },
+  one(n) { const S = JZ.S; if (!S) return; const a = S.all.filter(x => x.n === n)[0]; if (a) JZ.audio([a], 0); },
+  all() { const S = JZ.S; if (S) JZ.audio(S.ay, 0); },
+  /* ---- হোম: সূরার তালিকা ---- */
+  home() {
+    JZ.stop(); JZ.S = null; LG.S = {}; JZ.tk++; const p = LG.p, E = LG.E; let tot = 0, dn = 0;
+    const rows = JZ.order().map(su => {
+      const ps = JZ.parts(su[1]); tot += ps.length;
+      return '<div class="jz-su"><div class="jz-sh"><b>সূরা ' + E(su[2]) + '</b><small>সূরা নং ' + JZ.bn(su[0]) + ' • ' + JZ.bn(su[1]) + ' আয়াত</small></div><div class="jz-rd">' + ps.map((r, i) => { const d = p.done['jz-' + su[0] + '-' + (i + 1)] || 0; if (d) dn++; return '<button class="jz-r' + (d ? ' done' : '') + '" onclick="JZ.go(' + su[0] + ',' + (i + 1) + ')">' + JZ.bn(r[0]) + '–' + JZ.bn(r[1]) + (d ? '<span>' + LG.stars(d) + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+    JZ.frame('<div class="lg-q">📖 জুয আম্মা (৩০ নং পারা)</div><div class="lg-goal">সম্পন্ন রাউন্ড: <b>' + JZ.bn(dn) + '/' + JZ.bn(tot) + '</b><div class="lg-bar"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div></div><div class="help" style="margin-bottom:8px">প্রতি রাউন্ডে ৫–১০ আয়াত: <b>শোনো → তিলাওয়াত → অর্থ → ব্যাখ্যা → কুইজ</b>। ছোট সূরা থেকে শুরু করা সহজ।</div><button class="lg-skip" style="margin:0 0 10px" onclick="JZ.tgOrd()">🔀 ক্রম বদলান: ' + (JZ.rev ? 'নাস → নাবা (ছোট থেকে)' : 'নাবা → নাস') + '</button>' + rows + '<div class="help" style="text-align:center;margin:14px 0">আয়াত, বাংলা অনুবাদ, অডিও ও ব্যাখ্যা অনলাইন কুরআন-উৎস থেকে আসে। তিলাওয়াতের শুদ্ধতা শিক্ষককে শুনিয়ে যাচাই করে নাও।</div>', '', dn / tot);
+    const x = document.querySelector('#lgPlay .lg-top .x'); if (x) x.setAttribute('onclick', 'JZ.close()');
+  },
+  tgOrd() { JZ.rev = !JZ.rev; try { localStorage.setItem('sems_jzo', JZ.rev ? '1' : '0'); } catch (e) {} JZ.home(); },
+  open() { JZ.home(); },
+  async go(s, k) {
+    JZ.stop(); const tk = ++JZ.tk, su = JZ.SU.filter(x => x[0] === s)[0]; if (!su) return;
+    JZ.frame('<div class="lg-fin"><div class="st">⏳</div><p>সূরা ' + LG.E(su[2]) + '-এর আয়াত লোড হচ্ছে…</p></div>', '', 0);
+    let d; try { d = await JZ.load(s); } catch (e) { if (tk !== JZ.tk) return; JZ.frame('<div class="lg-fin"><div class="st">📡</div><p>আয়াত আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p><button class="lg-go" onclick="JZ.go(' + s + ',' + k + ')">🔄 আবার চেষ্টা</button><button class="lg-skip" onclick="JZ.home()">তালিকায় ফিরি</button></div>', '', 0); return; }
+    if (tk !== JZ.tk) return; const ps = JZ.parts(d.ayahs.length), pr = ps[k - 1]; if (!pr) return JZ.home();
+    JZ.S = LG.S = { jz: 1, s: s, k: k, su: su, all: d.ayahs, ed: d.ed || {}, ay: d.ayahs.filter(a => a.n >= pr[0] && a.n <= pr[1]), pr: pr, np: ps.length, step: 0, mist: 0, rec: {}, fin: 0, id: 'jz-' + s + '-' + k };
+    JZ.step0();
+  },
+  head(t, sub) { const S = JZ.S; return '<div class="lg-q">' + t + '</div><div class="help" style="margin-bottom:8px">সূরা ' + LG.E(S.su[2]) + ' • আয়াত ' + JZ.bn(S.pr[0]) + '–' + JZ.bn(S.pr[1]) + (sub ? ' • ' + sub : '') + '</div>'; },
+  no(n) { return '<span class="jz-no">\uFD3F' + JZ.ad(n) + '\uFD3E</span>'; },
+  /* ধাপ ১: শোনা */
+  step0() {
+    const S = JZ.S; S.step = 0; JZ.stop();
+    JZ.frame(JZ.head('🎧 ধাপ ১: মন দিয়ে শোনো') + '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.all()">▶ সব আয়াত একটানা শুনুন</button>' +
+      S.ay.map(a => '<div class="jz-ay" id="jzA' + a.n + '"><button class="jz-pl" onclick="JZ.one(' + a.n + ')">▶</button><div class="jz-ar lg-ar">' + LG.E(a.ar) + ' ' + JZ.no(a.n) + '</div></div>').join(''),
+      '<button class="lg-go" onclick="JZ.step1()">পরের ধাপ: তিলাওয়াত ➜</button>', .06);
+  },
+  /* ধাপ ২: তিলাওয়াত */
+  wordsHtml(a, r) { const w = String(a.ar).split(/\s+/).filter(Boolean); return w.map((x, i) => '<span class="' + (r && r.f ? (r.f[i] ? 'g' : 'r') : '') + '">' + LG.E(x) + '</span>').join(' ') + ' ' + JZ.no(a.n); },
+  recMsg(r) { return r.self && r.pct == null ? '✅ নিজে পড়েছি' : (r.pct >= 80 ? '🌟 ' + r.pct + '% মিলেছে — মাশা-আল্লাহ!' : r.pct >= 50 ? '👍 ' + r.pct + '% মিলেছে — আরেকবার চেষ্টা করো' : '🔁 ' + r.pct + '% — আয়াতটি আবার শুনে তারপর পড়ো') + (r.self ? ' ✅' : ''); },
+  step1() {
+    const S = JZ.S; S.step = 1; JZ.stop(); const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    JZ.frame(JZ.head('🎤 ধাপ ২: এবার নিজে তিলাওয়াত করো') + '<div class="help" style="margin-bottom:10px">' + (sr ? 'আয়াতের পাশের 🎤 চেপে আয়াত পড়ো। ফোন শুনে মিলিয়ে দেখবে — <b>সবুজ</b> শব্দ ঠিক, <b>লাল</b> শব্দ আবার অনুশীলন করো। (পরীক্ষামূলক: হরকত ও মাখরাজ ফোন ধরতে পারে না, শুদ্ধতা শিক্ষক দেখবেন।)' : 'এই ব্রাউজারে ভয়েস শনাক্তকরণ নেই (Android-এ Chrome ব্যবহার করুন)। আয়াত শুনে শুনে পড়ো, তারপর ✅ চাপো।') + '</div>' +
+      S.ay.map(a => '<div class="jz-ay" id="jzR' + a.n + '"><div class="jz-bt">' + (sr ? '<button class="jz-mic" id="jzM' + a.n + '" onclick="JZ.rec(' + a.n + ')">🎤</button>' : '') + '<button class="jz-pl" onclick="JZ.one(' + a.n + ')">▶</button><button class="jz-pl" onclick="JZ.mark(' + a.n + ')">✅</button></div><div><div class="jz-ar lg-ar" id="jzT' + a.n + '">' + JZ.wordsHtml(a) + '</div><div class="jz-rs" id="jzS' + a.n + '"></div></div></div>').join(''),
+      '<div id="jzCnt" class="help" style="margin-bottom:8px"></div><button class="lg-go" onclick="JZ.step2()">পরের ধাপ: অর্থ শিখি ➜</button>', .22); JZ.cnt();
+  },
+  cnt() { const S = JZ.S, e = document.getElementById('jzCnt'); if (!e) return; const n = S.ay.filter(a => S.rec[a.n]).length; e.textContent = '✅ পড়া হয়েছে: ' + JZ.bn(n) + '/' + JZ.bn(S.ay.length) + ' আয়াত'; },
+  paint(n) { const S = JZ.S, a = S.all.filter(x => x.n === n)[0], r = S.rec[n], t = document.getElementById('jzT' + n), s = document.getElementById('jzS' + n); if (t) t.innerHTML = JZ.wordsHtml(a, r); if (s && r) s.textContent = JZ.recMsg(r); JZ.cnt(); },
+  mark(n) { const S = JZ.S; if (!S) return; const r = S.rec[n] = S.rec[n] || {}; r.self = 1; JZ.paint(n); LG.beep('ok'); },
+  rec(n) {
+    const S = JZ.S; if (!S) return; const SR = window.SpeechRecognition || window.webkitSpeechRecognition, was = JZ.srN, wasOn = !!JZ.sr;
+    if (wasOn) { try { JZ.sr.stop(); } catch (e) {} if (was === n) return; }
+    if (!SR) { LG.toast('এই ব্রাউজারে ভয়েস শনাক্তকরণ নেই', 3000); return; }
+    JZ.stop(); const a = S.all.filter(x => x.n === n)[0], r = new SR(); let txt = '';
+    r.lang = 'ar-SA'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; txt = t.trim(); };
+    r.onerror = e => { const b = document.getElementById('jzM' + n); if (b) { b.classList.remove('on'); b.textContent = '🎤'; } if (e.error === 'not-allowed' || e.error === 'service-not-allowed') LG.toast('🎤 মাইক্রোফোনের অনুমতি দিন (ঠিকানার পাশে তালা চিহ্ন → অনুমতি)', 5000); else if (e.error === 'no-speech') LG.toast('কিছু শোনা যায়নি, আবার চেষ্টা করো', 2500); else if (e.error !== 'aborted') LG.toast('ভয়েস শনাক্ত করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো', 3500); };
+    r.onend = () => { JZ.sr = null; const b = document.getElementById('jzM' + n); if (b) { b.classList.remove('on'); b.textContent = '🎤'; } if (txt && JZ.S === S) { const x = JZ.align(a.ar, txt), o = S.rec[n] || {}; x.self = o.self; S.rec[n] = x; JZ.paint(n); LG.beep(x.pct >= 50 ? 'ok' : 'bad'); } };
+    try { JZ.sr = r; JZ.srN = n; r.start(); const b = document.getElementById('jzM' + n); if (b) { b.classList.add('on'); b.textContent = '⏹'; } LG.toast('🎤 এবার আয়াতটি পড়ো…', 1500); } catch (e) { JZ.sr = null; }
+  },
+  /* ধাপ ৩: অনুবাদ */
+  step2() {
+    const S = JZ.S; S.step = 2; JZ.stop();
+    JZ.frame(JZ.head('📝 ধাপ ৩: বাংলা অর্থ শিখি') + S.ay.map(a => '<div class="jz-ay jz-tr" id="jzA' + a.n + '"><button class="jz-pl" onclick="JZ.one(' + a.n + ')">▶</button><div style="flex:1"><div class="jz-ar lg-ar">' + LG.E(a.ar) + ' ' + JZ.no(a.n) + '</div><div class="jz-bn"><b>' + JZ.bn(a.n) + '.</b> ' + LG.E(a.bn) + '</div></div></div>').join('') + (S.ed.bn ? '<div class="help" style="margin:10px 0">অনুবাদ: ' + LG.E(S.ed.bn) + '</div>' : ''),
+      '<button class="lg-go" onclick="JZ.step3()">পরের ধাপ: ব্যাখ্যা বুঝি ➜</button>', .4);
+  },
+  /* ধাপ ৪: ব্যাখ্যা */
+  async step3() {
+    const S = JZ.S; S.step = 3; JZ.stop();
+    JZ.frame(JZ.head('💡 ধাপ ৪: ব্যাখ্যা বুঝি') + '<div class="lg-fin"><div class="st">⏳</div><p>ব্যাখ্যা লোড হচ্ছে…</p></div>', '', .55);
+    let T = null; try { T = await JZ.tafsir(S.s); } catch (e) {} if (JZ.S !== S || S.step !== 3) return;
+    const ts = T ? S.ay.filter(a => T.m[a.n]) : []; let h = JZ.head('💡 ধাপ ৪: ব্যাখ্যা বুঝি');
+    if (ts.length) {
+      h += '<div class="help" style="margin-bottom:8px">ব্যাখ্যা: ' + LG.E(JZ.TN[T.slug] || T.slug) + '। কঠিন লাগলে শিক্ষককে জিজ্ঞেস করো।</div>' + ts.map(a => '<div class="jz-tf"><b>আয়াত ' + JZ.bn(a.n) + '</b><div class="jz-tx' + (T.m[a.n].length > 450 ? ' clip' : '') + '">' + LG.E(T.m[a.n]) + '</div>' + (T.m[a.n].length > 450 ? '<button class="lg-skip" style="margin:4px 0 0" onclick="var d=this.previousElementSibling;d.classList.toggle(\'clip\');this.textContent=d.classList.contains(\'clip\')?\'… আরও পড়ুন\':\'কম দেখুন\'">… আরও পড়ুন</button>' : '') + '</div>').join('');
+    } else h += '<div class="lg-fin" style="padding:14px"><div class="st">📡</div><p>এই অংশের ব্যাখ্যা এখন আনা যায়নি (ইন্টারনেট দেখুন বা এই সূরার ব্যাখ্যা পাওয়া যায়নি)।</p><button class="lg-go" style="max-width:260px" onclick="JZ.step3()">🔄 আবার চেষ্টা</button></div>';
+    h += '<div class="jz-ref">💭 <b>একটু ভাবো:</b> এই আয়াতগুলোতে আল্লাহ আমাদের কী শেখাচ্ছেন? নিজের ভাষায় এক বাক্যে বলো, তারপর কুইজে যাও।</div>';
+    JZ.frame(h, '<button class="lg-go" onclick="JZ.step4()">কুইজ শুরু করি ➜</button>', .6);
+  },
+  /* ধাপ ৫: কুইজ */
+  mkQuiz() {
+    const S = JZ.S, all = S.all, part = S.ay, sh = LG.sh, nm = JZ.norm, Q = [], uniq = a => { const s = {}, o = []; a.forEach(x => { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+    sh(part).slice(0, 3).forEach(a => {
+      const pool = uniq(sh(part.filter(x => x.n !== a.n)).concat(sh(all.filter(x => part.indexOf(x) < 0))).map(x => x.bn)).filter(t => t && t !== a.bn).slice(0, 3);
+      if (pool.length >= 1) Q.push({ k: 'tr', a: a, o: sh([a.bn].concat(pool)), c: a.bn });
+    });
+    sh(part.filter(a => String(a.ar).split(/\s+/).filter(w => nm(w).length >= 3).length >= 2)).slice(0, 3).forEach(a => {
+      const w = String(a.ar).split(/\s+/).filter(Boolean), cand = w.map((x, i) => i).filter(i => nm(w[i]).length >= 3), i = cand[Math.floor(Math.random() * cand.length)], c = w[i], cn = nm(c), seen = {}; seen[cn] = 1; const dist = [];
+      sh(all.reduce((z, x) => z.concat(String(x.ar).split(/\s+/)), [])).forEach(x => { const k = nm(x); if (dist.length < 3 && k.length >= 3 && !seen[k]) { seen[k] = 1; dist.push(x); } });
+      if (dist.length >= 2) Q.push({ k: 'bl', a: a, q: w.map((x, j) => j === i ? '＿＿＿＿' : x).join(' '), o: sh([c].concat(dist)), c: c });
+    });
+    sh(part.filter(a => a.bn && String(a.ar).split(/\s+/).filter(Boolean).length >= 3)).slice(0, 2).forEach(a => {
+      const f = x => String(x.ar).split(/\s+/).filter(Boolean).slice(0, 3).join(' '), c = f(a), seen = {}; seen[nm(c)] = 1; const dist = [];
+      sh(all.filter(x => x.n !== a.n && String(x.ar).split(/\s+/).filter(Boolean).length >= 3)).forEach(x => { const k = nm(f(x)); if (dist.length < 3 && !seen[k]) { seen[k] = 1; dist.push(f(x)); } });
+      if (dist.length >= 2) Q.push({ k: 'ba', a: a, o: sh([c].concat(dist)), c: c });
+    });
+    return sh(Q).slice(0, 8);
+  },
+  step4() {
+    const S = JZ.S; S.step = 4; JZ.stop(); S.Q = JZ.mkQuiz(); S.qi = 0; S.n0 = S.Q.length; if (!S.Q.length) return JZ.finish(); JZ.qDraw();
+  },
+  qDraw() {
+    const S = JZ.S, q = S.Q[S.qi], E = LG.E; S.ck = null; S.sel = null; let h;
+    if (q.k === 'tr') h = '<div class="lg-q">এই আয়াতের সঠিক বাংলা অর্থ কোনটি?</div><div class="jz-ar lg-ar jz-qa">' + E(q.a.ar) + '</div><button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="JZ.one(' + q.a.n + ')">🔊</button>';
+    else if (q.k === 'bl') h = '<div class="lg-q">ফাঁকা জায়গায় সঠিক শব্দ কোনটি?</div><div class="jz-ar lg-ar jz-qa">' + E(q.q) + '</div><button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="JZ.one(' + q.a.n + ')">🔊</button>';
+    else h = '<div class="lg-q">এই অর্থের আয়াতটি কোন শব্দ দিয়ে শুরু হয়েছে?</div><div class="jz-bn" style="font-size:19px;margin:4px 0 12px">' + E(q.a.bn) + '</div>';
+    h += q.o.map((t, i) => '<button class="lg-o' + (q.k === 'tr' ? '' : ' ar') + '" data-i="' + i + '" onclick="JZ.pick(' + i + ')">' + E(t) + '</button>').join('');
+    JZ.frame(h, '', .62 + .38 * S.qi / S.Q.length);
+  },
+  pick(i) {
+    const S = JZ.S; if (!S || S.ck) return; const q = S.Q[S.qi], ok = q.o[i] === q.c, E = LG.E; S.ck = { ok: ok };
+    document.querySelectorAll('#lgPlay .lg-o').forEach(b => { b.disabled = true; const t = q.o[+b.dataset.i]; if (t === q.c) b.classList.add('ok'); else if (+b.dataset.i === i) b.classList.add('bad'); });
+    LG.beep(ok ? 'ok' : 'bad');
+    if (!ok) { S.mist++; if (!q.retry) S.Q.push(Object.assign({}, q, { retry: 1, o: LG.sh(q.o) })); }
+    let ft = document.querySelector('#lgPlay .lg-ft'); if (!ft) { ft = document.createElement('div'); document.getElementById('lgPlay').appendChild(ft); }
+    ft.className = 'lg-ft ' + (ok ? 'ok' : 'bad');
+    ft.innerHTML = '<b>' + (ok ? '✅ ' + LG.pickMsg(LG.OKM) : '❌ ভুল — ' + LG.pickMsg(LG.BADM)) + '</b>' + (q.k === 'tr' ? '<div class="jz-bn" style="margin-bottom:8px">' + E(q.a.bn) + '</div>' : q.k === 'bl' ? '<div class="jz-ar lg-ar" style="font-size:24px;margin-bottom:8px">' + E(q.a.ar) + '</div>' : '') + '<button class="lg-go" onclick="JZ.qNext()">' + (S.qi + 1 >= S.Q.length ? 'শেষ করি ✅' : 'পরেরটি ➜') + '</button>';
+  },
+  qNext() { const S = JZ.S; if (!S) return; S.qi++; if (S.qi >= S.Q.length) return JZ.finish(); JZ.qDraw(); },
+  finish() {
+    const S = JZ.S, p = LG.p, id = S.id; S.fin = 1; JZ.stop();
+    const stars = S.mist === 0 ? 3 : S.mist <= 2 ? 2 : 1, perfect = S.mist === 0, first = !p.done[id], gain = first ? 10 + (perfect ? 5 : 0) : 5;
+    p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
+    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush(); LG.beep('fin');
+    const fm = stars === 3 ? 'সুবহানাল্লাহ! একটিও ভুল হয়নি! 🌟' : stars === 2 ? 'মাশা-আল্লাহ! খুব ভালো করেছ 👏' : 'আলহামদুলিল্লাহ, শেষ করেছ! আবার করলে আরও ভালো হবে 💪';
+    let nx = null; if (S.k < S.np) nx = [S.s, S.k + 1]; else { const o = JZ.order(), j = o.map(x => x[0]).indexOf(S.s); if (j >= 0 && o[j + 1]) nx = [o[j + 1][0], 1]; }
+    const rd = S.ay.filter(a => S.rec[a.n]).length;
+    JZ.frame('<div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>রাউন্ড সম্পন্ন! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন রাউন্ড' : 'পুনরাবৃত্তি') + '</small></div><div>❌ ' + S.mist + '<br><small>ভুল</small></div><div>🎤 ' + JZ.bn(rd) + '/' + JZ.bn(S.ay.length) + '<br><small>তিলাওয়াত</small></div></div><p class="help">ক্লাসে শিক্ষককে এই আয়াতগুলো তিলাওয়াত করে শুনিয়ে দাও — শুদ্ধতা শিক্ষকই দেখবেন।</p>' + (nx ? '<button class="lg-go" onclick="JZ.go(' + nx[0] + ',' + nx[1] + ')">পরের রাউন্ড ➜</button>' : '') + '<button class="lg-skip" onclick="JZ.home()">সূরার তালিকায় ফিরি</button></div>', '', 1);
   }
 };
 try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
