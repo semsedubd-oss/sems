@@ -2219,16 +2219,16 @@ const SR = {
   say(t) { try { speechSynthesis.cancel(); const v = SR.voice(); if (!v) return false; const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .85; u.pitch = .9; speechSynthesis.speak(u); return true; } catch (e) { return false; } },
   story() {
     const S = SR.S, c = SR.CH[S.ch], p = document.getElementById('srP'); S.pause = 1; LG.beep('fin'); p.style.display = 'block';
-    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><div style="text-align:center;font-size:34px">🌙✨</div><h2 style="text-align:center;margin:6px 0">' + LG.E(c.t) + '</h2><div style="text-align:center;opacity:.8;margin-bottom:12px;font-size:14px">' + LG.E(c.y) + '</div><div style="font-size:18px;line-height:1.85">' + LG.E(c.tx) + '</div><div style="display:flex;gap:10px;margin-top:16px"><button class="lg-go" style="background:#2563eb;box-shadow:0 4px 0 #1e40af" onclick="if(!SR.say(SR.CH[SR.S.ch].tx))LG.toast(\'এই ডিভাইসে বাংলা ভয়েস নেই — পড়ে নাও\',3500)">🔊 শুনি</button><button class="lg-go" onclick="SR.quiz()">কুইজ ➜</button></div></div>';
+    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><button onclick="SR.home()" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:6px 12px">✕ তালিকায় ফিরি</button><div style="text-align:center;font-size:34px">🌙✨</div><h2 style="text-align:center;margin:6px 0">' + LG.E(c.t) + '</h2><div style="text-align:center;opacity:.8;margin-bottom:12px;font-size:14px">' + LG.E(c.y) + '</div><div style="font-size:18px;line-height:1.85">' + LG.E(c.tx) + '</div><div style="display:flex;gap:10px;margin-top:16px"><button class="lg-go" style="background:#2563eb;box-shadow:0 4px 0 #1e40af" onclick="if(!SR.say(SR.CH[SR.S.ch].tx))LG.toast(\'এই ডিভাইসে বাংলা ভয়েস নেই — পড়ে নাও\',3500)">🔊 শুনি</button><button class="lg-go" onclick="SR.quiz()">কুইজ ➜</button></div></div>';
     setTimeout(() => { if (SR.S === S && S.pause) SR.say(c.tx); }, 300);
   },
   quiz() {
-    const S = SR.S, c = SR.CH[S.ch], p = document.getElementById('srP'); try { speechSynthesis.cancel(); } catch (e) {} const o = LG.sh(c.q.slice(1)); S.qo = o; S.qc = c.q[1];
-    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><div class="lg-q" style="color:#fff">❓ ' + LG.E(c.q[0]) + '</div><div id="srQo">' + o.map((t, i) => '<button class="lg-o" data-i="' + i + '" onclick="SR.ans(' + i + ')">' + LG.E(t) + '</button>').join('') + '</div><div id="srQf"></div></div>';
+    const S = SR.S, c = SR.CH[S.ch], p = document.getElementById('srP'); try { speechSynthesis.cancel(); } catch (e) {} S.qw = 0; const o = LG.sh(c.q.slice(1)); S.qo = o; S.qc = c.q[1];
+    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><button onclick="SR.home()" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:6px 12px;margin-bottom:8px">✕ তালিকায় ফিরি</button><div class="lg-q" style="color:#fff">❓ ' + LG.E(c.q[0]) + '</div><div id="srQo">' + o.map((t, i) => '<button class="lg-o" data-i="' + i + '" onclick="SR.ans(' + i + ')">' + LG.E(t) + '</button>').join('') + '</div><div id="srQf"></div></div>';
   },
   ans(i) {
     const S = SR.S, ok = S.qo[i] === S.qc; document.querySelectorAll('#srQo .lg-o').forEach(b => { const t = S.qo[+b.dataset.i]; if (ok || t === S.qc) { b.disabled = true; } if (t === S.qc && ok) b.classList.add('ok'); else if (+b.dataset.i === i && !ok) { b.classList.add('bad'); b.disabled = true; } });
-    LG.beep(ok ? 'ok' : 'bad'); if (!ok) { S.wrong++; LG.toast(LG.pickMsg(LG.BADM), 1800); return; }
+    LG.beep(ok ? 'ok' : 'bad'); if (!ok) { S.wrong++; S.qw = (S.qw || 0) + 1; if (S.qw < 2) { LG.toast('❌ ভুল — আরেকটি উত্তর বেছে নাও 💪', 2200); return; } document.querySelectorAll('#srQo .lg-o').forEach(b => { b.disabled = true; if (S.qo[+b.dataset.i] === S.qc) b.classList.add('ok'); }); SR.fin(); return; }
     document.querySelectorAll('#srQo .lg-o').forEach(b => b.disabled = true); SR.fin();
   },
   fin() {
