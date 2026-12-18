@@ -1703,6 +1703,7 @@ const LG = {
     const pat = [0, 38, 60, 38, 0, -38, -60, -38];
     let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
       '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#0f766e,#0891b2);box-shadow:0 5px 0 #134e4a" onclick="location.href=\'world.html\'">🌍 ব্লক-জগত (3D)<small>বিশাল 3D জগতে ঘর বানাও, গাছ লাগাও, পানি দাও</small></button>' +
       '<button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.home()">⛏️ কুরআনের গল্প-জগত<small>ব্লকের জগতে ঘুরে কুরআনের ঘটনাস্থল জানো; শয়তান এলে আউযু বিল্লাহ পড়ো</small></button>' +
       '<button class="pw-go" style="background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 5px 0 #7c3a06" onclick="SR.home()">🏃 সীরাত রান<small>দৌড়াতে দৌড়াতে নবী সা.-এর জীবনী জানো</small></button>' +
       '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.open()">📖 জুয আম্মা গেম<small>৩০ নং পারার সূরা: শোনো, তিলাওয়াত করো, অর্থ ও ব্যাখ্যা বোঝো</small></button>' +
