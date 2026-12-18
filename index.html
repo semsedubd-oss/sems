@@ -1688,7 +1688,14 @@ const LG = {
     LG.root = root || LG.root; const c = LG.cget();
     if (c) { LG.p = LG.p || c.p; LG.custom = LG.custom.length ? LG.custom : (c.custom || []); LG.q = c.q || []; if (!LG.loaded && c.course) LG.course = c.course; }
     if (!LG.p) LG.p = { xp: 0, streak: 0, best: 0, done: {}, dayXP: 0, weekXP: 0, today: false };
-    LG.build(); LG.draw(); await LG.load();
+    LG.syncWorld(); LG.build(); LG.draw(); await LG.load();
+  },
+  syncWorld() {
+    try {
+      const raw = localStorage.getItem('sems_world_pend'); if (!raw) return; const L = JSON.parse(raw); if (!L.length) return; const p = LG.p;
+      L.forEach(x => { if (!x || !/^[A-Za-z0-9_-]{1,40}$/.test(x.id)) return; const first = !p.done[x.id], gain = first ? 10 + (x.p ? 5 : 0) : 5; p.done[x.id] = Math.max(p.done[x.id] || 0, x.s || 1); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; } LG.q = (LG.q || []).concat([{ l: x.id, s: x.s || 1, p: x.p ? 1 : 0 }]); });
+      localStorage.removeItem('sems_world_pend'); LG.cset(); LG.flush();
+    } catch (e) {}
   },
   async load() {
     try {
