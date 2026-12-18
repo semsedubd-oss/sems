@@ -1703,6 +1703,7 @@ const LG = {
     const pat = [0, 38, 60, 38, 0, -38, -60, -38];
     let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
       '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 5px 0 #7c3a06" onclick="SR.home()">🏃 সীরাত রান<small>দৌড়াতে দৌড়াতে নবী সা.-এর জীবনী জানো</small></button>' +
       '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.open()">📖 জুয আম্মা গেম<small>৩০ নং পারার সূরা: শোনো, তিলাওয়াত করো, অর্থ ও ব্যাখ্যা বোঝো</small></button>' +
       '<button class="pw-go" onclick="PW.start()">🧩 ছবি-শব্দ গেম<small>অক্ষর সাজিয়ে শব্দ বানাও, ছবি ফুটে উঠবে!</small></button>' +
       '<div class="lg-goal">🎯 আজকের লক্ষ্য: <b>' + Math.min(p.dayXP, LG.goal) + '/' + LG.goal + ' XP</b>' + (p.dayXP >= LG.goal ? ' ✅ পূরণ!' : '') + '<div class="lg-bar"><i style="width:' + pct + '%"></i></div></div>';
@@ -2131,6 +2132,160 @@ const JZ = {
     let nx = null; if (S.k < S.np) nx = [S.s, S.k + 1]; else { const o = JZ.order(), j = o.map(x => x[0]).indexOf(S.s); if (j >= 0 && o[j + 1]) nx = [o[j + 1][0], 1]; }
     const rd = S.ay.filter(a => S.rec[a.n]).length;
     JZ.frame('<div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>রাউন্ড সম্পন্ন! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন রাউন্ড' : 'পুনরাবৃত্তি') + '</small></div><div>❌ ' + S.mist + '<br><small>ভুল</small></div><div>🎤 ' + JZ.bn(rd) + '/' + JZ.bn(S.ay.length) + '<br><small>তিলাওয়াত</small></div></div><p class="help">ক্লাসে শিক্ষককে এই আয়াতগুলো তিলাওয়াত করে শুনিয়ে দাও — শুদ্ধতা শিক্ষকই দেখবেন।</p>' + (nx ? '<button class="lg-go" onclick="JZ.go(' + nx[0] + ',' + nx[1] + ')">পরের রাউন্ড ➜</button>' : '') + '<button class="lg-skip" onclick="JZ.home()">সূরার তালিকায় ফিরি</button></div>', '', 1);
+  }
+};
+/* ===== 🏃 সীরাত রান: দৌড়াতে দৌড়াতে নবী ﷺ-এর জীবনী জানো (ছবি/কণ্ঠ: নবী ও সাহাবীদের চেহারা দেখানো হয় না) ===== */
+const SR = {
+  CH: [
+    { t: 'নূরের ভোর — মক্কায় জন্ম', y: 'প্রায় ৫৭০ খ্রিস্টাব্দ • ১২ রবিউল আউয়াল (প্রসিদ্ধ মত)', th: 'dawn', tx: 'প্রাচীন মক্কা। ভোরের আগে আকাশে হালকা আলো ফুটছে, একটি ঘরে প্রদীপ জ্বলছে। হাতির বছর (আমুল ফীল) — যে বছর আবরাহার হাতিবাহিনী কাবা ধ্বংস করতে এসে ব্যর্থ হয়েছিল — সেই বছর সোমবার ভোরে আবদুল্লাহ ও আমিনার ঘরে জন্ম নেন মুহাম্মদ সা.। জন্মের আগেই পিতা আবদুল্লাহ ইন্তেকাল করেন। দাদা আবদুল মুত্তালিব আদর করে নাম রাখেন "মুহাম্মদ", অর্থ প্রশংসিত।', q: ['কোন বছর নবী সা. জন্মগ্রহণ করেন?', 'হাতির বছর (আমুল ফীল)', 'হিজরি ১ সাল', 'ওহীর বছর'] },
+    { t: 'দুধমা হালিমা ও এতিম শৈশব', y: 'জন্ম থেকে ৮ বছর', th: 'desert', tx: 'আরবের রীতি ছিল শিশুদের মরুভূমির খোলা বাতাসে দুধমায়ের কাছে পাঠানো। বনু সা‘দ গোত্রের হালিমা সা‘দিয়া (রা.) তাঁকে লালন-পালন করেন। ছয় বছর বয়সে মা আমিনা মদীনা থেকে ফেরার পথে আবওয়া নামক স্থানে ইন্তেকাল করেন। এর দুই বছর পর দাদা আবদুল মুত্তালিবও চলে যান; তখন চাচা আবু তালিব তাঁর দায়িত্ব নেন।', q: ['শৈশবে তাঁর দুধমা কে ছিলেন?', 'হালিমা সা‘দিয়া (রা.)', 'উম্মে সালামা (রা.)', 'ফাতিমা (রা.)'] },
+    { t: 'আল-আমীন — সত্যবাদী যুবক', y: 'যুবক বয়স', th: 'market', tx: 'যৌবনে তিনি সততা ও আমানতদারির জন্য সবার কাছে "আল-আমীন" (বিশ্বস্ত) নামে পরিচিত হন। খাদিজা (রা.)-এর ব্যবসার মাল নিয়ে সিরিয়া সফর করে সততার অনন্য দৃষ্টান্ত দেখান; পরে ২৫ বছর বয়সে তাঁদের বিবাহ হয়। কাবা পুনর্নির্মাণের সময় হাজরে আসওয়াদ বসানো নিয়ে গোত্রদের বিবাদ তিনি একটি চাদরে পাথর রেখে সবাইকে ধরিয়ে শান্তিপূর্ণভাবে মিটিয়ে দেন।', q: ['যুবক বয়সে তাঁর উপাধি কী ছিল?', 'আল-আমীন', 'আস-সিদ্দীক', 'আল-ফারুক'] },
+    { t: 'হেরা গুহা ও প্রথম ওহী', y: '৪০ বছর বয়স • রমযান', th: 'hira', tx: 'নির্জনতা তাঁর প্রিয় ছিল। তিনি মক্কার নূর পাহাড়ের হেরা গুহায় ইবাদতে সময় কাটাতেন। রমযান মাসে জিবরাঈল (আ.) এসে বললেন, "ইকরা" — পড়ুন। সূরা আলাকের প্রথম আয়াতগুলো নাযিল হয়। কাঁপতে কাঁপতে ঘরে ফিরলে খাদিজা (রা.) তাঁকে সান্ত্বনা দেন ও সাহস জোগান।', q: ['প্রথম ওহী কোন সূরার আয়াত?', 'সূরা আলাক', 'সূরা ফাতিহা', 'সূরা ইখলাস'] },
+    { t: 'দাওয়াতের শুরু', y: 'নবুওয়াতের প্রথম বছরগুলো', th: 'safa', tx: 'প্রথমে দাওয়াত চলে গোপনে। খাদিজা, আবু বকর, আলী ও যায়েদ ইবনে হারিসা (রা.) প্রথম দিকের মুসলিম। কয়েক বছর পর সাফা পাহাড়ে উঠে তিনি প্রকাশ্যে মক্কাবাসীকে ডাকেন। কুরাইশরা বিরোধিতা করে; বিলাল (রা.)-এর মতো দুর্বল মুসলিমরা কঠিন নির্যাতন সহ্য করেন। নিরাপত্তার জন্য কিছু সাহাবী হাবশায় (আবিসিনিয়া) হিজরত করেন।', q: ['প্রকাশ্য দাওয়াতের জন্য তিনি কোন পাহাড়ে উঠেছিলেন?', 'সাফা', 'উহুদ', 'সাওর'] },
+    { t: 'কঠিন সময় — বয়কট ও তায়েফ', y: 'নবুওয়াতের ৭–১০ম বছর', th: 'taif', tx: 'কুরাইশরা বনু হাশিমকে শি‘বে আবু তালিব উপত্যকায় প্রায় তিন বছর বয়কট করে রাখে। এরপর একই সময়ের কাছাকাছি চাচা আবু তালিব ও স্ত্রী খাদিজা (রা.) ইন্তেকাল করেন; এ বছরকে বলা হয় "দুঃখের বছর"। তিনি দাওয়াত নিয়ে তায়েফে যান, কিন্তু সেখানকার লোকেরা তাঁকে কষ্ট দিয়ে তাড়িয়ে দেয়। তবুও তিনি বদদোয়া করেননি, তাদের হেদায়াতের আশা করেছেন।', q: ['আবু তালিব ও খাদিজা (রা.)-এর ইন্তেকালের বছরকে কী বলা হয়?', 'দুঃখের বছর', 'হাতির বছর', 'বিজয়ের বছর'] },
+    { t: 'ইসরা ও মি‘রাজ', y: 'হিজরতের আগে', th: 'night', tx: 'এক রাতে আল্লাহ তাঁকে মসজিদুল হারাম থেকে বায়তুল মুকাদ্দাসে (মসজিদুল আকসা) ভ্রমণ করান, তারপর ঊর্ধ্বজগতে নিয়ে যান। এই মহান সফরে উম্মতের জন্য দিনে-রাতে পাঁচ ওয়াক্ত সালাত ফরয করা হয়।', q: ['মি‘রাজের সফরে কোন ইবাদত ফরয হয়?', 'পাঁচ ওয়াক্ত সালাত', 'রমযানের রোযা', 'যাকাত'] },
+    { t: 'হিজরত — মক্কা থেকে মদীনা', y: 'নবুওয়াতের ১৩তম বছর', th: 'hijra', tx: 'মদীনার আনসারদের বাইয়াতের পর আল্লাহর অনুমতিতে তিনি আবু বকর (রা.)-কে নিয়ে রাতে মক্কা ছেড়ে সাওর গুহায় তিন দিন আত্মগোপন করেন। শত্রুরা গুহার কাছে এলেও আল্লাহ তাঁদের রক্ষা করেন। মদীনায় পৌঁছে তিনি কুবায় ও পরে মসজিদে নববী নির্মাণ করেন। পরে উমর (রা.)-এর সময় এই হিজরত থেকে হিজরি সন গণনা শুরু হয়।', q: ['হিজরতের পথে তাঁরা কোন গুহায় আশ্রয় নেন?', 'সাওর', 'হেরা', 'আসহাবে কাহাফ'] },
+    { t: 'বদর, উহুদ ও খন্দক', y: '২য়–৫ম হিজরি', th: 'badr', tx: '২য় হিজরির ১৭ রমযান বদরে প্রায় ৩১৩ জনের মুসলিম দল আল্লাহর সাহায্যে বিশাল বাহিনীর বিরুদ্ধে বিজয়ী হয়। ৩য় হিজরিতে উহুদে তীরন্দাজদের নির্দেশ অমান্য হওয়ায় ক্ষতি হয় — আমাদের শিক্ষা, নেতার আনুগত্য। ৫ম হিজরিতে সালমান ফারসী (রা.)-এর পরামর্শে মদীনার চারপাশে পরিখা (খন্দক) খনন করে শত্রুদের মোকাবেলা করা হয়।', q: ['বদরে মুসলিম সৈন্য প্রায় কত ছিল?', '৩১৩ জন', '১০০০ জন', '১০,০০০ জন'] },
+    { t: 'হুদাইবিয়ার সন্ধি', y: '৬ষ্ঠ হিজরি', th: 'hudaybiyah', tx: 'প্রায় চৌদ্দশ সাহাবীকে নিয়ে তিনি উমরার উদ্দেশ্যে মক্কার দিকে যান। কুরাইশরা বাধা দিলে হুদাইবিয়ায় সন্ধি হয়। শর্তগুলো বাহ্যত কঠিন মনে হলেও ফেরার পথে সূরা ফাতহ নাযিল হয়, যেখানে একে "সুস্পষ্ট বিজয়" বলা হয়েছে। শান্তির এই সময়ে ইসলাম দ্রুত ছড়িয়ে পড়ে।', q: ['হুদাইবিয়ার পর কোন সূরা নাযিল হয়?', 'সূরা ফাতহ', 'সূরা কাউসার', 'সূরা নাস'] },
+    { t: 'মক্কা বিজয়', y: '৮ম হিজরি • রমযান', th: 'fath', tx: 'প্রায় দশ হাজার সাহাবীর সঙ্গে তিনি প্রায় বিনা রক্তপাতে মক্কায় প্রবেশ করেন। কাবা মূর্তিমুক্ত করা হয়। যারা বছরের পর বছর নির্যাতন করেছিল, তাদের তিনি ক্ষমা করে দেন। প্রসিদ্ধ বর্ণনায় আছে, তিনি বলেছিলেন, "যাও, তোমরা মুক্ত।" ক্ষমা ও দয়ার এ এক অনন্য দৃষ্টান্ত।', q: ['মক্কা বিজয়ের দিনে তিনি মক্কাবাসীদের সঙ্গে কেমন আচরণ করেন?', 'ক্ষমা করে দেন', 'কঠিন শাস্তি দেন', 'নির্বাসন দেন'] },
+    { t: 'বিদায় হজ্জ ও শেষ দিনগুলো', y: '১০ম–১১শ হিজরি', th: 'arafat', tx: '১০ম হিজরিতে আরাফার ময়দানে তিনি বিদায় হজ্জের ঐতিহাসিক ভাষণ দেন: মানুষের জীবন, সম্পদ ও সম্মান পবিত্র; নারীদের সঙ্গে সদ্ব্যবহার করো; কুরআন ও সুন্নাহ আঁকড়ে ধরো। এর কিছুদিন পর ১১শ হিজরির রবিউল আউয়াল মাসে সোমবার তিনি ৬৩ বছর বয়সে ওফাত লাভ করেন। আয়েশা (রা.)-এর হুজরায় তাঁকে দাফন করা হয়, যা এখন মসজিদে নববীর অংশ। সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম।', q: ['বিদায় হজ্জের ভাষণ কোথায় দেওয়া হয়?', 'আরাফার ময়দানে', 'বদরে', 'তায়েফে'] }
+  ],
+  TH: {
+    dawn: { sky: ['#101a3c', '#f4a259'], gr: '#bfa070', rd: ['#9c7c4f', '#8f7145'], side: 'houses', far: 'mount', night: .55, lit: 1 },
+    desert: { sky: ['#6fb7e9', '#fde7b0'], gr: '#e2c27d', rd: ['#caa569', '#bf9a5e'], side: 'palms', far: 'dune', night: 0 },
+    market: { sky: ['#5aa9e6', '#ffe9b8'], gr: '#d8b878', rd: ['#b9935c', '#ad8852'], side: 'houses', far: 'mount', night: 0 },
+    hira: { sky: ['#050a1e', '#2b3a7a'], gr: '#4a4036', rd: ['#5d5246', '#52473c'], side: 'rocks', far: 'hira', night: 1, nur: 1 },
+    safa: { sky: ['#62b0e8', '#fff1c9'], gr: '#c9ad78', rd: ['#ad8e5b', '#a0834f'], side: 'houses', far: 'mount', night: 0 },
+    taif: { sky: ['#7c8699', '#d9cdb8'], gr: '#8d7f6a', rd: ['#77695a', '#6d6052'], side: 'rocks', far: 'mount', night: .1 },
+    night: { sky: ['#030617', '#1c2a64'], gr: '#26304f', rd: ['#3a4673', '#324069'], side: 'palms', far: 'dome', night: 1, moon: 1 },
+    hijra: { sky: ['#0a1030', '#e0884e'], gr: '#7e6a4a', rd: ['#6e5b3e', '#64523a'], side: 'rocks', far: 'palmfar', night: .6 },
+    badr: { sky: ['#78b7e0', '#fbe3ae'], gr: '#d1b47a', rd: ['#b99a63', '#ad8f5a'], side: 'rocks', far: 'dune', night: 0 },
+    hudaybiyah: { sky: ['#6db4e6', '#fdeab9'], gr: '#cfb27b', rd: ['#b6975f', '#aa8c56'], side: 'tents', far: 'dune', night: 0 },
+    fath: { sky: ['#58b0f0', '#fffbe0'], gr: '#c5b07e', rd: ['#a8935f', '#9c8754'], side: 'houses', far: 'kaaba', night: 0 },
+    arafat: { sky: ['#e8a35c', '#ffe9b0'], gr: '#cdb184', rd: ['#b09468', '#a48a60'], side: 'tents', far: 'rahmah', night: .1 }
+  },
+  S: null, cv: null, cx: null, raf: 0, ch: 0, girl: false, fresh: 1,
+  hs(a, b) { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); },
+  home() {
+    SR.stop(); const o = JZ.shell(), p = LG.p, done = k => p.done['sr-' + (k + 1)] || 0, nxt = SR.CH.findIndex((c, i) => !done(i));
+    o.innerHTML = '<div class="lg-top"><button class="x" onclick="SR.close()">✕</button><div class="lg-pb"><i style="width:' + Math.round(SR.CH.filter((c, i) => done(i)).length / SR.CH.length * 100) + '%"></i></div></div><div class="lg-body"><div class="lg-q">🏃 সীরাত রান</div><div class="help" style="margin-bottom:10px">দৌড়াও, বাধা এড়াও, নূর (✨) কুড়াও। প্রতিটি তোরণে পৌঁছালে নবী মুহাম্মদ সা.-এর জীবনের একটি অধ্যায় শুনবে ও জানবে। <b>বাঁ/ডানে সোয়াইপ</b> = লেন বদল, <b>উপরে সোয়াইপ বা ট্যাপ</b> = লাফ। (কম্পিউটারে ← → ↑ কী)</div><div class="lg-sw"><button id="srB" class="' + (SR.girl ? '' : 'on') + '" onclick="SR.girl=false;SR.home()">👦 ছেলে</button><button id="srG" class="' + (SR.girl ? 'on' : '') + '" onclick="SR.girl=true;SR.home()">👧 মেয়ে</button></div>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 5px 0 #7c3a06" onclick="SR.go(' + (nxt < 0 ? 0 : nxt) + ')">▶ ' + (nxt < 0 ? 'আবার শুরু থেকে' : nxt === 0 ? 'দৌড় শুরু' : 'চালিয়ে যাই (অধ্যায় ' + JZ.bn(nxt + 1) + ')') + '</button>' +
+      SR.CH.map((c, i) => '<button class="lg-o" style="font-size:16px" onclick="SR.go(' + i + ')">' + (done(i) ? '✅ ' : '▶ ') + JZ.bn(i + 1) + '. ' + LG.E(c.t) + (done(i) ? ' ' + LG.stars(done(i)) : '') + '</button>').join('') +
+      '<div class="help" style="text-align:center;margin:12px 0">নবী ও সাহাবীদের চেহারা বা ছবি দেখানো হয় না — শুধু কণ্ঠ ও লেখা। তথ্যগুলো প্রসিদ্ধ সীরাত গ্রন্থ অনুযায়ী সংক্ষেপে দেওয়া; কোনো মতভেদ থাকলে শিক্ষকের কাছে জেনে নিও।</div></div>';
+    const x = o.querySelector('.lg-top .x'); if (x) x.setAttribute('onclick', 'SR.close()');
+  },
+  close() { SR.stop(); JZ.tk++; JZ.S = null; LG.S = null; const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.draw(); },
+  stop() { cancelAnimationFrame(SR.raf); SR.raf = 0; try { speechSynthesis.cancel(); } catch (e) {} if (SR.kd) { document.removeEventListener('keydown', SR.kd); SR.kd = null; } SR.S = null; },
+  go(i) {
+    SR.stop(); SR.ch = i; const o = JZ.shell(); LG.S = { sr: 1 }; JZ.S = null;
+    o.innerHTML = '<div style="position:relative;flex:1;overflow:hidden;background:#000"><canvas id="srCv" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div id="srHud" style="position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;justify-content:space-between;color:#fff;font-weight:700;text-shadow:0 1px 3px #000"><button onclick="SR.home()" style="border:0;background:rgba(0,0,0,.4);color:#fff;border-radius:12px;padding:4px 10px;font-size:18px">✕</button><span id="srT" style="align-self:center;text-align:center"></span><span id="srH"></span></div><div id="srP" style="position:absolute;inset:0;display:none;overflow:auto;background:rgba(10,12,30,.88);color:#fff;padding:18px 16px;box-sizing:border-box"></div></div>';
+    const cv = SR.cv = document.getElementById('srCv'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(200, Math.round(r.width * dpr)); cv.height = Math.max(300, Math.round(r.height * dpr)); SR.cx = cv.getContext('2d');
+    SR.S = { d: 0, v: 15, lane: 1, tl: 1, jy: 0, jv: 0, hearts: 3, nur: 0, hits: 0, wrong: 0, inv: 0, t: 0, L: 250, obs: [], stars: [], over: 0, gate: 0, last: 0, run: 0, flash: 0, ch: i };
+    const S = SR.S; let z = 22; while (z < S.L - 14) { const ln = Math.floor(Math.random() * 3); S.obs.push({ z: z, l: ln, k: Math.random() < .5 ? 0 : 1 }); if (Math.random() < .35) S.obs.push({ z: z, l: (ln + 1 + Math.floor(Math.random() * 2)) % 3, k: 0 }); const sl = Math.floor(Math.random() * 3); for (let j = 0; j < 4; j++) if (!S.obs.some(b => Math.abs(b.z - (z + 5 + j * 1.6)) < 1.5 && b.l === sl)) S.stars.push({ z: z + 5 + j * 1.6, l: sl, got: 0 }); z += 15 + Math.random() * 9; }
+    let tx = 0, ty = 0, t0 = 0;
+    cv.ontouchstart = e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; t0 = Date.now(); e.preventDefault(); };
+    cv.ontouchend = e => { const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) SR.mv(dx > 0 ? 1 : -1); else SR.jump(); e.preventDefault(); };
+    cv.onclick = () => { if (!('ontouchstart' in window)) SR.jump(); };
+    SR.kd = e => { if (e.key === 'ArrowLeft') SR.mv(-1); else if (e.key === 'ArrowRight') SR.mv(1); else if (e.key === 'ArrowUp' || e.key === ' ') { SR.jump(); e.preventDefault(); } }; document.addEventListener('keydown', SR.kd);
+    SR.intro(); 
+  },
+  mv(d) { const S = SR.S; if (S && !S.over && !S.pause) S.tl = Math.max(0, Math.min(2, S.tl + d)); },
+  jump() { const S = SR.S; if (S && !S.over && !S.pause && S.jy <= 0.001) S.jv = 7.2; },
+  intro() {
+    const S = SR.S, c = SR.CH[S.ch], p = document.getElementById('srP'); S.pause = 1; p.style.display = 'block';
+    p.innerHTML = '<div style="text-align:center;margin-top:30px"><div style="font-size:14px;opacity:.8">অধ্যায় ' + JZ.bn(S.ch + 1) + '/' + JZ.bn(SR.CH.length) + '</div><h2 style="margin:8px 0">' + LG.E(c.t) + '</h2><div style="opacity:.85">' + LG.E(c.y) + '</div><p style="margin:18px 0;opacity:.9">সামনের নূরের তোরণ পর্যন্ত দৌড়াও। পাথরে ধাক্কা লাগলে ❤️ কমবে।</p><button class="lg-go" style="max-width:260px" onclick="SR.begin()">দৌড়াই! 🏃</button></div>';
+    SR.draw(); SR.hud();
+  },
+  begin() { const S = SR.S; document.getElementById('srP').style.display = 'none'; S.pause = 0; S.last = performance.now(); cancelAnimationFrame(SR.raf); SR.raf = requestAnimationFrame(SR.tick); },
+  hud() { const S = SR.S, a = document.getElementById('srH'), t = document.getElementById('srT'); if (a) a.textContent = '❤️'.repeat(Math.max(0, S.hearts)) + '  ✨' + S.nur; if (t) t.textContent = '📜 ' + JZ.bn(S.ch + 1) + '/' + JZ.bn(SR.CH.length) + ' • ' + Math.min(100, Math.round(S.d / S.L * 100)) + '%'; },
+  tick(now) {
+    const S = SR.S; if (!S) return; const dt = Math.min(.05, (now - S.last) / 1000); S.last = now;
+    if (!S.pause && !S.over) { SR.upd(dt); }
+    SR.draw(); SR.raf = requestAnimationFrame(SR.tick);
+  },
+  upd(dt) {
+    const S = SR.S; S.t += dt; S.v = Math.min(21, 15 + S.d / 60); S.d += S.v * dt; S.run += S.v * dt * .5;
+    S.lane += (S.tl - S.lane) * Math.min(1, dt * 12);
+    if (S.jv !== 0 || S.jy > 0) { S.jv -= 22 * dt; S.jy += S.jv * dt * .1; if (S.jy <= 0) { S.jy = 0; S.jv = 0; } }
+    S.inv = Math.max(0, S.inv - dt); S.flash = Math.max(0, S.flash - dt);
+    S.obs.forEach(b => { const dz = b.z - S.d; if (!b.hit && dz < .8 && dz > -.8 && Math.abs(b.l - S.lane) < .55 && S.jy < .35 && S.inv <= 0) { b.hit = 1; SR.hurt(); } });
+    S.stars.forEach(s => { const dz = s.z - S.d; if (!s.got && dz < .8 && dz > -.8 && Math.abs(s.l - S.lane) < .6 && (S.jy < .6)) { s.got = 1; S.nur++; LG.beep('ok'); } });
+    if (S.d >= S.L && !S.gate) { S.gate = 1; SR.story(); }
+    SR.hud();
+  },
+  hurt() { const S = SR.S; S.hits++; S.hearts--; S.inv = 1.3; S.flash = .4; LG.beep('bad'); SR.hud(); if (S.hearts <= 0) { S.over = 1; const p = document.getElementById('srP'); p.style.display = 'block'; p.innerHTML = '<div style="text-align:center;margin-top:60px"><div style="font-size:50px">💪</div><h3>' + LG.pickMsg(LG.BADM) + '</h3><button class="lg-go" style="max-width:260px;margin-top:14px" onclick="SR.go(' + S.ch + ')">আবার চেষ্টা করি</button></div>'; } },
+  voice() { try { const v = speechSynthesis.getVoices().filter(x => /^bn/i.test(x.lang))[0]; return v || null; } catch (e) { return null; } },
+  say(t) { try { speechSynthesis.cancel(); const v = SR.voice(); if (!v) return false; const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .85; u.pitch = .9; speechSynthesis.speak(u); return true; } catch (e) { return false; } },
+  story() {
+    const S = SR.S, c = SR.CH[S.ch], p = document.getElementById('srP'); S.pause = 1; LG.beep('fin'); p.style.display = 'block';
+    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><div style="text-align:center;font-size:34px">🌙✨</div><h2 style="text-align:center;margin:6px 0">' + LG.E(c.t) + '</h2><div style="text-align:center;opacity:.8;margin-bottom:12px;font-size:14px">' + LG.E(c.y) + '</div><div style="font-size:18px;line-height:1.85">' + LG.E(c.tx) + '</div><div style="display:flex;gap:10px;margin-top:16px"><button class="lg-go" style="background:#2563eb;box-shadow:0 4px 0 #1e40af" onclick="if(!SR.say(SR.CH[SR.S.ch].tx))LG.toast(\'এই ডিভাইসে বাংলা ভয়েস নেই — পড়ে নাও\',3500)">🔊 শুনি</button><button class="lg-go" onclick="SR.quiz()">কুইজ ➜</button></div></div>';
+    setTimeout(() => { if (SR.S === S && S.pause) SR.say(c.tx); }, 300);
+  },
+  quiz() {
+    const S = SR.S, c = SR.CH[S.ch], p = document.getElementById('srP'); try { speechSynthesis.cancel(); } catch (e) {} const o = LG.sh(c.q.slice(1)); S.qo = o; S.qc = c.q[1];
+    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><div class="lg-q" style="color:#fff">❓ ' + LG.E(c.q[0]) + '</div><div id="srQo">' + o.map((t, i) => '<button class="lg-o" data-i="' + i + '" onclick="SR.ans(' + i + ')">' + LG.E(t) + '</button>').join('') + '</div><div id="srQf"></div></div>';
+  },
+  ans(i) {
+    const S = SR.S, ok = S.qo[i] === S.qc; document.querySelectorAll('#srQo .lg-o').forEach(b => { const t = S.qo[+b.dataset.i]; if (ok || t === S.qc) { b.disabled = true; } if (t === S.qc && ok) b.classList.add('ok'); else if (+b.dataset.i === i && !ok) { b.classList.add('bad'); b.disabled = true; } });
+    LG.beep(ok ? 'ok' : 'bad'); if (!ok) { S.wrong++; LG.toast(LG.pickMsg(LG.BADM), 1800); return; }
+    document.querySelectorAll('#srQo .lg-o').forEach(b => b.disabled = true); SR.fin();
+  },
+  fin() {
+    const S = SR.S, p = LG.p, id = 'sr-' + (S.ch + 1), mist = S.hits + S.wrong, stars = mist === 0 ? 3 : mist <= 2 ? 2 : 1, perfect = mist === 0, first = !p.done[id], gain = first ? 10 + (perfect ? 5 : 0) : 5, last = S.ch + 1 >= SR.CH.length;
+    p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
+    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush();
+    const f = document.getElementById('srQf'); f.innerHTML = '<div style="text-align:center;margin-top:14px"><div style="font-size:38px">' + LG.stars(stars) + '</div><b>' + LG.pickMsg(LG.OKM) + '</b><div style="margin:6px 0">⚡ +' + gain + ' XP • ✨ ' + S.nur + ' নূর • ❌ ' + mist + '</div>' + (last ? '<p>🎉 মাশা-আল্লাহ! সীরাতের সব অধ্যায় সম্পন্ন। এখন শিক্ষককে আজকের শেখা কিছু ঘটনা বলে শোনাও।</p>' : '') + '<button class="lg-go" style="max-width:280px" onclick="' + (last ? 'SR.home()' : 'SR.go(' + (S.ch + 1) + ')') + '">' + (last ? 'তালিকায় ফিরি' : 'পরের অধ্যায় ➜') + '</button></div>';
+  },
+  /* ---- আঁকা ---- */
+  P(dz, W, H) { const hz = H * .38, gy = H * .84, s = 1 / (1 + dz * .05); return { s: s, y: hz + (gy - hz) * s, rw: W * .46 * s }; },
+  draw() {
+    const S = SR.S, cx = SR.cx, cv = SR.cv; if (!S || !cx) return; const W = cv.width, H = cv.height, hz = H * .38, th = SR.TH[SR.CH[S.ch].th], mid = W / 2;
+    let g = cx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]); cx.fillStyle = g; cx.fillRect(0, 0, W, hz + 2);
+    if (th.night > .3 || th.moon) { cx.fillStyle = 'rgba(255,255,255,' + (th.night > .9 ? .9 : .5) + ')'; for (let i = 0; i < 60; i++) { const x = SR.hs(i, 1) * W, y = SR.hs(i, 2) * hz * .8; cx.fillRect(x, y, 2, 2); } }
+    if (th.moon) { cx.fillStyle = '#fff6c9'; cx.beginPath(); cx.arc(W * .78, hz * .3, W * .07, 0, 7); cx.fill(); cx.fillStyle = th.sky[0]; cx.beginPath(); cx.arc(W * .8, hz * .27, W * .06, 0, 7); cx.fill(); }
+    else if (th.night < .9) { cx.fillStyle = 'rgba(255,240,180,.9)'; cx.beginPath(); cx.arc(W * (th.night > 0 ? .25 : .7), hz * (th.night > 0 ? .85 : .3), W * .08, 0, 7); cx.fill(); }
+    SR.far(th, W, H, hz);
+    cx.fillStyle = th.gr; cx.fillRect(0, hz, W, H - hz);
+    for (let dz = 150; dz > 0; dz -= 2) { const a = SR.P(dz, W, H), b = SR.P(dz - 2, W, H); cx.fillStyle = Math.floor((S.d + dz) / 5) % 2 ? th.rd[0] : th.rd[1]; cx.beginPath(); cx.moveTo(mid - a.rw, a.y); cx.lineTo(mid + a.rw, a.y); cx.lineTo(mid + b.rw, b.y); cx.lineTo(mid - b.rw, b.y); cx.fill(); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.moveTo(mid - a.rw, a.y); cx.lineTo(mid - a.rw * 1.04, a.y); cx.lineTo(mid - b.rw * 1.04, b.y); cx.lineTo(mid - b.rw, b.y); cx.fill(); cx.beginPath(); cx.moveTo(mid + a.rw, a.y); cx.lineTo(mid + a.rw * 1.04, a.y); cx.lineTo(mid + b.rw * 1.04, b.y); cx.lineTo(mid + b.rw, b.y); cx.fill(); }
+    g = cx.createLinearGradient(0, hz, 0, hz + H * .12); g.addColorStop(0, th.sky[1]); g.addColorStop(1, 'rgba(255,255,255,0)'); cx.globalAlpha = .55; cx.fillStyle = g; cx.fillRect(0, hz, W, H * .12); cx.globalAlpha = 1;
+    const items = [], k0 = Math.floor(S.d / 9);
+    for (let k = k0; k < k0 + 14; k++) for (const sd of [-1, 1]) { const dz = k * 9 - S.d; if (dz > 0) items.push({ dz: dz, f: 's', k: k, sd: sd }); }
+    S.obs.forEach(b => { const dz = b.z - S.d; if (dz > -1 && dz < 120) items.push({ dz: dz, f: 'o', b: b }); });
+    S.stars.forEach(s => { const dz = s.z - S.d; if (!s.got && dz > -1 && dz < 120) items.push({ dz: dz, f: 'n', s: s }); });
+    const gd = S.L - S.d; if (gd > -1 && gd < 120) items.push({ dz: gd, f: 'g' });
+    items.sort((a, b) => b.dz - a.dz);
+    items.forEach(it => { const p = SR.P(Math.max(0, it.dz), W, H), lw = p.rw * 2 / 3; if (it.f === 's') SR.side(th, it, p, W, H, mid); else if (it.f === 'o') { const x = mid + (it.b.l - 1) * lw, u = p.s * W * .11; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(x, p.y, u * 1.2, u * .3, 0, 0, 7); cx.fill(); if (it.b.k) { cx.fillStyle = '#6b4a2b'; cx.fillRect(x - u * 1.2, p.y - u * .7, u * 2.4, u * .7); cx.fillStyle = '#8a6238'; cx.fillRect(x - u * 1.2, p.y - u * .7, u * 2.4, u * .2); } else { cx.fillStyle = '#6e6e78'; cx.beginPath(); cx.moveTo(x - u, p.y); cx.lineTo(x - u * .6, p.y - u * .9); cx.lineTo(x + u * .3, p.y - u * 1.1); cx.lineTo(x + u, p.y); cx.fill(); cx.fillStyle = '#8e8e9a'; cx.beginPath(); cx.moveTo(x - u * .6, p.y - u * .9); cx.lineTo(x + u * .3, p.y - u * 1.1); cx.lineTo(x, p.y - u * .5); cx.fill(); } } else if (it.f === 'n') { const x = mid + (it.s.l - 1) * lw, u = p.s * W * .05, y = p.y - p.s * W * .12; cx.fillStyle = '#ffe14d'; cx.shadowColor = '#fff59a'; cx.shadowBlur = 12; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? u * .5 : u, a = i * Math.PI / 5 - Math.PI / 2; cx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } cx.fill(); cx.shadowBlur = 0; } else { const u = p.rw, y = p.y, hh = p.s * H * .5; cx.fillStyle = 'rgba(255,240,170,.35)'; cx.fillRect(mid - u, y - hh, u * 2, hh); g = cx.createLinearGradient(0, y - hh, 0, y); g.addColorStop(0, 'rgba(255,250,200,.9)'); g.addColorStop(1, 'rgba(255,250,200,.1)'); cx.fillStyle = g; cx.fillRect(mid - u, y - hh, u * 2, hh); cx.fillStyle = '#fde68a'; cx.fillRect(mid - u - p.s * 14, y - hh, p.s * 14, hh); cx.fillRect(mid + u, y - hh, p.s * 14, hh); cx.fillStyle = '#fff'; cx.font = 'bold ' + Math.max(10, p.s * H * .06) + 'px sans-serif'; cx.textAlign = 'center'; cx.fillText('নূরের তোরণ', mid, y - hh * .5); } });
+    SR.runner(W, H, mid);
+    if (S.flash > 0) { cx.fillStyle = 'rgba(220,38,38,' + S.flash + ')'; cx.fillRect(0, 0, W, H); }
+  },
+  far(th, W, H, hz) {
+    const cx = SR.cx, f = th.far; cx.fillStyle = th.night > .8 ? '#0c1431' : th.night > .3 ? '#6b4a5e' : '#9a8a72';
+    if (f === 'mount' || f === 'hira' || f === 'rahmah' || f === 'palmfar') { cx.beginPath(); cx.moveTo(0, hz); for (let x = 0; x <= W; x += W / 24) cx.lineTo(x, hz - H * (.04 + .06 * Math.abs(Math.sin(x * .012 + 1.3)) + (f === 'hira' ? .05 : 0))); cx.lineTo(W, hz); cx.fill(); }
+    if (f === 'dune') { cx.fillStyle = '#d2b074'; cx.beginPath(); cx.moveTo(0, hz); for (let x = 0; x <= W; x += W / 20) cx.lineTo(x, hz - H * (.02 + .03 * Math.abs(Math.sin(x * .01)))); cx.lineTo(W, hz); cx.fill(); }
+    if (f === 'hira') { cx.fillStyle = '#1b1f3a'; cx.beginPath(); cx.moveTo(W * .3, hz); cx.lineTo(W * .5, hz - H * .2); cx.lineTo(W * .72, hz); cx.fill(); cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(W * .5, hz - H * .05, W * .035, H * .03, 0, Math.PI, 0); cx.fill(); cx.fillStyle = 'rgba(255,240,160,.35)'; cx.beginPath(); cx.moveTo(W * .5, hz - H * .2); cx.lineTo(W * .42, 0); cx.lineTo(W * .58, 0); cx.fill(); }
+    if (f === 'kaaba') { const x = W * .5, w = W * .11, h = W * .12; cx.fillStyle = '#1a1a1a'; cx.fillRect(x - w / 2, hz - h, w, h); cx.fillStyle = '#d4a017'; cx.fillRect(x - w / 2, hz - h * .72, w, h * .08); }
+    if (f === 'dome') { cx.fillStyle = '#e9d58a'; cx.beginPath(); cx.arc(W * .5, hz, W * .09, Math.PI, 0); cx.fill(); cx.fillRect(W * .5 - W * .09, hz - 3, W * .18, 3); cx.fillStyle = '#e9d58a'; cx.fillRect(W * .62, hz - H * .12, W * .015, H * .12); }
+    if (f === 'rahmah') { cx.fillStyle = '#e8e0cc'; cx.fillRect(W * .62, hz - H * .09, W * .02, H * .09); }
+    if (f === 'palmfar') { cx.fillStyle = '#2e5d34'; for (let i = 0; i < 10; i++) { const x = W * (.3 + i * .045); cx.fillRect(x, hz - H * .03, W * .01, H * .03); cx.beginPath(); cx.arc(x + W * .005, hz - H * .03, W * .02, Math.PI, 0); cx.fill(); } }
+  },
+  side(th, it, p, W, H, mid) {
+    const cx = SR.cx, x = mid + it.sd * (p.rw + W * .1 * p.s + SR.hs(it.k, it.sd) * W * .22 * p.s), y = p.y, u = W * p.s, r = SR.hs(it.k, it.sd + 5), t = th.side;
+    if (t === 'houses') { const w = u * (.2 + r * .1), h = u * (.22 + r * .2); cx.fillStyle = 'rgba(0,0,0,.2)'; cx.fillRect(x - w / 2 + u * .03, y - h, w, h); cx.fillStyle = th.night > .3 ? '#8c7a64' : '#d6bd93'; cx.fillRect(x - w / 2, y - h, w, h); cx.fillStyle = 'rgba(0,0,0,.12)'; cx.fillRect(x - w / 2, y - h, w, h * .08); const lit = th.lit && r > .35; cx.fillStyle = lit ? '#ffd36b' : '#4a3b2c'; if (lit) { cx.shadowColor = '#ffcf5a'; cx.shadowBlur = 14 * p.s + 4; } cx.fillRect(x - w * .12, y - h * .7, w * .24, h * .22); cx.shadowBlur = 0; cx.fillStyle = '#5a4630'; cx.fillRect(x - w * .1, y - h * .3, w * .2, h * .3); }
+    else if (t === 'palms') { const h = u * (.3 + r * .15); cx.fillStyle = '#6b4a2b'; cx.fillRect(x - u * .012, y - h, u * .024, h); cx.fillStyle = th.night > .8 ? '#14301f' : '#2f7a3a'; for (let i = 0; i < 6; i++) { cx.beginPath(); cx.ellipse(x + (i - 2.5) * u * .035, y - h + (i % 2) * u * .02, u * .07, u * .018, (i - 2.5) * .35, 0, 7); cx.fill(); } }
+    else if (t === 'rocks') { const w = u * (.12 + r * .12), h = u * (.1 + r * .2); cx.fillStyle = th.night > .8 ? '#3a3548' : '#8b7e6d'; cx.beginPath(); cx.moveTo(x - w, y); cx.lineTo(x - w * .5, y - h); cx.lineTo(x + w * .4, y - h * .8); cx.lineTo(x + w, y); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.moveTo(x - w * .5, y - h); cx.lineTo(x + w * .4, y - h * .8); cx.lineTo(x, y - h * .4); cx.fill(); }
+    else { const w = u * .14, h = u * .12; cx.fillStyle = '#f1ead7'; cx.beginPath(); cx.moveTo(x - w, y); cx.lineTo(x, y - h * 1.4); cx.lineTo(x + w, y); cx.fill(); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.moveTo(x, y - h * 1.4); cx.lineTo(x + w, y); cx.lineTo(x, y); cx.fill(); }
+  },
+  runner(W, H, mid) {
+    const S = SR.S, cx = SR.cx, p = SR.P(0, W, H), lw = p.rw * 2 / 3, x = mid + (S.lane - 1) * lw, y = p.y - S.jy * H * .1, u = H * .0018, ph = S.run * 2.2, sw = Math.sin(ph) * 9 * 1.2*0+Math.sin(ph) * 9 - Math.sin(ph) * 9 + Math.sin(ph) * 9 * 1, g = SR.girl;
+    if (S.inv > 0 && Math.floor(S.inv * 12) % 2) return;
+    const sc = H / 800;
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(x, p.y, 34 * sc, 8 * sc, 0, 0, 7); cx.fill(); cx.save(); cx.translate(x, y); cx.scale(sc, sc);
+    cx.fillStyle = '#7a4f2a'; if (!g) { cx.fillRect(-14 + sw * .4, -46, 11, 46); cx.fillRect(3 - sw * .4, -46, 11, 46); cx.fillStyle = '#2b2b33'; cx.fillRect(-15 + sw * .4, -6, 13, 6); cx.fillRect(2 - sw * .4, -6, 13, 6); }
+    cx.fillStyle = g ? '#7c3aed' : '#f3f4f6'; cx.beginPath(); if (g) { cx.moveTo(-26, -112); cx.lineTo(26, -112); cx.lineTo(34, -14); cx.lineTo(-34, -14); } else { cx.moveTo(-24, -118); cx.lineTo(24, -118); cx.lineTo(28, -40); cx.lineTo(-28, -40); } cx.fill();
+    cx.fillStyle = g ? '#6d28d9' : '#e5e7eb'; cx.fillRect(-36 - sw * .5, -112, 12, 44); cx.fillRect(24 + sw * .5, -112, 12, 44); cx.fillStyle = '#e0b48a'; cx.fillRect(-36 - sw * .5, -72, 12, 8); cx.fillRect(24 + sw * .5, -72, 12, 8);
+    if (g) { cx.fillStyle = '#a78bfa'; cx.beginPath(); cx.arc(0, -136, 27, 0, 7); cx.fill(); cx.fillRect(-27, -136, 54, 40); cx.fillStyle = '#7c3aed'; cx.fillRect(-27, -100, 54, 6); cx.fillStyle = '#e0b48a'; cx.beginPath(); cx.arc(0, -130, 15, 0, 7); cx.fill(); cx.fillStyle = '#a78bfa'; cx.beginPath(); cx.arc(0, -138, 17, Math.PI * 1.05, Math.PI * 1.95); cx.fill(); } else { cx.fillStyle = '#e0b48a'; cx.beginPath(); cx.arc(0, -138, 20, 0, 7); cx.fill(); cx.fillStyle = '#2b1d12'; cx.beginPath(); cx.arc(0, -142, 20, Math.PI, 0); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(0, -148, 17, Math.PI, 0); cx.fill(); cx.fillRect(-17, -150, 34, 6); }
+    cx.restore();
   }
 };
 try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
