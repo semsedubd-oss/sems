@@ -26,6 +26,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 #intro{position:fixed;inset:0;z-index:20;background:rgba(10,20,40,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:10px}
 #intro button{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:14px;padding:12px 28px;background:#16a34a;color:#fff;box-shadow:0 5px 0 #14532d}
 #intro p{max-width:520px;line-height:1.7;margin:4px 0}
+#task{left:50%;top:52px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:12px;font-size:13px;max-width:94vw;pointer-events:none}
+#tArr{font-size:24px;color:#facc15;display:inline-block;width:26px;text-align:center}
+#bOpen{pointer-events:auto;left:50%;bottom:66px;transform:translateX(-50%);display:none;border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;font-size:17px;background:#f59e0b;color:#fff;box-shadow:0 4px 0 #92400e;z-index:6}
+#book{position:fixed;inset:0;z-index:30;background:rgba(8,12,30,.97);display:none;overflow:auto;touch-action:pan-y;color:#fff}
+.bk-in{max-width:700px;margin:0 auto;padding:10px}
+.bk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.bk-h b{flex:1;font-size:18px}
+.bk-h button,#bkN button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#334155;color:#fff}
+.bk-h button.on{background:#16a34a}
+#bkC{width:100%;border-radius:12px;background:#000;display:block;image-rendering:pixelated}
+#bkP{font-size:19px;line-height:1.8;margin:10px 2px;min-height:90px}
+#bkP.rtl{direction:rtl;text-align:right;font-size:24px;line-height:2}
+#bkN{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.bq{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:3px solid #475569;background:#1e293b;color:#fff;font:inherit;font-size:17px;text-align:left}
+.bq.ok{background:#166534;border-color:#22c55e}.bq.bad{background:#7f1d1d;border-color:#ef4444}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
@@ -33,16 +47,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
-<div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bPlace">🧱</div><div class="btn" id="bBreak">⛏</div></div>
+<div id="task" class="hud"><span id="tArr">➤</span><span id="tTx"></span></div>
+<button id="bOpen" class="hud"></button>
+<div id="book"><div class="bk-in"><div class="bk-h"><b id="bkT"></b><span id="bkL"></span><button id="bkX">✕ বন্ধ</button></div><canvas id="bkC" width="640" height="320"></canvas><div id="bkP"></div><div id="bkN"><button id="bkB">◀</button><button id="bkS">🔊</button><span id="bkD"></span><button id="bkF">▶</button></div></div></div>
+<div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div><div class="btn" id="bPlace">🧱</div><div class="btn" id="bBreak">⛏</div></div>
 <div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0">SEMS ব্লক-জগত</h1>
-<p>বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। (পরের ধাপে এখানে কুরআনের ঘটনাস্থলের টাস্ক ও বই যোগ হবে।)</p>
+<p>বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। ওপরে টাস্ক-তীর দেখে কুরআনের ঘটনাস্থলে পৌঁছাও — সেখানে 📖 বই খুলে ঘটনার দৃশ্য দেখো ও শোনো (বাংলা / English / العربية)।</p>
 <p id="how"></p><button id="go">▶ শুরু করি</button></div>
 <script>
 (()=>{
 'use strict';
 const CS=16,CH=48,SEA=13,TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0,RD=TOUCH?3:5;
-const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,GLASS:8,WATER:9};
-const DEF={1:{t:[0,1,2]},2:{t:[2,2,2]},3:{t:[3,3,3]},4:{t:[4,4,4]},5:{t:[6,5,6]},6:{t:[7,7,7],cut:1},7:{t:[8,8,8]},8:{t:[9,9,9],cut:1},9:{t:[10,10,10],liq:1}};
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,GLASS:8,WATER:9,BOOK:10,BLACK:11,GOLD:12,LIGHT:13};
+const DEF={1:{t:[0,1,2]},2:{t:[2,2,2]},3:{t:[3,3,3]},4:{t:[4,4,4]},5:{t:[6,5,6]},6:{t:[7,7,7],cut:1},7:{t:[8,8,8]},8:{t:[9,9,9],cut:1},9:{t:[10,10,10],liq:1},10:{t:[12,12,12]},11:{t:[13,13,13]},12:{t:[14,14,14]},13:{t:[15,15,15]}};
 const HOT=[1,2,3,4,7,5,6,8,9,10], HN={1:'ঘাস',2:'মাটি',3:'পাথর',4:'বালি',5:'কাঠ',6:'পাতা',7:'তক্তা',8:'কাচ',9:'পানি',10:'চারাগাছ'};
 let SEED=1234;
 const SK='sems_world1';let save=null;try{save=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
@@ -55,14 +72,82 @@ edits.forEach((b,k)=>{const p=k.split(',').map(Number);noteEdit(p[0],p[1],p[2],b
 function h2(x,y){const n=Math.sin(x*127.1+y*311.7+SEED*.137)*43758.5453;return n-Math.floor(n)}
 function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=h2(xi,yi),b=h2(xi+1,yi),c=h2(xi,yi+1),d=h2(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function fbm(x,y){let s=0,a=.5,f=1;for(let i=0;i<4;i++){s+=a*vn(x*f,y*f);f*=2;a*=.5}return s}
-function height(x,z){return Math.max(3,Math.min(CH-12,Math.floor(4+fbm(x*.012,z*.012)*30)))}
+const ST=[
+{n:{bn:'আদম (আ.) ও ইবলিস',en:'Adam and Iblis',ar:'آدم وإبليس'},ref:'সূরা বাকারা, আ‘রাফ',x:40,z:0,k:'gate',
+ bn:['আল্লাহ প্রথম মানুষ আদম (আ.)-কে সৃষ্টি করলেন এবং ফেরেশতাদের আদেশ দিলেন তাঁকে সম্মান করে সিজদা করতে।','সব ফেরেশতা মানল, কিন্তু ইবলিস অহংকার করে আল্লাহর আদেশ অমান্য করল।','সেদিন থেকে শয়তান মানুষের প্রকাশ্য শত্রু। তার কুমন্ত্রণা থেকে বাঁচতে আমরা আল্লাহর আশ্রয় চাই: "আউযু বিল্লাহি মিনাশ শাইতানির রাজীম"।'],
+ en:['Allah created Adam (peace be upon him) and commanded the angels to bow to him as a sign of honour.','All the angels bowed except Iblis, who became arrogant and disobeyed his Lord.','Since then Satan is an open enemy of mankind. We seek Allah’s refuge from him by saying: A‘udhu billahi minash-shaytanir-rajim.'],
+ ar:['خلق الله آدم عليه السلام وأمر الملائكة بالسجود له تكريمًا له.','فسجد الملائكة جميعًا إلا إبليس، فقد استكبر وعصى أمر ربه.','ومنذ ذلك اليوم صار الشيطان عدوًّا للإنسان، فنستعيذ بالله منه ونقول: أعوذ بالله من الشيطان الرجيم.'],
+ q:['শয়তান থেকে বাঁচতে আমরা কী পড়ি?','আউযু বিল্লাহি মিনাশ শাইতানির রাজীম','আলহামদুলিল্লাহ','সুবহানাল্লাহ']},
+{n:{bn:'নূহ (আ.)-এর নৌকা',en:'The Ark of Nuh',ar:'سفينة نوح'},ref:'সূরা হুদ, নূহ',x:-60,z:30,k:'ark',
+ bn:['নূহ (আ.) দীর্ঘদিন নিজ জাতিকে এক আল্লাহর ইবাদতের দিকে ডাকলেন, কিন্তু অল্প মানুষই ঈমান আনল।','আল্লাহর নির্দেশে তিনি নৌকা বানালেন। মহাপ্লাবন এলে ঈমানদাররা ও প্রতিটি প্রাণীর জোড়া নৌকায় রক্ষা পেল।','অবিশ্বাসীরা ডুবে গেল, আর নৌকা জুদি পর্বতে স্থির হলো।'],
+ en:['Nuh (peace be upon him) called his people to worship Allah alone for many years, yet only a few believed.','Allah commanded him to build the ark. When the great flood came, the believers and pairs of every kind of animal were saved.','Those who denied were drowned, and the ark came to rest on Mount Judi.'],
+ ar:['دعا نوح عليه السلام قومه سنين طويلة إلى عبادة الله وحده، فلم يؤمن معه إلا قليل.','وأمره الله أن يصنع السفينة، فلما جاء الطوفان نجا المؤمنون ومن حُمل معهم من كل زوجين.','وهلك المكذبون، واستقرت السفينة على الجودي.'],
+ q:['নূহ (আ.)-এর নৌকা কোন পর্বতে স্থির হয়?','জুদি','তূর','সাফা']},
+{n:{bn:'ইবরাহীম (আ.) ও আগুন',en:'Ibrahim and the Fire',ar:'إبراهيم والنار'},ref:'সূরা আম্বিয়া',x:80,z:-50,k:'fire',
+ bn:['ইবরাহীম (আ.) নিজ জাতিকে মূর্তি ছেড়ে এক আল্লাহর ইবাদত করতে ডাকলেন।','তারা রেগে গিয়ে বিশাল আগুন জ্বালাল এবং তাঁকে তাতে ফেলে দিল।','তখন আল্লাহ বললেন, "হে আগুন, ইবরাহীমের জন্য শীতল ও নিরাপদ হয়ে যাও।" আল্লাহ তাঁকে রক্ষা করলেন।'],
+ en:['Ibrahim (peace be upon him) called his people to leave idols and worship Allah alone.','They became angry, lit a huge fire and threw him into it.','Allah said: “O fire, be coolness and safety for Ibrahim.” And Allah saved him.'],
+ ar:['دعا إبراهيم عليه السلام قومه إلى ترك الأصنام وعبادة الله وحده.','فغضبوا وأوقدوا نارًا عظيمة وألقوه فيها.','فقال الله: يا نار كوني بردًا وسلامًا على إبراهيم، فنجّاه الله.'],
+ q:['আল্লাহ আগুনকে কী আদেশ দিলেন?','শীতল ও নিরাপদ হও','আরও জ্বলে ওঠো','নিভে যাও']},
+{n:{bn:'কাবা নির্মাণ',en:'Building the Kaaba',ar:'بناء الكعبة'},ref:'সূরা বাকারা',x:0,z:90,k:'kaaba',
+ bn:['আল্লাহ ইবরাহীম (আ.) ও তাঁর পুত্র ইসমাঈল (আ.)-কে পবিত্র ঘরের ভিত্তি তুলতে আদেশ দিলেন।','তাঁরা পাথরের ওপর পাথর বসিয়ে ঘর গড়লেন আর দোয়া করলেন, "হে আমাদের রব, আমাদের পক্ষ থেকে কবুল করুন; আপনি সর্বশ্রোতা, সর্বজ্ঞ।"','আজ মুসলিমরা সালাতে এই ঘরের দিকে মুখ করে এবং হজ-উমরায় এর চারপাশে তাওয়াফ করে।'],
+ en:['Allah commanded Ibrahim and his son Ismail (peace be upon them) to raise the foundations of the Sacred House.','They built it stone upon stone, praying: “Our Lord, accept this from us; You are the All-Hearing, All-Knowing.”','Today Muslims face this House in prayer and circle it during Hajj and Umrah.'],
+ ar:['أمر الله إبراهيم وابنه إسماعيل عليهما السلام برفع قواعد البيت الحرام.','فبنياه حجرًا فوق حجر وهما يدعوان: ربنا تقبل منا إنك أنت السميع العليم.','واليوم يتجه المسلمون إلى هذا البيت في صلاتهم ويطوفون حوله في الحج والعمرة.'],
+ q:['কাবা ঘর কারা নির্মাণ করেন?','ইবরাহীম ও ইসমাঈল (আ.)','নূহ (আ.)','সুলাইমান (আ.)']},
+{n:{bn:'ইউসুফ (আ.) ও কূপ',en:'Yusuf and the Well',ar:'يوسف والجب'},ref:'সূরা ইউসুফ',x:-90,z:-60,k:'well',
+ bn:['ইউসুফ (আ.)-এর ভাইয়েরা হিংসা করে তাঁকে কূপে ফেলে দিল।','এক কাফেলা তাঁকে তুলে নিল এবং মিশরে বিক্রি হলো। কঠিন পরীক্ষা ও কারাগারেও তিনি ধৈর্য, সততা ও তাকওয়া ধরে রাখলেন।','পরে আল্লাহ তাঁকে মর্যাদা দিলেন, আর তিনি ভাইদের ক্ষমা করে বললেন, "আজ তোমাদের বিরুদ্ধে কোনো অভিযোগ নেই।"'],
+ en:['Yusuf’s brothers (peace be upon him) were jealous and threw him into a well.','A caravan picked him up and he was sold in Egypt. He stayed patient through trials and prison, holding to truthfulness and piety.','Allah later gave him authority, and he forgave his brothers, saying: “No blame on you today.”'],
+ ar:['حسد إخوة يوسف عليه السلام أخاهم فألقوه في الجب.','فالتقطته قافلة وبيع في مصر، وصبر على الابتلاء والسجن ولزم الصدق والتقوى.','ثم مكّن الله له في الأرض، وعفا عن إخوته وقال: لا تثريب عليكم اليوم.'],
+ q:['ইউসুফ (আ.)-কে কোথায় ফেলা হয়েছিল?','কূপে','নদীতে','গুহায়']},
+{n:{bn:'মূসা (আ.) ও সাগর',en:'Musa and the Sea',ar:'موسى والبحر'},ref:'সূরা শু‘আরা',x:130,z:40,k:'sea',
+ bn:['মূসা (আ.) বনি ইসরাঈলকে নিয়ে রওনা দিলে ফেরাউন বাহিনী নিয়ে পিছু নিল। সামনে সাগর, পেছনে শত্রু।','আল্লাহ আদেশ দিলেন, "লাঠি দিয়ে সাগরে আঘাত করো।" সাগর দুভাগ হয়ে বিশাল পাহাড়ের মতো দুই দেয়াল হলো, মাঝখানে পথ।','মূসা (আ.) ও তাঁর সঙ্গীরা পার হলেন, আর ফেরাউন ও তার বাহিনী ডুবে গেল।'],
+ en:['Musa (peace be upon him) set out with the Children of Israel, and Pharaoh pursued them with his army. The sea lay ahead, the enemy behind.','Allah commanded: “Strike the sea with your staff.” The sea split into two great walls like mountains, with a path between.','Musa and his people crossed safely, and Pharaoh and his army were drowned.'],
+ ar:['خرج موسى عليه السلام ببني إسرائيل، فلحقهم فرعون وجنوده، والبحر أمامهم.','فأوحى الله إلى موسى أن اضرب بعصاك البحر، فانفلق فكان كل فرق كالطود العظيم.','فعبر موسى ومن معه، وغرق فرعون وجنوده.'],
+ q:['মূসা (আ.) লাঠি দিয়ে আঘাত করলে কী হলো?','সাগর ভাগ হয়ে পথ হলো','ঝড় উঠল','বৃষ্টি নামল']},
+{n:{bn:'ইউনুস (আ.) ও মাছ',en:'Yunus and the Whale',ar:'يونس والحوت'},ref:'সূরা আম্বিয়া, সাফফাত',x:-40,z:-120,k:'whale',
+ bn:['ইউনুস (আ.) নিজ জাতির ওপর অসন্তুষ্ট হয়ে আল্লাহর অনুমতির আগেই চলে গেলেন।','এক বড় মাছ তাঁকে গিলে ফেলল। অন্ধকারের মধ্যে তিনি আল্লাহকে ডাকলেন: "আপনি ছাড়া কোনো ইলাহ নেই, আপনি পবিত্র, নিশ্চয়ই আমি যালিমদের অন্তর্ভুক্ত।"','আল্লাহ তাঁর দোয়া কবুল করলেন এবং তাঁকে দুশ্চিন্তা থেকে উদ্ধার করলেন।'],
+ en:['Yunus (peace be upon him) became upset with his people and left before Allah permitted him.','A great whale swallowed him. In the darkness he called upon Allah: “There is no god but You; glory be to You; I was among the wrongdoers.”','Allah accepted his prayer and saved him from distress.'],
+ ar:['غضب يونس عليه السلام من قومه وذهب قبل أن يؤذن له.','فالتقمه الحوت، فنادى في الظلمات: لا إله إلا أنت سبحانك إني كنت من الظالمين.','فاستجاب الله له ونجّاه من الغم.'],
+ q:['মাছের পেটে ইউনুস (আ.) কী করলেন?','আল্লাহকে ডেকে দোয়া ও তাওবা করলেন','ঘুমিয়ে পড়লেন','হাল ছেড়ে দিলেন']},
+{n:{bn:'আসহাবে কাহাফ — গুহার যুবকরা',en:'The People of the Cave',ar:'أصحاب الكهف'},ref:'সূরা কাহফ',x:60,z:140,k:'cave',
+ bn:['কয়েকজন যুবক নিজেদের ঈমান বাঁচাতে জাতিকে ছেড়ে এক গুহায় আশ্রয় নিল।','আল্লাহ তাদের গুহায় দীর্ঘ ঘুমে রাখলেন। কুরআন বলে, তারা ৩০৯ বছর সেখানে ছিল।','তারপর আল্লাহ তাদের জাগালেন, আর সবাই বুঝল আল্লাহর ওয়াদা সত্য এবং তাঁর ক্ষমতা কত বিশাল।'],
+ en:['A few young men fled from their people to protect their faith and took refuge in a cave.','Allah caused them to sleep there for many years. The Quran says they stayed 309 years.','Then Allah woke them, and people saw that Allah’s promise is true and His power is great.'],
+ ar:['فرّ فتية آمنوا بربهم بدينهم من قومهم، فلجأوا إلى الكهف.','فضرب الله على آذانهم في الكهف سنين عددًا، وهي ثلاثمئة وتسع سنين.','ثم بعثهم الله فعلم الناس أن وعد الله حق وأن قدرته عظيمة.'],
+ q:['কুরআন অনুযায়ী তারা কত বছর গুহায় ছিল?','৩০৯ বছর','৪০ বছর','১০০ বছর']},
+{n:{bn:'সুলাইমান (আ.) ও পিঁপড়া',en:'Sulaiman and the Ants',ar:'سليمان والنمل'},ref:'সূরা নামল',x:-130,z:90,k:'ants',
+ bn:['আল্লাহ সুলাইমান (আ.)-কে বিশাল রাজত্ব দিলেন এবং জিন, পাখি ও মানুষের বাহিনীকে তাঁর অধীন করলেন।','তাঁর বাহিনী পিঁপড়ার উপত্যকায় পৌঁছালে এক পিঁপড়া বলল, "হে পিঁপড়ারা, তোমরা নিজ নিজ বাসায় ঢুকে পড়ো, নইলে সুলাইমান ও তাঁর বাহিনী না জেনে তোমাদের পিষে ফেলবে।"','সুলাইমান (আ.) তার কথায় মুচকি হাসলেন এবং আল্লাহর নিয়ামতের শুকরিয়া আদায় করলেন।'],
+ en:['Allah gave Sulaiman (peace be upon him) a great kingdom and made jinn, birds and people serve in his armies.','When his army reached the Valley of the Ants, an ant said: “O ants, enter your homes, lest Sulaiman and his soldiers crush you without realizing.”','Sulaiman smiled at her words and thanked Allah for His blessings.'],
+ ar:['آتى الله سليمان عليه السلام ملكًا عظيمًا وسخّر له الجن والطير والإنس.','وحين بلغ جنده وادي النمل قالت نملة: يا أيها النمل ادخلوا مساكنكم لا يحطمنكم سليمان وجنوده وهم لا يشعرون.','فتبسم ضاحكًا من قولها، وشكر الله على نعمته.'],
+ q:['পিঁপড়া অন্যদের কী বলল?','নিজ নিজ বাসায় ঢুকে পড়ো','পালিয়ে যাও','লড়াই করো']}
+];
+
+const SITES=ST;
+function rawH(x,z){return Math.max(3,Math.min(CH-12,Math.floor(4+fbm(x*.012,z*.012)*30)))}
+SITES.forEach(t=>{t.h=Math.max(SEA+3,rawH(t.x,t.z));t.bk=t.k==='sea'?[7,0]:t.k==='cave'?[0,2]:t.k==='whale'?[0,9]:[0,5]});
+function height(x,z){const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=12)return t.h;if(d<18){const k=(d-12)/6,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
+function nearSite(x,z,r){for(const t of SITES)if(Math.hypot(x-t.x,z-t.z)<r)return true;return false}
+const BUILD={
+ gate(wr,bx){bx(-4,0,0,-4,6,0,7);bx(4,0,0,4,6,0,7);bx(-4,7,0,4,7,0,13);bx(-3,6,0,3,6,0,8)},
+ ark(wr,bx){for(let z=-7;z<=7;z++){const w=Math.abs(z)>5?1:2;bx(-w,0,z,w,0,z,7);bx(-w,1,z,-w,2,z,7);bx(w,1,z,w,2,z,7)}bx(-1,1,7,1,2,7,7);bx(-1,1,-7,1,2,-7,7);bx(0,1,0,0,7,0,5);bx(-1,1,2,1,3,4,7);bx(-2,5,0,2,5,0,8)},
+ fire(wr,bx){for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const d=Math.hypot(x,z);if(d>=2.3&&d<=3.5)bx(x,0,z,x,1,z,3);else if(d<2.3)wr(x,0,z,13)}bx(-1,1,-1,1,3,1,13)},
+ kaaba(wr,bx){bx(-3,0,-3,3,7,2,11);bx(-3,5,-3,3,5,2,12);bx(-1,0,2,0,2,2,12)},
+ well(wr,bx){for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const e=Math.max(Math.abs(x),Math.abs(z))===2;if(e)bx(x,0,z,x,1,z,3);else{bx(x,-4,z,x,-1,z,9);bx(x,0,z,x,1,z,0)}}bx(-2,2,0,-2,4,0,5);bx(2,2,0,2,4,0,5);bx(-2,5,0,2,5,0,7)},
+ sea(wr,bx){bx(-4,0,-10,-2,6,10,9);bx(2,0,-10,4,6,10,9);bx(-1,-1,-10,1,-1,10,4)},
+ whale(wr,bx){for(let x=-11;x<=11;x++)for(let z=-7;z<=7;z++){if((x/11)**2+(z/7)**2<=1){bx(x,-3,z,x,-1,z,9);bx(x,0,z,x,4,z,0)}}for(let x=-7;x<=7;x++)for(let z=-3;z<=3;z++){const q=1-(x/7)**2-(z/3)**2;if(q>0)bx(x,-1,z,x,Math.floor(3*Math.sqrt(q))-1,z,3)}bx(8,0,0,9,3,0,3);wr(5,2,-3,8);wr(5,2,3,8);bx(0,-3,9,0,0,9,3)},
+ cave(wr,bx){for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++)for(let y=0;y<=8;y++){const d=Math.sqrt(x*x+z*z+y*y);if(d<=8.2)wr(x,y,z,d<=4.6?0:3)}bx(-1,0,2,1,2,9,0)},
+ ants(wr,bx){[[-5,2],[5,-3],[-3,-6],[6,5]].forEach(c=>{for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const r=Math.hypot(x,z);if(r<=2.2)bx(c[0]+x,0,c[1]+z,c[0]+x,2-Math.floor(r),c[1]+z,2)}});for(let x=-7;x<=7;x+=2)wr(x,0,-1,11)}
+};
+function stamp(d,cx,cz){for(const t of SITES){if(Math.abs(t.x-(cx*CS+8))>CS+24||Math.abs(t.z-(cz*CS+8))>CS+24)continue;const y0=t.h+1;
+ const wr=(dx,dy,dz,b)=>{const x=t.x+dx-cx*CS,z=t.z+dz-cz*CS,y=y0+dy;if(x<0||z<0||x>=CS||z>=CS||y<0||y>=CH)return;d[ix(x,y,z)]=b};
+ const bx=(x1,y1,z1,x2,y2,z2,b)=>{for(let x=x1;x<=x2;x++)for(let y=y1;y<=y2;y++)for(let z=z1;z<=z2;z++)wr(x,y,z,b)};
+ BUILD[t.k](wr,bx);bx(-8,0,-8,-8,CH,-8,13);bx(t.bk[0],-3,t.bk[1],t.bk[0],0,t.bk[1],3);wr(t.bk[0],1,t.bk[1],10)}}
 /* ---- chunks ---- */
 const chunks=new Map();
 const ix=(x,y,z)=>(y*CS+z)*CS+x;
 function genChunk(cx,cz){
   const d=new Uint8Array(CS*CH*CS);
   for(let x=0;x<CS;x++)for(let z=0;z<CS;z++){const wx=cx*CS+x,wz=cz*CS+z,h=height(wx,wz);for(let y=0;y<=h;y++){let b=B.STONE;if(y===h)b=h<=SEA+1?B.SAND:B.GRASS;else if(y>h-4)b=h<=SEA+1?B.SAND:B.DIRT;d[ix(x,y,z)]=b}for(let y=h+1;y<=SEA;y++)d[ix(x,y,z)]=B.WATER}
-  for(let x=-2;x<CS+2;x++)for(let z=-2;z<CS+2;z++){const wx=cx*CS+x,wz=cz*CS+z;if(h2(wx*3.1,wz*2.7)<.004){const h=height(wx,wz);if(h>SEA+1){treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2))}}}
+  for(let x=-2;x<CS+2;x++)for(let z=-2;z<CS+2;z++){const wx=cx*CS+x,wz=cz*CS+z;if(h2(wx*3.1,wz*2.7)<.004&&!nearSite(wx,wz,20)){const h=height(wx,wz);if(h>SEA+1){treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2))}}}
+  stamp(d,cx,cz);
   const m=chEdits.get(cx+','+cz);if(m)m.forEach((b,i)=>{d[i]=b});
   return d;
 }
@@ -103,6 +188,10 @@ const atlas=document.createElement('canvas');atlas.width=atlas.height=256;
   tile(8,(x,y,n)=>sh('#b8864b',(y%8===0?-40:0)+(x===0||x===15?-14:0)+Math.floor((n-.5)*16)));
   tile(9,(x,y,n)=>(x===0||y===0||x===15||y===15)?'rgba(190,230,255,.9)':(n>.93?'rgba(255,255,255,.8)':null));
   tile(10,(x,y,n)=>sh('#3a6fd8',Math.floor((n-.5)*30)));
+  tile(12,(x,y,n)=>(x<2||x>13||y<2||y>13)?'#7a2e1d':(y%3===0?'#b9a46a':'#f3e3b0'));
+  tile(13,(x,y,n)=>sh('#1c1c1c',Math.floor((n-.5)*14)));
+  tile(14,(x,y,n)=>sh('#d4a017',Math.floor((n-.5)*30)));
+  tile(15,(x,y,n)=>sh('#fff2a8',Math.floor((n-.5)*30)));
   tile(11,(x,y,n)=>{if(x>=7&&x<=8&&y>=7)return '#6b4a2b';const d=Math.hypot(x-7.5,y-5);return d<5&&n>.2?sh('#3f9a36',Math.floor((n-.5)*40)):null});
 })();
 const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
@@ -152,6 +241,7 @@ function step(dt){
   if(!hit(P.x+dx,P.y,P.z))P.x+=dx;else{P.vx=0}
   if(!hit(P.x,P.y,P.z+dz))P.z+=dz;else{P.vz=0}
   P.ground=false;if(!hit(P.x,P.y+dy,P.z))P.y+=dy;else{if(dy<0)P.ground=true;P.vy=0}
+  if(P.fly&&P.ground&&K.shift){P.fly=false;flyUI();toast('🚶 নেমে এসেছো — এখন হাঁটছো')}
   if(P.y<-20){const sp2=findSpawn();P.x=sp2[0];P.y=sp2[1];P.z=sp2[2]}
 }
 /* ---- raycast ---- */
@@ -164,7 +254,7 @@ function ray(){
   return null}
 /* ---- actions ---- */
 const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
-function breakB(){const r=ray();if(!r)return;if(r.y<=0){toast('এটি ভাঙা যায় না');return}setB(r.x,r.y,r.z,B.AIR,true)}
+function breakB(){const r=ray();if(!r)return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}setB(r.x,r.y,r.z,B.AIR,true)}
 function placeB(){const r=ray();if(!r)return;const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=HOT[P.sel];if(y<0||y>=CH)return;
   if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}growTree(x,y,z);return}
   const old=get(x,y,z);if(old!==B.AIR&&old!==B.WATER)return;
@@ -181,7 +271,8 @@ function sel(i){P.sel=(i+HOT.length)%HOT.length;[...bar.children].forEach((e,j)=
 /* ---- input ---- */
 const how=document.getElementById('how');how.innerHTML=TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ⛏ ভাঙো • 🧱 বসাও • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া';
 const ftxt=()=>document.getElementById('bFly').textContent='✈ উড়ি: '+(P.fly?'চালু':'বন্ধ');
-function fly(){P.fly=!P.fly;ftxt();toast(P.fly?'✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)':'হাঁটা মোড')}
+function flyUI(){document.getElementById('bDown').style.display=(TOUCH&&P.fly)?'flex':'none';ftxt()}
+function fly(){P.fly=!P.fly;flyUI();toast(P.fly?(TOUCH?'✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)'):'হাঁটা মোড')}
 document.getElementById('bFly').onclick=fly;
 document.getElementById('bRst').onclick=()=>{if(confirm('এই জগতের সব বানানো জিনিস মুছে নতুন জগত শুরু হবে। নিশ্চিত?')){try{localStorage.removeItem(SK)}catch(e){}location.reload()}};
 let started=false;
@@ -201,9 +292,85 @@ if(TOUCH){document.getElementById('joy').style.display='block';document.getEleme
   const end=e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;joy.x=joy.y=0;kn.style.left='35px';kn.style.top='35px'}if(t.identifier===lid)lid=null}};addEventListener('touchend',end);addEventListener('touchcancel',end);
   cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(lid===null&&t.clientX>innerWidth*.35){lid=t.identifier;lx=t.clientX;ly=t.clientY}}e.preventDefault()},{passive:false});
   const hold=(id,fn,rep)=>{const el=document.getElementById(id);let iv=0;el.addEventListener('touchstart',e=>{if(!started)return;fn();if(rep)iv=setInterval(fn,260);e.preventDefault();e.stopPropagation()},{passive:false});const st=()=>{clearInterval(iv)};el.addEventListener('touchend',st);el.addEventListener('touchcancel',st)};
+  const dn=document.getElementById('bDown');dn.addEventListener('touchstart',e=>{K.shift=1;e.preventDefault();e.stopPropagation()},{passive:false});dn.addEventListener('touchend',()=>K.shift=0);dn.addEventListener('touchcancel',()=>K.shift=0);
   hold('bBreak',breakB,1);hold('bPlace',placeB,1);
   const j=document.getElementById('bJump');j.addEventListener('touchstart',e=>{K.jump=1;e.preventDefault();e.stopPropagation()},{passive:false});j.addEventListener('touchend',()=>K.jump=0);j.addEventListener('touchcancel',()=>K.jump=0);
 }
+/* ---- টাস্ক ও বই ---- */
+const DK='sems_world_done',PK='sems_world_pend';let done={};try{done=JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){}
+const bnum=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+let paused=false;
+const activeT=()=>{for(let i=0;i<SITES.length;i++)if(!done[i])return i;return -1};
+const tTx=document.getElementById('tTx'),tArr=document.getElementById('tArr'),bOpen=document.getElementById('bOpen');
+function nearBook(){let bi=-1,bd=7;SITES.forEach((t,i)=>{const d=Math.hypot(P.x-(t.x+t.bk[0]+.5),P.z-(t.z+t.bk[1]+.5));if(d<bd&&Math.abs(P.y-(t.h+1))<9){bd=d;bi=i}});return bi}
+let nb=-1;
+function updTask(){const a=activeT();if(a<0){tTx.textContent='🎉 সব টাস্ক সম্পন্ন! ইচ্ছেমতো বানাও ও ঘোরো';tArr.style.display='none'}else{const t=SITES[a],dx=t.x-P.x,dz=t.z-P.z;tArr.style.display='inline-block';tArr.style.transform='rotate('+(-(Math.atan2(-dx,-dz)-P.yaw)*180/Math.PI-90)+'deg)';tTx.textContent='টাস্ক '+bnum(a+1)+'/'+bnum(SITES.length)+': '+t.n.bn+' — '+bnum(Math.round(Math.hypot(dx,dz)))+' ব্লক'}
+  const n=paused?-1:nearBook();if(n!==nb){nb=n;bOpen.style.display=n>=0?'block':'none';if(n>=0)bOpen.textContent='📖 বই খোলো'+(TOUCH?'':' (E)')+': '+SITES[n].n.bn}}
+const D={
+ sky(g,a,b){const gr=g.createLinearGradient(0,0,0,320);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,640,320)},
+ r(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w|0,h|0)},
+ gnd(g,y,c1,c2){D.r(g,0,y,640,320-y,c1);for(let x=0;x<640;x+=20)D.r(g,x,y,20,6,c2)},
+ sun(g,x,y,r){D.orb(g,x,y,r,'#fde047');D.orb(g,x,y,r*.7,'#fef08a')},
+ orb(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ nur(g,x,y,h,t){const gr=g.createLinearGradient(0,y-h,0,y);gr.addColorStop(0,'rgba(255,250,200,0)');gr.addColorStop(1,'rgba(255,250,200,.85)');g.fillStyle=gr;g.fillRect(x-14,y-h,28,h);for(let i=0;i<8;i++){const a=.4+.6*Math.abs(Math.sin(t*2+i));D.r(g,x-26+((i*37)%52),y-h*((t*.3+i/8)%1),5,5,'rgba(255,255,210,'+a+')')}},
+ stars(g,t){for(let i=0;i<50;i++)D.r(g,(i*97)%640,(i*53)%150,2,2,'rgba(255,255,255,'+(.4+.5*Math.abs(Math.sin(t+i)))+')')},
+ water(g,y,t,c){D.r(g,0,y,640,320-y,c);for(let x=0;x<640;x+=32)D.r(g,x,y+Math.sin(t*2+x*.05)*4,32,6,'rgba(255,255,255,.35)')},
+ tri(g,x,y,w,h,c){g.fillStyle=c;g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x,y-h);g.lineTo(x+w/2,y);g.fill()},
+ txt(g,s,x,y,sz,c){g.fillStyle=c||'#fff';g.font='bold '+sz+'px sans-serif';g.textAlign='center';g.fillText(s,x,y)},
+ cube(g,x,y,s,c,eye,t){D.r(g,x,y,s,s,c);D.r(g,x+s*.2,y+s*.3,s*.2,s*.15,eye);D.r(g,x+s*.6,y+s*.3,s*.2,s*.15,eye);D.r(g,x-s*.08,y-s*.15,s*.15,s*.2,c);D.r(g,x+s*.93,y-s*.15,s*.15,s*.2,c)},
+ boat(g,x,y,k){D.r(g,x,y,120,16,'#8b5a2b');D.r(g,x+10,y+16,100,10,'#6b4423');D.r(g,x+55,y-70,6,70,'#5b3a1a');D.r(g,x+61,y-70,40,26,'#fde68a');D.r(g,x+30,y-18,60,18,'#a9743a')},
+ flame(g,x,y,t,c1,c2){for(let i=0;i<14;i++){const h=30+Math.abs(Math.sin(t*5+i*2))*50,w=12;D.r(g,x+i*w-84,y-h,w-2,h,i%2?c1:c2)}},
+};
+const SCN={
+ gate:[(g,t)=>{D.sky(g,'#0b1535','#1e3a8a');D.stars(g,t);D.nur(g,320,260,150,t);D.orb(g,320,200,26,'#fde047');for(let i=0;i<8;i++){const b=Math.min(1,t/2.5);D.orb(g,70+i*70,110+60*b+((i*7)%3)*6,13,'#f8fafc')}D.r(g,500,60,28,28,'#111');D.r(g,507,68,5,5,'#ef4444');D.r(g,517,68,5,5,'#ef4444');D.txt(g,'ইবলিস সিজদা করল না',510,115,14)},
+ (g,t)=>{D.sky(g,'#2e1065','#581c87');const s=1+.06*Math.sin(t*3);D.cube(g,270,110,100*s,'#111','#ef4444',t);D.txt(g,'অহংকার!',320,270,26,'#fecaca')},
+ (g,t)=>{D.sky(g,'#0b1535','#1e3a8a');D.stars(g,t);const k=(t%5)/5;D.nur(g,320,300,260,t);if(k<.8)D.cube(g,270,110,100*(1-k),'rgba(17,17,17,'+(1-k)+')','#ef4444',t);for(let i=0;i<30;i++){const a=i*.9+t;D.r(g,320+Math.cos(a)*k*220,160+Math.sin(a*1.3)*k*120,6,6,'rgba(255,240,160,'+(1-k)+')')}D.txt(g,'আউযু বিল্লাহ ✨',320,300,28,'#fde68a')}],
+ ark:[(g,t)=>{D.sky(g,'#7dd3fc','#e0f2fe');D.sun(g,560,60,30);D.gnd(g,230,'#65a30d','#84cc16');const n=Math.min(6,Math.floor(t*1.5));for(let i=0;i<n;i++)D.r(g,200+i*8,214-i*14,240-i*16,12,i%2?'#8b5a2b':'#a9743a');D.txt(g,'নূহ (আ.) নৌকা বানাচ্ছেন',320,40,20,'#075985')},
+ (g,t)=>{D.sky(g,'#1e293b','#475569');for(let i=0;i<60;i++)D.r(g,(i*53+t*140)%640,(i*37+t*320)%320,2,14,'rgba(186,230,253,.6)');const w=290-130*Math.min(1,t/3);D.water(g,w,t,'#1d4ed8');D.boat(g,260,w-30+Math.sin(t*2)*5)},
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.sun(g,540,60,32);D.tri(g,320,250,420,170,'#78716c');D.tri(g,320,250,120,60,'#a8a29e');D.boat(g,260,100,0);D.water(g,250,t,'#38bdf8');D.txt(g,'জুদি পর্বতে স্থির',320,300,22,'#fff')}],
+ fire:[(g,t)=>{D.sky(g,'#bae6fd','#fef3c7');D.gnd(g,230,'#d6b97b','#c9a766');for(let i=0;i<3;i++){D.r(g,130+i*160,150,60,80,'#9ca3af');D.r(g,145+i*160,130,30,28,'#9ca3af');D.r(g,130+i*160,200,60,4,'#6b7280')}D.txt(g,'মূর্তি',320,40,22,'#92400e')},
+ (g,t)=>{D.sky(g,'#451a03','#9a3412');D.gnd(g,250,'#44403c','#57534e');D.flame(g,320,250,t,'#f97316','#fde047');D.txt(g,'বিশাল আগুন…',320,40,22,'#fed7aa')},
+ (g,t)=>{D.sky(g,'#0c4a6e','#bae6fd');D.gnd(g,250,'#44403c','#57534e');D.flame(g,320,250,t,'#7dd3fc','#e0f2fe');D.nur(g,320,250,180,t);for(let i=0;i<30;i++)D.r(g,(i*61+t*20)%640,(i*37+t*40)%250,4,4,'rgba(255,255,255,.8)');D.txt(g,'শীতল ও নিরাপদ ❄️',320,40,24,'#fff')}],
+ kaaba:[(g,t)=>{D.sky(g,'#fcd34d','#fef3c7');D.sun(g,80,70,34);D.gnd(g,240,'#e0cf8e','#d4be78');const n=Math.min(7,Math.floor(t*1.6));for(let i=0;i<n;i++)D.r(g,230,226-i*26,180,24,'#171717');D.txt(g,'পাথরের ওপর পাথর…',320,40,22,'#78350f')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.sun(g,80,70,34);D.gnd(g,240,'#e0cf8e','#d4be78');D.r(g,230,60,180,180,'#171717');D.r(g,230,120,180,18,'#d4a017');D.r(g,290,170,36,70,'#d4a017')},
+ (g,t)=>{D.sky(g,'#0f172a','#1e3a8a');D.stars(g,t);D.gnd(g,250,'#334155','#475569');D.r(g,280,130,100,120,'#171717');D.r(g,280,170,100,10,'#d4a017');for(let i=0;i<30;i++){const a=t*.8+i*.21;D.orb(g,330+Math.cos(a)*130,255+Math.sin(a)*22,5,'#fff')}D.txt(g,'তাওয়াফ',320,40,22,'#fde68a')}],
+ well:[(g,t)=>{D.sky(g,'#a5b4fc','#e0e7ff');D.gnd(g,230,'#a3a3a3','#8b8b8b');D.r(g,240,150,160,90,'#6b7280');D.r(g,270,160,100,80,'#0b1220');D.r(g,270,215,100,25,'#1d4ed8');D.r(g,310,60+Math.sin(t*2)*10,4,100,'#7c5a2a');D.txt(g,'হিংসার কূপ',320,40,22,'#312e81')},
+ (g,t)=>{D.sky(g,'#fde68a','#fef3c7');D.sun(g,540,60,36);D.gnd(g,240,'#e0cf8e','#d4be78');const x=((t*60)%800)-120;for(let i=0;i<3;i++){const px=x-i*130;D.r(g,px,190,60,26,'#a16207');D.r(g,px+44,164,10,30,'#a16207');D.r(g,px+8,216,6,24,'#854d0e');D.r(g,px+44,216,6,24,'#854d0e')}D.txt(g,'কাফেলা → মিশর',320,40,22,'#78350f')},
+ (g,t)=>{D.sky(g,'#fde047','#fffbeb');D.sun(g,320,70,50);D.gnd(g,230,'#ca8a04','#eab308');for(let i=0;i<16;i++)D.r(g,20+i*38,190-Math.abs(Math.sin(t*2+i))*8,8,50,'#facc15');D.nur(g,320,230,120,t);D.txt(g,'ধৈর্য ও ক্ষমা',320,300,24,'#fff')}],
+ sea:[(g,t)=>{D.sky(g,'#7dd3fc','#e0f2fe');D.water(g,170,t,'#1d4ed8');D.r(g,520,150,120,170,'#e0cf8e');const x=((t*50)%260);for(let i=0;i<6;i++)D.r(g,x-i*38,130,28,28,'#111');D.txt(g,'সামনে সাগর, পেছনে শত্রু',320,40,20,'#075985')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#e0f2fe');D.r(g,0,170,640,150,'#e0cf8e');const w=Math.min(1,t/2)*130;D.r(g,0,60,320-w,260,'#1d4ed8');D.r(g,320+w,60,320-w,260,'#1d4ed8');D.r(g,320-w-6,60,6,260,'#93c5fd');D.r(g,320+w,60,6,260,'#93c5fd');D.r(g,318,20,4,70+Math.sin(t*8)*6,'#78350f');D.txt(g,'লাঠির আঘাত!',320,300,22,'#075985')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#e0f2fe');const k=Math.min(1,t/3);D.water(g,60,t,'#1d4ed8');D.r(g,0,60+(1-k)*0,640,0,'#000');D.r(g,0,150,640,170,'#1e40af');D.r(g,520,150,120,170,'#e0cf8e');for(let i=0;i<5;i++)D.r(g,200+i*38,230+k*40,28,28,'rgba(17,17,17,'+(1-k*.7)+')');D.nur(g,580,200,170,t);D.txt(g,'ফেরাউন ডুবে গেল',320,40,20,'#fff')}],
+ whale:[(g,t)=>{D.sky(g,'#1e293b','#334155');for(let i=0;i<40;i++)D.r(g,(i*53+t*160)%640,(i*37+t*300)%320,2,12,'rgba(186,230,253,.5)');D.water(g,200+Math.sin(t*3)*6,t,'#1e3a8a');D.boat(g,260,150+Math.sin(t*3)*14,0)},
+ (g,t)=>{D.r(g,0,0,640,320,'#020617');D.orb(g,320,160,10+4*Math.sin(t*3),'#fde68a');D.nur(g,320,200,90,t);D.txt(g,'অন্ধকারে দোয়া…',320,40,22,'#cbd5e1');D.txt(g,'সুবহানাকা ইন্নী কুনতু মিনায যালিমীন',320,290,16,'#fde68a')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.sun(g,540,60,32);D.gnd(g,240,'#e0cf8e','#d4be78');D.water(g,200,t,'#38bdf8');D.r(g,100,170,200,40,'#6b7280');D.r(g,300,150,30,28,'#6b7280');D.r(g,470,180,8,60,'#166534');D.r(g,440,170,70,24,'#22c55e');D.txt(g,'উদ্ধার ও নতুন জীবন',320,40,22,'#075985')}],
+ cave:[(g,t)=>{D.sky(g,'#7dd3fc','#e0f2fe');D.tri(g,320,260,560,220,'#78716c');D.r(g,270,190,100,70,'#0a0a0a');D.gnd(g,260,'#4d7c0f','#65a30d');for(let i=0;i<4;i++){const x=60+((t*40+i*60)%250);D.orb(g,x,250,7,'#fde68a')}D.txt(g,'ঈমান বাঁচাতে গুহায়',320,40,20,'#075985')},
+ (g,t)=>{const k=Math.min(1,t/6),dk=(t*1.2)%2<1;D.sky(g,dk?'#7dd3fc':'#0b1535',dk?'#e0f2fe':'#1e3a8a');if(!dk)D.stars(g,t);const a=(t*1.2*Math.PI)%(Math.PI*2);D.sun(g,320+Math.cos(a)*260,230-Math.abs(Math.sin(a))*170,26);D.tri(g,320,300,560,180,'#57534e');D.r(g,270,240,100,60,'#0a0a0a');D.txt(g,bnum(Math.floor(309*k))+' বছর',320,50,34,'#fff')},
+ (g,t)=>{D.sky(g,'#fde68a','#fffbeb');D.sun(g,320,60,36);D.tri(g,320,300,560,180,'#78716c');D.r(g,270,240,100,60,'#fef3c7');D.nur(g,320,300,220,t);D.txt(g,'আল্লাহর ওয়াদা সত্য',320,40,22,'#92400e')}],
+ ants:[(g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,230,'#84cc16','#65a30d');D.tri(g,500,230,100,50,'#8b5a2b');D.tri(g,120,230,90,40,'#8b5a2b');for(let i=0;i<14;i++)D.r(g,((t*40+i*45)%560)+20,236+(i%3)*8,8,6,'#111');D.txt(g,'পিঁপড়ার উপত্যকা',320,40,22,'#365314')},
+ (g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,230,'#84cc16','#65a30d');D.tri(g,500,230,100,50,'#8b5a2b');const x=((t*70)%700)-100;for(let i=0;i<5;i++){D.r(g,x-i*50,170,36,30,'rgba(30,41,59,.85)')}for(let i=0;i<4;i++){const px=x-i*70;g.fillStyle='#1e293b';g.fillRect(px,100+Math.sin(t*6+i)*6,18,4)}D.txt(g,'"বাসায় ঢুকে পড়ো!"',320,40,22,'#365314')},
+ (g,t)=>{D.sky(g,'#fde68a','#fffbeb');D.sun(g,320,70,44);D.gnd(g,230,'#84cc16','#65a30d');D.tri(g,500,230,100,50,'#8b5a2b');D.nur(g,320,230,150,t);D.txt(g,'শুকরিয়া ✨',320,300,26,'#78350f')}]
+};
+const BK={i:-1,p:0,lang:'bn',auto:true,raf:0,t0:0,wrong:0,fin:false};
+try{BK.lang=localStorage.getItem('sems_world_lang')||'bn'}catch(e){}
+const bkC=document.getElementById('bkC'),bg=bkC.getContext('2d'),bkP=document.getElementById('bkP');
+const LN={bn:'বাংলা',en:'English',ar:'العربية'},VL={bn:'bn-BD',en:'en-US',ar:'ar-SA'};
+function speak(t,l){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().indexOf(l)===0)[0];if(!v){toast('এই ডিভাইসে '+LN[l]+' ভয়েস নেই — লেখা পড়ো');return}const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function bkRender(){const st=ST[BK.i];document.getElementById('bkT').textContent=st.n[BK.lang]+' • '+st.ref;
+  document.getElementById('bkL').innerHTML=['bn','en','ar'].map(l=>'<button class="'+(l===BK.lang?'on':'')+'" data-l="'+l+'">'+LN[l]+'</button>').join(' ');
+  document.querySelectorAll('#bkL button').forEach(b=>b.onclick=()=>{BK.lang=b.dataset.l;try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}bkRender();if(BK.auto&&BK.p<3)speak(st[BK.lang][BK.p],BK.lang)});
+  const q=BK.p>=3;bkP.className=(BK.lang==='ar'&&!q)?'rtl':'';
+  if(!q){bkP.textContent=st[BK.lang][BK.p]}else{BK.wrong=BK.wrong||0;bkP.innerHTML='<div style="font-weight:700;margin-bottom:6px">❓ '+st.q[0]+'</div>'+BK.qo.map((t,i)=>'<button class="bq" data-i="'+i+'">'+t+'</button>').join('')+'<div id="bkR"></div>';bkP.querySelectorAll('.bq').forEach(b=>b.onclick=()=>bkAns(+b.dataset.i))}
+  document.getElementById('bkD').textContent=(BK.p+1)+' / 4';document.getElementById('bkB').style.visibility=BK.p>0&&!BK.fin?'visible':'hidden';document.getElementById('bkF').style.visibility=BK.p<3?'visible':'hidden';document.getElementById('bkS').style.visibility=BK.p<3?'visible':'hidden'}
+function bkAns(i){if(BK.fin)return;const st=ST[BK.i],ok=BK.qo[i]===st.q[1],bs=[...bkP.querySelectorAll('.bq')];bs[i].classList.add(ok?'ok':'bad');if(!ok){BK.wrong++;if(BK.wrong<2){toast('❌ ভুল — আরেকটি উত্তর বেছে নাও');return}}bs.forEach(b=>{b.disabled=true;if(BK.qo[+b.dataset.i]===st.q[1])b.classList.add('ok')});BK.fin=true;
+  const stars=BK.wrong===0?3:BK.wrong===1?2:1,first=!done[BK.i];done[BK.i]=Math.max(done[BK.i]||0,stars);let pend=[];try{pend=JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){}pend.push({id:'wb-'+(BK.i+1),s:stars,p:BK.wrong===0?1:0});try{localStorage.setItem(DK,JSON.stringify(done));localStorage.setItem(PK,JSON.stringify(pend))}catch(e){}
+  document.getElementById('bkR').innerHTML='<div style="text-align:center;margin-top:10px;font-size:30px">'+'⭐'.repeat(stars)+'</div><div style="text-align:center">মাশা-আল্লাহ! XP পোর্টালের "ভাষা গেম" পেজ খুললে যোগ হবে।</div><div style="text-align:center;margin-top:10px"><button class="bq" style="display:inline-block;width:auto" id="bkOk">✔ চলতে থাকি</button></div>';document.getElementById('bkOk').onclick=bkClose}
+function bkOpen(i){BK.i=i;BK.p=0;BK.wrong=0;BK.fin=false;BK.qo=ST[i].q.slice(1).sort(()=>Math.random()-.5);paused=true;Object.keys(K).forEach(k=>K[k]=0);joy.x=joy.y=0;document.exitPointerLock&&document.exitPointerLock();document.getElementById('book').style.display='block';bOpen.style.display='none';nb=-1;BK.t0=performance.now();bkRender();cancelAnimationFrame(BK.raf);const lp=now=>{if(!paused)return;const st=ST[BK.i],f=SCN[st.k][Math.min(BK.p,2)];bg.clearRect(0,0,640,320);f(bg,(now-BK.t0)/1000);BK.raf=requestAnimationFrame(lp)};BK.raf=requestAnimationFrame(lp);if(BK.auto)speak(ST[i][BK.lang][0],BK.lang)}
+function bkClose(){try{speechSynthesis.cancel()}catch(e){}paused=false;document.getElementById('book').style.display='none';cancelAnimationFrame(BK.raf);last=performance.now()}
+function bkPage(d){BK.p=Math.max(0,Math.min(3,BK.p+d));BK.t0=performance.now();bkRender();if(BK.auto&&BK.p<3)speak(ST[BK.i][BK.lang][BK.p],BK.lang)}
+document.getElementById('bkB').onclick=()=>bkPage(-1);document.getElementById('bkF').onclick=()=>bkPage(1);document.getElementById('bkX').onclick=bkClose;
+document.getElementById('bkS').onclick=()=>{BK.auto=true;speak(ST[BK.i][BK.lang][BK.p],BK.lang)};
+bOpen.onclick=()=>{if(nb>=0)bkOpen(nb)};
+addEventListener('keydown',e=>{if(started&&!paused&&(e.key==='e'||e.key==='E')&&nb>=0)bkOpen(nb)});
 /* ---- loop ---- */
 let dirtySave=false,lastSave=0,last=performance.now(),fps=0,fa=0;
 function resize(){const d=Math.min(devicePixelRatio||1,TOUCH?1.5:2);cv.width=Math.floor(innerWidth*d);cv.height=Math.floor(innerHeight*d);gl.viewport(0,0,cv.width,cv.height)}resize();addEventListener('resize',resize);
@@ -227,10 +394,10 @@ function draw(){
 const info=document.getElementById('info');
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;fa=fa*.9+dt*.1;
-  if(started)step(dt);manage();draw();
+  if(started&&!paused)step(dt);manage();draw();updTask();
   if(now-lastSave>4000){lastSave=now;info.textContent='X '+Math.round(P.x)+'  Y '+Math.round(P.y)+'  Z '+Math.round(P.z)+'  • '+Math.round(1/fa)+' fps';if(dirtySave||started){dirtySave=false;try{localStorage.setItem(SK,JSON.stringify({s:SEED,e:[...edits].map(([k,b])=>k.split(',').map(Number).concat([b])),p:[P.x,P.y,P.z,P.yaw,P.pitch]}))}catch(e){}}}
   requestAnimationFrame(frame)}
-window.__W={P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+window.__W={SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
