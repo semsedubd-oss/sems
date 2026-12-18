@@ -1703,6 +1703,7 @@ const LG = {
     const pat = [0, 38, 60, 38, 0, -38, -60, -38];
     let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
       '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.home()">⛏️ কুরআনের গল্প-জগত<small>ব্লকের জগতে ঘুরে কুরআনের ঘটনাস্থল জানো; শয়তান এলে আউযু বিল্লাহ পড়ো</small></button>' +
       '<button class="pw-go" style="background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 5px 0 #7c3a06" onclick="SR.home()">🏃 সীরাত রান<small>দৌড়াতে দৌড়াতে নবী সা.-এর জীবনী জানো</small></button>' +
       '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.open()">📖 জুয আম্মা গেম<small>৩০ নং পারার সূরা: শোনো, তিলাওয়াত করো, অর্থ ও ব্যাখ্যা বোঝো</small></button>' +
       '<button class="pw-go" onclick="PW.start()">🧩 ছবি-শব্দ গেম<small>অক্ষর সাজিয়ে শব্দ বানাও, ছবি ফুটে উঠবে!</small></button>' +
@@ -2286,6 +2287,155 @@ const SR = {
     cx.fillStyle = g ? '#6d28d9' : '#e5e7eb'; cx.fillRect(-36 - sw * .5, -112, 12, 44); cx.fillRect(24 + sw * .5, -112, 12, 44); cx.fillStyle = '#e0b48a'; cx.fillRect(-36 - sw * .5, -72, 12, 8); cx.fillRect(24 + sw * .5, -72, 12, 8);
     if (g) { cx.fillStyle = '#a78bfa'; cx.beginPath(); cx.arc(0, -136, 27, 0, 7); cx.fill(); cx.fillRect(-27, -136, 54, 40); cx.fillStyle = '#7c3aed'; cx.fillRect(-27, -100, 54, 6); cx.fillStyle = '#e0b48a'; cx.beginPath(); cx.arc(0, -130, 15, 0, 7); cx.fill(); cx.fillStyle = '#a78bfa'; cx.beginPath(); cx.arc(0, -138, 17, Math.PI * 1.05, Math.PI * 1.95); cx.fill(); } else { cx.fillStyle = '#e0b48a'; cx.beginPath(); cx.arc(0, -138, 20, 0, 7); cx.fill(); cx.fillStyle = '#2b1d12'; cx.beginPath(); cx.arc(0, -142, 20, Math.PI, 0); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(0, -148, 17, Math.PI, 0); cx.fill(); cx.fillRect(-17, -150, 34, 6); }
     cx.restore();
+  }
+};
+/* ===== ⛏️ কুরআনের গল্প-জগত: ব্লক-জগতে ঘুরে কুরআনের ঘটনাস্থলে পৌঁছাও; শয়তান এলে "আউযু বিল্লাহ" পড়ো ===== */
+const QG = {
+  AUZ: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
+  W: 56, H: 40,
+  SITES: [
+    { n: 'আদম (আ.) ও ইবলিস', ref: 'সূরা বাকারা, সূরা আ‘রাফ', x: 28, y: 14, k: 'gate', tx: 'আল্লাহ প্রথম মানুষ আদম (আ.)-কে সৃষ্টি করে ফেরেশতাদের তাঁকে সম্মান করতে বললেন। সবাই মানল, কিন্তু ইবলিস অহংকার করে অমান্য করল। সেদিন থেকে শয়তান মানুষের প্রকাশ্য শত্রু। কুরআন শিখিয়েছে, শয়তানের কুমন্ত্রণা থেকে বাঁচতে আল্লাহর আশ্রয় চাইতে হয় — তাই আমরা পড়ি "আউযু বিল্লাহি মিনাশ শাইতানির রাজীম"।', q: ['শয়তান থেকে বাঁচতে আমরা কী পড়ি?', 'আউযু বিল্লাহি মিনাশ শাইতানির রাজীম', 'আলহামদুলিল্লাহ', 'সুবহানাল্লাহ'] },
+    { n: 'নূহ (আ.)-এর নৌকা', ref: 'সূরা হুদ, সূরা নূহ', x: 10, y: 12, k: 'ark', tx: 'নূহ (আ.) দীর্ঘদিন নিজ জাতিকে এক আল্লাহর দিকে ডাকলেন, কিন্তু অল্প মানুষই ঈমান আনল। আল্লাহর নির্দেশে তিনি নৌকা তৈরি করলেন। মহাপ্লাবন এলে ঈমানদাররা ও প্রতিটি প্রাণীর জোড়া নৌকায় রক্ষা পেল। কুরআন বলে, নৌকা জুদি পর্বতে স্থির হলো।', q: ['নূহ (আ.)-এর নৌকা কোন পর্বতে স্থির হয়?', 'জুদি', 'তূর', 'সাফা'] },
+    { n: 'ইবরাহীম (আ.) ও আগুন', ref: 'সূরা আম্বিয়া', x: 42, y: 8, k: 'fire', tx: 'ইবরাহীম (আ.) মূর্তিপূজার বিরুদ্ধে দাওয়াত দিলেন। তাঁর জাতির লোকেরা তাঁকে বিশাল আগুনে ফেলল। তখন আল্লাহ আগুনকে আদেশ দিলেন, "হে আগুন, ইবরাহীমের জন্য শীতল ও নিরাপদ হয়ে যাও।" আল্লাহর ওপর ভরসাকারীকে তিনি রক্ষা করেন।', q: ['আল্লাহ আগুনকে কী আদেশ দিলেন?', 'শীতল ও নিরাপদ হও', 'আরও জ্বলে ওঠো', 'নিভে যাও'] },
+    { n: 'কাবা নির্মাণ', ref: 'সূরা বাকারা', x: 28, y: 33, k: 'kaaba', tx: 'ইবরাহীম (আ.) ও তাঁর পুত্র ইসমাঈল (আ.) আল্লাহর ঘর কাবা নির্মাণ করেন। কাজ করতে করতে তাঁরা দোয়া করছিলেন, "হে আমাদের রব, আমাদের পক্ষ থেকে এটি কবুল করুন।" আজও কোটি মুসলিম এই ঘরের দিকে ফিরে সালাত আদায় করে।', q: ['কাবা ঘর কারা নির্মাণ করেন?', 'ইবরাহীম ও ইসমাঈল (আ.)', 'নূহ (আ.)', 'সুলাইমান (আ.)'] },
+    { n: 'ইউসুফ (আ.) ও কূপ', ref: 'সূরা ইউসুফ', x: 9, y: 30, k: 'well', tx: 'ইউসুফ (আ.)-এর ভাইয়েরা হিংসায় তাঁকে কূপে ফেলে দিল। এক কাফেলা তাঁকে তুলে মিশরে নিয়ে গেল। কঠিন পরীক্ষা, মিথ্যা অপবাদ ও কারাগারের পরও তিনি ধৈর্য ও সততা ধরে রাখলেন, পরে মিশরে মর্যাদা পেলেন। ভাইদের তিনি ক্ষমা করে দিলেন।', q: ['ইউসুফ (আ.)-কে কোথায় ফেলা হয়েছিল?', 'কূপে', 'নদীতে', 'গুহায়'] },
+    { n: 'মূসা (আ.) ও সাগর', ref: 'সূরা শু‘আরা', x: 49, y: 20, k: 'sea', tx: 'বনি ইসরাঈলকে নিয়ে মূসা (আ.) রওনা দিলে ফেরাউন বাহিনী নিয়ে পিছু নিল। সামনে সাগর, পেছনে শত্রু। আল্লাহর আদেশে মূসা (আ.) লাঠি দিয়ে সাগরে আঘাত করলেন; সাগর দুভাগ হয়ে পথ হয়ে গেল। তাঁরা পার হলেন, আর ফেরাউন ও তার বাহিনী ডুবে গেল।', q: ['মূসা (আ.) লাঠি দিয়ে আঘাত করলে কী হলো?', 'সাগর ভাগ হয়ে পথ হলো', 'ঝড় উঠল', 'বৃষ্টি নামল'] },
+    { n: 'ইউনুস (আ.) ও মাছ', ref: 'সূরা আম্বিয়া, সূরা সাফফাত', x: 49, y: 33, k: 'whale', tx: 'ইউনুস (আ.) নিজ জাতির ওপর অসন্তুষ্ট হয়ে আল্লাহর অনুমতির আগেই চলে গেলেন। এক বড় মাছ তাঁকে গিলে ফেলল। অন্ধকারের মধ্যে তিনি আল্লাহকে ডেকে তাওবা ও তাসবীহ করলেন। আল্লাহ তাঁকে উদ্ধার করলেন।', q: ['মাছের পেটে ইউনুস (আ.) কী করলেন?', 'আল্লাহকে ডেকে দোয়া ও তাওবা করলেন', 'ঘুমিয়ে পড়লেন', 'হাল ছেড়ে দিলেন'] },
+    { n: 'আসহাবে কাহাফ — গুহার যুবকরা', ref: 'সূরা কাহফ', x: 8, y: 7, k: 'cave', tx: 'কয়েকজন যুবক নিজেদের ঈমান বাঁচাতে এক গুহায় আশ্রয় নিল। আল্লাহ তাদের দীর্ঘ ঘুমে রাখলেন। কুরআন বলে, তারা গুহায় ৩০৯ বছর ছিল। জেগে উঠে তারা বুঝল, আল্লাহর ক্ষমতা কত বিশাল।', q: ['কুরআন অনুযায়ী তারা কত বছর গুহায় ছিল?', '৩০৯ বছর', '৪০ বছর', '১০০ বছর'] },
+    { n: 'সুলাইমান (আ.) ও পিঁপড়া', ref: 'সূরা নামল', x: 40, y: 27, k: 'ants', tx: 'আল্লাহ সুলাইমান (আ.)-কে জিন, পাখি ও মানুষের বাহিনীর ওপর কর্তৃত্ব দিয়েছিলেন। একবার তাঁর বাহিনী পিঁপড়ার উপত্যকায় পৌঁছালে এক পিঁপড়া বলল, "তোমরা নিজ নিজ বাসায় ঢুকে পড়ো।" সুলাইমান (আ.) মুচকি হেসে আল্লাহর শুকরিয়া আদায় করলেন।', q: ['পিঁপড়া অন্যদের কী বলল?', 'নিজ নিজ বাসায় ঢুকে পড়ো', 'পালিয়ে যাও', 'লড়াই করো'] }
+  ],
+  M: null, S: null, cv: null, cx: null, raf: 0, girl: false, TX: {},
+  hs(a, b) { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); },
+  genMap() {
+    const W = QG.W, H = QG.H, M = new Uint8Array(W * H); // 0 ঘাস 1 বালি 2 পানি 3 পাথর 4 গাছ
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; if (y >= 24) t = 1; if (x >= 47) t = 1; if (x >= 50) t = 2; if (y < 5) t = 3; if (t === 0 && QG.hs(x, y) < .09) t = 4; M[y * W + x] = t; }
+    const clr = (cx, cy, r) => { for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) if (x >= 0 && y >= 0 && x < W && y < H) M[y * W + x] = x >= 50 ? 2 : (y >= 24 || x >= 47) ? 1 : 0; };
+    QG.SITES.forEach(s => clr(s.x, s.y, 3)); clr(28, 20, 3);
+    QG.M = M;
+  },
+  solid(x, y) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= QG.W || y >= QG.H) return true; const t = QG.M[y * QG.W + x]; return t >= 2; },
+  tex(ts) {
+    const pal = { 0: ['#5a9e3c', '#4e8c33', '#68b048'], 1: ['#e0cf8e', '#d2bf7a', '#ebdca4'], 2: ['#3a6fd8', '#2f5fc0', '#4a82ee'], 3: ['#8a8a8a', '#777777', '#9d9d9d'] }, T = {};
+    [0, 1, 2, 3].forEach(t => { for (let v = 0; v < 3; v++) { const c = document.createElement('canvas'); c.width = c.height = ts; const g = c.getContext('2d'); g.fillStyle = pal[t][0]; g.fillRect(0, 0, ts, ts); const n = 8, q = ts / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = QG.hs(i + v * 17 + t * 5, j + v * 7); if (r < .25) { g.fillStyle = pal[t][1]; g.fillRect(i * q, j * q, Math.ceil(q), Math.ceil(q)); } else if (r > .8) { g.fillStyle = pal[t][2]; g.fillRect(i * q, j * q, Math.ceil(q), Math.ceil(q)); } } g.strokeStyle = 'rgba(0,0,0,.07)'; g.strokeRect(0, 0, ts, ts); T[t + '_' + v] = c; } });
+    QG.TX = T; QG.tsz = ts;
+  },
+  home() {
+    QG.stop(); const o = JZ.shell(), p = LG.p, done = k => p.done['qs-' + (k + 1)] || 0;
+    o.innerHTML = '<div class="lg-top"><button class="x" onclick="QG.close()">✕</button><div class="lg-pb"><i style="width:' + Math.round(QG.SITES.filter((c, i) => done(i)).length / QG.SITES.length * 100) + '%"></i></div></div><div class="lg-body"><div class="lg-q">⛏️ কুরআনের গল্প-জগত</div><div class="help" style="margin-bottom:10px">ব্লকের জগতে হেঁটে কুরআনে বর্ণিত ' + JZ.bn(QG.SITES.length) + 'টি ঘটনাস্থলে পৌঁছাও (আলোর স্তম্ভ ও তীর দেখে এগোও)। মাঝে মাঝে শয়তান আসবে — <b>"আউযু বিল্লাহি মিনাশ শাইতানির রাজীম"</b> পড়লে সে দূর হয়ে যাবে। <b>আঙুল টেনে</b> হাঁটো (কম্পিউটারে ← ↑ → ↓ বা WASD)।</div><div class="lg-sw"><button class="' + (QG.girl ? '' : 'on') + '" onclick="QG.girl=false;QG.home()">👦 ছেলে</button><button class="' + (QG.girl ? 'on' : '') + '" onclick="QG.girl=true;QG.home()">👧 মেয়ে</button></div><button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.go()">▶ জগতে প্রবেশ</button>' +
+      QG.SITES.map((c, i) => '<div class="jz-su"><b>' + (done(i) ? '✅ ' : '📍 ') + JZ.bn(i + 1) + '. ' + LG.E(c.n) + '</b>' + (done(i) ? ' ' + LG.stars(done(i)) : '') + '<br><small style="color:#5b6078">' + LG.E(c.ref) + '</small></div>').join('') +
+      '<div class="help" style="text-align:center;margin:12px 0">নবী-রাসূলদের চেহারা বা মূর্তি দেখানো হয় না — শুধু স্থান ও কাহিনী। ঘটনাগুলো কুরআনের বর্ণনা অনুসারে সংক্ষেপে; বিস্তারিত তাফসীর শিক্ষকের কাছে জেনে নিও।</div></div>';
+    const x = o.querySelector('.lg-top .x'); if (x) x.setAttribute('onclick', 'QG.close()');
+  },
+  close() { QG.stop(); JZ.tk++; JZ.S = null; LG.S = null; const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.draw(); },
+  stop() { cancelAnimationFrame(QG.raf); QG.raf = 0; try { speechSynthesis.cancel(); } catch (e) {} try { if (QG.rc) { QG.rc.onend = QG.rc.onresult = QG.rc.onerror = null; QG.rc.abort(); } } catch (e) {} QG.rc = null; if (QG.kd) { document.removeEventListener('keydown', QG.kd); document.removeEventListener('keyup', QG.ku); QG.kd = QG.ku = null; } QG.S = null; },
+  go() {
+    QG.stop(); const o = JZ.shell(); LG.S = { qs: 1 }; JZ.S = null; if (!QG.M) QG.genMap();
+    o.innerHTML = '<div style="position:relative;flex:1;overflow:hidden;background:#000"><canvas id="qsCv" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div style="position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;justify-content:space-between;color:#fff;font-weight:700;text-shadow:0 1px 3px #000"><button onclick="QG.home()" style="border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:4px 10px;font-size:18px">✕</button><span id="qsT"></span><span id="qsH"></span></div><div id="qsSh" style="position:absolute;left:0;right:0;bottom:0;display:none;background:rgba(20,10,40,.92);color:#fff;padding:12px;text-align:center"></div><div id="qsP" style="position:absolute;inset:0;display:none;overflow:auto;background:rgba(10,12,30,.9);color:#fff;padding:18px 16px;box-sizing:border-box"></div></div>';
+    const cv = QG.cv = document.getElementById('qsCv'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(240, Math.round(r.width * dpr)); cv.height = Math.max(320, Math.round(r.height * dpr)); QG.cx = cv.getContext('2d'); QG.cx.imageSmoothingEnabled = false; QG.tex(Math.floor(cv.width / 9));
+    QG.S = { x: 28.5, y: 20.5, fx: 0, fy: 1, hearts: 3, nur: 0, dx: 0, dy: 0, t: 0, last: performance.now(), sh: null, nextSh: 14 + Math.random() * 10, ps: [], pause: 0, flash: 0, seen: {}, walk: 0, hint: 6, key: {} };
+    let o0 = null;
+    cv.ontouchstart = e => { const t = e.touches[0]; o0 = [t.clientX, t.clientY]; e.preventDefault(); };
+    cv.ontouchmove = e => { if (!o0) return; const t = e.touches[0], dx = t.clientX - o0[0], dy = t.clientY - o0[1], m = Math.hypot(dx, dy); if (m < 10) { QG.S.dx = QG.S.dy = 0; } else { QG.S.dx = dx / m; QG.S.dy = dy / m; } e.preventDefault(); };
+    cv.ontouchend = e => { o0 = null; QG.S.dx = QG.S.dy = 0; e.preventDefault(); };
+    QG.kd = e => { const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' }[e.key]; if (k && QG.S) { QG.S.key[k] = 1; e.preventDefault(); } };
+    QG.ku = e => { const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' }[e.key]; if (k && QG.S) QG.S.key[k] = 0; };
+    document.addEventListener('keydown', QG.kd); document.addEventListener('keyup', QG.ku);
+    QG.hud(); QG.raf = requestAnimationFrame(QG.tick);
+  },
+  done(i) { return LG.p.done['qs-' + (i + 1)] || 0; },
+  hud() { const S = QG.S, h = document.getElementById('qsH'), t = document.getElementById('qsT'); if (h) h.textContent = '❤️'.repeat(Math.max(0, S.hearts)) + '  ✨' + S.nur; if (t) t.textContent = '📍 ' + JZ.bn(QG.SITES.filter((c, i) => QG.done(i)).length) + '/' + JZ.bn(QG.SITES.length); },
+  tick(now) { const S = QG.S; if (!S) return; const dt = Math.min(.05, (now - S.last) / 1000); S.last = now; if (!S.pause) QG.upd(dt); QG.draw(); QG.raf = requestAnimationFrame(QG.tick); },
+  upd(dt) {
+    const S = QG.S; S.t += dt; S.hint = Math.max(0, S.hint - dt); S.flash = Math.max(0, S.flash - dt);
+    let dx = S.dx, dy = S.dy; if (S.key.l) dx = -1; if (S.key.r) dx = 1; if (S.key.u) dy = -1; if (S.key.d) dy = 1; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    if (dx || dy) { S.fx = dx; S.fy = dy; S.walk += dt * 9; const sp = 4.2, r = .3, nx = S.x + dx * sp * dt, ny = S.y + dy * sp * dt; if (!QG.solid(nx - r, S.y - r) && !QG.solid(nx + r, S.y - r) && !QG.solid(nx - r, S.y + r) && !QG.solid(nx + r, S.y + r)) S.x = nx; if (!QG.solid(S.x - r, ny - r) && !QG.solid(S.x + r, ny - r) && !QG.solid(S.x - r, ny + r) && !QG.solid(S.x + r, ny + r)) S.y = ny; }
+    QG.SITES.forEach((s, i) => { if (!S.seen[i] && Math.hypot(S.x - (s.x + .5), S.y - (s.y + .5)) < 1.6) { S.seen[i] = 1; QG.story(i); } });
+    if (!S.sh) { S.nextSh -= dt; if (S.nextSh <= 0 && !S.pause) { const a = Math.random() * 6.28; let sx = S.x + Math.cos(a) * 6, sy = S.y + Math.sin(a) * 6; if (QG.solid(sx, sy)) { sx = S.x; sy = S.y - 5; if (QG.solid(sx, sy)) { sx = S.x; sy = S.y + 5; } } S.sh = { x: sx, y: sy, t: 0 }; QG.shUI(1); LG.beep('bad'); } }
+    else { const h = S.sh, d = Math.hypot(S.x - h.x, S.y - h.y); h.t += dt; if (d > .01) { const v = 1.5, nx = h.x + (S.x - h.x) / d * v * dt, ny = h.y + (S.y - h.y) / d * v * dt; if (!QG.solid(nx, h.y)) h.x = nx; if (!QG.solid(h.x, ny)) h.y = ny; } if (d < .7) { S.sh = null; S.hearts--; S.flash = .5; S.nextSh = 18 + Math.random() * 12; QG.shUI(0); LG.beep('bad'); LG.toast('😟 শয়তান ছুঁয়ে ফেলেছে! পরের বার আউযু বিল্লাহ পড়ো', 3000); if (S.hearts <= 0) { S.hearts = 3; S.x = 28.5; S.y = 20.5; LG.toast('💪 আবার শুরুর জায়গা থেকে চেষ্টা করো', 3000); } QG.hud(); } }
+    S.ps = S.ps.filter(p => (p.l -= dt) > 0); S.ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; });
+  },
+  shUI(on) {
+    const e = document.getElementById('qsSh'); if (!e) return; if (!on) { e.style.display = 'none'; return; }
+    const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    e.style.display = 'block'; e.innerHTML = '<div style="font-weight:700;margin-bottom:4px">👿 শয়তান এসেছে! আল্লাহর আশ্রয় চাও:</div><div class="lg-ar" style="font-size:26px;line-height:1.8">' + QG.AUZ + '</div><div style="margin-bottom:8px">আউযু বিল্লাহি মিনাশ শাইতানির রাজীম</div>' + (sr ? '<button class="lg-go" style="width:auto;padding:10px 18px;background:#dc2626;box-shadow:0 4px 0 #991b1b" onclick="QG.mic()">🎤 বলো</button> ' : '') + '<button class="lg-go" style="width:auto;padding:10px 18px" onclick="QG.say()">✅ জোরে পড়েছি</button>';
+  },
+  mic() {
+    const SRc = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SRc || !QG.S || !QG.S.sh) return; try { if (QG.rc) QG.rc.abort(); } catch (e) {}
+    const r = new SRc(); let txt = ''; r.lang = 'ar-SA'; r.interimResults = true; r.continuous = false; QG.rc = r;
+    r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; txt = t.trim(); };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') LG.toast('🎤 মাইক্রোফোনের অনুমতি দিন, অথবা "জোরে পড়েছি" চাপো', 4500); };
+    r.onend = () => { QG.rc = null; if (!QG.S || !QG.S.sh) return; if (txt && JZ.align(QG.AUZ, txt).pct >= 50) QG.vanish(); else LG.toast('আবার স্পষ্ট করে বলো: আউযু বিল্লাহি মিনাশ শাইতানির রাজীম', 3500); };
+    try { r.start(); LG.toast('🎤 এবার বলো…', 1500); } catch (e) {}
+  },
+  say() { if (QG.S && QG.S.sh) QG.vanish(); },
+  vanish() {
+    const S = QG.S, h = S.sh; if (!h) return; for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 2.5; S.ps.push({ x: h.x, y: h.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .9, c: i % 3 }); }
+    S.sh = null; S.nur++; S.nextSh = 20 + Math.random() * 15; QG.shUI(0); QG.hud(); LG.beep('ok'); LG.toast('✨ শয়তান দূর হয়ে গেল! আল্লাহর আশ্রয়ই সবচেয়ে বড় নিরাপত্তা', 3500);
+  },
+  voice() { try { return speechSynthesis.getVoices().filter(x => /^bn/i.test(x.lang))[0] || null; } catch (e) { return null; } },
+  talk(t) { try { speechSynthesis.cancel(); const v = QG.voice(); if (!v) return false; const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .85; speechSynthesis.speak(u); return true; } catch (e) { return false; } },
+  story(i) {
+    const S = QG.S, c = QG.SITES[i], p = document.getElementById('qsP'); S.pause = 1; S.cur = i; S.dx = S.dy = 0; S.key = {}; if (S.sh) { S.sh = null; QG.shUI(0); } LG.beep('fin'); p.style.display = 'block';
+    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><div style="text-align:center;font-size:34px">📖✨</div><h2 style="text-align:center;margin:6px 0">' + LG.E(c.n) + '</h2><div style="text-align:center;opacity:.8;margin-bottom:12px;font-size:14px">' + LG.E(c.ref) + '</div><div style="font-size:18px;line-height:1.85">' + LG.E(c.tx) + '</div><div style="display:flex;gap:10px;margin-top:16px"><button class="lg-go" style="background:#2563eb;box-shadow:0 4px 0 #1e40af" onclick="if(!QG.talk(QG.SITES[QG.S.cur].tx))LG.toast(\'এই ডিভাইসে বাংলা ভয়েস নেই — পড়ে নাও\',3500)">🔊 শুনি</button><button class="lg-go" onclick="QG.quiz()">কুইজ ➜</button></div><button class="lg-skip" style="color:#cbd5e1" onclick="QG.leave()">কুইজ ছাড়া ফিরে যাই</button></div>';
+    setTimeout(() => { if (QG.S === S && S.pause && S.cur === i) QG.talk(c.tx); }, 300);
+  },
+  leave() { const S = QG.S; try { speechSynthesis.cancel(); } catch (e) {} document.getElementById('qsP').style.display = 'none'; S.pause = 0; S.last = performance.now(); S.hint = 0; },
+  quiz() {
+    const S = QG.S, c = QG.SITES[S.cur], p = document.getElementById('qsP'); try { speechSynthesis.cancel(); } catch (e) {} S.qw = 0; S.wrong = 0; const o = LG.sh(c.q.slice(1)); S.qo = o; S.qc = c.q[1];
+    p.innerHTML = '<div style="max-width:520px;margin:0 auto"><div class="lg-q" style="color:#fff">❓ ' + LG.E(c.q[0]) + '</div><div id="qsQo">' + o.map((t, i) => '<button class="lg-o" data-i="' + i + '" onclick="QG.ans(' + i + ')">' + LG.E(t) + '</button>').join('') + '</div><div id="qsQf"></div></div>';
+  },
+  ans(i) {
+    const S = QG.S, ok = S.qo[i] === S.qc; document.querySelectorAll('#qsQo .lg-o').forEach(b => { const t = S.qo[+b.dataset.i]; if (+b.dataset.i === i) { b.classList.add(ok ? 'ok' : 'bad'); b.disabled = true; } });
+    LG.beep(ok ? 'ok' : 'bad'); if (!ok) { S.wrong++; S.qw++; if (S.qw < 2) { LG.toast('❌ ভুল — আরেকটি উত্তর বেছে নাও 💪', 2200); return; } document.querySelectorAll('#qsQo .lg-o').forEach(b => { b.disabled = true; if (S.qo[+b.dataset.i] === S.qc) b.classList.add('ok'); }); }
+    else document.querySelectorAll('#qsQo .lg-o').forEach(b => b.disabled = true);
+    QG.fin();
+  },
+  fin() {
+    const S = QG.S, p = LG.p, id = 'qs-' + (S.cur + 1), mist = S.wrong, stars = mist === 0 ? 3 : mist === 1 ? 2 : 1, first = !p.done[id], gain = first ? 10 + (mist === 0 ? 5 : 0) : 5, all = QG.SITES.every((c, i) => i === S.cur || QG.done(i));
+    p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
+    LG.q = (LG.q || []).concat([{ l: id, s: stars, p: mist === 0 ? 1 : 0 }]); LG.cset(); LG.flush(); QG.hud();
+    document.getElementById('qsQf').innerHTML = '<div style="text-align:center;margin-top:14px"><div style="font-size:38px">' + LG.stars(stars) + '</div><b>' + LG.pickMsg(LG.OKM) + '</b><div style="margin:6px 0">⚡ +' + gain + ' XP</div>' + (all ? '<p>🎉 মাশা-আল্লাহ! সব ঘটনাস্থলে পৌঁছেছ। শিক্ষককে আজকের গল্পগুলো বলে শোনাও।</p>' : '') + '<button class="lg-go" style="max-width:280px" onclick="QG.leave()">চলতে থাকি ➜</button></div>';
+  },
+  /* ---- আঁকা ---- */
+  draw() {
+    const S = QG.S, cx = QG.cx, cv = QG.cv; if (!S || !cx) return; const W = cv.width, H = cv.height, ts = QG.tsz, ox = Math.round(W / 2 - S.x * ts), oy = Math.round(H / 2 - S.y * ts);
+    cx.fillStyle = '#222'; cx.fillRect(0, 0, W, H); const x0 = Math.max(0, Math.floor(-ox / ts)), x1 = Math.min(QG.W - 1, Math.ceil((W - ox) / ts)), y0 = Math.max(0, Math.floor(-oy / ts)), y1 = Math.min(QG.H - 1, Math.ceil((H - oy) / ts));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let t = QG.M[y * QG.W + x], b = t === 4 ? 0 : t, v = t === 2 ? (Math.floor(S.t * 1.5 + x * .7 + y * .4)) % 3 : Math.floor(QG.hs(x, y) * 3) % 3; cx.drawImage(QG.TX[b + '_' + v], ox + x * ts, oy + y * ts); }
+    QG.SITES.forEach((s, i) => { if (s.x < x0 - 6 || s.x > x1 + 6 || s.y < y0 - 6 || s.y > y1 + 6) return; QG.site(s, ox + s.x * ts, oy + s.y * ts, ts); });
+    const dr = []; for (let y = y0; y <= y1 + 1; y++) for (let x = x0; x <= x1; x++) if (QG.M[Math.min(QG.H - 1, y) * QG.W + x] === 4 && y <= QG.H - 1) dr.push({ y: y, f: 't', x: x });
+    dr.push({ y: S.y, f: 'p' }); if (S.sh) dr.push({ y: S.sh.y, f: 's' }); dr.sort((a, b) => a.y - b.y);
+    dr.forEach(d => { if (d.f === 't') QG.tree(ox + d.x * ts, oy + d.y * ts, ts); else if (d.f === 'p') QG.player(ox + S.x * ts, oy + S.y * ts, ts); else QG.shay(ox + S.sh.x * ts, oy + S.sh.y * ts, ts); });
+    QG.SITES.forEach((s, i) => { if (QG.done(i)) return; const px = ox + (s.x + .5) * ts, py = oy + (s.y + .5) * ts; if (px > -ts && px < W + ts && py > -ts * 6 && py < H + ts) { const g = cx.createLinearGradient(0, py - ts * 6, 0, py); g.addColorStop(0, 'rgba(255,255,180,0)'); g.addColorStop(1, 'rgba(255,255,180,.55)'); cx.fillStyle = g; cx.fillRect(px - ts * .25, py - ts * 6, ts * .5, ts * 6); } });
+    S.ps.forEach(p => { cx.fillStyle = ['#fff7ae', '#fde047', '#ffffff'][p.c]; cx.fillRect(ox + p.x * ts, oy + p.y * ts, ts * .12, ts * .12); });
+    let bi = -1, bd = 1e9; QG.SITES.forEach((s, i) => { if (QG.done(i)) return; const d = Math.hypot(s.x - S.x, s.y - S.y); if (d < bd) { bd = d; bi = i; } });
+    if (bi >= 0) { const s = QG.SITES[bi], a = Math.atan2(s.y - S.y, s.x - S.x), px = W / 2, py = H / 2, r = ts * 1.7; cx.save(); cx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r); cx.rotate(a); cx.fillStyle = '#facc15'; cx.strokeStyle = '#7c5a00'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(ts * .3, 0); cx.lineTo(-ts * .2, -ts * .22); cx.lineTo(-ts * .2, ts * .22); cx.closePath(); cx.fill(); cx.stroke(); cx.restore(); cx.fillStyle = '#fff'; cx.font = 'bold ' + Math.round(ts * .28) + 'px sans-serif'; cx.textAlign = 'center'; cx.shadowColor = '#000'; cx.shadowBlur = 4; cx.fillText(JZ.bn(Math.round(bd)) + ' ব্লক', px + Math.cos(a) * r * 1.5, py + Math.sin(a) * r * 1.5 + ts * .1); cx.shadowBlur = 0; }
+    if (S.hint > 0) { cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(W * .08, H * .78, W * .84, ts * .9); cx.fillStyle = '#fff'; cx.font = 'bold ' + Math.round(ts * .32) + 'px sans-serif'; cx.textAlign = 'center'; cx.fillText('আঙুল টেনে হাঁটো • তীর অনুসরণ করো', W / 2, H * .78 + ts * .58); }
+    if (S.flash > 0) { cx.fillStyle = 'rgba(220,38,38,' + S.flash + ')'; cx.fillRect(0, 0, W, H); }
+  },
+  tree(x, y, ts) { const cx = QG.cx; cx.fillStyle = '#6b4a2b'; cx.fillRect(x + ts * .4, y + ts * .5, ts * .2, ts * .5); cx.fillStyle = '#2f7a2a'; cx.fillRect(x + ts * .08, y - ts * .3, ts * .84, ts * .85); cx.fillStyle = '#3f9a36'; cx.fillRect(x + ts * .08, y - ts * .3, ts * .84, ts * .18); cx.fillStyle = '#256320'; for (let i = 0; i < 6; i++) cx.fillRect(x + ts * (.12 + QG.hs(x, i) * .6), y + ts * (-.2 + QG.hs(i, y) * .6), ts * .16, ts * .16); },
+  player(x, y, ts) {
+    const cx = QG.cx, S = QG.S, u = ts / 16, sw = Math.sin(S.walk) * (S.dx || S.dy || S.key.l || S.key.r || S.key.u || S.key.d ? 1.5 : 0) * u, g = QG.girl, up = S.fy < -.5 && Math.abs(S.fx) < .6;
+    cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(x - 5 * u, y + 5 * u, 10 * u, 3 * u);
+    cx.fillStyle = g ? '#6d28d9' : '#1d4ed8'; cx.fillRect(x - 3 * u, y + 2 * u + sw, 2.6 * u, 4 * u); cx.fillRect(x + .4 * u, y + 2 * u - sw, 2.6 * u, 4 * u);
+    cx.fillStyle = g ? '#7c3aed' : '#16a34a'; cx.fillRect(x - 4 * u, y - 5 * u, 8 * u, 8 * u); cx.fillStyle = '#e0b48a'; cx.fillRect(x - 6 * u, y - 5 * u + sw, 2 * u, 6 * u); cx.fillRect(x + 4 * u, y - 5 * u - sw, 2 * u, 6 * u);
+    cx.fillStyle = g ? '#a78bfa' : '#e0b48a'; cx.fillRect(x - 4 * u, y - 13 * u, 8 * u, 8 * u);
+    if (g) { cx.fillStyle = '#a78bfa'; cx.fillRect(x - 5 * u, y - 14 * u, 10 * u, 5 * u); cx.fillRect(x - 5 * u, y - 9 * u, 2 * u, 6 * u); cx.fillRect(x + 3 * u, y - 9 * u, 2 * u, 6 * u); if (!up) { cx.fillStyle = '#e0b48a'; cx.fillRect(x - 3 * u, y - 11 * u, 6 * u, 4 * u); } }
+    else { cx.fillStyle = '#f3f4f6'; cx.fillRect(x - 4.5 * u, y - 14 * u, 9 * u, 3.5 * u); if (up) { cx.fillRect(x - 4.5 * u, y - 14 * u, 9 * u, 8 * u); } }
+    if (!up) { cx.fillStyle = '#222'; cx.fillRect(x - 2.5 * u, y - 8 * u, 1.3 * u, 1.3 * u); cx.fillRect(x + 1.2 * u, y - 8 * u, 1.3 * u, 1.3 * u); }
+  },
+  shay(x, y, ts) { const cx = QG.cx, u = ts / 16, b = Math.sin(QG.S.t * 6) * u; cx.fillStyle = 'rgba(60,0,80,.35)'; cx.beginPath(); cx.ellipse(x, y + 2 * u, 9 * u, 5 * u, 0, 0, 7); cx.fill(); cx.fillStyle = '#1a0b2e'; cx.fillRect(x - 5 * u, y - 6 * u + b, 10 * u, 10 * u); cx.fillStyle = '#2d1450'; cx.fillRect(x - 6 * u, y - 14 * u + b, 12 * u, 9 * u); cx.fillStyle = '#4c1d95'; cx.fillRect(x - 6 * u, y - 17 * u + b, 2.5 * u, 4 * u); cx.fillRect(x + 3.5 * u, y - 17 * u + b, 2.5 * u, 4 * u); cx.fillStyle = '#ef4444'; cx.fillRect(x - 4 * u, y - 11 * u + b, 2.2 * u, 2.2 * u); cx.fillRect(x + 1.8 * u, y - 11 * u + b, 2.2 * u, 2.2 * u); },
+  site(s, x, y, ts) {
+    const cx = QG.cx, u = ts / 16, R = (a, b, w, h, c) => { cx.fillStyle = c; cx.fillRect(x + a * u, y + b * u, w * u, h * u); }, k = s.k;
+    if (k === 'gate') { R(-8, -24, 6, 40, '#e0f2fe'); R(18, -24, 6, 40, '#e0f2fe'); R(-8, -24, 32, 6, '#bae6fd'); R(-2, -18, 20, 34, 'rgba(147,197,253,.55)'); }
+    else if (k === 'ark') { R(-16, 0, 48, 12, '#8b5a2b'); R(-12, 12, 40, 4, '#6b4423'); R(-8, -14, 32, 14, '#a9743a'); R(0, -26, 3, 14, '#5b3a1a'); R(3, -26, 14, 8, '#fde68a'); R(-16, 0, 48, 2, '#c08a4a'); }
+    else if (k === 'fire') { R(-10, 0, 36, 20, '#3f3f46'); R(-6, 4, 28, 12, '#7f1d1d'); R(-2, -10, 6, 16, '#38bdf8'); R(6, -6, 6, 12, '#7dd3fc'); R(2, -16, 5, 10, '#e0f2fe'); R(12, -8, 5, 10, '#38bdf8'); }
+    else if (k === 'kaaba') { R(-10, -22, 36, 36, '#171717'); R(-10, -10, 36, 4, '#d4a017'); R(-10, -22, 36, 4, '#2a2a2a'); R(4, 2, 8, 12, '#d4a017'); }
+    else if (k === 'well') { R(-8, -6, 32, 22, '#7b7b7b'); R(-4, -2, 24, 14, '#1e3a8a'); R(-8, -6, 32, 3, '#9b9b9b'); R(-8, -20, 3, 14, '#6b4423'); R(21, -20, 3, 14, '#6b4423'); R(-8, -22, 32, 3, '#8b5a2b'); }
+    else if (k === 'sea') { for (let i = 1; i <= 6; i++) { R(i * 16 - 16, -48, 14, 120, '#2f5fc0'); R(i * 16 - 16, -48, 14, 6, '#6ea0ff'); } R(0, -48, 96, 4, '#1e3a8a'); R(0, -2, 96, 18, '#e0cf8e'); R(0, 4, 96, 4, '#cbb676'); }
+    else if (k === 'whale') { R(16, -4, 52, 26, '#64748b'); R(60, -10, 10, 12, '#64748b'); R(20, 0, 30, 10, '#94a3b8'); R(24, -14, 4, 12, '#bae6fd'); R(20, -22, 4, 10, '#e0f2fe'); R(28, -22, 4, 10, '#e0f2fe'); R(24, 2, 3, 3, '#111'); }
+    else if (k === 'cave') { R(-16, -22, 48, 38, '#5a5a5a'); R(-6, -6, 28, 22, '#0b0b0b'); R(-12, -22, 40, 6, '#7a7a7a'); R(-2, -12, 20, 10, '#111827'); }
+    else if (k === 'ants') { R(-10, 2, 16, 12, '#8b5a2b'); R(14, 4, 14, 10, '#a9743a'); R(-6, -4, 8, 6, '#a9743a'); for (let i = 0; i < 8; i++) R(-12 + i * 5 + Math.sin(QG.S.t * 3 + i) * 2, 16 + (i % 2) * 4, 2.5, 2.5, '#111'); }
   }
 };
 try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
