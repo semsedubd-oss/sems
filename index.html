@@ -37,9 +37,9 @@ label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px;color:var(-
 input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 15px 'Hind Siliguri',sans-serif;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .err{background:var(--badbg);color:var(--bad);padding:9px 12px;border-radius:10px;margin-top:12px;font-weight:600;font-size:14px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:999px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
 .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .hello{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:0}
 .hello h2{color:#fff;margin:0;font-size:20px}
@@ -1708,17 +1708,18 @@ const LG = {
     const el = document.getElementById(LG.root); if (!el || !LG.CS) return; const p = LG.p, C = LG.CS[LG.course], E = LG.E, fl = LG.flat(LG.course);
     const cur = fl.findIndex(l => !p.done[l.id]); const pct = Math.min(100, Math.round(p.dayXP / LG.goal * 100));
     const pat = [0, 38, 60, 38, 0, -38, -60, -38];
+    const X = (b, e) => (lang === 'en' ? e : b);
     let h = '<div class="lg"><div class="lg-sw">' + ['ar', 'en'].map(k => '<button class="' + (LG.course === k ? 'on' : '') + '" onclick="LG.setC(\'' + k + '\')">' + LG.CS[k].flag + ' ' + LG.CS[k].n + '</button>').join('') + '</div>' +
-      '<div class="lg-st"><div>🔥 ' + p.streak + '<small>দিনের স্ট্রিক</small></div><div>⚡ ' + p.xp + '<small>মোট XP</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">লিডারবোর্ড</small></button></div>' +
-      '<button class="pw-go" style="background:linear-gradient(135deg,#0f766e,#0891b2);box-shadow:0 5px 0 #134e4a" onclick="location.href=\'world.html\'">🌍 ব্লক-জগত (3D)<small>বিশাল 3D জগতে ঘর বানাও, গাছ লাগাও, পানি দাও</small></button>' +
-      '<button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.home()">⛏️ কুরআনের গল্প-জগত<small>ব্লকের জগতে ঘুরে কুরআনের ঘটনাস্থল জানো; শয়তান এলে আউযু বিল্লাহ পড়ো</small></button>' +
-      '<button class="pw-go" style="background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 5px 0 #7c3a06" onclick="SR.home()">🏃 সীরাত রান<small>দৌড়াতে দৌড়াতে নবী সা.-এর জীবনী জানো</small></button>' +
-      '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.open()">📖 জুয আম্মা গেম<small>৩০ নং পারার সূরা: শোনো, তিলাওয়াত করো, অর্থ ও ব্যাখ্যা বোঝো</small></button>' +
-      '<button class="pw-go" onclick="PW.start()">🧩 ছবি-শব্দ গেম<small>অক্ষর সাজিয়ে শব্দ বানাও, ছবি ফুটে উঠবে!</small></button>' +
-      '<div class="lg-goal">🎯 আজকের লক্ষ্য: <b>' + Math.min(p.dayXP, LG.goal) + '/' + LG.goal + ' XP</b>' + (p.dayXP >= LG.goal ? ' ✅ পূরণ!' : '') + '<div class="lg-bar"><i style="width:' + pct + '%"></i></div></div>';
+      '<div class="lg-st"><div>🔥 ' + p.streak + '<small>' + X('দিনের স্ট্রিক', 'Day streak') + '</small></div><div>⚡ ' + p.xp + '<small>' + X('মোট XP', 'Total XP') + '</small></div><button onclick="LG.board()">🏆<br><small style="color:#7a5b00">' + X('লিডারবোর্ড', 'Leaderboard') + '</small></button></div>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#0f766e,#0891b2);box-shadow:0 5px 0 #134e4a" onclick="location.href=\'world.html\'">🌍 ' + X('ব্লক-জগত (3D)', 'Block World (3D)') + '<small>' + X('বিশাল 3D জগতে ঘর বানাও, গাছ লাগাও, পানি দাও', 'Build, plant trees and explore the history of Islam in a huge 3D world') + '</small></button>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.home()">⛏️ ' + X('কুরআনের গল্প-জগত', 'Quran Story World') + '<small>' + X('ব্লকের জগতে ঘুরে কুরআনের ঘটনাস্থল জানো; শয়তান এলে আউযু বিল্লাহ পড়ো', 'Explore Quranic story sites in a block world; say A\'udhu billah when Shaytan comes') + '</small></button>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 5px 0 #7c3a06" onclick="SR.home()">🏃 ' + X('সীরাত রান', 'Seerah Run') + '<small>' + X('দৌড়াতে দৌড়াতে নবী সা.-এর জীবনী জানো', 'Run and learn the life of Prophet Muhammad ﷺ') + '</small></button>' +
+      '<button class="pw-go" style="background:linear-gradient(135deg,#047857,#0ea5e9);box-shadow:0 5px 0 #065f46" onclick="JZ.open()">📖 ' + X('জুয আম্মা গেম', 'Juz Amma Game') + '<small>' + X('৩০ নং পারার সূরা: শোনো, তিলাওয়াত করো, অর্থ ও ব্যাখ্যা বোঝো', 'Surahs of Juz 30: listen, recite, learn the meaning and explanation') + '</small></button>' +
+      '<button class="pw-go" onclick="PW.start()">🧩 ' + X('ছবি-শব্দ গেম', 'Picture-Word Game') + '<small>' + X('অক্ষর সাজিয়ে শব্দ বানাও, ছবি ফুটে উঠবে!', 'Arrange the letters to make the word and reveal the picture!') + '</small></button>' +
+      '<div class="lg-goal">🎯 ' + X('আজকের লক্ষ্য', "Today's goal") + ': <b>' + Math.min(p.dayXP, LG.goal) + '/' + LG.goal + ' XP</b>' + (p.dayXP >= LG.goal ? X(' ✅ পূরণ!', ' ✅ Done!') : '') + '<div class="lg-bar"><i style="width:' + pct + '%"></i></div></div>';
     let idx = 0;
     C.units.forEach((u, ui) => {
-      h += '<div class="lg-un">ইউনিট ' + (ui + 1) + '<small>' + E(u.t) + '</small></div><div class="lg-path">';
+      h += '<div class="lg-un">' + X('ইউনিট ', 'Unit ') + (ui + 1) + '<small>' + E(u.t) + '</small></div><div class="lg-path">';
       u.ls.forEach(l => {
         const i = idx++, done = p.done[l.id] || 0, state = done ? 'done' : (i === cur || (cur < 0 && false)) ? 'cur' : (i < cur || cur < 0) ? 'done' : 'lock';
         const st = done ? 'done' : (i === cur ? 'cur' : 'lock');
@@ -1726,7 +1727,7 @@ const LG = {
       });
       h += '</div><div style="height:8px"></div>';
     });
-    el.innerHTML = h + '<div class="help" style="text-align:center;margin-top:14px">🔊 উচ্চারণ শুনতে ফোনের আওয়াজ চালু রাখুন। শব্দ শেখার পর ক্লাসে শিক্ষককে শুনিয়ে দিন।</div></div>';
+    el.innerHTML = h + '<div class="help" style="text-align:center;margin-top:14px">' + X('🔊 উচ্চারণ শুনতে ফোনের আওয়াজ চালু রাখুন। শব্দ শেখার পর ক্লাসে শিক্ষককে শুনিয়ে দিন।', '🔊 Keep your phone volume on to hear the pronunciation. After learning the words, recite them to your teacher in class.') + '</div></div>';
   },
   setC(k) { LG.course = k; LG.cset(); LG.draw(); window.scrollTo(0, 0); },
   open(id) {
