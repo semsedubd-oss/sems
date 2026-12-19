@@ -348,7 +348,32 @@ PRS.surf=function(x,z,h){const lo=rgLon(x,PRS),la=rgLat(z,PRS),e=(h-SEA)*80;if(p
 PRS.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80;
  if(RS===B.GRASS){if(la>35.7&&lo>48.8&&lo<56.5&&e<1500){if(r<.05)treeAt(d,x,h+1,z,5+Math.floor(h2(wx,wz*5)*2))}else if(e>300&&e<1800&&r<.02)treeAt(d,x,h+1,z,4);else if(e<600&&r<.03)palmAt(d,x,h+1,z,4);}
  else if(RS===B.SAND&&h<=SEA+4&&lo<51&&r<.01)palmAt(d,x,h+1,z,4)};
-const RGS=[RG,SHM,MSP,PRS];
+
+/* ===== মা ওয়ারা আন-নাহার (মধ্য এশিয়া) — আনুমানিক ভূপ্রকৃতি, ১ ব্লক ≈ ২.৫ কিমি ===== */
+const TRX={id:'tx',lon0:60.5,lon1:73.5,lat0:36,lat1:46,X0:3600,Z0:400,cy:41,kx:33.5,kz:44.4,
+ cities:[['বুখারা','Bukhara',64.43,39.77],['সমরকন্দ','Samarkand',66.96,39.65],['তাশখন্দ (শাশ)','Tashkent (Shash)',69.27,41.3],['খুজান্দ','Khujand',69.6,40.28],['কোকন্দ (ফারগানা)','Kokand (Fergana)',70.94,40.53],['তিরমিয (তিরমিযী)','Tirmidh (Termez)',67.28,37.22],['বালখ','Balkh',66.9,36.76],['উরগেঞ্চ (খাওয়ারিযম)','Urgench (Khwarazm)',60.63,41.55],['কারশি (নাসাফ)','Karshi (Nasaf)',65.8,38.86],['ওতরার','Otrar',68.3,42.85],['পাঞ্জাকেন্ত','Panjakent',67.6,39.5],['তারায (তালাস অঞ্চল)','Taraz (Talas area)',71.37,42.9]],
+ sea:['',''],
+ rg:[['মা ওয়ারা আন-নাহার','Transoxiana (Ma Wara\' al-Nahr)'],['ফারগানা উপত্যকা','The Fergana Valley'],['কারাকুম মরুভূমি','The Karakum Desert'],['কিজিলকুম মরুভূমি','The Kyzylkum Desert'],['পামির ও তিয়ান শান পর্বত','The Pamir and Tian Shan'],['খাওয়ারিযম — আমু দরিয়ার নিম্নাঞ্চল','Khwarazm — the lower Amu Darya'],['তুখারিস্তান — হিন্দুকুশের উত্তর','Tukharistan — north of the Hindu Kush'],['সোগদিয়া — সমরকন্দ ও বুখারা','Sogdia — Samarkand and Bukhara'],['কোপেট দাগ','Kopet Dag']]};
+const TAM=[[71.6,37.4],[70,37.8],[68.5,37.2],[67.28,37.22],[65.2,37.8],[63.57,39.1],[62.2,40.6],[61.2,41.5],[60.6,42.2]],TSY=[[72.3,41.0],[71.0,40.8],[69.6,40.25],[68.6,40.7],[67.2,41.5],[66.0,43.0],[65.3,44.5],[64.0,45.5]],TZA=[[68.2,39.5],[66.96,39.65],[65.5,39.7],[64.43,39.77],[63.5,39.6]];
+const TXB=[[72.8,38.2,.8,3500],[72.2,39.6,.6,3000],[69.5,39.3,.7,2200],[68.5,39.4,.5,2000],[72.5,41.8,.8,3000],[71.0,42.0,.6,2200],[68.8,38.5,.6,2400],[61.0,36.8,.6,1600],[68.0,36.3,.8,2000],[65.8,40.6,.4,900],[73.2,40.4,.6,2600],[70.5,43.0,.8,2000]];
+TRX.name=(lo,la)=>{if(lo>71.5&&(la<39.5||la>41.8))return 4;if(Math.hypot((lo-71.5)*.84/1.1,(la-40.6)/.6)<1)return 1;if(lo<62&&la<38.2)return 8;if(lo<62.5&&la>40.5)return 5;if(lo<64&&la<40.6)return 2;if(lo>=61.5&&lo<66.5&&la>=40.6&&la<43.5)return 3;if(la<38.3&&lo>64)return 6;if(lo>64&&lo<68&&la>39&&la<40.4)return 7;return 0};
+TRX.elev=function(lo,la){let e=110+300*sm((lo-62)/9)+100*sm((la-41)/4);
+ for(const b of TXB){const q=Math.hypot((lo-b[0])*.84,la-b[1])/b[2];if(q<3)e+=b[3]*Math.exp(-q*q)}
+ e+=(fbm(lo*3.3,la*3.3)-.5)*(e>400?200:20);
+ const d1=dLine(TAM,lo,la),d2=dLine(TSY,lo,la),d3=dLine(TZA,lo,la);
+ if(d1<.016||d2<.016)return -90;
+ if(d1<.3&&e<900)e=50+(e-50)*sm(d1/.3);if(d2<.3&&e<900)e=50+(e-50)*sm(d2/.3);
+ return Math.max(22,e)};
+TRX.surf=function(x,z,h){const lo=rgLon(x,TRX),la=rgLat(z,TRX),e=(h-SEA)*80;
+ if(e>1950)return B.WHITE;const sl=Math.max(Math.abs(rgH(x+1,z)-h),Math.abs(rgH(x,z+1)-h));if((sl>=2&&e>150)||e>2100)return B.STONE;
+ const dr=Math.min(dLine(TAM,lo,la),dLine(TSY,lo,la)),dz=dLine(TZA,lo,la);
+ let g=dr<.3||dz<.35||la>43.2||(Math.hypot((lo-71.5)*.84/1.1,(la-40.6)/.6)<1);
+ for(const c of TRX.cities)if(Math.hypot((lo-c[2])*.84,la-c[3])<.2){g=true;break}
+ let zb=9;for(let i=0;i<TXB.length;i++){const b=TXB[i];zb=Math.min(zb,Math.hypot((lo-b[0])*.84,la-b[1]))}if(zb<.9&&e>300&&e<1900)g=true;
+ return g&&fbm(lo*12,la*12)>.2?B.GRASS:B.SAND};
+TRX.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80;
+ if(RS===B.GRASS){if(e>800&&e<1900&&r<.025)treeAt(d,x,h+1,z,5);else if(e<600&&r<.012)treeAt(d,x,h+1,z,4)}};
+const RGS=[RG,SHM,MSP,PRS,TRX];
 function regOf(x,z){for(const r of RGS){const lo=r.lon0+(x-r.X0)/r.kx,la=r.cy-(z-r.Z0)/r.kz;if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r}return null}
 function regOfLL(lo,la){for(const r of RGS)if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r;return null}
 function rgX(lon,r){r=r||RG;return r.X0+(lon-r.lon0)*r.kx}
@@ -941,7 +966,7 @@ function mDraw(){mg.fillStyle='#0b2a4a';mg.fillRect(0,0,MV.W,MV.H);
   mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.fillStyle=CAT[s.cat].c+(s.ap?'55':'ff');mg.fill();mg.lineWidth=s.built!=null?3:1.5;mg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.stroke();
   if(s===MV.sel){mg.strokeStyle='#f43f5e';mg.lineWidth=3;mg.beginPath();mg.arc(p[0],p[1],14,0,7);mg.stroke()}
   if((MV.k>=9&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16))||s===MV.sel){lab.push(p);mg.fillStyle='#fff';mg.font='12px sans-serif';mg.textAlign='left';mg.fillText(lbl(s,''),p[0]+12,p[1]+4)}})}
-function gDraw(){RGS.forEach((r,i)=>{const a=px(r.lon0,r.lat1),b=px(r.lon1,r.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2(['🧱 3D: হিজাজ অঞ্চল','🧱 3D: শাম অঞ্চল','🧱 3D: ইরাক অঞ্চল','🧱 3D: পারস্য অঞ্চল'][i],['🧱 3D: Hijaz region','🧱 3D: Sham (Levant)','🧱 3D: Iraq / Mesopotamia','🧱 3D: Persia'][i]),a[0]+4,a[1]+13);mg.restore()});
+function gDraw(){RGS.forEach((r,i)=>{const a=px(r.lon0,r.lat1),b=px(r.lon1,r.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2(['🧱 3D: হিজাজ অঞ্চল','🧱 3D: শাম অঞ্চল','🧱 3D: ইরাক অঞ্চল','🧱 3D: পারস্য অঞ্চল','🧱 3D: মা ওয়ারা আন-নাহার'][i],['🧱 3D: Hijaz region','🧱 3D: Sham (Levant)','🧱 3D: Iraq / Mesopotamia','🧱 3D: Persia','🧱 3D: Transoxiana'][i]),a[0]+4,a[1]+13);mg.restore()});
  const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+' sans-serif';mg.textAlign='center';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.55)';const w=lbl(o,'');mg.strokeText(w,x,y);mg.fillStyle=col;mg.fillText(w,x,y)};
  GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;const T=GT[o.t],sel=o===MV.gs;
   if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));if(q.every(p=>p[0]<-50||p[0]>MV.W+50)&&q.every(p=>p[1]<-50||p[1]>MV.H+50))return;mg.save();mg.strokeStyle=sel?'#fff':T[2];mg.lineWidth=o.t==='riv'?(sel?4:2.2):(sel?4:2);if(o.t==='rte')mg.setLineDash([7,6]);mg.beginPath();q.forEach((p,i)=>i?mg.lineTo(p[0],p[1]):mg.moveTo(p[0],p[1]));mg.stroke();mg.restore();
