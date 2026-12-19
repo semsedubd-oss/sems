@@ -10,9 +10,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 #cross{left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none}
 #cross:before,#cross:after{content:"";position:absolute;background:#fff;mix-blend-mode:difference}
 #cross:before{left:10px;top:2px;width:2px;height:18px}#cross:after{top:10px;left:2px;height:2px;width:18px}
-#top{left:8px;top:8px;right:8px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#top{left:8px;top:8px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+#top a,#top button{width:42px;height:42px;padding:0!important;font-size:20px;line-height:42px;text-align:center;display:block}
+#top button.on{background:rgba(37,99,235,.8)}
 #top a,#top button{pointer-events:auto;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:12px;padding:8px 12px;font:inherit;text-decoration:none}
-#info{margin-left:auto;font-size:12px;text-align:right}
+#info{position:fixed;right:10px;top:8px;font-size:12px;text-align:right}
 #bar{left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;background:rgba(0,0,0,.4);padding:4px;border-radius:12px;max-width:98vw}
 .sl{width:42px;height:42px;border:3px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(0,0,0,.3);padding:0;position:relative}
 .sl.on{border-color:#facc15;background:rgba(250,204,21,.25)}
@@ -54,7 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
-<div id="top" class="hud"><a href="index.html">⬅ পোর্টাল</a><button id="bFly">✈ উড়ি: বন্ধ</button><button id="bMap">🗺 মানচিত্র</button><button id="bLang">🌐 English</button><button id="bSnd">🔊</button><button id="bRst">🗑 নতুন জগত</button><div id="info"></div></div>
+<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bLang" title="English / বাংলা">🌐</button><button id="bSnd" title="শব্দ">🔊</button><button id="bRst" title="নতুন জগত">🗑</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -556,7 +558,7 @@ HOT.forEach((b,i)=>{const e=document.createElement('button');e.className='sl'+(i
 function sel(i){P.sel=(i+HOT.length)%HOT.length;[...bar.children].forEach((e,j)=>e.classList.toggle('on',j===P.sel));toast(HN[HOT[P.sel]])}
 /* ---- input ---- */
 const how=document.getElementById('how');how.innerHTML=TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ⛏ ভাঙো • 🧱 বসাও • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া';
-const ftxt=()=>document.getElementById('bFly').textContent=T2('✈ উড়ি: '+(P.fly?'চালু':'বন্ধ'),'✈ Fly: '+(P.fly?'on':'off'));
+const ftxt=()=>{const b=document.getElementById('bFly');b.textContent='✈';b.classList.toggle('on',!!P.fly);b.title=T2('উড়ি: '+(P.fly?'চালু':'বন্ধ'),'Fly: '+(P.fly?'on':'off'))};
 function flyUI(){document.getElementById('bDown').style.display=(TOUCH&&P.fly)?'flex':'none';ftxt()}
 function fly(){P.fly=!P.fly;flyUI();toast(P.fly?(TOUCH?'✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)'):'হাঁটা মোড')}
 document.getElementById('bFly').onclick=fly;
@@ -819,8 +821,8 @@ const HOWT={bn:[TOUCH?'📱 বাঁ দিকের চাকা = হাঁ�
  en:[TOUCH?'📱 Left wheel = walk • Drag on the right to look around • ⛏ break • 🧱 place • ⬆ jump • choose blocks in the bottom bar':'🖥 WASD = walk • Mouse = look • Left click = break • Right click = place • Space = jump • 1–0 or wheel = choose block • F = fly • E = open book • Q = say A\'udhu billah']};
 function applyLang(){const en=BK.lang==='en';document.documentElement.lang=en?'en':'bn';
  const set=(id,bn,e)=>{const el=document.getElementById(id);if(el)el.textContent=en?e:bn};
- document.querySelector('#top a').textContent=en?'⬅ Portal':'⬅ পোর্টাল';ftxt();
- set('bMap','🗺 মানচিত্র','🗺 Map');set('bRst','🗑 নতুন জগত','🗑 New world');set('bkX','✕ বন্ধ','✕ Close');set('go','▶ শুরু করি','▶ Start');set('bLang','🌐 English','🌐 বাংলা');
+ document.getElementById('bBack').title=en?'Portal':'পোর্টাল';ftxt();
+ (t=>{[['bMap','মানচিত্র','Map'],['bRst','নতুন জগত','New world'],['bSnd','শব্দ','Sound'],['bLang','English','বাংলা']].forEach(a=>{const e=document.getElementById(a[0]);if(e)e.title=en?a[2]:a[1]})})();set('bkX','✕ বন্ধ','✕ Close');set('go','▶ শুরু করি','▶ Start');0;
  set('introH','SEMS ব্লক-জগত','SEMS Block World');
  set('introP','বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। প্রতিদিন ২টি করে টাস্ক আসে — ওপরের তীর দেখে ঘটনাস্থলে পৌঁছাও, 📖 বই খুলে ঘটনা দেখো ও শোনো (বাংলা / English)। ঘটনাস্থলের স্থাপনা ভাঙা বা বদলানো যায় না — বাইরে নিজের ইচ্ছেমতো বানাও। মাঝে মাঝে শয়তান আসবে — "আউযু বিল্লাহ" পড়লেই সে পালাবে!','Walk, break and place blocks, build houses, plant trees and add water in a huge 3D block world. Two tasks arrive every day — follow the arrow to the historic site, then open the 📖 book to watch and listen to the story (Bangla / English). Historic structures cannot be broken or changed — build freely outside them. Sometimes Shaytan appears — say "A\'udhu billah" and he flees!');
  how.textContent=HOWT[en?'en':'bn'][0];
