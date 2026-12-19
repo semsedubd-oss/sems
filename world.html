@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div><div class="btn" id="bPlace">🧱</div><div class="btn" id="bBreak">⛏</div></div>
 <div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0" id="introH">SEMS ব্লক-জগত</h1>
 <p id="introP"></p>
-<p id="how"></p><button id="go">▶ শুরু করি</button></div>
+<p id="how"></p><div style="margin:8px 0"><button class="chip on" id="iLb">বাংলা</button> <button class="chip on" id="iLe">English</button></div><button id="go">▶ শুরু করি</button></div>
 <script src="world-sites.js" onerror="window.WORLD_SITES=window.WORLD_SITES||[]"></script>
 <script src="world-content.js" onerror="window.WORLD_CONTENT=window.WORLD_CONTENT||{}"></script>
 <script>
@@ -173,6 +173,43 @@ ST.push(
  en:['In 5 AH a great confederation of Arab tribes (the Ahzab), about ten thousand strong, came to attack Madinah.','On the advice of Salman al-Farisi (may Allah be pleased with him), a trench (khandaq) was dug on the open northern side of Madinah. The Prophet ﷺ himself carried earth with the companions.','During the siege Allah sent a fierce wind and unseen forces (Quran 33:9); the enemy failed and withdrew.'],
  q:['পরিখা খননের পরামর্শ কে দেন?','সালমান ফারেসী (রা.)','আবু বকর (রা.)','উমর (রা.)'],qe:['Who suggested digging the trench?','Salman al-Farisi (may Allah be pleased with him)','Abu Bakr (may Allah be pleased with him)','Umar (may Allah be pleased with him)']}
 );
+(()=>{const XQ=[
+[['ইবলিস কেন সিজদা করেনি?','অহংকার করে','ভয়ে','ভুলে গিয়ে'],['আল্লাহ ফেরেশতাদের কী আদেশ দিয়েছিলেন?','আদম (আ.)-কে সিজদা করতে','পাহাড় বানাতে','সাগর ভাগ করতে']],
+[['নূহ (আ.)-কে কী বানাতে বলা হয়েছিল?','একটি নৌকা','একটি দুর্গ','একটি মসজিদ'],['নূহ (আ.) প্রায় কত বছর তাঁর জাতিকে দাওয়াত দিয়েছিলেন?','৯৫০ বছর','৫০ বছর','১০০ বছর']],
+[['ইবরাহীম (আ.) তাঁর জাতির মূর্তিগুলো কী করলেন?','ভেঙে দিলেন','পূজা করলেন','পাহারা দিলেন'],['আগুনে ফেলা হলে ইবরাহীম (আ.)-এর কী হলো?','তিনি নিরাপদ থাকলেন','পুড়ে গেলেন','আহত হলেন']],
+[['কাবা ঘর কোন শহরে?','মক্কা','মদীনা','জেরুজালেম'],['মুসলমানরা সালাতে কোন দিকে মুখ করে?','কাবার দিকে','মসজিদে নববীর দিকে','আকসার দিকে']],
+[['ইউসুফ (আ.)-কে কূপে ফেলেছিল কারা?','তাঁর ভাইয়েরা','কাফেলার লোকেরা','মিশরের বাদশাহ'],['ইউসুফ (আ.) পরে কোথায় উচ্চ দায়িত্ব পান?','মিশরে','মক্কায়','শামে']],
+[['মূসা (আ.)-এর জাতির নাম কী?','বনী ইসরাঈল','সামুদ জাতি','আদ জাতি'],['সাগরে ডুবে গেল কারা?','ফেরাউন ও তার বাহিনী','বনী ইসরাঈল','মূসা (আ.)']],
+[['ইউনুস (আ.)-কে কিসে গিলে ফেলেছিল?','একটি বড় মাছ','একটি সাপ','একটি ঢেউ'],['তাঁর জাতি শেষে কী করল?','ঈমান আনল','তাঁকে তাড়িয়ে দিল','চলে গেল']],
+[['আসহাবে কাহাফ গুহায় কেন আশ্রয় নিয়েছিলেন?','ঈমান বাঁচাতে','ব্যবসার জন্য','শিকারের জন্য'],['তাঁদের সঙ্গে আর কে ছিল?','একটি কুকুর','একটি উট','একটি ঘোড়া']],
+[['সুলাইমান (আ.)-কে কাদের ভাষা শেখানো হয়েছিল?','পাখি ও প্রাণীদের','শুধু মানুষের','শুধু ফেরেশতাদের'],['পিঁপড়ার কথা শুনে সুলাইমান (আ.) কী করলেন?','মুচকি হেসে শুকরিয়া জানালেন','রেগে গেলেন','পালিয়ে গেলেন']],
+[['হেরা গুহায় ওহী নিয়ে কে আসেন?','জিবরীল (আ.)','মিকাঈল (আ.)','ইসরাফীল (আ.)'],['প্রথম ওহীর আয়াতগুলো কোন সূরায়?','সূরা আলাক','সূরা ফাতিহা','সূরা ইখলাস']],
+[['সাওর গুহায় নবী সা.-এর সঙ্গে কে ছিলেন?','আবু বকর (রা.)','উমর (রা.)','আলী (রা.)'],['হিজরত কোথা থেকে কোথায় হয়েছিল?','মক্কা থেকে মদীনায়','মদীনা থেকে মক্কায়','মক্কা থেকে তায়েফে']],
+[['হজ্জের প্রধান আমল কোনটি?','আরাফাতে অবস্থান','মিনায় রাত কাটানো','মদীনায় যাওয়া'],['বিদায় হজ্জের ভাষণে নবী সা. কী আঁকড়ে ধরতে বলেছেন?','আল্লাহর কিতাব','ধন-সম্পদ','বংশ-গৌরব']],
+[['মিনায় হাজীরা কী করেন?','জামারাতে কঙ্কর মারেন','সাফা-মারওয়ায় সাঈ করেন','হেরা গুহায় যান'],['প্রথম আকাবার বাইয়াতে কতজন মদীনাবাসী ছিলেন?','১২ জন','৭৩ জন','৩ জন']],
+[['মসজিদে নববীর দেয়াল কী দিয়ে তৈরি ছিল?','কাঁচা ইট','মার্বেল','সোনা'],['দরিদ্র সাহাবীদের থাকার জায়গার নাম কী ছিল?','সুফফা','মিম্বর','মিহরাব']],
+[['কুবা মসজিদ কোথায়?','মদীনার উপকণ্ঠে','মক্কায়','জেরুজালেমে'],['কুবায় সালাতের সওয়াব কীসের সমান বলা হয়েছে?','একটি ওমরার','একটি হজ্জের','এক বছরের রোযার']],
+[['উহুদের যুদ্ধ কত হিজরিতে?','৩ হিজরি','২ হিজরি','৫ হিজরি'],['উহুদে শহীদ নবী সা.-এর চাচা কে?','হামযা (রা.)','আব্বাস (রা.)','আবু তালিব']],
+[['খন্দকের যুদ্ধ কত হিজরিতে?','৫ হিজরি','২ হিজরি','৮ হিজরি'],['আহযাব বাহিনী শেষে কেন ফিরে গেল?','ঝড়ো হাওয়া ও আল্লাহর সাহায্যে','তারা জিতে গেল','নবী সা. চলে গেলেন']]];
+const XE=[
+[['Why did Iblis refuse to prostrate?','Out of arrogance','Out of fear','He forgot'],['What did Allah command the angels?','To prostrate to Adam (pbuh)','To build mountains','To split the sea']],
+[['What was Nuh (pbuh) told to build?','An ark (ship)','A fortress','A mosque'],['For about how long did Nuh (pbuh) call his people?','950 years','50 years','100 years']],
+[['What did Ibrahim (pbuh) do to his people\'s idols?','Broke them','Worshipped them','Guarded them'],['What happened to Ibrahim (pbuh) when he was thrown into the fire?','He stayed safe','He was burned','He was injured']],
+[['In which city is the Kaaba?','Makkah','Madinah','Jerusalem'],['Which direction do Muslims face in prayer?','The Kaaba','The Prophet\'s Mosque','Al-Aqsa']],
+[['Who threw Yusuf (pbuh) into the well?','His brothers','The caravan men','The king of Egypt'],['Where did Yusuf (pbuh) later receive high responsibility?','Egypt','Makkah','Syria']],
+[['What was the people of Musa (pbuh) called?','The Children of Israel','Thamud','Ad'],['Who drowned in the sea?','Pharaoh and his army','The Children of Israel','Musa (pbuh)']],
+[['What swallowed Yunus (pbuh)?','A great fish','A snake','A wave'],['What did his people finally do?','They believed','They drove him out','They left']],
+[['Why did the Companions of the Cave take refuge there?','To protect their faith','For trade','To hunt'],['Who else was with them?','A dog','A camel','A horse']],
+[['What language was Sulayman (pbuh) taught?','The speech of birds and creatures','Only human speech','Only the angels\' speech'],['What did Sulayman (pbuh) do on hearing the ant?','Smiled and thanked Allah','Got angry','Ran away']],
+[['Who brought revelation to the Prophet ﷺ in Hira?','Jibril (pbuh)','Mikail (pbuh)','Israfil (pbuh)'],['The first revealed verses are from which Surah?','Surah al-Alaq','Surah al-Fatihah','Surah al-Ikhlas']],
+[['Who was with the Prophet ﷺ in the cave of Thawr?','Abu Bakr (RA)','Umar (RA)','Ali (RA)'],['The Hijrah was from where to where?','Makkah to Madinah','Madinah to Makkah','Makkah to Ta\'if']],
+[['What is the main rite of Hajj?','Standing at Arafat','Spending nights at Mina','Visiting Madinah'],['What did the Prophet ﷺ tell people to hold fast to in the Farewell Sermon?','The Book of Allah','Wealth','Family pride']],
+[['What do pilgrims do at Mina?','Throw pebbles at the Jamarat','Walk between Safa and Marwa','Go to the cave of Hira'],['How many men of Madinah made the first Pledge of Aqabah?','12','73','3']],
+[['What were the walls of the Prophet\'s Mosque made of?','Mud brick','Marble','Gold'],['What was the shelter for poor companions called?','The Suffah','The Minbar','The Mihrab']],
+[['Where is Quba Mosque?','On the outskirts of Madinah','In Makkah','In Jerusalem'],['The reward of prayer at Quba is said to equal that of:','An Umrah','A Hajj','A year of fasting']],
+[['In which year of Hijrah was the Battle of Uhud?','3 AH','2 AH','5 AH'],['Which uncle of the Prophet ﷺ was martyred at Uhud?','Hamza (RA)','Abbas (RA)','Abu Talib']],
+[['In which year of Hijrah was the Battle of the Trench?','5 AH','2 AH','8 AH'],['Why did the confederates finally leave?','A fierce wind and Allah\'s help','They won','The Prophet ﷺ left']]];
+XQ.forEach((a,i)=>{if(ST[i]){ST[i].xq=a;ST[i].xqe=XE[i]}})})();
 (()=>{const QE=[['What do we say to seek protection from Satan?',"A'udhu billahi minash-shaytanir-rajim",'Alhamdulillah','Subhanallah'],['On which mountain did Nuh\'s ark settle?','Judi','Tur','Safa'],['What did Allah command the fire?','Be cool and safe','Burn more fiercely','Go out'],['Who built the Kaaba?','Ibrahim and Ismail (peace be upon them)','Nuh (peace be upon him)','Sulayman (peace be upon him)'],['Where was Yusuf (peace be upon him) thrown?','Into a well','Into a river','Into a cave'],['What happened when Musa struck with his staff?','The sea split into a path','A storm arose','Rain fell'],['What did Yunus do in the belly of the fish?','Called upon Allah in dua and repentance','Fell asleep','Gave up'],['According to the Quran, how many years did they stay in the cave?','309 years','40 years','100 years'],['What did the ant tell the others?','Enter your dwellings','Run away','Fight']];
  const RE=['Quran: al-Baqarah, al-A\'raf','Quran: Hud, Nuh','Quran: al-Anbiya','Quran: al-Baqarah','Quran: Yusuf','Quran: ash-Shu\'ara','Quran: al-Anbiya, as-Saffat','Quran: al-Kahf','Quran: an-Naml'];
  QE.forEach((q,i)=>{if(ST[i]){ST[i].qe=q;ST[i].refE=RE[i]}})})();
@@ -645,8 +682,9 @@ SCN.khandaq=[
  (g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,200,'#d6b97b','#c9a766');for(let i=0;i<14;i++)D.tri(g,40+i*45,170,30,24,'#b3261e');D.r(g,0,240,640,30,'#d6b97b');D.r(g,520,170,80,70,'#78716c');D.txt(g,L('দশ হাজার সৈন্যের জোট','A confederacy of ten thousand'),320,40,22,'#075985')},
  (g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,200,'#d6b97b','#c9a766');const k=Math.min(1,t/4);D.r(g,0,205,640*k,34,'#44403c');D.r(g,0,200,640,6,'#a16207');D.txt(g,L('সালমান (রা.)-এর পরামর্শে পরিখা খনন','Digging the trench on Salman\'s advice'),320,40,19,'#075985')},
  (g,t)=>{D.sky(g,'#334155','#64748b');D.gnd(g,230,'#78716c','#57534e');D.r(g,0,236,640,22,'#44403c');for(let i=0;i<60;i++){const x=(i*61+t*220)%640,y=60+((i*37)%160)+Math.sin(t*4+i)*10;D.r(g,x,y,12,2,'rgba(226,232,240,.8)')}D.txt(g,L('আল্লাহর সাহায্য: ঝড়ো হাওয়া','Help from Allah: a fierce wind'),320,40,22,'#e2e8f0')}];
+function defQL(st){const en=BK.lang==='en',qq=(en&&st.qe)?st.qe:st.q,L=[{q:qq[0],a:qq.slice(1)}];((en&&st.xqe)?st.xqe:(st.xq||[])).forEach(x=>L.push({q:x[0],a:x.slice(1)}));return L}
 const BK={i:-1,p:0,lang:'bn',auto:true,raf:0,t0:0,wrong:0,fin:false,pages:[],QL:[],qi:0,qo:[],qd:false};
-try{BK.lang=localStorage.getItem('sems_world_lang')||'bn'}catch(e){}if(BK.lang!=='en')BK.lang='bn';
+try{BK.lang=localStorage.getItem('sems_world_lang')||localStorage.getItem('sems_lang')||'bn'}catch(e){}if(BK.lang!=='en')BK.lang='bn';
 const bkC=document.getElementById('bkC'),bg=bkC.getContext('2d'),bkP=document.getElementById('bkP');
 const LN={bn:'বাংলা',en:'English',ar:'العربية'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -659,7 +697,7 @@ function bkQuiz(){const q=BK.QL[BK.qi];BK.qo=q.a.map((t,i)=>({t:t,ok:i===0}));fo
 function bkRender(){const st=ST[BK.i],pg=BK.pages[BK.p];
  document.getElementById('bkT').textContent=st.n[BK.lang]+' • '+(BK.lang==='en'&&st.refE?st.refE:st.ref);
  document.getElementById('bkL').innerHTML=['bn','en'].map(l=>'<button class="'+(l===BK.lang?'on':'')+'" data-l="'+l+'">'+LN[l]+'</button>').join(' ');
- document.querySelectorAll('#bkL button').forEach(b=>b.onclick=()=>{BK.lang=b.dataset.l;try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}if(BK.defQ&&!BK.fin&&!BK.qd&&BK.qw===0&&BK.qi===0){const qq=(BK.lang==='en'&&st.qe)?st.qe:st.q;BK.QL[0]={q:qq[0],a:qq.slice(1)};bkQuiz()}bkRender();if(BK.auto&&pg[0]==='s')speak(st[BK.lang][+pg[1]],BK.lang)});
+ document.querySelectorAll('#bkL button').forEach(b=>b.onclick=()=>{BK.lang=b.dataset.l;try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}if(BK.defQ&&!BK.fin&&!BK.qd&&BK.qw===0&&BK.qi===0){BK.QL=defQL(st);bkQuiz()}bkRender();if(BK.auto&&pg[0]==='s')speak(st[BK.lang][+pg[1]],BK.lang)});
  bkC.style.display=pg==='v'?'none':'block';bkP.className=(BK.lang==='ar'&&pg[0]==='s')?'rtl':'';
  if(pg[0]==='s'){bkP.textContent=st[BK.lang][+pg[1]]}
  else if(pg==='v'){bkP.innerHTML='<div style="font-weight:700;margin-bottom:6px">'+T2('🎬 ভিডিও','🎬 Video')+'</div>'+vidHTML(WC[BK.i+1].video)}
@@ -682,7 +720,7 @@ function bkFinish(){BK.fin=true;const n=BK.QL.length,stars=BK.wrong===0?3:BK.wro
  document.getElementById('bkOk').onclick=bkClose;document.getElementById('bkB').style.visibility='hidden';document.getElementById('bkF').style.visibility='hidden';document.getElementById('bkD').textContent=''}
 function bkOpen(i){if(!allowed(i)){toast('🔒 এটি আজকের টাস্ক নয় — কাল আসবে');return}
  const st=ST[i],c=WC[i+1]||{};BK.i=i;BK.p=0;BK.wrong=0;BK.fin=false;BK.qi=0;BK.pages=['s0','s1','s2'];if(c.video)BK.pages.push('v');
- const replay=!!done[i]&&!TEACH;BK.QL=[];if(!replay){BK.QL=(c.quiz&&c.quiz.length)?c.quiz.filter(x=>x&&x.q&&x.a&&x.a.length>1):[];BK.defQ=false;if(!BK.QL.length){BK.defQ=true;const qq=(BK.lang==='en'&&st.qe)?st.qe:st.q;BK.QL=[{q:qq[0],a:qq.slice(1)}]}BK.pages.push('q');bkQuiz()}
+ const replay=!!done[i]&&!TEACH;BK.QL=[];if(!replay){BK.QL=(c.quiz&&c.quiz.length)?c.quiz.filter(x=>x&&x.q&&x.a&&x.a.length>1):[];BK.defQ=false;if(!BK.QL.length){BK.defQ=true;BK.QL=defQL(st)}BK.pages.push('q');bkQuiz()}
  paused=true;Object.keys(K).forEach(k=>K[k]=0);joy.x=joy.y=0;document.exitPointerLock&&document.exitPointerLock();document.getElementById('book').style.display='block';bOpen.style.display='none';nb=-1;nbl='';BK.t0=performance.now();bkRender();cancelAnimationFrame(BK.raf);
  const lp=now=>{if(!paused)return;const s2=ST[BK.i],pg=BK.pages[BK.p],f=SCN[s2.k][pg[0]==='s'?+pg[1]:2];bg.clearRect(0,0,640,320);f(bg,(now-BK.t0)/1000);BK.raf=requestAnimationFrame(lp)};BK.raf=requestAnimationFrame(lp);
  if(BK.auto)speak(st[BK.lang][0],BK.lang)}
@@ -830,6 +868,7 @@ function shDraw(){const W=cv.width,H=cv.height;if(shC.width!==W||shC.height!==H)
  sg.restore()}
 shB.onclick=()=>shPanel(true);document.getElementById('shX').onclick=()=>shPanel(false);document.getElementById('shMic').onclick=shMic;document.getElementById('shOk').onclick=shWin;
 addEventListener('keydown',e=>{if(started&&(e.key==='q'||e.key==='Q')&&SH.s&&!paused)shPanel(!SH.panel)});
+document.getElementById('iLb').onclick=()=>{BK.lang='bn';try{localStorage.setItem('sems_world_lang','bn')}catch(e){}applyLang()};document.getElementById('iLe').onclick=()=>{BK.lang='en';try{localStorage.setItem('sems_world_lang','en')}catch(e){}applyLang()};
 document.getElementById('bLang').onclick=()=>{BK.lang=BK.lang==='en'?'bn':'en';try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}applyLang()};
 
 applyLang();
