@@ -408,7 +408,67 @@ AND.surf=function(x,z,h){const lo=rgLon(x,AND),la=rgLat(z,AND),e=(h-SEA)*80;if(h
 AND.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80;
  if(RS===B.GRASS){if(e>900&&e<1900&&!aEU(lo,la)&&la>32.5&&la<34&&lo>-6&&lo<-3.5&&r<.05)treeAt(d,x,h+1,z,7);else if(r<(aEU(lo,la)?.013:.012))treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2))}
  else if(RS===B.SAND&&((Math.hypot((lo+8)*.8,la-31.63)<.35&&r<.04)||(!aEU(lo,la)&&h<=SEA+4&&la<36&&r<.008)))palmAt(d,x,h+1,z,4)};
-const RGS=[RG,SHM,MSP,PRS,TRX,AND];
+
+/* ===== মিশর (নীল উপত্যকা, সিনাই, লোহিত সাগর) — আনুমানিক ভূপ্রকৃতি, ১ ব্লক ≈ ২.৫ কিমি ===== */
+const EGY={id:'eg',lon0:25,lon1:36.5,lat0:22,lat1:32,X0:5000,Z0:400,cy:27,kx:39.6,kz:44.4,
+ cities:[['কায়রো','Cairo',31.24,30.04],['আল-ফুসতাত (পুরনো কায়রো)','Al-Fustat (Old Cairo)',31.23,30.0],['আলেকজান্দ্রিয়া (ইসকান্দারিয়া)','Alexandria',29.92,31.2],['গিযা','Giza',31.13,29.98],['আসওয়ান','Aswan',32.9,24.09],['লুক্সর (থিবস)','Luxor (Thebes)',32.64,25.7],['দিমইয়াত (দামিয়েত্তা)','Damietta',31.81,31.42],['সুয়েজ (কুলযুম)','Suez (Qulzum)',32.55,29.97],['আল-ফারামা (পেলুসিয়াম)','Al-Farama (Pelusium)',32.55,31.05],['আল-আরীশ','El-Arish',33.8,31.13],['সিওয়া','Siwa',25.52,29.2],['তূর সিনা (আনুমানিক)','Mount Sinai (approx.)',33.97,28.54],['রশীদ (রোসেটা)','Rosetta (Rashid)',30.42,31.4],['আসিউত','Asyut',31.19,27.18],['কুস (কিউস)','Qus',32.75,25.9]],
+ sea:['',''],
+ rg:[['নীল উপত্যকা — মিশরের সবুজ ফিতা','The Nile Valley — Egypt\'s green ribbon'],['পশ্চিম মরুভূমি (লিবীয় মরুভূমি)','The Western (Libyan) Desert'],['পূর্ব মরুভূমি ও লোহিত সাগরের পাহাড়','The Eastern Desert and Red Sea Hills'],['সিনাই উপদ্বীপ','The Sinai Peninsula'],['নুবিয়া — দক্ষিণ মিশর','Nubia — southern Egypt'],['নীলের ডেল্টা','The Nile Delta'],['দক্ষিণ ফিলিস্তিন (নেগেভ-গাযা)','Southern Palestine (Negev–Gaza)'],['উত্তর-পশ্চিম উপকূল','The north-western coast']]};
+EGY.seaN=(lo,la)=>la>30.4||(la>30.1&&lo<32)?['ভূমধ্যসাগর','Mediterranean Sea']:lo>34.5&&la<29.6&&la>28.5?['আকাবা উপসাগর','Gulf of Aqaba']:lo<33.5&&la>27.7&&la<30.1&&lo>32.3?['সুয়েজ উপসাগর','Gulf of Suez']:['লোহিত সাগর','Red Sea'];
+const EMED=[[24.9,31.6],[27.2,31.35],[29.0,30.95],[29.9,31.2],[30.4,31.5],[31.0,31.6],[31.8,31.5],[32.3,31.27],[33.0,31.1],[33.8,31.1],[34.25,31.3],[34.5,31.5],[34.7,32.0],[34.7,32.5],[24.9,32.5]];
+const ERED=[[32.55,30.05],[32.35,29.6],[32.8,28.9],[33.1,28.35],[33.6,27.75],[33.8,27.25],[34.28,26.1],[35.1,24.9],[35.5,23.9],[36.1,23.0],[36.5,22.2],[36.6,22.0],[36.6,26.2],[35.7,27.35],[35.2,28.0],[34.9,28.9],[34.97,29.5],[34.85,29.45],[34.65,28.5],[34.3,27.9],[34.25,27.73],[33.9,28.0],[33.5,28.5],[33.1,29.05],[32.65,29.6],[32.62,29.9]];
+const ENL=[[31.3,22.0],[31.6,22.4],[32.0,23.2],[32.9,24.09],[32.7,25.0],[32.65,25.7],[32.72,26.16],[31.9,26.9],[31.19,27.18],[30.75,28.1],[31.1,29.1],[31.2,30.0]],ERO=[[31.2,30.0],[30.9,30.6],[30.4,31.4]],EDA=[[31.2,30.0],[31.5,30.8],[31.8,31.42]];
+const EGB=[[34.8,24.5,.5,1300],[33.7,26.5,.4,1500],[33.1,27.9,.3,1000],[33.95,28.5,.35,2400],[34.0,29.5,.5,1200],[34.9,28.6,.25,1300],[34.5,30.0,.4,700],[31.5,23.3,.3,600]];
+function eSea(lo,la){return pip(lo,la,EMED)||pip(lo,la,ERED)}
+EGY.name=(lo,la)=>{if(eSea(lo,la))return -1;if(lo>34.2&&la>30.5)return 6;if(lo>32.6&&lo<35&&la>27.6&&la<31.2)return 3;const dn=Math.min(dLine(ENL,lo,la),dLine(ERO,lo,la),dLine(EDA,lo,la));if(la>30.1&&lo>30.2&&lo<32.4&&la<31.6)return 5;if(dn<.35)return 0;if(la<24.4)return 4;if(lo<28&&la>30.6)return 7;if(lo>32&&la<30)return 2;return 1};
+EGY.elev=function(lo,la){if(eSea(lo,la))return -60;
+ const dc=Math.min(dPoly(lo,la,EMED),dPoly(lo,la,ERED));let e=20+340*sm(dc/1.2);
+ for(const b of EGB){const q=Math.hypot((lo-b[0])*.89,la-b[1])/b[2];if(q<3)e+=b[3]*Math.exp(-q*q)}
+ e-=300*Math.exp(-(Math.pow((lo-27.5)*.87/1.2,2)+Math.pow((la-29.9)/.5,2)));
+ e+=(fbm(lo*3.4,la*3.4)-.5)*(e>400?160:14);
+ for(const L of [ENL,ERO,EDA]){const d=dLine(L,lo,la);if(d<.016)return -90;if(d<.35)e=50+(e-50)*sm(d/.35)}
+ return Math.max(22,e)};
+EGY.surf=function(x,z,h){const lo=rgLon(x,EGY),la=rgLat(z,EGY),e=(h-SEA)*80;if(h<=SEA+1)return B.SAND;
+ if(e>1950)return B.WHITE;const sl=Math.max(Math.abs(rgH(x+1,z)-h),Math.abs(rgH(x,z+1)-h));if((sl>=2&&e>180)||e>1500)return B.STONE;
+ const dn=Math.min(dLine(ENL,lo,la),dLine(ERO,lo,la),dLine(EDA,lo,la));let g=dn<.28||(la>30.2&&lo>30&&lo<32.3&&la<31.5);
+ for(const c of EGY.cities)if(Math.hypot((lo-c[2])*.89,la-c[3])<.15){g=true;break}
+ return g&&fbm(lo*12,la*12)>.12?B.GRASS:B.SAND};
+EGY.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),dn=Math.min(dLine(ENL,lo,la),dLine(ERO,lo,la),dLine(EDA,lo,la));
+ if(dn<.3&&r<.07)palmAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*7)*2));else if(RS===B.SAND&&h<=SEA+4&&r<.006)palmAt(d,x,h+1,z,4)};
+
+/* ===== আনাতোলিয়া ও আশপাশ — আনুমানিক ভূপ্রকৃতি, ১ ব্লক ≈ ২.৫ কিমি ===== */
+const ANT={id:'at',lon0:26,lon1:45,lat0:35,lat1:42.5,X0:5600,Z0:400,cy:39.25,kx:34.5,kz:44.4,
+ cities:[['কনস্টান্টিনোপল (ইস্তাম্বুল)','Constantinople (Istanbul)',28.98,41.01],['বুরসা','Bursa',29.06,40.19],['ইযনিক (নিকিয়া)','Iznik (Nicaea)',29.72,40.43],['কুনিয়া','Konya',32.49,37.87],['আঙ্কারা','Ankara',32.86,39.93],['কায়সারি','Kayseri',35.49,38.73],['আন্তালিয়া','Antalya',30.7,36.9],['ইযমির','Izmir',27.14,38.42],['ত্রাবযোন (ত্রাবজোন)','Trabzon',39.72,41.0],['এরযুরুম','Erzurum',41.27,39.9],['এদিরনে (আদ্রিয়ানোপল)','Edirne',26.56,41.68],['সোগুত','Sogut',30.18,40.02],['আদানা','Adana',35.32,37.0],['তারসুস','Tarsus',34.9,36.92],['দিয়ারবাকির (আমিদ)','Diyarbakir (Amid)',40.23,37.91],['ভ্যান','Van',43.4,38.5],['মালাজগিরদ (মানজিকার্ট)','Malazgirt (Manzikert)',42.54,39.15],['গালিপোলি','Gallipoli',26.3,40.2],['সালামিস (সাইপ্রাস)','Salamis (Cyprus)',33.9,35.18]],
+ sea:['',''],
+ rg:[['আনাতোলিয়া — মধ্য মালভূমি','Anatolia — the central plateau'],['থ্রেস (ইউরোপীয় অংশ)','Thrace (European side)'],['কৃষ্ণ সাগরের উপকূল (পন্টাস)','The Black Sea coast (Pontus)'],['ইজিয়ান উপকূল','The Aegean coast'],['ভূমধ্যসাগরীয় উপকূল ও তাউরাস পর্বত','The Mediterranean coast and the Taurus'],['পূর্ব আনাতোলিয়া — উঁচু পাহাড়ি অঞ্চল','Eastern Anatolia — the highlands'],['কাপ্পাদোকিয়া (আনুমানিক)','Cappadocia (approx.)'],['সাইপ্রাস','Cyprus'],['ককেশাসের দক্ষিণ','The southern Caucasus'],['দক্ষিণ-পূর্ব আনাতোলিয়া — জাযিরার উত্তর','South-east Anatolia — north of the Jazira']]};
+ANT.seaN=(lo,la)=>pip(lo,la,ABK)?['কৃষ্ণ সাগর','Black Sea']:pip(lo,la,AMR)||pip(lo,la,ADR)?['মারমারা সাগর ও প্রণালী','Sea of Marmara and straits']:(lo<27.6&&la>36.2)?['এজিয়ান সাগর','Aegean Sea']:['ভূমধ্যসাগর','Mediterranean Sea'];
+const ABK=[[27.9,42.5],[28.0,41.95],[29.1,41.2],[30.0,41.15],[30.7,41.1],[31.8,41.45],[32.3,41.65],[33.0,41.95],[33.8,41.97],[35.15,42.03],[36.33,41.29],[37.9,41.0],[38.4,40.95],[39.72,41.0],[40.52,41.03],[41.43,41.4],[41.63,41.65],[41.67,42.15],[41.7,42.5]];
+const AMR=[[26.9,40.4],[27.5,40.95],[28.3,41.0],[28.95,40.98],[29.95,40.74],[29.3,40.62],[29.15,40.4],[28.0,40.35],[27.7,40.4],[27.2,40.33]],ADR=[[26.9,40.4],[26.6,40.1],[26.25,40.0],[26.4,40.2],[26.75,40.45]],ABS=[[29.0,41.2],[29.1,41.2],[29.12,41.0],[28.98,41.0]];
+const AAE=[[26.0,35.0],[26.0,40.0],[26.2,40.0],[26.7,39.3],[27.0,38.5],[27.2,38.1],[27.3,37.7],[27.4,37.0],[28.25,36.85],[29.1,36.65],[29.6,36.2],[30.7,36.88],[32.0,36.54],[32.8,36.1],[33.9,36.37],[34.64,36.8],[35.3,36.6],[36.2,36.6],[35.9,36.1],[35.8,35.5],[35.9,35.0]];
+const ACY=[[32.3,35.1],[32.9,35.2],[33.0,35.4],[34.0,35.5],[34.6,35.7],[34.0,35.05],[33.0,34.7],[32.4,34.9]];
+const AFR=[[41.3,39.9],[40.5,39.6],[39.7,39.0],[38.75,38.8],[38.5,38.2],[38.0,37.7],[37.98,37.0],[38.0,36.8]],ATI=[[39.8,38.3],[40.2,37.9],[41.2,37.6],[42.2,37.3]];
+const ATB=[[41.15,40.83,.3,2600],[40.0,40.7,.4,2000],[37.5,40.5,.5,1500],[33.5,41.4,.5,900],[36.5,40.6,.5,1300],[30.5,36.8,.4,1700],[31.5,37.0,.5,1800],[34.0,37.1,.5,2200],[35.2,37.8,.3,2800],[36.2,37.0,.3,1500],[38.5,37.5,.6,1500],[35.45,38.53,.25,2300],[34.2,38.1,.2,1400],[44.3,39.7,.3,4000],[42.8,38.9,.3,2500],[41.0,38.5,.5,1200],[40.0,38.5,.5,1000],[29.2,40.07,.3,1700],[26.8,39.7,.3,1200],[43.5,40.5,.6,900]];
+function aSea(lo,la){if(pip(lo,la,ACY))return false;return pip(lo,la,ABK)||pip(lo,la,AMR)||pip(lo,la,ADR)||pip(lo,la,ABS)||pip(lo,la,AAE)}
+ANT.name=(lo,la)=>{if(aSea(lo,la))return -1;if(pip(lo,la,ACY))return 7;if(lo<29.1&&la>40.85&&lo>26)return 1;if(Math.hypot((lo-34.85)*.78,la-38.65)<.6)return 6;if(lo>41&&la>40.4)return 8;if(la<38&&lo>37.5)return 9;if(la>40.4&&dPoly(lo,la,ABK)<.7)return 2;if(lo<29.5&&la<40.0)return 3;if(la<37.6&&lo<37)return 4;if(lo>39)return 5;return 0};
+ANT.elev=function(lo,la){if(aSea(lo,la))return -60;if(Math.hypot((lo-42.9)/.6,(la-38.6)/.3)<1)return -120;
+ const dc=Math.min(dPoly(lo,la,ABK),dPoly(lo,la,AAE),dPoly(lo,la,AMR));const cy=pip(lo,la,ACY);let e=cy?30:20+(950+560*sm((lo-37)/6))*sm(dc/1.0);
+ if(lo<29.2&&la>40.8)e=20+250*sm(dc/.6);
+ for(const b of ATB){const q=Math.hypot((lo-b[0])*.78,la-b[1])/b[2];if(q<3)e+=b[3]*Math.exp(-q*q)}
+ if(cy){const q=Math.hypot((lo-32.9)*.82,la-35.0)/.3;e+=1300*Math.exp(-q*q)}
+ e+=(fbm(lo*3.5,la*3.5)-.5)*(e>400?220:16);
+ const de=dLine(AFR,lo,la),dt=dLine(ATI,lo,la);if(de<.018||dt<.018)return -90;if(de<.25)e=50+(e-50)*sm(de/.25);if(dt<.25)e=50+(e-50)*sm(dt/.25);
+ return Math.max(22,e)};
+ANT.surf=function(x,z,h){const lo=rgLon(x,ANT),la=rgLat(z,ANT),e=(h-SEA)*80;if(h<=SEA+1)return B.SAND;
+ if(Math.hypot((lo-33.4)/.3,(la-38.75)/.15)<1)return B.WHITE;
+ if(e>1950)return B.WHITE;const sl=Math.max(Math.abs(rgH(x+1,z)-h),Math.abs(rgH(x,z+1)-h));if((sl>=2&&e>150)||e>2100)return B.STONE;
+ let g=(la>40.3&&dPoly(lo,la,ABK)<.8)||(lo<29.5&&la>38)||dPoly(lo,la,AAE)<.5||Math.min(dLine(AFR,lo,la),dLine(ATI,lo,la))<.3;let th=.2;
+ if(!g){g=true;th=.5}
+ for(const c of ANT.cities)if(Math.hypot((lo-c[2])*.78,la-c[3])<.2){g=true;th=.15;break}
+ return g&&fbm(lo*12,la*12)>th?B.GRASS:B.SAND};
+ANT.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80;
+ if(RS===B.GRASS){if(la>40.3&&dPoly(lo,la,ABK)<.8){if(r<.04)treeAt(d,x,h+1,z,5)}else if(e>1000&&e<1900&&la<38&&r<.03)treeAt(d,x,h+1,z,7);else if(r<.012)treeAt(d,x,h+1,z,4)}
+ else if(RS===B.SAND&&h<=SEA+4&&la<37.5&&r<.006)palmAt(d,x,h+1,z,4)};
+const RGS=[RG,SHM,MSP,PRS,TRX,AND,EGY,ANT];
 function regOf(x,z){for(const r of RGS){const lo=r.lon0+(x-r.X0)/r.kx,la=r.cy-(z-r.Z0)/r.kz;if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r}return null}
 function regOfLL(lo,la){for(const r of RGS)if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r;return null}
 function rgX(lon,r){r=r||RG;return r.X0+(lon-r.lon0)*r.kx}
@@ -1001,7 +1061,7 @@ function mDraw(){mg.fillStyle='#0b2a4a';mg.fillRect(0,0,MV.W,MV.H);
   mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.fillStyle=CAT[s.cat].c+(s.ap?'55':'ff');mg.fill();mg.lineWidth=s.built!=null?3:1.5;mg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.stroke();
   if(s===MV.sel){mg.strokeStyle='#f43f5e';mg.lineWidth=3;mg.beginPath();mg.arc(p[0],p[1],14,0,7);mg.stroke()}
   if((MV.k>=9&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16))||s===MV.sel){lab.push(p);mg.fillStyle='#fff';mg.font='12px sans-serif';mg.textAlign='left';mg.fillText(lbl(s,''),p[0]+12,p[1]+4)}})}
-function gDraw(){RGS.forEach((r,i)=>{const a=px(r.lon0,r.lat1),b=px(r.lon1,r.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2(['🧱 3D: হিজাজ অঞ্চল','🧱 3D: শাম অঞ্চল','🧱 3D: ইরাক অঞ্চল','🧱 3D: পারস্য অঞ্চল','🧱 3D: মা ওয়ারা আন-নাহার','🧱 3D: আল-আন্দালুস ও মাগরিব'][i],['🧱 3D: Hijaz region','🧱 3D: Sham (Levant)','🧱 3D: Iraq / Mesopotamia','🧱 3D: Persia','🧱 3D: Transoxiana','🧱 3D: Al-Andalus & Maghrib'][i]),a[0]+4,a[1]+13);mg.restore()});
+function gDraw(){RGS.forEach((r,i)=>{const a=px(r.lon0,r.lat1),b=px(r.lon1,r.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2(['🧱 3D: হিজাজ অঞ্চল','🧱 3D: শাম অঞ্চল','🧱 3D: ইরাক অঞ্চল','🧱 3D: পারস্য অঞ্চল','🧱 3D: মা ওয়ারা আন-নাহার','🧱 3D: আল-আন্দালুস ও মাগরিব','🧱 3D: মিশর','🧱 3D: আনাতোলিয়া'][i],['🧱 3D: Hijaz region','🧱 3D: Sham (Levant)','🧱 3D: Iraq / Mesopotamia','🧱 3D: Persia','🧱 3D: Transoxiana','🧱 3D: Al-Andalus & Maghrib','🧱 3D: Egypt','🧱 3D: Anatolia'][i]),a[0]+4,a[1]+13);mg.restore()});
  const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+' sans-serif';mg.textAlign='center';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.55)';const w=lbl(o,'');mg.strokeText(w,x,y);mg.fillStyle=col;mg.fillText(w,x,y)};
  GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;const T=GT[o.t],sel=o===MV.gs;
   if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));if(q.every(p=>p[0]<-50||p[0]>MV.W+50)&&q.every(p=>p[1]<-50||p[1]>MV.H+50))return;mg.save();mg.strokeStyle=sel?'#fff':T[2];mg.lineWidth=o.t==='riv'?(sel?4:2.2):(sel?4:2);if(o.t==='rte')mg.setLineDash([7,6]);mg.beginPath();q.forEach((p,i)=>i?mg.lineTo(p[0],p[1]):mg.moveTo(p[0],p[1]));mg.stroke();mg.restore();
