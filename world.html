@@ -56,7 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
-<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bLang" title="English / বাংলা">🌐</button><button id="bSnd" title="শব্দ">🔊</button><button id="bRst" title="নতুন জগত">🗑</button><div id="info"></div></div>
+<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -65,11 +65,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <div id="atlas"><canvas id="mapC"></canvas><div id="mapH"><b id="mapT"></b><span id="mapLg"></span><button class="ib" id="mapZ1">＋</button><button class="ib" id="mapZ0">－</button><button class="ib" id="mapW">🌍</button><button class="ib" id="mapX">✕</button></div><div id="mapL"></div><div id="mapI"></div></div>
 <div id="book"><div class="bk-in"><div class="bk-h"><b id="bkT"></b><span id="bkL"></span><button id="bkX">✕ বন্ধ</button></div><canvas id="bkC" width="640" height="320"></canvas><div id="bkP"></div><div id="bkN"><button id="bkB">◀</button><button id="bkS">🔊</button><span id="bkD"></span><button id="bkF">▶</button></div></div></div>
 <canvas id="shC" class="hud" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="shF" class="hud" style="position:fixed;inset:0;background:#b91c1c;opacity:0;pointer-events:none"></div><div id="shH" class="hud" style="left:50%;top:160px;transform:translateX(-50%);font-size:24px;display:none"></div><button id="shBtn" class="hud" style="left:50%;bottom:66px;transform:translateX(-50%);pointer-events:auto;display:none;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:17px;background:#7f1d1d;color:#fff;box-shadow:0 4px 0 #450a0a;z-index:7">🛡 আউযু বিল্লাহ পড়ো</button><div id="shP" class="hud" style="left:50%;bottom:70px;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(15,23,42,.96);border-radius:14px;padding:12px 16px;text-align:center;max-width:92vw;z-index:8;color:#fff"><div style="font-size:30px;direction:rtl;line-height:1.6">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div><div id="shTr" style="font-weight:700"></div><div id="shW" style="font-size:14px;opacity:.8;margin:4px 0"></div><div style="margin-top:6px"><button class="bq" style="display:inline-block;width:auto;margin:3px" id="shMic"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shOk"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shX">✕</button></div><div id="shCnt" style="font-size:12px;opacity:.7"></div></div>
-<div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div><div class="btn" id="bPlace">🧱</div><div class="btn" id="bBreak">⛏</div></div>
+<div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div></div>
 <div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0" id="introH">SEMS ব্লক-জগত</h1>
 <p id="introP"></p>
-<p id="how"></p><div style="margin:8px 0"><button class="chip on" id="iLb">বাংলা</button> <button class="chip on" id="iLe">English</button></div><button id="go">▶ শুরু করি</button></div>
+<p id="how"></p><div style="margin:8px 0"><button class="chip on" id="iLb">বাংলা</button> <button class="chip on" id="iLe">English</button></div><button id="go">▶ শুরু করি</button><div style="margin-top:14px"><button id="bRst" class="chip" style="pointer-events:auto">🗑 নতুন জগত</button></div></div>
 <script src="world-sites.js" onerror="window.WORLD_SITES=window.WORLD_SITES||[]"></script>
+<script src="world-geo.js" onerror="window.WORLD_GEO=window.WORLD_GEO||[]"></script>
 <script src="world-content.js" onerror="window.WORLD_CONTENT=window.WORLD_CONTENT||{}"></script>
 <script>
 (()=>{
@@ -533,8 +534,9 @@ function step(dt){
   if(P.y<-20){const sp2=findSpawn();P.x=sp2[0];P.y=sp2[1];P.z=sp2[2]}
 }
 /* ---- raycast ---- */
-function ray(){
-  const cp=Math.cos(P.pitch),dx=-Math.sin(P.yaw)*cp,dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*cp,ex=P.x,ey=P.y+1.62,ez=P.z;
+function ray(nx,ny){
+  const cp=Math.cos(P.pitch),fx=-Math.sin(P.yaw)*cp,fy=Math.sin(P.pitch),fz=-Math.cos(P.yaw)*cp,ex=P.x,ey=P.y+1.62,ez=P.z;let dx=fx,dy=fy,dz=fz;
+  if(nx||ny){const th=Math.tan(.6),as=cv.width/cv.height,rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy;dx=fx+rx*nx*as*th+ux*ny*th;dy=fy+uy*ny*th;dz=fz+rz*nx*as*th+uz*ny*th;const m=Math.hypot(dx,dy,dz);dx/=m;dy/=m;dz/=m}
   let x=Math.floor(ex),y=Math.floor(ey),z=Math.floor(ez);const sx=dx>0?1:-1,sy=dy>0?1:-1,sz=dz>0?1:-1,tdx=Math.abs(1/(dx||1e-9)),tdy=Math.abs(1/(dy||1e-9)),tdz=Math.abs(1/(dz||1e-9));
   let tx=((dx>0?x+1:x)-ex)/(dx||1e-9),ty=((dy>0?y+1:y)-ey)/(dy||1e-9),tz=((dz>0?z+1:z)-ez)/(dz||1e-9),face=[0,0,0],t=0;
   for(let i=0;i<40;i++){const b=get(x,y,z);if(solid(b))return{x:x,y:y,z:z,n:face,b:b};
@@ -542,8 +544,8 @@ function ray(){
   return null}
 /* ---- actions ---- */
 const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=trn(t);toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
-function breakB(){const r=ray();if(!r)return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}SND.brk(r.b);setB(r.x,r.y,r.z,B.AIR,true)}
-function placeB(){const r=ray();if(!r)return;const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
+function breakB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}SND.brk(r.b);setB(r.x,r.y,r.z,B.AIR,true)}
+function placeB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
   if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}growTree(x,y,z);return}
   const old=get(x,y,z);if(old!==B.AIR&&old!==B.WATER)return;
   if(solid(it)&&hitBox(x,y,z)){toast('নিজের জায়গায় ব্লক বসানো যায় না');return}
@@ -557,7 +559,7 @@ const bar=document.getElementById('bar');
 HOT.forEach((b,i)=>{const e=document.createElement('button');e.className='sl'+(i?'':' on');const c=document.createElement('canvas');c.width=c.height=16;const ti=b===10?11:b===1?0:DEF[b].t[1],g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(atlas,(ti%16)*16,Math.floor(ti/16)*16,16,16,0,0,16,16);e.appendChild(c);e.title=HN[b];e.onclick=()=>sel(i);bar.appendChild(e)});
 function sel(i){P.sel=(i+HOT.length)%HOT.length;[...bar.children].forEach((e,j)=>e.classList.toggle('on',j===P.sel));toast(HN[HOT[P.sel]])}
 /* ---- input ---- */
-const how=document.getElementById('how');how.innerHTML=TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ⛏ ভাঙো • 🧱 বসাও • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া';
+const how=document.getElementById('how');how.innerHTML=TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ব্লকে চেপে ধরে থাকলে ভাঙবে • ফাঁকা জায়গায় ট্যাপ করলে ব্লক বসবে • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া';
 const ftxt=()=>{const b=document.getElementById('bFly');b.textContent='✈';b.classList.toggle('on',!!P.fly);b.title=T2('উড়ি: '+(P.fly?'চালু':'বন্ধ'),'Fly: '+(P.fly?'on':'off'))};
 function flyUI(){document.getElementById('bDown').style.display=(TOUCH&&P.fly)?'flex':'none';ftxt()}
 function fly(){P.fly=!P.fly;flyUI();toast(P.fly?(TOUCH?'✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)'):'হাঁটা মোড')}
@@ -581,7 +583,11 @@ if(TOUCH){document.getElementById('joy').style.display='block';document.getEleme
   cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(lid===null&&t.clientX>innerWidth*.35){lid=t.identifier;lx=t.clientX;ly=t.clientY}}e.preventDefault()},{passive:false});
   const hold=(id,fn,rep)=>{const el=document.getElementById(id);let iv=0;el.addEventListener('touchstart',e=>{if(!started)return;fn();if(rep)iv=setInterval(fn,260);e.preventDefault();e.stopPropagation()},{passive:false});const st=()=>{clearInterval(iv)};el.addEventListener('touchend',st);el.addEventListener('touchcancel',st)};
   const dn=document.getElementById('bDown');dn.addEventListener('touchstart',e=>{K.shift=1;e.preventDefault();e.stopPropagation()},{passive:false});dn.addEventListener('touchend',()=>K.shift=0);dn.addEventListener('touchcancel',()=>K.shift=0);
-  hold('bBreak',breakB,1);hold('bPlace',placeB,1);
+  (()=>{let T=null;const nd=t=>{const r=cv.getBoundingClientRect();return[((t.clientX-r.left)/r.width)*2-1,1-((t.clientY-r.top)/r.height)*2]};
+  cv.addEventListener('touchstart',e=>{if(!started||paused)return;for(const t of e.changedTouches){if(t.clientX>innerWidth*.35&&!T){T={id:t.identifier,x:t.clientX,y:t.clientY,t0:performance.now(),mv:0,held:0,iv:0,tm:0};const a=nd(t);T.a=a;T.tm=setTimeout(()=>{if(T&&!T.mv){T.held=1;breakB(T.a);T.iv=setInterval(()=>breakB(T.a),320)}},380)}}},{passive:false});
+  addEventListener('touchmove',e=>{if(!T)return;for(const t of e.changedTouches)if(t.identifier===T.id){T.mv=Math.max(T.mv,Math.hypot(t.clientX-T.x,t.clientY-T.y));if(T.mv>10){clearTimeout(T.tm);clearInterval(T.iv)}}},{passive:true});
+  const fin=e=>{if(!T)return;for(const t of e.changedTouches)if(t.identifier===T.id){clearTimeout(T.tm);clearInterval(T.iv);if(!T.held&&T.mv<=10&&performance.now()-T.t0<380&&!paused)placeB(T.a);T=null}};
+  addEventListener('touchend',fin);addEventListener('touchcancel',e=>{if(T){clearTimeout(T.tm);clearInterval(T.iv);T=null}})})();
   const j=document.getElementById('bJump');j.addEventListener('touchstart',e=>{K.jump=1;e.preventDefault();e.stopPropagation()},{passive:false});j.addEventListener('touchend',()=>K.jump=0);j.addEventListener('touchcancel',()=>K.jump=0);
 }
 /* ---- টাস্ক ও বই ---- */
@@ -773,7 +779,10 @@ const LAND=[
  [[130,31],[135,34],[141,38],[142,45],[140,41],[136,36]]
 ];
 const atl=document.getElementById('atlas'),mc=document.getElementById('mapC'),mg=mc.getContext('2d'),mI=document.getElementById('mapI'),mL=document.getElementById('mapL');
-const MV={lon:40,lat:25,k:4,W:0,H:0,f:{q:1,s:1,h:1},sel:null};
+const MV={lon:40,lat:25,k:4,W:0,H:0,f:{q:1,s:1,h:1,g:1,c:1,w:1,r:1},sel:null,gs:null};
+const GEO=window.WORLD_GEO||[],GF={reg:'g',sea:'g',riv:'g',mtn:'g',des:'g',city:'c',bat:'w',rte:'r'},GT={reg:['অঞ্চল','Region','#e2e8f0'],sea:['সাগর/প্রণালী','Sea / strait','#7dd3fc'],riv:['নদী','River','#38bdf8'],mtn:['পর্বত','Mountain','#d6a77a'],des:['মরুভূমি','Desert','#fcd34d'],city:['শহর','City','#fbbf24'],bat:['যুদ্ধক্ষেত্র','Battlefield','#f87171'],rte:['বাণিজ্য/হজ পথ','Trade / Hajj route','#fb923c']};
+function gMid(o){const a=o.pts,i=Math.floor(a.length/2);return a[i]}
+function gPt(o){return o.pts?gMid(o):[o.lon,o.lat]}
 const lbl=(o,k)=>o[k+(BK.lang==='en'?'e':'b')]||o[k+'b'];
 function mSize(){MV.W=mc.width=atl.clientWidth;MV.H=mc.height=atl.clientHeight-0}
 const px=(lo,la)=>[(lo-MV.lon)*MV.k+MV.W/2,(MV.lat-la)*MV.k+MV.H/2];
@@ -781,12 +790,28 @@ function mDraw(){mg.fillStyle='#0b2a4a';mg.fillRect(0,0,MV.W,MV.H);
  mg.strokeStyle='rgba(255,255,255,.08)';mg.lineWidth=1;for(let lo=-180;lo<=180;lo+=30){const a=px(lo,0)[0];mg.beginPath();mg.moveTo(a,0);mg.lineTo(a,MV.H);mg.stroke()}for(let la=-60;la<=80;la+=30){const a=px(0,la)[1];mg.beginPath();mg.moveTo(0,a);mg.lineTo(MV.W,a);mg.stroke()}
  mg.fillStyle='#2f5d3a';mg.strokeStyle='#4f8a58';LAND.forEach(poly=>{mg.beginPath();poly.forEach((p,i)=>{const q=px(p[0],p[1]);i?mg.lineTo(q[0],q[1]):mg.moveTo(q[0],q[1])});mg.closePath();mg.fill();mg.stroke()});
  mg.fillStyle='#0b2a4a';[[34,43.3,6,2.4],[51,41.5,2,4.4]].forEach(e=>{const c=px(e[0],e[1]);mg.beginPath();mg.ellipse(c[0],c[1],e[2]*MV.k,e[3]*MV.k,0,0,7);mg.fill()});
+ gDraw();
  const lab=[];
  DB.slice().sort((x,y)=>(x===MV.sel)-(y===MV.sel)).forEach(s=>{if(s.lat==null||!MV.f[s.cat])return;const p=px(s.lon,s.lat);if(p[0]<-20||p[1]<-20||p[0]>MV.W+20||p[1]>MV.H+20)return;
   mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.fillStyle=CAT[s.cat].c+(s.ap?'55':'ff');mg.fill();mg.lineWidth=s.built!=null?3:1.5;mg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.stroke();
   if(s===MV.sel){mg.strokeStyle='#f43f5e';mg.lineWidth=3;mg.beginPath();mg.arc(p[0],p[1],14,0,7);mg.stroke()}
   if((MV.k>=9&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16))||s===MV.sel){lab.push(p);mg.fillStyle='#fff';mg.font='12px sans-serif';mg.textAlign='left';mg.fillText(lbl(s,''),p[0]+12,p[1]+4)}})}
-function mCard(s){MV.sel=s;if(!s){mI.style.display='none';mDraw();return}
+function gDraw(){const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+' sans-serif';mg.textAlign='center';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.55)';const w=lbl(o,'');mg.strokeText(w,x,y);mg.fillStyle=col;mg.fillText(w,x,y)};
+ GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;const T=GT[o.t],sel=o===MV.gs;
+  if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));if(q.every(p=>p[0]<-50||p[0]>MV.W+50)&&q.every(p=>p[1]<-50||p[1]>MV.H+50))return;mg.save();mg.strokeStyle=sel?'#fff':T[2];mg.lineWidth=o.t==='riv'?(sel?4:2.2):(sel?4:2);if(o.t==='rte')mg.setLineDash([7,6]);mg.beginPath();q.forEach((p,i)=>i?mg.lineTo(p[0],p[1]):mg.moveTo(p[0],p[1]));mg.stroke();mg.restore();
+   if(MV.k>=(o.t==='rte'?11:8)||sel){const m=px(gMid(o)[0],gMid(o)[1]);if(m[0]>0&&m[1]>0&&m[0]<MV.W&&m[1]<MV.H)tx(o,m[0],m[1]-5,T[2],'11px',1)}return}
+  const p=px(o.lon,o.lat);if(p[0]<-60||p[1]<-30||p[0]>MV.W+60||p[1]>MV.H+30)return;
+  if(o.t==='reg'){if(MV.k<14||sel)tx(o,p[0],p[1],sel?'#fff':'rgba(226,232,240,.75)','bold 13px',0);return}
+  if(o.t==='sea'){const big=!/প্রণালী|Strait|Bosphorus|Dardanelles|Hormuz|Mandeb/.test(o.e);if(big||MV.k>=8||sel){if(!big){mg.fillStyle=T[2];mg.beginPath();mg.arc(p[0],p[1],3,0,7);mg.fill()}tx(o,p[0],p[1]+(big?0:-7),sel?'#fff':T[2],big?'italic 13px':'11px',1)}return}
+  if(o.t==='des'){tx(o,p[0],p[1],sel?'#fff':T[2],'italic 12px',0);return}
+  mg.fillStyle=sel?'#fff':T[2];mg.strokeStyle='rgba(0,0,0,.7)';mg.lineWidth=1.5;mg.beginPath();
+  if(o.t==='mtn'){mg.moveTo(p[0],p[1]-7);mg.lineTo(p[0]+7,p[1]+5);mg.lineTo(p[0]-7,p[1]+5);mg.closePath()}else if(o.t==='city'){mg.moveTo(p[0],p[1]-6);mg.lineTo(p[0]+6,p[1]);mg.lineTo(p[0],p[1]+6);mg.lineTo(p[0]-6,p[1]);mg.closePath()}else{mg.arc(p[0],p[1],5,0,7)}
+  mg.fill();mg.stroke();
+  const need=o.t==='city'?6:o.t==='mtn'?9:8;if((MV.k>=need&&!lb.some(q=>Math.abs(q[0]-p[0])<60&&Math.abs(q[1]-p[1])<13))||sel){lb.push(p);tx(o,p[0],p[1]-10,sel?'#fff':'#f1f5f9','11px',0)}})}
+function gHit(x,y){let best=null,bd=20;GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;let d=1e9;if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));for(let i=0;i<q.length-1;i++){const ax=q[i][0],ay=q[i][1],bx=q[i+1][0],by=q[i+1][1],vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/L));d=Math.min(d,Math.hypot(ax+u*vx-x,ay+u*vy-y))}d+=3}else{const p=px(o.lon,o.lat);d=Math.hypot(p[0]-x,p[1]-y)*(o.t==='reg'||o.t==='des'||o.t==='sea'?.7:1)}if(d<bd){bd=d;best=o}});return best}
+function gCard(o){MV.sel=null;MV.gs=o;if(!o){mI.style.display='none';mDraw();return}const T=GT[o.t];
+ mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(o,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+T[2]+'">● '+T2(T[0],T[1])+'</span>'+(o.ap?' · '+T2('অবস্থান আনুমানিক','approximate'):'')+((o.pts||o.t==='reg')?' · '+T2('সাংকেতিক রেখা/অবস্থান','schematic'):'')+'</div><div style="font-size:14px;line-height:1.5;margin-top:4px">'+esc(lbl(o,'d'))+'</div><div style="font-size:12px;opacity:.6;margin-top:6px">'+T2('🧱 এই স্থানের 3D সিমুলেশন ধাপে ধাপে আসবে।','🧱 A 3D simulation of this place will come step by step.')+'</div>';mDraw()}
+function mCard(s){MV.gs=null;MV.sel=s;if(!s){mI.style.display='none';mDraw();return}
  const c=CAT[s.cat],ce=CERT[s.cert||'trad'],bt=s.built!=null;
  mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(s,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+c.c+'">● '+T2(c.bn,c.en)+'</span> · '+T2(ce.bn,ce.en)+(s.ap?' · '+T2('অবস্থান আনুমানিক','approximate area'):'')+'</div><div style="margin:6px 0;line-height:1.6">'+esc(lbl(s,'s'))+'</div>'+(s.lat!=null?'<div style="font-size:12px;opacity:.7">'+s.lat.toFixed(3)+'°, '+s.lon.toFixed(3)+'°</div>':'')+(bt?'<button id="mapGo" class="bq" style="margin-top:8px;text-align:center;background:#166534">▶ '+T2('এখানে যাও (সিমুলেশন)','Go here (simulation)')+'</button>':'<div style="margin-top:8px;opacity:.75">🛠 '+T2('সিমুলেশন শীঘ্রই আসছে','Simulation coming soon')+'</div>');
  if(bt)document.getElementById('mapGo').onclick=()=>{mClose();tpSite(s.built)};mDraw()}
@@ -794,7 +819,7 @@ function mList(){const done_=DB.filter(s=>s.built!=null).length;mL.innerHTML='<d
  mL.querySelectorAll('.ml').forEach(e=>e.onclick=()=>{const s=DB.find(x=>x.id===e.dataset.id);if(s.lat!=null){MV.lon=s.lon;MV.lat=s.lat;MV.k=Math.max(MV.k,10)}mCard(s)})}
 const bnumL=n=>BK.lang==='en'?String(n):bnum(n);
 function mUI(){document.getElementById('mapT').innerHTML=T2('🗺 ইসলামী ইতিহাসের মানচিত্র','🗺 Map of Islamic History')+'<div style="font-size:11px;font-weight:400;opacity:.7">'+T2('সাংকেতিক মানচিত্র — উপকূলরেখা আনুমানিক, স্থানগুলোর অবস্থান তালিকা অনুযায়ী','Schematic map — coastlines are approximate; site positions follow the list')+'</div>';
- document.getElementById('mapLg').innerHTML=['q','s','h'].map(k=>'<button class="chip '+(MV.f[k]?'on':'')+'" data-k="'+k+'" style="border-color:'+CAT[k].c+'">'+T2(CAT[k].bn,CAT[k].en)+'</button>').join('')+'<button class="chip" id="mapLn">'+(BK.lang==='en'?'বাংলা':'English')+'</button>';
+ document.getElementById('mapLg').innerHTML=['q','s','h'].map(k=>'<button class="chip '+(MV.f[k]?'on':'')+'" data-k="'+k+'" style="border-color:'+CAT[k].c+'">'+T2(CAT[k].bn,CAT[k].en)+'</button>').join('')+[['g','🌍 ভূগোল','🌍 Geography'],['c','◆ শহর','◆ Cities'],['w','● যুদ্ধ','● Battles'],['r','┄ পথ','┄ Routes']].map(a=>'<button class="chip '+(MV.f[a[0]]?'on':'')+'" data-k="'+a[0]+'">'+T2(a[1],a[2])+'</button>').join('')+'<button class="chip" id="mapLn">'+(BK.lang==='en'?'বাংলা':'English')+'</button>';
  document.querySelectorAll('#mapLg .chip[data-k]').forEach(b=>b.onclick=()=>{MV.f[b.dataset.k]=MV.f[b.dataset.k]?0:1;mUI();mList();mDraw()});
  document.getElementById('mapLn').onclick=()=>{BK.lang=BK.lang==='en'?'bn':'en';try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}mUI();mList();if(MV.sel)mCard(MV.sel);else mDraw()}}
 function mOpen(){paused=true;Object.keys(K).forEach(k=>K[k]=0);joy.x=joy.y=0;document.exitPointerLock&&document.exitPointerLock();bOpen.style.display='none';nb=-1;nbl='';atl.style.display='block';mSize();if(MV.k<2)MV.k=2;MV.sel=null;mI.style.display='none';mUI();mList();mDraw()}
@@ -805,7 +830,7 @@ function tpSite(i){const t=SITES[i];P.fly=false;flyUI();P.x=t.x+.5+t.bk[0];P.z=t
  mc.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size==2){const v=[...pts.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)MV.k=Math.max(1.2,Math.min(120,MV.k*d/pd));pd=d;moved=9;mDraw();return}
   moved+=Math.abs(dx)+Math.abs(dy);MV.lon-=dx/MV.k;MV.lat+=dy/MV.k;MV.lat=Math.max(-85,Math.min(85,MV.lat));mDraw()});
- mc.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(moved<8&&pts.size==0){const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=22;DB.forEach(s=>{if(s.lat==null||!MV.f[s.cat])return;const p=px(s.lon,s.lat),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=s}});mCard(best)}});
+ mc.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(moved<8&&pts.size==0){const r=mc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=22;DB.forEach(s=>{if(s.lat==null||!MV.f[s.cat])return;const p=px(s.lon,s.lat),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=s}});if(!best){const gh=gHit(x,y);if(gh){gCard(gh);return}}mCard(best)}});
  mc.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
  mc.addEventListener('wheel',e=>{e.preventDefault();MV.k=Math.max(1.2,Math.min(120,MV.k*(e.deltaY<0?1.25:.8)));mDraw()},{passive:false})})();
 document.getElementById('mapZ1').onclick=()=>{MV.k=Math.min(120,MV.k*1.5);mDraw()};
@@ -817,12 +842,12 @@ addEventListener('resize',()=>{if(atl.style.display==='block'){mSize();mDraw()}}
 
 /* ---- ভাষা (বাংলা/English) ---- */
 const HNE={1:'Grass',2:'Dirt',3:'Stone',4:'Sand',5:'Wood',6:'Leaves',7:'Planks',8:'Glass',9:'Water',10:'Sapling'};
-const HOWT={bn:[TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ⛏ ভাঙো • 🧱 বসাও • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া • E = বই • Q = আউযু বিল্লাহ'],
- en:[TOUCH?'📱 Left wheel = walk • Drag on the right to look around • ⛏ break • 🧱 place • ⬆ jump • choose blocks in the bottom bar':'🖥 WASD = walk • Mouse = look • Left click = break • Right click = place • Space = jump • 1–0 or wheel = choose block • F = fly • E = open book • Q = say A\'udhu billah']};
+const HOWT={bn:[TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ব্লকে চেপে ধরে থাকলে ভাঙবে • ফাঁকা জায়গায় ট্যাপ করলে ব্লক বসবে • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া • E = বই • Q = আউযু বিল্লাহ'],
+ en:[TOUCH?'📱 Left wheel = walk • Drag on the right to look around • Press and hold a block to break it • Tap to place a block • ⬆ jump • choose blocks in the bottom bar':'🖥 WASD = walk • Mouse = look • Left click = break • Right click = place • Space = jump • 1–0 or wheel = choose block • F = fly • E = open book • Q = say A\'udhu billah']};
 function applyLang(){const en=BK.lang==='en';document.documentElement.lang=en?'en':'bn';
  const set=(id,bn,e)=>{const el=document.getElementById(id);if(el)el.textContent=en?e:bn};
  document.getElementById('bBack').title=en?'Portal':'পোর্টাল';ftxt();
- (t=>{[['bMap','মানচিত্র','Map'],['bRst','নতুন জগত','New world'],['bSnd','শব্দ','Sound'],['bLang','English','বাংলা']].forEach(a=>{const e=document.getElementById(a[0]);if(e)e.title=en?a[2]:a[1]})})();set('bkX','✕ বন্ধ','✕ Close');set('go','▶ শুরু করি','▶ Start');0;
+ (t=>{[['bMap','মানচিত্র','Map'],['bSnd','শব্দ','Sound'],['bLang','English','বাংলা']].forEach(a=>{const e=document.getElementById(a[0]);if(e)e.title=en?a[2]:a[1]})})();set('bkX','✕ বন্ধ','✕ Close');set('bRst','🗑 নতুন জগত (সব মুছে নতুন করে)','🗑 New world (erase everything)');set('go','▶ শুরু করি','▶ Start');0;
  set('introH','SEMS ব্লক-জগত','SEMS Block World');
  set('introP','বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। প্রতিদিন ২টি করে টাস্ক আসে — ওপরের তীর দেখে ঘটনাস্থলে পৌঁছাও, 📖 বই খুলে ঘটনা দেখো ও শোনো (বাংলা / English)। ঘটনাস্থলের স্থাপনা ভাঙা বা বদলানো যায় না — বাইরে নিজের ইচ্ছেমতো বানাও। মাঝে মাঝে শয়তান আসবে — "আউযু বিল্লাহ" পড়লেই সে পালাবে!','Walk, break and place blocks, build houses, plant trees and add water in a huge 3D block world. Two tasks arrive every day — follow the arrow to the historic site, then open the 📖 book to watch and listen to the story (Bangla / English). Historic structures cannot be broken or changed — build freely outside them. Sometimes Shaytan appears — say "A\'udhu billah" and he flees!');
  how.textContent=HOWT[en?'en':'bn'][0];
@@ -900,7 +925,7 @@ function frame(now){
   if(started&&!paused){step(dt);shUpd(dt)}manage();draw();shDraw();updTask();
   if(now-lastSave>4000){lastSave=now;info.textContent='X '+Math.round(P.x)+'  Y '+Math.round(P.y)+'  Z '+Math.round(P.z)+'  • '+Math.round(1/fa)+' fps';if(dirtySave||started){dirtySave=false;try{localStorage.setItem(SK,JSON.stringify({s:SEED,e:[...edits].map(([k,b])=>k.split(',').map(Number).concat([b])),p:[P.x,P.y,P.z,P.yaw,P.pitch]}))}catch(e){}}}
   requestAnimationFrame(frame)}
-window.__W={SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+window.__W={GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
