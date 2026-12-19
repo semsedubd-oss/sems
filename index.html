@@ -39,6 +39,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .err{background:var(--badbg);color:var(--bad);padding:9px 12px;border-radius:10px;margin-top:12px;font-weight:600;font-size:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
 .tabs::-webkit-scrollbar{display:none}
+.nwb{display:inline-block;margin-left:6px;min-width:18px;background:#e11d48;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;font-weight:700;line-height:18px;text-align:center}
 .tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:999px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
 .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .hello{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:0}
@@ -2903,16 +2904,16 @@ function render() {
   const tabs = [].concat.apply([], tabs1.map(k => k === 'learn' ? ['learn', 'rec'] : [k]));
   if (d.role === 'student' || d.role === 'parent') tabs.splice(1, 0, 'feed');
   if (d.role === 'student') tabs.splice(2, 0, 'lg');
-  $('tabs').innerHTML = tabs.map(k => `<button class="tab ${k === TAB ? 'on' : ''}" onclick="setTab('${k}')">${t(k)}${k === 'notices' && nbUnseen() > 0 ? ' <span class="cnt">' + dg(nbUnseen()) + '</span>' : ''}${k === 'homework' && hwPendCount() > 0 ? ' <span class="cnt">' + dg(hwPendCount()) + '</span>' : ''}</button>`).join('');
+  $('tabs').innerHTML = tabs.map(k => `<button class="tab ${k === TAB ? 'on' : ''}" onclick="setTab('${k}')">${t(k)}${k === 'notices' && nbUnseen() > 0 ? ' <span class="cnt">' + dg(nbUnseen()) + '</span>' : ''}${k === 'homework' && hwPendCount() > 0 ? ' <span class="cnt">' + dg(hwPendCount()) + '</span>' : ''}${nwBadge(k)}</button>`).join('');
   $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, rec, media, library, ask, feed: () => '<div id="fd_root"></div>', lg: () => '<div id="lg_root"></div>'})[TAB]();
   if (TAB === 'feed') FD.mount('fd_root');
   if (TAB === 'lg') LG.mount('lg_root');
 }
-function setTab(k) { TAB = k; if (k === 'msg') MG.d = null; if (k === 'hw' && DATA && DATA.role === 'teacher') setTimeout(tHwRefresh, 0); QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') { PL.d = null; attLoad(); } if (k === 'rem') remLoad(); }
+function setTab(k) { TAB = k; nwSeen(k); if (k === 'msg') MG.d = null; if (k === 'hw' && DATA && DATA.role === 'teacher') setTimeout(tHwRefresh, 0); QMSG = null; if (typeof HWT !== 'undefined') HWT.sub = null; render(); window.scrollTo(0, 0); if (k === 'ask') loadQs(); if (k === 'quiz' && DATA.role !== 'teacher') qzLoad(); if (k === 'att') { PL.d = null; attLoad(); } if (k === 'rem') remLoad(); }
 
 function home() {
   const d = DATA, notice = (lang === 'bn' ? S.NoticeBn : S.Notice) || '';
-  let h = alertCard() + `<div class="clsslot">${clsBox()}</div>`;
+  let h = nwHomeCard() + alertCard() + `<div class="clsslot">${clsBox()}</div>`;
   if (notice) h += `<div class="card"><h3>${t('notice')}</h3><div class="notice">${esc(notice)}</div></div>`;
   h += offCard();
   if (d.role === 'parent') h += parSummary();
@@ -3096,6 +3097,38 @@ function nbSorted() {
   const pin = x => String(x.r.Pinned).toLowerCase() === 'yes' ? 1 : 0;
   a.sort((x, y) => (pin(y) - pin(x)) || (y.i - x.i));
   return a.map(o => o.r);
+}
+/* ---------- নতুন চিহ্ন (ট্যাব-ভিত্তিক) ---------- */
+const NWT = { progress: 'progress', payments: 'payments', results: 'results', routine: 'routine', rec: 'recordings', media: 'media', library: 'library' };
+function nwCur(k) {
+  const d = DATA || {}; const L = x => (Array.isArray(x) ? x.length : 0);
+  if (k === 'learn') return L(d.classes) + L(d.materials);
+  return NWT[k] ? L(d[NWT[k]]) : 0;
+}
+function nwKey() { return 'sems_nw_' + (DATA && DATA.student ? DATA.student.id : ''); }
+function nwLoad() { try { return JSON.parse(localStorage.getItem(nwKey()) || 'null'); } catch (e) { return null; } }
+function nwSave(o) { try { localStorage.setItem(nwKey(), JSON.stringify(o)); } catch (e) {} }
+function nwCount(k) {
+  if (!DATA || DATA.role === 'teacher' || isRO() || (k !== 'learn' && !NWT[k])) return 0;
+  let o = nwLoad();
+  if (!o) { o = {}; Object.keys(NWT).concat(['learn']).forEach(x => { o[x] = nwCur(x); }); nwSave(o); return 0; }
+  const cur = nwCur(k), seen = typeof o[k] === 'number' ? o[k] : cur;
+  if (cur < seen) { o[k] = cur; nwSave(o); return 0; }
+  return cur - seen;
+}
+function nwSeen(k) {
+  if (!DATA || DATA.role === 'teacher' || isRO() || (k !== 'learn' && !NWT[k])) return;
+  const o = nwLoad() || {}; o[k] = nwCur(k); nwSave(o);
+}
+function nwBadge(k) { const n = nwCount(k); return n > 0 ? ' <span class="nwb">' + (lang === 'en' ? n : dg(n)) + '</span>' : ''; }
+function nwHomeCard() {
+  if (!DATA || DATA.role === 'teacher' || isRO()) return '';
+  const items = [];
+  const add = (k, n) => { if (n > 0) items.push('<button class="tab" onclick="setTab(\'' + k + '\')">' + t(k) + ' <span class="nwb">' + (lang === 'en' ? n : dg(n)) + '</span></button>'); };
+  add('notices', nbUnseen()); add('homework', hwPendCount());
+  Object.keys(NWT).concat(['learn']).forEach(k => add(k, nwCount(k)));
+  if (!items.length) return '';
+  return '<div class="card"><h3>🆕 ' + (lang === 'en' ? 'New for you' : 'আপনার জন্য নতুন') + '</h3><div class="tabs" style="padding-bottom:2px">' + items.join('') + '</div></div>';
 }
 function nbKey() { return 'sems_nb_' + (DATA && DATA.student ? DATA.student.id : ''); }
 function nbUnseen() {
