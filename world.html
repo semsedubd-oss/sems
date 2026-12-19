@@ -56,6 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
+<div id="regL" style="position:fixed;left:60px;bottom:96px;max-width:46vw;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:6"></div>
 <div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
@@ -221,7 +222,33 @@ const PR=15;
 const BKP={gate:[0,11],ark:[10,-6],fire:[4,12],kaaba:[0,12],well:[0,10],sea:[11,0],whale:[0,13],cave:[0,14],ants:[0,12],hira:[0,14],thawr:[0,13],arafat:[0,12],mina:[0,13],nabawi:[0,13],quba:[0,10],uhud:[0,12],khandaq:[0,12]};
 function rawH(x,z){return Math.max(3,Math.min(CH-12,Math.floor(4+fbm(x*.012,z*.012)*30)))}
 SITES.forEach(t=>{t.h=Math.max(SEA+3,rawH(t.x,t.z));t.bk=BKP[t.k]});
-function height(x,z){const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
+
+/* ===== হিজাজ অঞ্চল (আনুমানিক ভূপ্রকৃতি, ১ ব্লক ≈ ২.৫ কিমি) ===== */
+const RG={lon0:36,lon1:46,lat0:20,lat1:26.5,X0:2000,Z0:-140,kx:40.8,kz:44.4,
+ coast:[[20,40.2],[21.5,39.1],[23,38.7],[24.1,38.05],[25.5,37.0],[26.5,36.4]],
+ cities:[['মক্কা','Makkah',39.83,21.42,'ap'],['মদিনা','Madinah',39.61,24.47],['তায়েফ','Ta\'if',40.42,21.27],['জেদ্দা','Jeddah',39.17,21.54],['বদর','Badr',38.79,23.78],['ইয়ানবু','Yanbu',38.06,24.09],['উহুদ (মদিনার উত্তর)','Uhud (north of Madinah)',39.61,24.55]],
+ rg:[['তিহামা — লোহিত সাগরের তীরের সমতল','Tihamah — the Red Sea coastal plain'],['হিজাজ — সারাওয়াত পর্বত অঞ্চল','Hijaz — the Sarawat mountain region'],['হিজাজের মালভূমি (নজদের দিকে)','The plateau (towards Najd)'],['নজদ — মধ্য আরবের মালভূমি','Najd — the central Arabian plateau']]};
+function rgX(lon){return RG.X0+(lon-RG.lon0)*RG.kx}
+function rgZ(lat){return Math.round(RG.Z0-(lat-23.25)*RG.kz)}
+function rgLon(x){return RG.lon0+(x-RG.X0)/RG.kx}
+function rgLat(z){return 23.25-(z-RG.Z0)/RG.kz}
+function inReg(x,z){const lo=rgLon(x),la=rgLat(z);return lo>=RG.lon0&&lo<=RG.lon1&&la>=RG.lat0&&la<=RG.lat1}
+function rgCoast(lat){const c=RG.coast;for(let i=0;i<c.length-1;i++)if(lat<=c[i+1][0]){const t=(lat-c[i][0])/(c[i+1][0]-c[i][0]);return c[i][1]+t*(c[i+1][1]-c[i][1])}return c[c.length-1][1]}
+const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+function rgElev(lon,lat){const d=(lon-rgCoast(lat))*102,crest=2100-(lat-20)*230,plat=720;let e;
+ if(d<0)e=-60+Math.max(d,-90)*2.6;else if(d<30)e=d*3;else if(d<150)e=90+(crest-90)*sm((d-30)/120);else e=crest-(crest-plat)*sm((d-150)/220);
+ if(d>=0){const n=fbm(lon*3.1,lat*3.1)-.5;e+=n*(d<40?60:340)}
+ const dm=Math.hypot((lon-39.83)*1.0,(lat-21.42)*1.1);e-=170*(1-sm(dm/.16));
+ const dn=Math.hypot((lon-39.61),(lat-24.47)*1.1);e-=110*(1-sm(dn/.25));
+ return e}
+function rgH(x,z){const e=rgElev(rgLon(x),rgLat(z));return Math.max(5,Math.min(CH-6,Math.round(SEA+e/80)))}
+function rgSurf(x,z,h){const lo=rgLon(x),la=rgLat(z),e=(h-SEA)*80;if(h<=SEA+1)return B.SAND;
+ const hm=Math.hypot(lo-39.9,(la-24.2)*1.1),ln=fbm(lo*6+3,la*6-2);if(hm<1.0&&ln>.55&&e>350)return B.BLACK;
+ const dn=Math.hypot(lo-39.61,(la-24.47)*1.1);if(dn<.1&&fbm(lo*14,la*14)>.45)return B.GRASS;
+ const sl=Math.max(Math.abs(rgH(x+1,z)-h),Math.abs(rgH(x,z+1)-h));if(sl>=2||e>1350)return B.STONE;
+ return B.SAND}
+
+function height(x,z){if(inReg(x,z))return rgH(x,z);const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
 function nearSite(x,z,r){for(const t of SITES)if(Math.hypot(x-t.x,z-t.z)<r)return true;return false}
 function prot(x,y,z){for(const t of SITES){if(Math.abs(x-t.x)<=PR&&Math.abs(z-t.z)<=PR&&y>=t.h-10&&y<=t.h+24)return true}return false}
 const rnd=(x,z)=>{const n=Math.sin(x*12.9898+z*78.233)*43758.5453;return n-Math.floor(n)};
@@ -424,9 +451,10 @@ const chunks=new Map();
 const ix=(x,y,z)=>(y*CS+z)*CS+x;
 function genChunk(cx,cz){
   const d=new Uint8Array(CS*CH*CS);
-  for(let x=0;x<CS;x++)for(let z=0;z<CS;z++){const wx=cx*CS+x,wz=cz*CS+z,h=height(wx,wz);for(let y=0;y<=h;y++){let b=B.STONE;if(y===h)b=h<=SEA+1?B.SAND:B.GRASS;else if(y>h-4)b=h<=SEA+1?B.SAND:B.DIRT;d[ix(x,y,z)]=b}for(let y=h+1;y<=SEA;y++)d[ix(x,y,z)]=B.WATER}
-  for(let x=-2;x<CS+2;x++)for(let z=-2;z<CS+2;z++){const wx=cx*CS+x,wz=cz*CS+z;if(h2(wx*3.1,wz*2.7)<.004&&!nearSite(wx,wz,34)){const h=height(wx,wz);if(h>SEA+1){treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2))}}}
+  for(let x=0;x<CS;x++)for(let z=0;z<CS;z++){const wx=cx*CS+x,wz=cz*CS+z,h=height(wx,wz),RS=inReg(wx,wz)?rgSurf(wx,wz,h):0;for(let y=0;y<=h;y++){let b=B.STONE;if(RS){if(y>h-3)b=RS}else{if(y===h)b=h<=SEA+1?B.SAND:B.GRASS;else if(y>h-4)b=h<=SEA+1?B.SAND:B.DIRT}d[ix(x,y,z)]=b}for(let y=h+1;y<=SEA;y++)d[ix(x,y,z)]=B.WATER}
+  for(let x=-2;x<CS+2;x++)for(let z=-2;z<CS+2;z++){const wx=cx*CS+x,wz=cz*CS+z;if(h2(wx*3.1,wz*2.7)<.004&&!nearSite(wx,wz,34)&&!inReg(wx,wz)){const h=height(wx,wz);if(h>SEA+1){treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2))}}}
   stamp(d,cx,cz);
+  RG.cities.forEach(c=>{const bx=Math.round(rgX(c[2])),bz=rgZ(c[3]),px=bx-cx*CS,pz=bz-cz*CS;if(px<0||pz<0||px>=CS||pz>=CS)return;const h=height(bx,bz);for(let y=h+1;y<=Math.min(CH-1,h+22);y++)d[ix(px,y,pz)]=B.LIGHT;d[ix(px,h,pz)]=B.GOLD});
   const m=chEdits.get(cx+','+cz);if(m)m.forEach((b,i)=>{const lx=i%CS,lz=Math.floor(i/CS)%CS,ly=Math.floor(i/(CS*CS));if(!prot(cx*CS+lx,ly,cz*CS+lz))d[i]=b});
   return d;
 }
@@ -796,7 +824,8 @@ function mDraw(){mg.fillStyle='#0b2a4a';mg.fillRect(0,0,MV.W,MV.H);
   mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.fillStyle=CAT[s.cat].c+(s.ap?'55':'ff');mg.fill();mg.lineWidth=s.built!=null?3:1.5;mg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.stroke();
   if(s===MV.sel){mg.strokeStyle='#f43f5e';mg.lineWidth=3;mg.beginPath();mg.arc(p[0],p[1],14,0,7);mg.stroke()}
   if((MV.k>=9&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16))||s===MV.sel){lab.push(p);mg.fillStyle='#fff';mg.font='12px sans-serif';mg.textAlign='left';mg.fillText(lbl(s,''),p[0]+12,p[1]+4)}})}
-function gDraw(){const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+' sans-serif';mg.textAlign='center';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.55)';const w=lbl(o,'');mg.strokeText(w,x,y);mg.fillStyle=col;mg.fillText(w,x,y)};
+function gDraw(){{const a=px(RG.lon0,RG.lat1),b=px(RG.lon1,RG.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2('🧱 3D: হিজাজ অঞ্চল','🧱 3D: Hijaz region'),a[0]+4,a[1]+13);mg.restore()}
+ const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+' sans-serif';mg.textAlign='center';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.55)';const w=lbl(o,'');mg.strokeText(w,x,y);mg.fillStyle=col;mg.fillText(w,x,y)};
  GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;const T=GT[o.t],sel=o===MV.gs;
   if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));if(q.every(p=>p[0]<-50||p[0]>MV.W+50)&&q.every(p=>p[1]<-50||p[1]>MV.H+50))return;mg.save();mg.strokeStyle=sel?'#fff':T[2];mg.lineWidth=o.t==='riv'?(sel?4:2.2):(sel?4:2);if(o.t==='rte')mg.setLineDash([7,6]);mg.beginPath();q.forEach((p,i)=>i?mg.lineTo(p[0],p[1]):mg.moveTo(p[0],p[1]));mg.stroke();mg.restore();
    if(MV.k>=(o.t==='rte'?11:8)||sel){const m=px(gMid(o)[0],gMid(o)[1]);if(m[0]>0&&m[1]>0&&m[0]<MV.W&&m[1]<MV.H)tx(o,m[0],m[1]-5,T[2],'11px',1)}return}
@@ -810,7 +839,9 @@ function gDraw(){const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+'
   const need=o.t==='city'?6:o.t==='mtn'?9:8;if((MV.k>=need&&!lb.some(q=>Math.abs(q[0]-p[0])<60&&Math.abs(q[1]-p[1])<13))||sel){lb.push(p);tx(o,p[0],p[1]-10,sel?'#fff':'#f1f5f9','11px',0)}})}
 function gHit(x,y){let best=null,bd=20;GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;let d=1e9;if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));for(let i=0;i<q.length-1;i++){const ax=q[i][0],ay=q[i][1],bx=q[i+1][0],by=q[i+1][1],vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/L));d=Math.min(d,Math.hypot(ax+u*vx-x,ay+u*vy-y))}d+=3}else{const p=px(o.lon,o.lat);d=Math.hypot(p[0]-x,p[1]-y)*(o.t==='reg'||o.t==='des'||o.t==='sea'?.7:1)}if(d<bd){bd=d;best=o}});return best}
 function gCard(o){MV.sel=null;MV.gs=o;if(!o){mI.style.display='none';mDraw();return}const T=GT[o.t];
- mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(o,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+T[2]+'">● '+T2(T[0],T[1])+'</span>'+(o.ap?' · '+T2('অবস্থান আনুমানিক','approximate'):'')+((o.pts||o.t==='reg')?' · '+T2('সাংকেতিক রেখা/অবস্থান','schematic'):'')+'</div><div style="font-size:14px;line-height:1.5;margin-top:4px">'+esc(lbl(o,'d'))+'</div><div style="font-size:12px;opacity:.6;margin-top:6px">'+T2('🧱 এই স্থানের 3D সিমুলেশন ধাপে ধাপে আসবে।','🧱 A 3D simulation of this place will come step by step.')+'</div>';mDraw()}
+ mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(o,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+T[2]+'">● '+T2(T[0],T[1])+'</span>'+(o.ap?' · '+T2('অবস্থান আনুমানিক','approximate'):'')+((o.pts||o.t==='reg')?' · '+T2('সাংকেতিক রেখা/অবস্থান','schematic'):'')+'</div><div style="font-size:14px;line-height:1.5;margin-top:4px">'+esc(lbl(o,'d'))+'</div><div style="font-size:12px;opacity:.6;margin-top:6px">'+(gIn(o)?'</div><button id="mapGo" class="bq" style="margin-top:8px;text-align:center;background:#166534">▶ '+T2('হিজাজের 3D ভূপ্রকৃতিতে যাও','Go to the 3D Hijaz terrain')+'</button>':T2('🧱 এই স্থানের 3D সিমুলেশন ধাপে ধাপে আসবে।','🧱 A 3D simulation of this place will come step by step.')+'</div>');if(gIn(o))document.getElementById('mapGo').onclick=()=>{mClose();tpGeo(gPt(o)[0],gPt(o)[1])};mDraw()}
+function gIn(o){const q=gPt(o);return q[0]>=RG.lon0&&q[0]<=RG.lon1&&q[1]>=RG.lat0&&q[1]<=RG.lat1}
+function tpGeo(lon,lat){const x=Math.round(rgX(lon)),z=rgZ(lat),h=height(x,z);P.fly=true;flyUI();P.x=x+.5;P.z=z+.5;P.y=h+26;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.35;toast('📍 '+lon.toFixed(2)+'°E, '+lat.toFixed(2)+'°N — '+T2('আনুমানিক, ১ ব্লক ≈ ২.৫ কিমি','approximate, 1 block ≈ 2.5 km'))}
 function mCard(s){MV.gs=null;MV.sel=s;if(!s){mI.style.display='none';mDraw();return}
  const c=CAT[s.cat],ce=CERT[s.cert||'trad'],bt=s.built!=null;
  mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(s,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+c.c+'">● '+T2(c.bn,c.en)+'</span> · '+T2(ce.bn,ce.en)+(s.ap?' · '+T2('অবস্থান আনুমানিক','approximate area'):'')+'</div><div style="margin:6px 0;line-height:1.6">'+esc(lbl(s,'s'))+'</div>'+(s.lat!=null?'<div style="font-size:12px;opacity:.7">'+s.lat.toFixed(3)+'°, '+s.lon.toFixed(3)+'°</div>':'')+(bt?'<button id="mapGo" class="bq" style="margin-top:8px;text-align:center;background:#166534">▶ '+T2('এখানে যাও (সিমুলেশন)','Go here (simulation)')+'</button>':'<div style="margin-top:8px;opacity:.75">🛠 '+T2('সিমুলেশন শীঘ্রই আসছে','Simulation coming soon')+'</div>');
@@ -920,12 +951,13 @@ function draw(){
   const r=ray();if(r){gl.useProgram(P2);const T=new Float32Array([1.004,0,0,0,0,1.004,0,0,0,0,1.004,0,r.x-.002,r.y-.002,r.z-.002,1]);gl.uniformMatrix4fv(U2.M,false,mul(VP,T));gl.disableVertexAttribArray(L1.aT);gl.disableVertexAttribArray(L1.aS);gl.bindBuffer(gl.ARRAY_BUFFER,cubeB);gl.enableVertexAttribArray(U2.A);gl.vertexAttribPointer(U2.A,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.LINES,0,24);gl.disableVertexAttribArray(U2.A)}
 }
 const info=document.getElementById('info');
+setInterval(()=>{const el=document.getElementById('regL');if(!el||!started)return;if(!inReg(P.x,P.z)){el.textContent='';return}const lo=rgLon(P.x),la=rgLat(P.z),d=(lo-rgCoast(la))*102,en=BK.lang==='en';let k=d<0?-1:d<50?0:d<260?1:d<420?2:3,nm=null,bd=.45;if(k<0)nm=en?'🌊 Red Sea':'🌊 লোহিত সাগর';else nm=RG.rg[k][en?1:0];let near='';RG.cities.forEach(c=>{const dd=Math.hypot(lo-c[2],la-c[3]);if(dd<bd){bd=dd;near=c[en?1:0]}});el.textContent='🧭 '+nm+(near?' • 📍 '+near+(en?' (near)':' (কাছে)'):'')+' • ~'+Math.max(0,Math.round((height(Math.round(P.x),Math.round(P.z))-SEA)*80))+(en?' m':' মি.')+' • '+lo.toFixed(2)+'°E '+la.toFixed(2)+'°N'},500);
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;fa=fa*.9+dt*.1;
   if(started&&!paused){step(dt);shUpd(dt)}manage();draw();shDraw();updTask();
   if(now-lastSave>4000){lastSave=now;info.textContent='X '+Math.round(P.x)+'  Y '+Math.round(P.y)+'  Z '+Math.round(P.z)+'  • '+Math.round(1/fa)+' fps';if(dirtySave||started){dirtySave=false;try{localStorage.setItem(SK,JSON.stringify({s:SEED,e:[...edits].map(([k,b])=>k.split(',').map(Number).concat([b])),p:[P.x,P.y,P.z,P.yaw,P.pitch]}))}catch(e){}}}
   requestAnimationFrame(frame)}
-window.__W={GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+window.__W={tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
