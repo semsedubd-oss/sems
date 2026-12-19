@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 #bR{right:14px;bottom:74px;display:none;flex-direction:column;gap:12px;align-items:center}
 #joy{left:22px;bottom:80px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.35);display:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
-#toast{left:50%;top:60px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 14px;border-radius:12px;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center;pointer-events:none}
+#toast{left:50%;top:112px;z-index:9;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 14px;border-radius:12px;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center;pointer-events:none}
 #intro{position:fixed;inset:0;z-index:20;background:rgba(10,20,40,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:10px}
 #intro button{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:14px;padding:12px 28px;background:#16a34a;color:#fff;box-shadow:0 5px 0 #14532d}
 #intro p{max-width:520px;line-height:1.7;margin:4px 0}
@@ -54,7 +54,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
-<div id="top" class="hud"><a href="index.html">⬅ পোর্টাল</a><button id="bFly">✈ উড়ি: বন্ধ</button><button id="bMap">🗺 মানচিত্র</button><button id="bSnd">🔊</button><button id="bRst">🗑 নতুন জগত</button><div id="info"></div></div>
+<div id="top" class="hud"><a href="index.html">⬅ পোর্টাল</a><button id="bFly">✈ উড়ি: বন্ধ</button><button id="bMap">🗺 মানচিত্র</button><button id="bLang">🌐 English</button><button id="bSnd">🔊</button><button id="bRst">🗑 নতুন জগত</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -62,18 +62,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <button id="bOpen" class="hud"></button>
 <div id="atlas"><canvas id="mapC"></canvas><div id="mapH"><b id="mapT"></b><span id="mapLg"></span><button class="ib" id="mapZ1">＋</button><button class="ib" id="mapZ0">－</button><button class="ib" id="mapW">🌍</button><button class="ib" id="mapX">✕</button></div><div id="mapL"></div><div id="mapI"></div></div>
 <div id="book"><div class="bk-in"><div class="bk-h"><b id="bkT"></b><span id="bkL"></span><button id="bkX">✕ বন্ধ</button></div><canvas id="bkC" width="640" height="320"></canvas><div id="bkP"></div><div id="bkN"><button id="bkB">◀</button><button id="bkS">🔊</button><span id="bkD"></span><button id="bkF">▶</button></div></div></div>
+<canvas id="shC" class="hud" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="shF" class="hud" style="position:fixed;inset:0;background:#b91c1c;opacity:0;pointer-events:none"></div><div id="shH" class="hud" style="left:50%;top:160px;transform:translateX(-50%);font-size:24px;display:none"></div><button id="shBtn" class="hud" style="left:50%;bottom:66px;transform:translateX(-50%);pointer-events:auto;display:none;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:17px;background:#7f1d1d;color:#fff;box-shadow:0 4px 0 #450a0a;z-index:7">🛡 আউযু বিল্লাহ পড়ো</button><div id="shP" class="hud" style="left:50%;bottom:70px;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(15,23,42,.96);border-radius:14px;padding:12px 16px;text-align:center;max-width:92vw;z-index:8;color:#fff"><div style="font-size:30px;direction:rtl;line-height:1.6">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div><div id="shTr" style="font-weight:700"></div><div id="shW" style="font-size:14px;opacity:.8;margin:4px 0"></div><div style="margin-top:6px"><button class="bq" style="display:inline-block;width:auto;margin:3px" id="shMic"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shOk"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shX">✕</button></div><div id="shCnt" style="font-size:12px;opacity:.7"></div></div>
 <div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div><div class="btn" id="bPlace">🧱</div><div class="btn" id="bBreak">⛏</div></div>
-<div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0">SEMS ব্লক-জগত</h1>
-<p>বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। প্রতিদিন ২টি করে টাস্ক আসে। ওপরের তীর দেখে ঘটনাস্থলে পৌঁছাও, 📖 বই খুলে ঘটনা দেখো ও শোনো (বাংলা / English / العربية)। ঘটনাস্থলের স্থাপনা ভাঙা বা বদলানো যায় না — বাইরে নিজের ইচ্ছেমতো বানাও।</p>
+<div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0" id="introH">SEMS ব্লক-জগত</h1>
+<p id="introP"></p>
 <p id="how"></p><button id="go">▶ শুরু করি</button></div>
 <script src="world-sites.js" onerror="window.WORLD_SITES=window.WORLD_SITES||[]"></script>
 <script src="world-content.js" onerror="window.WORLD_CONTENT=window.WORLD_CONTENT||{}"></script>
 <script>
 (()=>{
 'use strict';
+function T2(bn,en){try{return BK.lang==='en'?en:bn}catch(e){return bn}}
 const CS=16,CH=48,SEA=13,TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0,RD=TOUCH?3:5;
-const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,GLASS:8,WATER:9,BOOK:10,BLACK:11,GOLD:12,LIGHT:13,WHITE:14,BRICK:15,CLOTHR:16,CLOTHB:17,FIRE:18,SILVER:19,CLOTHG:20,ROPE:21};
-const DEF={1:{t:[0,1,2]},2:{t:[2,2,2]},3:{t:[3,3,3]},4:{t:[4,4,4]},5:{t:[6,5,6]},6:{t:[7,7,7],cut:1},7:{t:[8,8,8]},8:{t:[9,9,9],cut:1},9:{t:[10,10,10],liq:1},10:{t:[12,12,12]},11:{t:[13,13,13]},12:{t:[14,14,14]},13:{t:[15,15,15]},14:{t:[16,16,16]},15:{t:[17,17,17]},16:{t:[18,18,18]},17:{t:[19,19,19]},18:{t:[20,20,20]},19:{t:[21,21,21]},20:{t:[22,22,22]},21:{t:[23,23,23]}};
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,GLASS:8,WATER:9,BOOK:10,BLACK:11,GOLD:12,LIGHT:13,WHITE:14,BRICK:15,CLOTHR:16,CLOTHB:17,FIRE:18,SILVER:19,CLOTHG:20,ROPE:21,MUD:22};
+const DEF={1:{t:[0,1,2]},2:{t:[2,2,2]},3:{t:[3,3,3]},4:{t:[4,4,4]},5:{t:[6,5,6]},6:{t:[7,7,7],cut:1},7:{t:[8,8,8]},8:{t:[9,9,9],cut:1},9:{t:[10,10,10],liq:1},10:{t:[12,12,12]},11:{t:[13,13,13]},12:{t:[14,14,14]},13:{t:[15,15,15]},14:{t:[16,16,16]},15:{t:[17,17,17]},16:{t:[18,18,18]},17:{t:[19,19,19]},18:{t:[20,20,20]},19:{t:[21,21,21]},20:{t:[22,22,22]},21:{t:[23,23,23]},22:{t:[24,24,24]}};
 const HOT=[1,2,3,4,7,5,6,8,9,10], HN={1:'ঘাস',2:'মাটি',3:'পাথর',4:'বালি',5:'কাঠ',6:'পাতা',7:'তক্তা',8:'কাচ',9:'পানি',10:'চারাগাছ'};
 let SEED=1234;
 const SK='sems_world1';let save=null;try{save=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
@@ -153,12 +155,30 @@ ST.push(
  en:['Mina is a valley near Makkah, a special place of Hajj. Here pilgrims throw pebbles at three pillars, following Ibrahim (peace be upon him), as a symbol of rejecting Satan.','In the 12th year of prophethood, at a place called Aqabah in Mina, twelve men from Madinah (then Yathrib) secretly pledged allegiance to the Prophet ﷺ.','The following year 73 men and 2 women made the second pledge. This opened the way for the Hijrah to Madinah.'],
  q:['আকাবার বাইয়াত কোন শহরের মানুষের সঙ্গে হয়েছিল?','মদীনা (ইয়াসরিব)','তায়েফ','দামেস্ক'],qe:['The Pledge of Aqabah was made with people of which city?','Madinah (Yathrib)','Ta\'if','Damascus']}
 );
+ST.push(
+{n:{bn:'মসজিদে নববী — মদীনার কেন্দ্র',en:'The Prophet\'s Mosque — heart of Madinah'},ref:'সহীহ বুখারী; সীরাত ইবনে হিশাম',refE:'Sahih al-Bukhari; Sirah Ibn Hisham',x:-170,z:-110,k:'nabawi',
+ bn:['হিজরতের পর নবী সা.-এর উটনী মদীনায় যেখানে বসে পড়ে, সেখানে দুই এতিম বালকের জমি কিনে মসজিদ নির্মাণ করা হয়। এটি ১ হিজরির (৬২২ খ্রি.) ঘটনা।','নবী সা. নিজেও সাহাবীদের সঙ্গে নির্মাণকাজে অংশ নেন। দেয়াল ছিল কাঁচা ইটের, খুঁটি খেজুর গাছের কাণ্ডের আর ছাদ খেজুর পাতার।','এটি শুধু সালাতের জায়গা ছিল না, ছিল শিক্ষা, পরামর্শ ও সমাজসেবার কেন্দ্র। পাশে ছিল নবী সা.-এর পরিবারের ঘর এবং দরিদ্র সাহাবীদের থাকার জন্য "সুফফা"।'],
+ en:['After the Hijrah, the Prophet\'s ﷺ camel knelt at a spot in Madinah; the land, belonging to two orphan boys, was bought and the mosque was built there. This was in 1 AH (622 CE).','The Prophet ﷺ himself joined the companions in the construction. The walls were of mud brick, the pillars were palm trunks and the roof was of palm leaves.','It was not only a place of prayer but a centre of learning, consultation and community service. Beside it were the homes of the Prophet\'s ﷺ family and the "Suffah", a shelter for poor companions.'],
+ q:['মসজিদে নববীর ছাদ কী দিয়ে তৈরি ছিল?','খেজুর পাতা','সোনা','মাটির টালি'],qe:['What was the roof of the Prophet\'s Mosque made of?','Palm leaves','Gold','Clay tiles']},
+{n:{bn:'কুবা — ইসলামের প্রথম মসজিদ',en:'Quba — the first mosque in Islam'},ref:'সূরা তাওবা ৯:১০৮',refE:'Quran 9:108',x:-100,z:-170,k:'quba',
+ bn:['হিজরতের সময় মদীনা শহরে পৌঁছানোর আগে নবী সা. উপকণ্ঠের কুবা এলাকায় কয়েক দিন অবস্থান করেন।','সেখানে তিনি ইসলামের প্রথম মসজিদ নির্মাণ করেন। কুরআনে এমন মসজিদের কথা আছে, যার ভিত্তি প্রথম দিন থেকেই তাকওয়ার ওপর (সূরা তাওবা ৯:১০৮)।','হাদীসে এসেছে, যে ব্যক্তি নিজ ঘরে ওযু করে কুবা মসজিদে এসে সালাত আদায় করে, সে ওমরার সমান সওয়াব পায় (ইবনে মাজাহ, তিরমিযী)।'],
+ en:['During the Hijrah, before entering the city of Madinah, the Prophet ﷺ stayed for a few days at Quba on its outskirts.','There he built the first mosque in Islam. The Quran speaks of a mosque founded on piety from the very first day (Quran 9:108).','It is reported in hadith that whoever purifies himself at home, then comes to Quba Mosque and prays there, receives a reward like that of an Umrah (Ibn Majah, at-Tirmidhi).'],
+ q:['ইসলামের প্রথম মসজিদ কোনটি?','কুবা মসজিদ','মসজিদে নববী','মসজিদুল আকসা'],qe:['Which was the first mosque in Islam?','Quba Mosque','The Prophet\'s Mosque','Al-Aqsa Mosque']},
+{n:{bn:'উহুদ — আদেশ মানার শিক্ষা',en:'Uhud — the lesson of obedience'},ref:'সূরা আলে ইমরান ৩:১২১-১৭৫',refE:'Quran 3:121-175',x:-30,z:170,k:'uhud',
+ bn:['৩ হিজরির শাওয়াল মাসে (৬২৫ খ্রি.) মদীনার উত্তরে উহুদ পাহাড়ের পাদদেশে কুরাইশদের প্রায় তিন হাজার সৈন্যের সঙ্গে মুসলমানদের (প্রায় সাতশ) যুদ্ধ হয়।','নবী সা. পঞ্চাশজন তীরন্দাজকে পাহাড়ের গিরিপথে রেখে বলেন, যা-ই ঘটুক এই স্থান ছাড়বে না। শুরুতে মুসলমানরা এগিয়ে যান।','কিন্তু অনেক তীরন্দাজ স্থান ছেড়ে নামলে শত্রুরা পেছন থেকে আক্রমণ করে এবং হামযা (রা.)-সহ প্রায় সত্তরজন সাহাবী শহীদ হন। শিক্ষা: নেতার আদেশ মানা এবং দুনিয়ার লোভ থেকে সাবধান থাকা।'],
+ en:['In Shawwal of 3 AH (625 CE), at the foot of Mount Uhud north of Madinah, the Muslims (about seven hundred) fought the Quraysh (about three thousand).','The Prophet ﷺ stationed fifty archers at the mountain pass and told them not to leave it whatever happened. At first the Muslims advanced.','But when many archers left their post, the enemy attacked from behind, and about seventy companions, including Hamza (may Allah be pleased with him), were martyred. The lesson: obey the leader and beware of the love of worldly gain.'],
+ q:['উহুদের যুদ্ধে তীরন্দাজদের কাছে নবী সা. কী চেয়েছিলেন?','নির্ধারিত স্থান না ছাড়তে','যুদ্ধ শুরু করতে','মদীনায় ফিরে যেতে'],qe:['What did the Prophet ﷺ ask of the archers at Uhud?','Not to leave their assigned post','To start the battle','To return to Madinah']},
+{n:{bn:'খন্দক — পরিখার যুদ্ধ',en:'The Trench — Battle of the Confederates'},ref:'সূরা আহযাব ৩৩:৯-২৫',refE:'Quran 33:9-25',x:180,z:-20,k:'khandaq',
+ bn:['৫ হিজরিতে আরবের বিভিন্ন গোত্র মিলে প্রায় দশ হাজার সৈন্যের এক বিশাল জোট (আহযাব) মদীনা আক্রমণ করতে আসে।','সালমান ফারেসী (রা.)-এর পরামর্শে মদীনার খোলা উত্তর দিকে পরিখা (খন্দক) খনন করা হয়। নবী সা. নিজেও সাহাবীদের সঙ্গে মাটি বহন করেন।','ঘেরাও চলাকালে আল্লাহ প্রচণ্ড ঝড়ো হাওয়া ও অদৃশ্য বাহিনী পাঠান (সূরা আহযাব ৩৩:৯); শত্রুরা ব্যর্থ হয়ে ফিরে যায়।'],
+ en:['In 5 AH a great confederation of Arab tribes (the Ahzab), about ten thousand strong, came to attack Madinah.','On the advice of Salman al-Farisi (may Allah be pleased with him), a trench (khandaq) was dug on the open northern side of Madinah. The Prophet ﷺ himself carried earth with the companions.','During the siege Allah sent a fierce wind and unseen forces (Quran 33:9); the enemy failed and withdrew.'],
+ q:['পরিখা খননের পরামর্শ কে দেন?','সালমান ফারেসী (রা.)','আবু বকর (রা.)','উমর (রা.)'],qe:['Who suggested digging the trench?','Salman al-Farisi (may Allah be pleased with him)','Abu Bakr (may Allah be pleased with him)','Umar (may Allah be pleased with him)']}
+);
 (()=>{const QE=[['What do we say to seek protection from Satan?',"A'udhu billahi minash-shaytanir-rajim",'Alhamdulillah','Subhanallah'],['On which mountain did Nuh\'s ark settle?','Judi','Tur','Safa'],['What did Allah command the fire?','Be cool and safe','Burn more fiercely','Go out'],['Who built the Kaaba?','Ibrahim and Ismail (peace be upon them)','Nuh (peace be upon him)','Sulayman (peace be upon him)'],['Where was Yusuf (peace be upon him) thrown?','Into a well','Into a river','Into a cave'],['What happened when Musa struck with his staff?','The sea split into a path','A storm arose','Rain fell'],['What did Yunus do in the belly of the fish?','Called upon Allah in dua and repentance','Fell asleep','Gave up'],['According to the Quran, how many years did they stay in the cave?','309 years','40 years','100 years'],['What did the ant tell the others?','Enter your dwellings','Run away','Fight']];
  const RE=['Quran: al-Baqarah, al-A\'raf','Quran: Hud, Nuh','Quran: al-Anbiya','Quran: al-Baqarah','Quran: Yusuf','Quran: ash-Shu\'ara','Quran: al-Anbiya, as-Saffat','Quran: al-Kahf','Quran: an-Naml'];
  QE.forEach((q,i)=>{if(ST[i]){ST[i].qe=q;ST[i].refE=RE[i]}})})();
 
 const PR=15;
-const BKP={gate:[0,11],ark:[10,-6],fire:[4,12],kaaba:[0,12],well:[0,10],sea:[11,0],whale:[0,13],cave:[0,14],ants:[0,12],hira:[0,14],thawr:[0,13],arafat:[0,12],mina:[0,13]};
+const BKP={gate:[0,11],ark:[10,-6],fire:[4,12],kaaba:[0,12],well:[0,10],sea:[11,0],whale:[0,13],cave:[0,14],ants:[0,12],hira:[0,14],thawr:[0,13],arafat:[0,12],mina:[0,13],nabawi:[0,13],quba:[0,10],uhud:[0,12],khandaq:[0,12]};
 function rawH(x,z){return Math.max(3,Math.min(CH-12,Math.floor(4+fbm(x*.012,z*.012)*30)))}
 SITES.forEach(t=>{t.h=Math.max(SEA+3,rawH(t.x,t.z));t.bk=BKP[t.k]});
 function height(x,z){const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
@@ -319,6 +339,44 @@ BUILD.mina=function(o){for(let x=-14;x<=14;x++)for(let z=-14;z<=14;z++){o.w(x,-1
  for(const x of [-8,-5,5,8])for(const z of [-12,-8,-4,0,4,8,12])pyr(o,x,z,B.WHITE);
  for(const x of [-2,2])for(const z of [-14,-10])o.b(x,0,z,x,4,z,B.WHITE);o.b(-3,5,-15,3,5,-9,B.GOLD);o.b(-2,-1,-14,2,-1,-10,B.WHITE);o.w(0,6,-12,B.LIGHT);
 };
+BUILD.nabawi=function(o){const M=B.MUD;
+ o.b(-12,-1,-12,12,-1,10,B.SAND);
+ for(let x=-12;x<=12;x++)for(let z=-12;z<=10;z++)if(x===-12||x===12||z===-12||z===10)o.b(x,0,z,x,3,z,M);
+ o.b(-12,0,-1,-12,2,1,B.AIR);o.b(-1,0,-12,1,2,-12,B.AIR);o.b(11,0,-1,12,2,1,B.AIR);
+ for(let x=-11;x<=11;x+=3)for(const z of [5,9]){o.b(x,0,z,x,3,z,B.LOG)}
+ o.b(-12,4,5,12,4,10,B.LEAVES);
+ o.b(-1,0,7,1,0,7,B.PLANKS);o.b(-1,1,8,1,1,8,B.PLANKS);o.b(-1,2,9,1,2,9,B.PLANKS);o.b(-1,1,7,-1,3,7,B.LOG);o.b(1,1,7,1,3,7,B.LOG);
+ o.w(0,2,10,B.GOLD);
+ for(const x of [-12,-6]){for(const z of [-12,-7])o.b(x,0,z,x,3,z,B.LOG)}o.b(-12,4,-12,-6,4,-7,B.LEAVES);
+ for(let i=0;i<5;i++){const z=-10+i*4;o.b(13,0,z,15,2,z+2,M);o.b(14,0,z+1,14,1,z+1,B.AIR);o.b(13,3,z,15,3,z+2,B.LEAVES);o.b(13,0,z+1,13,1,z+1,B.AIR);o.b(12,0,z+1,12,1,z+1,B.AIR)}
+ o.b(0,0,0,0,0,0,B.SAND);
+};
+BUILD.quba=function(o){const M=B.MUD;
+ o.b(-9,-1,-7,9,-1,7,B.SAND);
+ for(let x=-8;x<=8;x++)for(let z=-6;z<=6;z++)if(x===-8||x===8||z===-6||z===6)o.b(x,0,z,x,3,z,M);
+ o.b(-1,0,-6,1,2,-6,B.AIR);o.b(8,0,-1,8,2,1,B.AIR);
+ for(const x of [-6,-2,2,6])for(const z of [1,4])o.b(x,0,z,x,3,z,B.LOG);
+ o.b(-8,4,1,8,4,5,B.LEAVES);o.w(0,2,6,B.GOLD);o.w(0,5,-6,B.LIGHT);
+ [[-12,-9],[12,-9],[-12,3],[12,3],[-12,10],[12,9],[0,-12]].forEach(p=>o.palm(p[0],p[1],5));
+ o.b(-3,0,-9,3,0,-9,B.WATER);
+};
+BUILD.uhud=function(o){for(let x=-15;x<=15;x++)for(let z=-15;z<=-3;z++){const f=1-Math.pow(Math.abs(x)/16,2),h=Math.floor(14*(1-Math.abs(z+10)/6)*f+(rnd(x,z)-.5)*2);for(let y=0;y<=h;y++)o.w(x,y,z,rnd(x*2,z+y)>.8?B.DIRT:B.STONE)}
+ mtn(o,4,.8,.8,5,8,2);o.b(8,6,2,8,9,2,B.LOG);o.b(9,8,2,9,9,2,B.CLOTHR);
+ for(let x=-13;x<=-5;x++)for(let z=2;z<=8;z++)if(x===-13||x===-5||z===2||z===8)o.b(x,0,z,x,1,z,B.BRICK);o.b(-9,0,2,-9,1,2,B.AIR);
+ for(let x=-12;x<=-6;x+=2)for(let z=4;z<=7;z+=2)o.w(x,0,z,B.STONE);
+ for(let x=-14;x<=14;x++)for(let z=-2;z<=14;z++)if(rnd(x,z)>.75&&Math.hypot(x-8,z-2)>5&&!(x>=-13&&x<=-5&&z>=2&&z<=8))o.w(x,-1,z,B.SAND);
+};
+BUILD.khandaq=function(o){
+ o.b(-12,-5,-1,12,-1,1,B.AIR);o.b(-12,-6,-1,12,-6,1,B.STONE);o.b(-12,-5,-1,12,-5,1,B.AIR);o.b(-12,-5,-1,12,-5,1,B.AIR);
+ for(let x=-12;x<=12;x++)for(let z=-1;z<=1;z++){o.w(x,-6,z,B.STONE);o.b(x,-5,z,x,-1,z,B.AIR)}
+ o.b(-12,-5,-1,12,-5,1,B.AIR);
+ for(let i=0;i<4;i++){const h=-5+i+1;o.b(-12+i,-5,-1,-12+i,-5+(3-i)+0,1,B.STONE);o.b(12-i,-5,-1,12-i,-5+(3-i),1,B.STONE)}
+ o.b(-15,0,2,15,1,4,B.DIRT);o.b(-15,0,-4,15,0,-2,B.DIRT);o.b(-2,0,2,2,1,4,B.AIR);o.b(-2,0,-4,2,0,-2,B.AIR);
+ o.b(-1,-1,-1,1,-1,1,B.PLANKS);
+ for(const x of [-8,-2,5,10])for(const z of [-12,-9])pyr(o,x,z,B.CLOTHR);
+ o.b(-9,0,6,-7,6,8,B.BRICK);o.b(-8,7,7,-8,8,7,B.LOG);o.b(-8,9,7,-8,9,7,B.CLOTHG);
+ o.palm(6,8,5);o.palm(11,10,6);o.palm(-12,12,5);
+};
 function stamp(d,cx,cz){for(const t of SITES){if(Math.abs(t.x-(cx*CS+8))>CS+27||Math.abs(t.z-(cz*CS+8))>CS+27)continue;const o=mkO(t,cx,cz,d);
  BUILD[t.k](o);o.b(-8,0,-8,-8,CH,-8,B.LIGHT);o.b(t.bk[0],-3,t.bk[1],t.bk[0],0,t.bk[1],B.STONE);o.w(t.bk[0],1,t.bk[1],B.BOOK)}}
 /* ---- chunks ---- */
@@ -381,6 +439,7 @@ const atlas=document.createElement('canvas');atlas.width=atlas.height=256;
   tile(21,(x,y,n)=>sh('#c9ced6',Math.floor((n-.5)*20)));
   tile(22,(x,y,n)=>sh('#2f8f4e',(x%4<2?10:-10)+Math.floor((n-.5)*12)));
   tile(23,(x,y,n)=>sh('#b79b62',(y%3===0?-30:0)+Math.floor((n-.5)*14)));
+  tile(24,(x,y,n)=>{const o=(Math.floor(y/4)%2)*4;return (y%4===0||(x+o)%8===0)?'#8a6a40':sh('#b08a5a',Math.floor((n-.5)*22))});
   tile(11,(x,y,n)=>{if(x>=7&&x<=8&&y>=7)return '#6b4a2b';const d=Math.hypot(x-7.5,y-5);return d<5&&n>.2?sh('#3f9a36',Math.floor((n-.5)*40)):null});
 })();
 const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
@@ -443,7 +502,7 @@ function ray(){
     if(tx<ty&&tx<tz){t=tx;if(t>6)break;x+=sx;tx+=tdx;face=[-sx,0,0]}else if(ty<tz){t=ty;if(t>6)break;y+=sy;ty+=tdy;face=[0,-sy,0]}else{t=tz;if(t>6)break;z+=sz;tz+=tdz;face=[0,0,-sz]}}
   return null}
 /* ---- actions ---- */
-const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
+const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=trn(t);toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
 function breakB(){const r=ray();if(!r)return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}SND.brk(r.b);setB(r.x,r.y,r.z,B.AIR,true)}
 function placeB(){const r=ray();if(!r)return;const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
   if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}growTree(x,y,z);return}
@@ -460,11 +519,11 @@ HOT.forEach((b,i)=>{const e=document.createElement('button');e.className='sl'+(i
 function sel(i){P.sel=(i+HOT.length)%HOT.length;[...bar.children].forEach((e,j)=>e.classList.toggle('on',j===P.sel));toast(HN[HOT[P.sel]])}
 /* ---- input ---- */
 const how=document.getElementById('how');how.innerHTML=TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ⛏ ভাঙো • 🧱 বসাও • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া';
-const ftxt=()=>document.getElementById('bFly').textContent='✈ উড়ি: '+(P.fly?'চালু':'বন্ধ');
+const ftxt=()=>document.getElementById('bFly').textContent=T2('✈ উড়ি: '+(P.fly?'চালু':'বন্ধ'),'✈ Fly: '+(P.fly?'on':'off'));
 function flyUI(){document.getElementById('bDown').style.display=(TOUCH&&P.fly)?'flex':'none';ftxt()}
 function fly(){P.fly=!P.fly;flyUI();toast(P.fly?(TOUCH?'✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)'):'হাঁটা মোড')}
 document.getElementById('bFly').onclick=fly;
-document.getElementById('bRst').onclick=()=>{if(confirm('এই জগতের সব বানানো জিনিস মুছে নতুন জগত শুরু হবে। নিশ্চিত?')){try{localStorage.removeItem(SK)}catch(e){}location.reload()}};
+document.getElementById('bRst').onclick=()=>{if(confirm(T2('এই জগতের সব বানানো জিনিস মুছে নতুন জগত শুরু হবে। নিশ্চিত?','Everything you built will be erased and a new world will start. Sure?'))){try{localStorage.removeItem(SK)}catch(e){}location.reload()}};
 let started=false;
 document.getElementById('go').onclick=()=>{document.getElementById('intro').style.display='none';started=true;SND.init();if(!TOUCH)cv.requestPointerLock&&cv.requestPointerLock()};
 addEventListener('keydown',e=>{if(!started)return;const k=e.key.toLowerCase();if(k==='f'){fly();return}if(k>='0'&&k<='9'){sel(k==='0'?9:+k-1)}K[k==='shift'?'shift':k]=1;if(k===' ')e.preventDefault()});
@@ -504,9 +563,9 @@ const allowed=i=>TEACH||!!done[i]||remain().indexOf(i)>=0;
 function nearBook(){let bi=-1,bd=7;SITES.forEach((t,i)=>{const d=Math.hypot(P.x-(t.x+t.bk[0]+.5),P.z-(t.z+t.bk[1]+.5));if(d<bd&&Math.abs(P.y-(t.h+1))<9){bd=d;bi=i}});return bi}
 let nb=-1,nbl='';
 function updTask(){const R=remain(),D=dayIds();
- if(!R.length){tTx.textContent=SITES.every((_,i)=>done[i])?'🎉 সব '+bnum(SITES.length)+'টি টাস্ক সম্পন্ন! ইচ্ছেমতো বানাও ও ঘোরো':'✅ আজকের টাস্ক শেষ! কাল নতুন ২টি টাস্ক আসবে';tArr.style.display='none'}
- else{let a=R[0],bd=1e9;R.forEach(i=>{const d=Math.hypot(SITES[i].x-P.x,SITES[i].z-P.z);if(d<bd){bd=d;a=i}});const t=SITES[a],dx=t.x-P.x,dz=t.z-P.z;tArr.style.display='inline-block';tArr.style.transform='rotate('+(-(Math.atan2(-dx,-dz)-P.yaw)*180/Math.PI-90)+'deg)';tTx.textContent='আজকের টাস্ক ('+bnum(R.length)+'টি বাকি): '+t.n.bn+' — '+bnum(Math.round(bd))+' ব্লক'}
- const n=paused?-1:nearBook(),lbl=n<0?'':(allowed(n)?'📖 বই খোলো'+(TOUCH?'':' (E)')+': '+SITES[n].n.bn:'🔒 এটি আজকের টাস্ক নয় — কাল আসবে');
+ if(!R.length){tTx.textContent=SITES.every((_,i)=>done[i])?T2('🎉 সব '+bnum(SITES.length)+'টি টাস্ক সম্পন্ন! ইচ্ছেমতো বানাও ও ঘোরো','🎉 All '+SITES.length+' tasks complete! Build and explore freely'):T2('✅ আজকের টাস্ক শেষ! কাল নতুন ২টি টাস্ক আসবে','✅ Today\'s tasks are done! Two new tasks come tomorrow');tArr.style.display='none'}
+ else{let a=R[0],bd=1e9;R.forEach(i=>{const d=Math.hypot(SITES[i].x-P.x,SITES[i].z-P.z);if(d<bd){bd=d;a=i}});const t=SITES[a],dx=t.x-P.x,dz=t.z-P.z;tArr.style.display='inline-block';tArr.style.transform='rotate('+(-(Math.atan2(-dx,-dz)-P.yaw)*180/Math.PI-90)+'deg)';tTx.textContent=T2('আজকের টাস্ক ('+bnum(R.length)+'টি বাকি): '+t.n.bn+' — '+bnum(Math.round(bd))+' ব্লক',"Today's task ("+R.length+' left): '+t.n.en+' — '+Math.round(bd)+' blocks')}
+ const n=paused?-1:nearBook(),lbl=n<0?'':(allowed(n)?T2('📖 বই খোলো'+(TOUCH?'':' (E)')+': '+SITES[n].n.bn,'📖 Open the book'+(TOUCH?'':' (E)')+': '+SITES[n].n.en):T2('🔒 এটি আজকের টাস্ক নয় — কাল আসবে',"🔒 Not today's task — it comes tomorrow"));
  if(n!==nb||lbl!==nbl){nb=n;nbl=lbl;bOpen.style.display=n>=0?'block':'none';bOpen.style.background=n>=0&&!allowed(n)?'#64748b':'#f59e0b';bOpen.textContent=lbl}}
 const CAPEN={"ইবলিস সিজদা করল না": "Iblis refused to prostrate", "অহংকার!": "Arrogance!", "আউযু বিল্লাহ ✨": "A'udhu billah ✨", "নূহ (আ.) নৌকা বানাচ্ছেন": "Nuh builds the ark", "জুদি পর্বতে স্থির": "Resting on Mount Judi", "মূর্তি": "Idols", "বিশাল আগুন…": "A huge fire…", "শীতল ও নিরাপদ ❄️": "Cool and safe ❄️", "পাথরের ওপর পাথর…": "Stone upon stone…", "তাওয়াফ": "Tawaf", "হিংসার কূপ": "The well of envy", "কাফেলা → মিশর": "Caravan → Egypt", "ধৈর্য ও ক্ষমা": "Patience and forgiveness", "সামনে সাগর, পেছনে শত্রু": "Sea ahead, enemy behind", "লাঠির আঘাত!": "Strike with the staff!", "ফেরাউন ডুবে গেল": "Pharaoh drowned", "অন্ধকারে দোয়া…": "A prayer in the dark…", "উদ্ধার ও নতুন জীবন": "Rescue and new life", "ঈমান বাঁচাতে গুহায়": "In the cave to protect their faith", "আল্লাহর ওয়াদা সত্য": "The promise of Allah is true", "পিঁপড়ার উপত্যকা": "Valley of the ants", "\"বাসায় ঢুকে পড়ো!\"": "\"Enter your dwellings!\"", "শুকরিয়া ✨": "Gratitude ✨"};
 const D={
@@ -570,13 +629,29 @@ SCN.mina=[
  (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.tri(g,100,260,300,180,'#78716c');D.tri(g,540,260,300,180,'#78716c');D.gnd(g,250,'#d6b97b','#c9a766');for(let i=0;i<8;i++)D.tri(g,200+i*35,285,30,22,'#f8fafc');D.txt(g,L('মিনার উপত্যকা','The valley of Mina'),320,40,22,'#075985')},
  (g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,250,'#d6b97b','#c9a766');[[160,60],[320,80],[480,100]].forEach(p=>{D.r(g,p[0]-10,250-p[1],20,p[1],'#6b7280');D.r(g,p[0]-24,238,48,12,'#9ca3af')});for(let i=0;i<9;i++){const k=((t*.7+i/9)%1),x=40+k*(i%3*150+140),y=260-Math.sin(k*3.14)*70;D.r(g,x,y,4,4,'#44403c')}D.txt(g,L('তিন জামারাত — ইবরাহীম (আ.)-এর অনুসরণে','The three Jamarat — following Ibrahim'),320,40,20,'#075985')},
  (g,t)=>{D.sky(g,'#050816','#1e2a52');D.stars(g,t);D.r(g,0,250,640,70,'#1f2937');const k=(t*.25)%1;for(let i=0;i<10;i++){const q=(k+i/10)%1;D.orb(g,60+q*470,235,3,'#fde68a')}D.r(g,540,200,60,50,'#166534');D.orb(g,570,200,20,'#16a34a');D.nur(g,570,200,120,t);D.txt(g,L('আকাবার বাইয়াত — মদীনার পথ খুলল','The Pledge of Aqabah — the road to Madinah opens'),320,40,19,'#e2e8f0')}];
+SCN.nabawi=[
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.sun(g,560,60,34);D.gnd(g,235,'#e0cf8e','#d4be78');D.r(g,180,150,280,85,'#b08a5a');for(let i=0;i<6;i++)D.r(g,195+i*48,120,8,115,'#6b4a2b');D.r(g,180,110,280,14,'#2f7a2a');D.txt(g,L('মদীনায় মসজিদের নির্মাণ','Building the mosque in Madinah'),320,40,20,'#075985')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.gnd(g,235,'#e0cf8e','#d4be78');const n=Math.min(6,Math.floor(t*1.5)+1);for(let i=0;i<n;i++)D.r(g,180,215-i*26,280,24,i%2?'#b08a5a':'#9a7448');D.txt(g,L('সবাই মিলে নির্মাণ','Built together'),320,40,22,'#075985')},
+ (g,t)=>{D.sky(g,'#fde68a','#fffbeb');D.gnd(g,240,'#e0cf8e','#d4be78');D.r(g,200,140,240,100,'#b08a5a');D.r(g,200,120,240,20,'#2f7a2a');D.nur(g,320,240,160,t);D.txt(g,L('সালাত • শিক্ষা • পরামর্শ','Prayer • Learning • Consultation'),320,40,22,'#78350f')}];
+SCN.quba=[
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.sun(g,540,60,32);D.gnd(g,235,'#e0cf8e','#d4be78');for(let i=0;i<5;i++){const x=60+i*130;D.r(g,x,150,8,85,'#6b4a2b');D.r(g,x-24,138,56,16,'#2f7a2a')}D.txt(g,L('মদীনার উপকণ্ঠে কুবা','Quba on the edge of Madinah'),320,40,20,'#075985')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.gnd(g,235,'#e0cf8e','#d4be78');const k=Math.min(1,t/3);D.r(g,220,235-110*k,200,110*k,'#b08a5a');if(k>.9)D.r(g,220,115,200,12,'#2f7a2a');D.txt(g,L('প্রথম মসজিদের ভিত্তি','Laying the first mosque'),320,40,22,'#075985')},
+ (g,t)=>{D.sky(g,'#fde68a','#fffbeb');D.sun(g,320,60,40);D.gnd(g,235,'#e0cf8e','#d4be78');D.r(g,220,125,200,110,'#b08a5a');D.r(g,220,110,200,15,'#2f7a2a');D.nur(g,320,235,170,t);D.txt(g,L('তাকওয়ার ভিত্তিতে প্রথম মসজিদ','The first mosque, founded on piety'),320,300,20,'#78350f')}];
+SCN.uhud=[
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.tri(g,320,250,600,170,'#9a3412');D.tri(g,200,250,300,110,'#7c2d12');D.gnd(g,250,'#d6b97b','#c9a766');for(let i=0;i<40;i++){D.r(g,60+(i%20)*10,262+Math.floor(i/20)*12,6,6,'#1f2937');D.r(g,420+(i%20)*10,262+Math.floor(i/20)*12,6,6,'#7f1d1d')}D.txt(g,L('উহুদ পাহাড়ের পাদদেশ','At the foot of Mount Uhud'),320,40,22,'#075985')},
+ (g,t)=>{D.sky(g,'#7dd3fc','#fef9c3');D.tri(g,320,250,600,170,'#9a3412');D.gnd(g,250,'#d6b97b','#c9a766');D.tri(g,320,250,120,70,'#78716c');for(let i=0;i<10;i++)D.r(g,288+i*6,184+(i%2)*4,4,4,'#1f2937');D.txt(g,L('"এই স্থান ছাড়বে না"','"Do not leave this post"'),320,40,22,'#075985')},
+ (g,t)=>{D.sky(g,'#fde68a','#fffbeb');D.tri(g,320,250,600,170,'#9a3412');D.gnd(g,250,'#d6b97b','#c9a766');D.tri(g,320,250,120,70,'#78716c');const k=Math.min(1,t/3);for(let i=0;i<10;i++)D.r(g,288+i*6+(i%2?-1:1)*k*80,184+k*60,4,4,'#1f2937');D.txt(g,L('আদেশ মানার শিক্ষা','The lesson of obedience'),320,40,22,'#78350f')}];
+SCN.khandaq=[
+ (g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,200,'#d6b97b','#c9a766');for(let i=0;i<14;i++)D.tri(g,40+i*45,170,30,24,'#b3261e');D.r(g,0,240,640,30,'#d6b97b');D.r(g,520,170,80,70,'#78716c');D.txt(g,L('দশ হাজার সৈন্যের জোট','A confederacy of ten thousand'),320,40,22,'#075985')},
+ (g,t)=>{D.sky(g,'#bae6fd','#fef9c3');D.gnd(g,200,'#d6b97b','#c9a766');const k=Math.min(1,t/4);D.r(g,0,205,640*k,34,'#44403c');D.r(g,0,200,640,6,'#a16207');D.txt(g,L('সালমান (রা.)-এর পরামর্শে পরিখা খনন','Digging the trench on Salman\'s advice'),320,40,19,'#075985')},
+ (g,t)=>{D.sky(g,'#334155','#64748b');D.gnd(g,230,'#78716c','#57534e');D.r(g,0,236,640,22,'#44403c');for(let i=0;i<60;i++){const x=(i*61+t*220)%640,y=60+((i*37)%160)+Math.sin(t*4+i)*10;D.r(g,x,y,12,2,'rgba(226,232,240,.8)')}D.txt(g,L('আল্লাহর সাহায্য: ঝড়ো হাওয়া','Help from Allah: a fierce wind'),320,40,22,'#e2e8f0')}];
 const BK={i:-1,p:0,lang:'bn',auto:true,raf:0,t0:0,wrong:0,fin:false,pages:[],QL:[],qi:0,qo:[],qd:false};
 try{BK.lang=localStorage.getItem('sems_world_lang')||'bn'}catch(e){}if(BK.lang!=='en')BK.lang='bn';
 const bkC=document.getElementById('bkC'),bg=bkC.getContext('2d'),bkP=document.getElementById('bkP');
 const LN={bn:'বাংলা',en:'English',ar:'العربية'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function speak(t,l){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().indexOf(l)===0)[0];if(!v){toast('এই ডিভাইসে '+LN[l]+' ভয়েস নেই — লেখা পড়ো');return}const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
-function vidHTML(v){const u=typeof v==='string'?v:(v[BK.lang]||v.bn||v.en||v.ar||'');if(!u)return '<p>এই ভাষার ভিডিও এখনো যোগ হয়নি।</p>';
+function speak(t,l){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().indexOf(l)===0)[0];if(!v){toast(T2('এই ডিভাইসে '+LN[l]+' ভয়েস নেই — লেখা পড়ো','No '+LN[l]+' voice on this device — read the text'));return}const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function vidHTML(v){const u=typeof v==='string'?v:(v[BK.lang]||v.bn||v.en||v.ar||'');if(!u)return '<p>'+T2('এই ভাষার ভিডিও এখনো যোগ হয়নি।','No video in this language yet.')+'</p>';
  const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||(/^[\w-]{11}$/.test(u)?[0,u]:null);
  if(m)return '<div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&modestbranding=1&playsinline=1" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
  return '<video controls playsinline preload="metadata" src="'+esc(u)+'" style="width:100%;border-radius:12px;background:#000"></video>'}
@@ -587,8 +662,8 @@ function bkRender(){const st=ST[BK.i],pg=BK.pages[BK.p];
  document.querySelectorAll('#bkL button').forEach(b=>b.onclick=()=>{BK.lang=b.dataset.l;try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}if(BK.defQ&&!BK.fin&&!BK.qd&&BK.qw===0&&BK.qi===0){const qq=(BK.lang==='en'&&st.qe)?st.qe:st.q;BK.QL[0]={q:qq[0],a:qq.slice(1)};bkQuiz()}bkRender();if(BK.auto&&pg[0]==='s')speak(st[BK.lang][+pg[1]],BK.lang)});
  bkC.style.display=pg==='v'?'none':'block';bkP.className=(BK.lang==='ar'&&pg[0]==='s')?'rtl':'';
  if(pg[0]==='s'){bkP.textContent=st[BK.lang][+pg[1]]}
- else if(pg==='v'){bkP.innerHTML='<div style="font-weight:700;margin-bottom:6px">🎬 ভিডিও</div>'+vidHTML(WC[BK.i+1].video)}
- else{const q=BK.QL[BK.qi];bkP.innerHTML='<div style="opacity:.7;font-size:14px">প্রশ্ন '+bnum(BK.qi+1)+'/'+bnum(BK.QL.length)+'</div><div style="font-weight:700;margin-bottom:6px">❓ '+esc(q.q)+'</div>'+BK.qo.map((o,i)=>'<button class="bq" data-i="'+i+'">'+esc(o.t)+'</button>').join('')+'<div id="bkR"></div>';bkP.querySelectorAll('.bq').forEach(b=>b.onclick=()=>bkAns(+b.dataset.i))}
+ else if(pg==='v'){bkP.innerHTML='<div style="font-weight:700;margin-bottom:6px">'+T2('🎬 ভিডিও','🎬 Video')+'</div>'+vidHTML(WC[BK.i+1].video)}
+ else{const q=BK.QL[BK.qi];bkP.innerHTML='<div style="opacity:.7;font-size:14px">'+T2('প্রশ্ন ','Question ')+bnumL(BK.qi+1)+'/'+bnumL(BK.QL.length)+'</div><div style="font-weight:700;margin-bottom:6px">❓ '+esc(q.q)+'</div>'+BK.qo.map((o,i)=>'<button class="bq" data-i="'+i+'">'+esc(o.t)+'</button>').join('')+'<div id="bkR"></div>';bkP.querySelectorAll('.bq').forEach(b=>b.onclick=()=>bkAns(+b.dataset.i))}
  const last=BK.p===BK.pages.length-1;
  document.getElementById('bkD').textContent=bnum(BK.p+1)+' / '+bnum(BK.pages.length);
  document.getElementById('bkB').style.visibility=BK.p>0&&!BK.fin?'visible':'hidden';
@@ -598,12 +673,12 @@ function bkAns(i){if(BK.fin||BK.qd)return;const q=BK.QL[BK.qi],ok=BK.qo[i].ok,bs
  if(!ok){BK.wrong++;BK.qw++;if(BK.qw<2){toast('❌ ভুল — আরেকটি উত্তর বেছে নাও');return}}
  BK.qd=true;bs.forEach((b,k)=>{b.disabled=true;if(BK.qo[k].ok)b.classList.add('ok')});
  const lastQ=BK.qi===BK.QL.length-1;
- document.getElementById('bkR').innerHTML='<div style="text-align:center;margin-top:8px"><button class="bq" style="display:inline-block;width:auto" id="bkNx">'+(lastQ?'✔ শেষ করি':'পরের প্রশ্ন ▶')+'</button></div>';
+ document.getElementById('bkR').innerHTML='<div style="text-align:center;margin-top:8px"><button class="bq" style="display:inline-block;width:auto" id="bkNx">'+(lastQ?T2('✔ শেষ করি','✔ Finish'):T2('পরের প্রশ্ন ▶','Next question ▶'))+'</button></div>';
  document.getElementById('bkNx').onclick=()=>{if(!lastQ){BK.qi++;bkQuiz();bkRender()}else bkFinish()}}
 function bkFinish(){BK.fin=true;const n=BK.QL.length,stars=BK.wrong===0?3:BK.wrong<=Math.max(1,Math.floor(n/2))?2:1;
  if(!TEACH){done[BK.i]=Math.max(done[BK.i]||0,stars);let pend=[];try{pend=JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){}pend.push({id:'wb-'+(BK.i+1),s:stars,p:BK.wrong===0?1:0});try{localStorage.setItem(DK,JSON.stringify(done));localStorage.setItem(PK,JSON.stringify(pend))}catch(e){}}
  const left=remain().length;
- bkP.innerHTML='<div style="text-align:center;font-size:34px;margin-top:10px">'+'⭐'.repeat(stars)+'</div><div style="text-align:center">মাশা-আল্লাহ! XP পোর্টালের "ভাষা গেম" পেজ খুললে যোগ হবে।</div><div style="text-align:center;margin-top:6px">'+(left?'আজকের আরও '+bnum(left)+'টি টাস্ক বাকি।':'🎉 আজকের টাস্ক শেষ! কাল নতুন টাস্ক আসবে।')+'</div><div style="text-align:center;margin-top:10px"><button class="bq" style="display:inline-block;width:auto" id="bkOk">✔ চলতে থাকি</button></div>';
+ bkP.innerHTML='<div style="text-align:center;font-size:34px;margin-top:10px">'+'⭐'.repeat(stars)+'</div><div style="text-align:center">'+T2('মাশা-আল্লাহ! XP পোর্টালের "ভাষা গেম" পেজ খুললে যোগ হবে।','Masha\'Allah! Your XP will be added when you open the "Language Game" page in the portal.')+'</div><div style="text-align:center;margin-top:6px">'+(left?T2('আজকের আরও '+bnum(left)+'টি টাস্ক বাকি।',left+' more task(s) left today.'):T2('🎉 আজকের টাস্ক শেষ! কাল নতুন টাস্ক আসবে।','🎉 Today\'s tasks are done! New ones come tomorrow.'))+'</div><div style="text-align:center;margin-top:10px"><button class="bq" style="display:inline-block;width:auto" id="bkOk">'+T2('✔ চলতে থাকি','✔ Continue')+'</button></div>';
  document.getElementById('bkOk').onclick=bkClose;document.getElementById('bkB').style.visibility='hidden';document.getElementById('bkF').style.visibility='hidden';document.getElementById('bkD').textContent=''}
 function bkOpen(i){if(!allowed(i)){toast('🔒 এটি আজকের টাস্ক নয় — কাল আসবে');return}
  const st=ST[i],c=WC[i+1]||{};BK.i=i;BK.p=0;BK.wrong=0;BK.fin=false;BK.qi=0;BK.pages=['s0','s1','s2'];if(c.video)BK.pages.push('v');
@@ -660,7 +735,6 @@ const LAND=[
 const atl=document.getElementById('atlas'),mc=document.getElementById('mapC'),mg=mc.getContext('2d'),mI=document.getElementById('mapI'),mL=document.getElementById('mapL');
 const MV={lon:40,lat:25,k:4,W:0,H:0,f:{q:1,s:1,h:1},sel:null};
 const lbl=(o,k)=>o[k+(BK.lang==='en'?'e':'b')]||o[k+'b'];
-const T2=(bn,en)=>BK.lang==='en'?en:bn;
 function mSize(){MV.W=mc.width=atl.clientWidth;MV.H=mc.height=atl.clientHeight-0}
 const px=(lo,la)=>[(lo-MV.lon)*MV.k+MV.W/2,(MV.lat-la)*MV.k+MV.H/2];
 function mDraw(){mg.fillStyle='#0b2a4a';mg.fillRect(0,0,MV.W,MV.H);
@@ -701,6 +775,64 @@ document.getElementById('mapX').onclick=mClose;
 document.getElementById('bMap').onclick=mOpen;
 addEventListener('resize',()=>{if(atl.style.display==='block'){mSize();mDraw()}});
 
+/* ---- ভাষা (বাংলা/English) ---- */
+const HNE={1:'Grass',2:'Dirt',3:'Stone',4:'Sand',5:'Wood',6:'Leaves',7:'Planks',8:'Glass',9:'Water',10:'Sapling'};
+const HOWT={bn:[TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ⛏ ভাঙো • 🧱 বসাও • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া • E = বই • Q = আউযু বিল্লাহ'],
+ en:[TOUCH?'📱 Left wheel = walk • Drag on the right to look around • ⛏ break • 🧱 place • ⬆ jump • choose blocks in the bottom bar':'🖥 WASD = walk • Mouse = look • Left click = break • Right click = place • Space = jump • 1–0 or wheel = choose block • F = fly • E = open book • Q = say A\'udhu billah']};
+function applyLang(){const en=BK.lang==='en';document.documentElement.lang=en?'en':'bn';
+ const set=(id,bn,e)=>{const el=document.getElementById(id);if(el)el.textContent=en?e:bn};
+ document.querySelector('#top a').textContent=en?'⬅ Portal':'⬅ পোর্টাল';ftxt();
+ set('bMap','🗺 মানচিত্র','🗺 Map');set('bRst','🗑 নতুন জগত','🗑 New world');set('bkX','✕ বন্ধ','✕ Close');set('go','▶ শুরু করি','▶ Start');set('bLang','🌐 English','🌐 বাংলা');
+ set('introH','SEMS ব্লক-জগত','SEMS Block World');
+ set('introP','বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। প্রতিদিন ২টি করে টাস্ক আসে — ওপরের তীর দেখে ঘটনাস্থলে পৌঁছাও, 📖 বই খুলে ঘটনা দেখো ও শোনো (বাংলা / English)। ঘটনাস্থলের স্থাপনা ভাঙা বা বদলানো যায় না — বাইরে নিজের ইচ্ছেমতো বানাও। মাঝে মাঝে শয়তান আসবে — "আউযু বিল্লাহ" পড়লেই সে পালাবে!','Walk, break and place blocks, build houses, plant trees and add water in a huge 3D block world. Two tasks arrive every day — follow the arrow to the historic site, then open the 📖 book to watch and listen to the story (Bangla / English). Historic structures cannot be broken or changed — build freely outside them. Sometimes Shaytan appears — say "A\'udhu billah" and he flees!');
+ how.textContent=HOWT[en?'en':'bn'][0];
+ document.querySelectorAll('#bar .sl').forEach((e,i)=>{e.title=en?HNE[HOT[i]]:HN[HOT[i]]});
+ const sb=document.getElementById('shBtn');if(sb)sb.textContent=en?'🛡 Say A\'udhu billah':'🛡 আউযু বিল্লাহ পড়ো';
+ shLang();nb=-1;nbl=''}
+const EN_T={'🚶 নেমে এসেছো — এখন হাঁটছো':'🚶 You landed — walking now','📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'📖 The book cannot be broken — stand beside it and open it','এটি ভাঙা যায় না':'This cannot be broken','🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না':'🔒 Historic structure is protected — it cannot be broken or changed','🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না':'🔒 You cannot place blocks at a historic structure','চারাগাছ ঘাস বা মাটির ওপরে লাগাও':'Plant saplings on grass or dirt','নিজের জায়গায় ব্লক বসানো যায় না':'You cannot place a block where you stand','এখানে জায়গা নেই':'Not enough room here','🌳 গাছ বড় হয়ে গেল!':'🌳 The tree has grown!','❌ ভুল — আরেকটি উত্তর বেছে নাও':'❌ Wrong — choose another answer','🔒 এটি আজকের টাস্ক নয় — কাল আসবে':'🔒 Not today\'s task — it comes tomorrow','✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ Flying: ⬆ = up, ⬇ = down','✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)':'✈ Flying (Space = up, Shift = down)','হাঁটা মোড':'Walking mode'};
+const trn=s=>EN_T[s]?T2(s,EN_T[s]):s;
+/* ---- শয়তান ও আউযু বিল্লাহ ---- */
+const SH={s:null,hearts:3,next:45,cnt:0,panel:false,flash:0,lastHit:0};try{SH.cnt=+localStorage.getItem('sems_world_shay')||0}catch(e){}
+const shC=document.getElementById('shC'),sg=shC.getContext('2d'),shB=document.getElementById('shBtn'),shP=document.getElementById('shP'),shH=document.getElementById('shH'),shF=document.getElementById('shF');
+let VPm=null;
+function gY(x,z){for(let y=CH-1;y>0;y--)if(solid(get(Math.floor(x),y,Math.floor(z))))return y+1;return 20}
+function spawnShaytan(){if(SH.s)return;const a=Math.random()*6.283,d=18;const x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;SH.s={x:x,z:z,y:gY(x,z),state:'come',t:0,pause:0,dying:0,life:0};SH.hearts=3;SH.next=70+Math.random()*70;toast(T2('⚠ শয়তান আসছে! "আউযু বিল্লাহ" পড়ো (Q)','⚠ Shaytan is coming! Say "A\'udhu billah" (Q)'));SND.deny()}
+function shLang(){const en=BK.lang==='en';if(!shP)return;const w=document.getElementById('shW');if(w)w.textContent=en?'I seek refuge in Allah from Satan, the accursed.':'আমি বিতাড়িত শয়তান থেকে আল্লাহর কাছে আশ্রয় চাই।';
+ const t=document.getElementById('shTr');if(t)t.textContent=en?"A'udhu billahi minash-shaytanir-rajim":'আউযু বিল্লাহি মিনাশ শাইতানির রাজীম';
+ const c=document.getElementById('shCnt');if(c)c.textContent=(en?'Times Shaytan was driven away: ':'শয়তান তাড়ানো হয়েছে: ')+(en?SH.cnt:bnum(SH.cnt))+(en?'':' বার');
+ document.getElementById('shMic').textContent=en?'🎤 Say it':'🎤 বলো';document.getElementById('shOk').textContent=en?'✅ I recited it aloud':'✅ জোরে পড়েছি';document.getElementById('shX').textContent=en?'✕':'✕'}
+function shPanel(v){SH.panel=v;shP.style.display=v?'block':'none';if(v)shLang()}
+function shWin(){if(!SH.s||SH.s.dying)return;SH.s.dying=1;SH.s.t=0;SH.cnt++;try{localStorage.setItem('sems_world_shay',SH.cnt)}catch(e){}shPanel(false);LGbeep();toast(T2('✨ আলহামদুলিল্লাহ! শয়তান পালিয়ে গেল','✨ Alhamdulillah! Shaytan fled'))}
+function LGbeep(){SND.plc(B.GLASS);setTimeout(()=>SND.brk(B.GLASS),120)}
+function shMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast(T2('এই ব্রাউজারে মাইক-শনাক্তকরণ নেই — "জোরে পড়েছি" চাপো','Voice recognition is not available here — tap "I recited it aloud"'));return}
+ try{const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=4;r.onresult=e=>{let ok=false;for(let i=0;i<e.results[0].length;i++){const s=e.results[0][i].transcript.replace(/[\u064B-\u065F\u0670]/g,'');if(/(اعوذ|أعوذ|عوذ|شيطان|আউ[যজ]|শয়তান|audh|auzu|a'udh|euz|aoozu|shaitan|shaytan)/i.test(s))ok=true}ok?shWin():toast(T2('ঠিক শুনতে পাইনি — আবার বলো','Did not catch that — try again'))};r.onerror=()=>toast(T2('মাইক কাজ করেনি — "জোরে পড়েছি" চাপো','Mic did not work — tap "I recited it aloud"'));r.start();toast(T2('🎤 শুনছি… বলো: আউযু বিল্লাহি মিনাশ শাইতানির রাজীম','🎤 Listening… say: A\'udhu billahi minash-shaytanir-rajim'))}catch(e){}}
+function shUpd(dt){const S=SH.s;
+ if(!S){SH.next-=dt;if(SH.next<=0&&!P.fly&&!paused)spawnShaytan();shH.style.display='none';shB.style.display='none';return}
+ S.life+=dt;const dx=P.x-S.x,dz=P.z-S.z,d=Math.hypot(dx,dz);
+ if(S.dying){S.t+=dt;if(S.t>1.2){SH.s=null;shPanel(false)}return}
+ shH.style.display='block';shH.textContent='❤️'.repeat(SH.hearts)+'🖤'.repeat(3-SH.hearts);
+ shB.style.display=(d<24&&!SH.panel)?'block':'none';
+ if(S.pause>0)S.pause-=dt;else if(d>1.8){const sp=2.6;S.x+=dx/d*sp*dt;S.z+=dz/d*sp*dt;S.y+=(gY(S.x,S.z)-S.y)*Math.min(1,dt*6)}
+ if(S.pause<=0&&d<2.1&&Math.abs(P.y-S.y)<3){SH.hearts--;SH.flash=.5;SND.deny();S.pause=3;S.x-=dx/d*6;S.z-=dz/d*6;P.vx+=dx/d*6;P.vz+=dz/d*6;
+  if(SH.hearts<=0){toast(T2('শয়তান চলে গেছে। সবসময় "আউযু বিল্লাহ" পড়ো','Shaytan has left. Always say "A\'udhu billah"'));SH.s=null;SH.hearts=3;shPanel(false);return}else toast(T2('💔 শয়তান আঘাত করল — "আউযু বিল্লাহ" পড়ো!','💔 Shaytan hit you — say "A\'udhu billah"!'))}
+ if(d>60||S.life>160){SH.s=null;shPanel(false)}
+ if(SH.flash>0)SH.flash-=dt;shF.style.opacity=SH.flash>0?Math.min(.5,SH.flash):0}
+function shDraw(){const W=cv.width,H=cv.height;if(shC.width!==W||shC.height!==H){shC.width=W;shC.height=H}sg.clearRect(0,0,W,H);const S=SH.s;if(!S||!VPm)return;
+ const m=VPm,wx=S.x,wy=S.y+1.3,wz=S.z,cw=m[3]*wx+m[7]*wy+m[11]*wz+m[15];if(cw<=.1)return;
+ const cx=(m[0]*wx+m[4]*wy+m[8]*wz+m[12])/cw,cy=(m[1]*wx+m[5]*wy+m[9]*wz+m[13])/cw;if(Math.abs(cx)>1.4||Math.abs(cy)>1.4)return;
+ const ex=P.x,ey=P.y+1.62,ez=P.z,L=Math.hypot(wx-ex,wy-ey,wz-ez);for(let t=.6;t<L-.8;t+=.5){if(solid(get(Math.floor(ex+(wx-ex)*t/L),Math.floor(ey+(wy-ey)*t/L),Math.floor(ez+(wz-ez)*t/L))))return}
+ const px_=(cx*.5+.5)*W,py_=(1-(cy*.5+.5))*H,u=(H/2)/(Math.tan(.6)*cw),sc=u*2.4/8,tm=performance.now()/1000;
+ let a=1;if(S.dying)a=Math.max(0,1-S.t/1.2);sg.save();sg.globalAlpha=a;sg.translate(px_,py_+Math.sin(tm*3)*sc*.5);
+ const R=(x,y,w,h,c)=>{sg.fillStyle=c;sg.fillRect((x-4)*sc,(y-4)*sc,w*sc,h*sc)};
+ R(1,0,6,2,'#0b0b0b');R(0,2,8,4,'#0b0b0b');R(-1,4,10,2,'#151515');for(let i=0;i<5;i++)R(i*2-1,6+((i+Math.floor(tm*4))%2),2,2,'#0b0b0b');
+ R(1,2,2,1.4,'#ef4444');R(5,2,2,1.4,'#ef4444');R(2,2.2,.6,.6,'#fecaca');R(6,2.2,.6,.6,'#fecaca');
+ if(S.dying)for(let i=0;i<14;i++){const q=S.t*40+i*7;sg.fillStyle='rgba(250,230,140,'+(a)+')';sg.fillRect(Math.cos(i*1.7)*q*sc*.8,Math.sin(i*2.3)*q*sc*.6,sc*.8,sc*.8)}
+ sg.restore()}
+shB.onclick=()=>shPanel(true);document.getElementById('shX').onclick=()=>shPanel(false);document.getElementById('shMic').onclick=shMic;document.getElementById('shOk').onclick=shWin;
+addEventListener('keydown',e=>{if(started&&(e.key==='q'||e.key==='Q')&&SH.s&&!paused)shPanel(!SH.panel)});
+document.getElementById('bLang').onclick=()=>{BK.lang=BK.lang==='en'?'bn':'en';try{localStorage.setItem('sems_world_lang',BK.lang)}catch(e){}applyLang()};
+
+applyLang();
 /* ---- loop ---- */
 let dirtySave=false,lastSave=0,last=performance.now(),fps=0,fa=0;
 function resize(){const d=Math.min(devicePixelRatio||1,TOUCH?1.5:2);cv.width=Math.floor(innerWidth*d);cv.height=Math.floor(innerHeight*d);gl.viewport(0,0,cv.width,cv.height)}resize();addEventListener('resize',resize);
@@ -714,7 +846,7 @@ function manage(){
 function draw(){
   gl.clearColor(SKY[0],SKY[1],SKY[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   const eye=[P.x,P.y+1.62,P.z],cp=Math.cos(P.pitch),ctr=[eye[0]-Math.sin(P.yaw)*cp,eye[1]+Math.sin(P.pitch),eye[2]-Math.cos(P.yaw)*cp],VP=mul(persp(1.2,cv.width/cv.height,.08,400),look(eye,ctr));
-  gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,RD*CS*.95);gl.bindTexture(gl.TEXTURE_2D,tex);
+  VPm=VP;gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,RD*CS*.95);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.enableVertexAttribArray(L1.aP);gl.enableVertexAttribArray(L1.aT);gl.enableVertexAttribArray(L1.aS);
   const pass=(key,a)=>{gl.uniform1f(U1.A,a);for(const c of chunks.values()){const m=c[key];if(!m)continue;gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(L1.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(L1.aT,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(L1.aS,1,gl.FLOAT,false,24,20);gl.drawArrays(gl.TRIANGLES,0,m.n)}};
   gl.disable(gl.BLEND);pass('o',1);
@@ -724,10 +856,10 @@ function draw(){
 const info=document.getElementById('info');
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;fa=fa*.9+dt*.1;
-  if(started&&!paused)step(dt);manage();draw();updTask();
+  if(started&&!paused){step(dt);shUpd(dt)}manage();draw();shDraw();updTask();
   if(now-lastSave>4000){lastSave=now;info.textContent='X '+Math.round(P.x)+'  Y '+Math.round(P.y)+'  Z '+Math.round(P.z)+'  • '+Math.round(1/fa)+' fps';if(dirtySave||started){dirtySave=false;try{localStorage.setItem(SK,JSON.stringify({s:SEED,e:[...edits].map(([k,b])=>k.split(',').map(Number).concat([b])),p:[P.x,P.y,P.z,P.yaw,P.pitch]}))}catch(e){}}}
   requestAnimationFrame(frame)}
-window.__W={DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+window.__W={SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
