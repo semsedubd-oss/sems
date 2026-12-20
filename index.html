@@ -78,6 +78,7 @@ a.btn{text-decoration:none;display:inline-block}
 .sr-med{position:absolute;left:10px;top:10px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d6a0,#a9833a 60%,#5b3f13);border:4px solid #d6b25e;box-shadow:0 0 0 3px #4a3210,0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}.sr-med b{width:42px;height:42px;border-radius:50%;background:radial-gradient(#7d8a96,#3d4650);border:2px solid #e9d6a0;color:#fff7d6;display:flex;align-items:center;justify-content:center;font-size:18px;text-shadow:0 1px 2px #000}
 .sr-hud{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.sr-pill{min-width:92px;box-sizing:border-box;padding:5px 14px;border-radius:12px;background:linear-gradient(#4b4a45,#2a2925);border:3px solid #b9a064;box-shadow:0 0 0 2px #3a2b12,0 3px 8px rgba(0,0,0,.5);color:#fff7d6;font-weight:700;font-size:14px;text-align:right;text-shadow:0 1px 2px #000;display:flex;gap:6px;justify-content:flex-end;align-items:center}.sr-pill i{font-style:normal}
 .sr-pause{position:absolute;right:10px;bottom:12px;width:54px;height:54px;border-radius:14px;border:4px solid #d6b25e;background:linear-gradient(#6b4a1c,#2f2008);color:#fff7d6;font-size:20px;box-shadow:0 0 0 2px #3a2b12,0 4px 10px rgba(0,0,0,.5);cursor:pointer}
+#lgPlay:has(#srCv){background:#05060f}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -2230,7 +2231,7 @@ const SR = {
   stop() { cancelAnimationFrame(SR.raf); SR.raf = 0; try { speechSynthesis.cancel(); } catch (e) {} if (SR.kd) { document.removeEventListener('keydown', SR.kd); SR.kd = null; } SR.S = null; },
   go(i) {
     SR.stop(); SR.ch = i; const o = JZ.shell(); LG.S = { sr: 1 }; JZ.S = null;
-    o.innerHTML = '<div style="position:relative;flex:1;overflow:hidden;background:#000"><canvas id="srCv" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div class="sr-med" id="srM"><b>' + (i + 1) + '</b></div><div class="sr-hud"><div class="sr-pill" id="srT"></div><div class="sr-pill"><i>✨</i><span id="srN">0</span></div><div class="sr-pill" id="srH"></div></div><button class="sr-pause" onclick="SR.pauseT()" aria-label="Pause">❚❚</button><div id="srP" style="position:absolute;inset:0;display:none;overflow:auto;background:rgba(10,12,30,.88);color:#fff;padding:18px 16px;box-sizing:border-box"></div></div>';
+    o.innerHTML = '<div style="position:relative;flex:1;overflow:hidden;background:#000;width:100%;max-width:520px;margin:0 auto"><canvas id="srCv" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div class="sr-med" id="srM"><b>' + (i + 1) + '</b></div><div class="sr-hud"><div class="sr-pill" id="srT"></div><div class="sr-pill"><i>✨</i><span id="srN">0</span></div><div class="sr-pill" id="srH"></div></div><button class="sr-pause" onclick="SR.pauseT()" aria-label="Pause">❚❚</button><div id="srP" style="position:absolute;inset:0;display:none;overflow:auto;background:rgba(10,12,30,.88);color:#fff;padding:18px 16px;box-sizing:border-box"></div></div>';
     const cv = SR.cv = document.getElementById('srCv'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.max(200, Math.round(r.width * dpr)); cv.height = Math.max(300, Math.round(r.height * dpr)); SR.cx = cv.getContext('2d');
     SR.S = { d: 0, v: 15, lane: 1, tl: 1, jy: 0, jv: 0, hearts: 3, nur: 0, hits: 0, wrong: 0, inv: 0, t: 0, L: 250, obs: [], stars: [], over: 0, gate: 0, last: 0, run: 0, flash: 0, ch: i };
@@ -2248,6 +2249,17 @@ const SR = {
     if (!('boy' in A)) { A.boy = await SR.ld('risalah/boy.png'); A.girl = await SR.ld('risalah/girl.png'); A.b1 = await SR.ld('risalah/bg1.jpg'); A.boyR = await SR.ld('risalah/boy_run.png'); A.girlR = await SR.ld('risalah/girl_run.png'); }
     if (!(i in A.bg)) A.bg[i] = await SR.ld('risalah/bg' + (i + 1) + '.jpg');
     SR.im = A.bg[i] || A.b1;
+  },
+  bgDraw(im, W, H) {
+    const G = SR.G, S = SR.S, cx = SR.cx, t = performance.now() / 1000, iw = im.naturalWidth * G.sc, ih = im.naturalHeight * G.sc, vx = G.vx * G.sc + G.ox, vy = G.vy * G.sc + G.oy, run = S ? S.run : 0;
+    const z = 1 + .014 * Math.sin(t * 1.1), shy = S && !S.pause ? Math.sin(run * 4.4) * 1.6 : 0;
+    cx.save(); cx.translate(vx, vy + shy); cx.scale(z, z); cx.translate(-vx, -vy); cx.drawImage(im, G.ox, G.oy, iw, ih); cx.restore();
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    const gl = cx.createRadialGradient(vx, vy, 0, vx, vy, W * .4); gl.addColorStop(0, 'rgba(255,240,170,' + (.1 + .04 * Math.sin(t * 2.1)) + ')'); gl.addColorStop(1, 'rgba(255,240,170,0)'); cx.fillStyle = gl; cx.fillRect(0, 0, W, H * .7);
+    cx.restore();
+    cx.save(); for (let i = 0; i < 4; i++) { const cw = W * (.5 + i * .12), x = ((t * (7 + i * 3) + i * W * .37) % (W + cw)) - cw, y = H * (.05 + i * .055); const cg = cx.createRadialGradient(x + cw / 2, y, 0, x + cw / 2, y, cw / 2); cg.addColorStop(0, 'rgba(255,255,255,.13)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = cg; cx.fillRect(x, y - cw * .25, cw, cw * .5); } cx.restore();
+    if (S && !S.pause) { cx.save(); for (let j = 0; j < 9; j++) { const dz = j * 4.5 - ((S.d * 1.0) % 4.5) + 1; if (dz < 0) continue; const p = SR.P(dz, W, H), a = .13 * p.s * 2; cx.strokeStyle = 'rgba(255,248,225,' + Math.min(.16, a) + ')'; cx.lineWidth = Math.max(1, p.rw * .035); cx.beginPath(); cx.moveTo(p.mid - p.rw * .95, p.y); cx.lineTo(p.mid + p.rw * .95, p.y); cx.stroke(); } cx.restore(); }
+    cx.save(); for (let i = 0; i < 16; i++) { const sd = (i * 7919 % 97) / 97, sd2 = (i * 104729 % 89) / 89, x = ((sd * W + t * (6 + sd2 * 10)) % W), y = H * (.25 + sd2 * .6) + Math.sin(t * .8 + i) * 8; cx.fillStyle = 'rgba(255,245,200,' + (.25 + .25 * Math.sin(t * 2 + i)) + ')'; cx.beginPath(); cx.arc(x, y, 1 + sd * 1.6, 0, 7); cx.fill(); } cx.restore();
   },
   pauseT() {
     const S = SR.S; if (!S || S.over || S.gate || S.pause) return; S.pause = 1; S.manual = 1; const p = document.getElementById('srP'); p.style.display = 'block';
@@ -2309,7 +2321,7 @@ const SR = {
   draw() {
     const S = SR.S, cx = SR.cx, cv = SR.cv; if (!S || !cx) return; const W = cv.width, H = cv.height, hz = H * .38, th = SR.TH[SR.CH[S.ch].th], mid = W / 2;
     const im = SR.im && SR.im.naturalWidth ? SR.im : null; let g;
-    if (im) { const r = im.naturalWidth / 797, sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); SR.G = { vx: 455 * r, vy: 205 * r, gy: 1050 * r, k: .25, sl: .09, r: r, sc: sc, ox: (W - im.naturalWidth * sc) / 2, oy: (H - im.naturalHeight * sc) * .6 }; cx.drawImage(im, SR.G.ox, SR.G.oy, im.naturalWidth * sc, im.naturalHeight * sc); }
+    if (im) { const r = im.naturalWidth / 797, sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); SR.G = { vx: 455 * r, vy: 205 * r, gy: 1050 * r, k: .25, sl: .09, r: r, sc: sc, ox: (W - im.naturalWidth * sc) / 2, oy: (H - im.naturalHeight * sc) * .6 }; SR.bgDraw(im, W, H); }
     else { SR.G = null;
     g = cx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]); cx.fillStyle = g; cx.fillRect(0, 0, W, hz + 2);
     if (th.night > .3 || th.moon) { cx.fillStyle = 'rgba(255,255,255,' + (th.night > .9 ? .9 : .5) + ')'; for (let i = 0; i < 60; i++) { const x = SR.hs(i, 1) * W, y = SR.hs(i, 2) * hz * .8; cx.fillRect(x, y, 2, 2); } }
@@ -2355,7 +2367,7 @@ const SR = {
       cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(X0, p.y, w * (.42 - S.jy * .08), w * .08, 0, 0, 7); cx.fill();
       const sh = SR.A && (g ? SR.A.girlR : SR.A.boyR);
       if (sh && sh.naturalWidth) {
-        const fw = sh.naturalWidth / 6, hh = 250 * G.sc * (sh.naturalHeight / 380), ww = hh * fw / sh.naturalHeight, fi = air ? 1 : Math.floor(S.run * 2.1) % 6;
+        const fw = sh.naturalWidth / 6, hh = 250 * G.sc * (sh.naturalHeight / 380), ww = hh * fw / sh.naturalHeight, fi = air ? 1 : Math.floor(S.run * 1.25) % 6;
         cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(X0, p.y, ww * (.3 - S.jy * .06), ww * .06, 0, 0, 7); cx.fill();
         cx.save(); cx.translate(X0, p.y + 4 * G.sc - S.jy * H * .1); cx.rotate((S.tl - S.lane) * .1); cx.drawImage(sh, fi * fw, 0, fw, sh.naturalHeight, -ww / 2, -hh, ww, hh); cx.restore(); return;
       }
