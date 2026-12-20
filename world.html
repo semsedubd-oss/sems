@@ -541,9 +541,11 @@ function eInv(e){return e>1200?1200+(e-1200)/.55:e}
 function rgH(x,z){const r=regOf(x,z)||RG;let e=eCmp(r.elev(rgLon(x,r),rgLat(z,r)));if(e>20&&e<900){const dd=Math.floor(vn(x*.22,z*.22)*1.6);e+=dd*80}return Math.max(5,Math.min(CH-6,Math.round(SEA+e/80)))}
 function rgSurf(x,z,h){return (regOf(x,z)||RG).surf(x,z,h)}
 
-function height(x,z){if(inReg(x,z))return rgH(x,z);const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
-function nearSite(x,z,r){for(const t of SITES)if(Math.hypot(x-t.x,z-t.z)<r)return true;return false}
-function prot(x,y,z){for(const t of SITES){if(Math.abs(x-t.x)<=PR&&Math.abs(z-t.z)<=PR&&y>=t.h-10&&y<=t.h+24)return true}return false}
+const GS=[['kaaba',21.4225,39.8262],['nabawi',24.4672,39.6111]].map(g=>{const b=SITES.find(t=>t.k===g[0]);if(!b)return null;const r=regOfLL(g[2],g[1]);if(!r)return null;const x=Math.round(rgX(g[2],r)),z=rgZ(g[1],r);return Object.assign({},b,{g:1,la:g[1],lo:g[2],x:x,z:z,h:Math.max(SEA+3,rgH(x,z))})}).filter(Boolean);
+const SA=SITES.concat(GS);
+function height(x,z){if(inReg(x,z)){for(const t of GS){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(rgH(x,z)-t.h)*m)}}return rgH(x,z)}const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
+function nearSite(x,z,r){for(const t of SA)if(Math.hypot(x-t.x,z-t.z)<r)return true;return false}
+function prot(x,y,z){for(const t of SA){if(Math.abs(x-t.x)<=PR&&Math.abs(z-t.z)<=PR&&y>=t.h-10&&y<=t.h+24)return true}return false}
 const rnd=(x,z)=>{const n=Math.sin(x*12.9898+z*78.233)*43758.5453;return n-Math.floor(n)};
 function mkO(t,cx,cz,d){const y0=t.h+1;
  const wr=(dx,dy,dz,b)=>{const x=t.x+dx-cx*CS,z=t.z+dz-cz*CS,y=y0+dy;if(x<0||z<0||x>=CS||z>=CS||y<0||y>=CH)return;d[ix(x,y,z)]=b};
@@ -737,8 +739,8 @@ BUILD.khandaq=function(o){
  o.b(-9,0,6,-7,6,8,B.BRICK);o.b(-8,7,7,-8,8,7,B.LOG);o.b(-8,9,7,-8,9,7,B.CLOTHG);
  o.palm(6,8,5);o.palm(11,10,6);o.palm(-12,12,5);
 };
-function stamp(d,cx,cz){for(const t of SITES){if(Math.abs(t.x-(cx*CS+8))>CS+27||Math.abs(t.z-(cz*CS+8))>CS+27)continue;const o=mkO(t,cx,cz,d);
- BUILD[t.k](o);o.b(-8,0,-8,-8,CH,-8,B.LIGHT);o.b(t.bk[0],-3,t.bk[1],t.bk[0],0,t.bk[1],B.STONE);o.w(t.bk[0],1,t.bk[1],B.BOOK)}}
+function stamp(d,cx,cz){for(const t of SA){if(Math.abs(t.x-(cx*CS+8))>CS+27||Math.abs(t.z-(cz*CS+8))>CS+27)continue;const o=mkO(t,cx,cz,d);
+ BUILD[t.k](o);if(!t.g){o.b(-8,0,-8,-8,CH,-8,B.LIGHT);o.b(t.bk[0],-3,t.bk[1],t.bk[0],0,t.bk[1],B.STONE);o.w(t.bk[0],1,t.bk[1],B.BOOK)}}}
 /* ---- chunks ---- */
 const chunks=new Map();
 const ix=(x,y,z)=>(y*CS+z)*CS+x;
@@ -847,7 +849,7 @@ function step(dt){
   const c=Math.cos(P.yaw),s=Math.sin(P.yaw),tx=(mx*c+mz*s)*(wt?.5:1)*sp,tz=(-mx*s+mz*c)*(wt?.5:1)*sp;
   P.vx+=(tx-P.vx)*Math.min(1,dt*12);P.vz+=(tz-P.vz)*Math.min(1,dt*12);
   if(P.fly){P.vy=((K[' ']||K.jump)?7:0)-(K.shift?7:0)}else{P.vy-=(wt?8:28)*dt;if(wt)P.vy*=Math.pow(.2,dt);if((K[' ']||K.jump)){if(wt)P.vy=3.2;else if(P.ground)P.vy=8.6}}
-  if(P.vy<-40)P.vy=-40;if(P.fly&&P.y>260&&!window.__glcd){window.__glcd=1;setTimeout(()=>{window.__glcd=0},8000);P.y=240;P.vy=0;glOpen()}if(P.drop){if(P.vy<-13)P.vy=-13;if(P.ground)P.drop=0}
+  if(P.vy<-40)P.vy=-40;if(P.fly&&P.y>260&&!window.__glcd){window.__glcd=1;setTimeout(()=>{window.__glcd=0},8000);P.y=240;P.vy=0;glOpen()}kaabaGuard();if(P.drop){if(P.vy<-13)P.vy=-13;if(P.ground)P.drop=0}
   const dx=P.vx*dt,dy=P.vy*dt,dz=P.vz*dt;
   if(!hit(P.x+dx,P.y,P.z))P.x+=dx;else{P.vx=0}
   if(!hit(P.x,P.y,P.z+dz))P.z+=dz;else{P.vz=0}
@@ -867,8 +869,8 @@ function ray(nx,ny){
   return null}
 /* ---- actions ---- */
 const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=trn(t);toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
-function breakB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}SND.brk(r.b);setB(r.x,r.y,r.z,B.AIR,true)}
-function placeB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
+function breakB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}SND.brk(r.b);setB(r.x,r.y,r.z,B.AIR,true)}
+function placeB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
   if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}growTree(x,y,z);return}
   const old=get(x,y,z);if(old!==B.AIR&&old!==B.WATER)return;
   if(solid(it)&&hitBox(x,y,z)){toast('নিজের জায়গায় ব্লক বসানো যায় না');return}
@@ -1020,6 +1022,23 @@ const bkC=document.getElementById('bkC'),bg=bkC.getContext('2d'),bkP=document.ge
 const LN={bn:'বাংলা',en:'English',ar:'العربية'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function speak(t,l){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices(),v=vs.filter(x=>x.lang.toLowerCase().indexOf(l)===0)[0];if(!v){toast(T2('এই ডিভাইসে '+LN[l]+' ভয়েস নেই — লেখা পড়ো','No '+LN[l]+' voice on this device — read the text'));return}const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---- touch info on structures + voice ---- */
+const PARTS=[
+{k:'kaaba',b:[4,1,3,4,3,3],bn:['হাজরে আসওয়াদ (কালো পাথর)','কাবার পূর্ব কোণে বসানো একটি কালো পাথর, রুপার ফ্রেমে ঘেরা। মাটি থেকে প্রায় দেড় মিটার উঁচুতে। এখান থেকেই তাওয়াফ শুরু ও শেষ হয়। ভিড়ে স্পর্শ বা চুমু সম্ভব না হলে দূর থেকে হাত দিয়ে ইশারা করা হয়।'],en:['The Black Stone (Hajar al-Aswad)','A black stone set in the eastern corner of the Kaaba, held in a silver frame about 1.5 m above the ground. Tawaf starts and ends here. If you cannot reach it in the crowd, pilgrims point to it with the hand from a distance.']},
+{k:'kaaba',b:[2,1,3,3,5,3],bn:['মুলতাযাম','হাজরে আসওয়াদ ও কাবার দরজার মাঝের দেয়াল। এখানে দাঁড়িয়ে দোয়া করা উত্তম বলে আলেমগণ উল্লেখ করেছেন।'],en:['Al-Multazam','The wall between the Black Stone and the door of the Kaaba. Scholars mention it as a blessed place to make dua.']},
+{k:'kaaba',b:[0,0,3,1,5,4],bn:['কাবার দরজা','কাবার দরজা মাটি থেকে প্রায় দুই মিটার ওপরে, সোনালি কারুকাজে মোড়া। এটি সাধারণ সময়ে বন্ধ থাকে।'],en:['The door of the Kaaba','The door is about two metres above the ground, covered in golden ornament. It is normally kept closed.']},
+{k:'kaaba',b:[2,0,6,3,3,7],bn:['মাকামে ইবরাহীম','একটি পাথর, যাতে ইবরাহীম (আ.)-এর পায়ের চিহ্ন আছে বলে বর্ণিত। কাচ ও সোনার ঘেরে কাবার পাশে রাখা। তাওয়াফের পর এর পেছনে দুই রাকআত সালাত পড়া হয়।'],en:['Maqam Ibrahim','A stone reported to carry the footprints of Ibrahim (peace be upon him), kept in a glass and gold enclosure near the Kaaba. After tawaf, two rakahs of prayer are prayed behind it.']},
+{k:'kaaba',b:[-4,7,-4,4,8,3],bn:['সোনালি বেষ্টনী (হিযাম)','কাবার গিলাফের ওপরের অংশের সোনার সুতায় বোনা পট্টি, যাতে কুরআনের আয়াত ও কালিমা লেখা থাকে।'],en:['The golden belt (Hizam)','A band near the top of the Kaaba cloth, embroidered in gold thread with Quran verses and the shahada.']},
+{k:'kaaba',b:[-4,0,-4,4,10,3],bn:['কাবা ঘর (বাইতুল্লাহ)','ঘনক আকৃতির ঘর, উচ্চতা প্রায় ১৩–১৪ মিটার। ইবরাহীম ও ইসমাঈল (আ.) এর ভিত্তি উঁচু করেন (সূরা বাকারা ২:১২৭)। সারা বিশ্বের মুসলিমরা সালাতে এর দিকে মুখ করেন। কালো গিলাফ (কিসওয়া) বছরে একবার বদলানো হয়। এর ছাদে ওঠা যায় না।'],en:['The Kaaba (Baytullah)','A cube-shaped house about 13–14 m high. Ibrahim and Ismail (peace be upon them) raised its foundations (Surah al-Baqarah 2:127). Muslims everywhere face it in prayer. Its black cloth (kiswa) is replaced once a year. Its roof cannot be climbed.']},
+{k:'kaaba',b:[-6,0,-9,6,1,1],bn:['হাতীম','কাবার উত্তর পাশের অর্ধবৃত্তাকার নিচু দেয়াল। এর ভেতরের অংশ আসলে কাবারই অংশ — কুরাইশরা পুনর্নির্মাণের সময় তা ছেড়ে দিয়েছিল।'],en:['Al-Hijr (Hatim)','The low semi-circular wall on the north side of the Kaaba. The area inside is part of the original Kaaba, which the Quraysh left out when they rebuilt it.']}
+];
+function siteOf(x,z){for(const t of SA)if(Math.abs(x-t.x)<=PR&&Math.abs(z-t.z)<=PR)return t;return null}
+function partAt(x,y,z){const t=siteOf(x,z);if(!t)return null;for(const q of PARTS){if(q.k!==t.k)continue;const dx=x-t.x,dy=y-(t.h+1),dz=z-t.z,b=q.b;if(dx>=b[0]&&dx<=b[3]&&dy>=b[1]&&dy<=b[4]&&dz>=b[2]&&dz<=b[5])return {t:q[BK.lang==='en'?'en':'bn']}}
+ if(!t.g&&0)return null;const L=BK.lang==='en'?'en':'bn';return {t:[t.n[L],(t[L]||t.bn)[0]]}}
+const pIe=document.createElement('div');pIe.className='hud';pIe.style.cssText='left:50%;bottom:74px;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(15,23,42,.96);border-radius:14px;padding:10px 14px;width:min(92vw,460px);z-index:9;color:#fff';document.body.appendChild(pIe);let pIt=0;
+function partInfo(r){const q=partAt(r.x,r.y,r.z);if(!q)return false;pIe.innerHTML='<div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-size:16px">'+esc(q.t[0])+'</b><button id="pIs" style="border:0;border-radius:8px;padding:6px 10px;font-size:16px">🔊</button><button id="pIx" style="border:0;border-radius:8px;padding:6px 10px;font-size:16px">✕</button></div><div style="font-size:14px;line-height:1.55;margin-top:4px">'+esc(q.t[1])+'</div>';pIe.style.display='block';const L=BK.lang==='en'?'en':'bn',say=()=>speak(q.t[0]+'. '+q.t[1],L);document.getElementById('pIs').onclick=say;document.getElementById('pIx').onclick=()=>{pIe.style.display='none';try{speechSynthesis.cancel()}catch(e){}};clearTimeout(pIt);pIt=setTimeout(()=>{pIe.style.display='none'},40000);say();return true}
+function kaabaGuard(){for(const t of GS.concat(SITES)){if(t.k!=='kaaba')continue;const dx=P.x-t.x,dz=P.z-t.z,dy=P.y-(t.h+1);if(dx>-4.5&&dx<5.5&&dz>-4.5&&dz<4.5&&dy>=9.6&&dy<=14){const e=[[dx+4.5,-1],[5.5-dx,1],[dz+4.5,-2],[4.5-dz,2]].sort((a,b)=>a[0]-b[0])[0][1];if(e===-1)P.x=t.x-5.2;else if(e===1)P.x=t.x+6.2;else if(e===-2)P.z=t.z-5.2;else P.z=t.z+5.2;P.y=t.h+2.5;P.vy=0;P.vx=P.vz=0;toast('🕋 কাবার ছাদে ওঠা যায় না')}}}
 function vidHTML(v){const u=typeof v==='string'?v:(v[BK.lang]||v.bn||v.en||v.ar||'');if(!u)return '<p>'+T2('এই ভাষার ভিডিও এখনো যোগ হয়নি।','No video in this language yet.')+'</p>';
  const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||(/^[\w-]{11}$/.test(u)?[0,u]:null);
  if(m)return '<div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&modestbranding=1&playsinline=1" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
@@ -1289,20 +1308,22 @@ function glCard(){const t=T2;let h='';if(GL.sel){const s=GL.sel,c=CAT[s.cat],ce=
  h+='<div style="font-size:12px;opacity:.7;margin-bottom:6px">'+(GL.sel&&GL.sel.built!=null?t('🧱 এখানে বিস্তারিত 3D সিমুলেশন আছে','🧱 Detailed 3D simulation here'):inR?t('🧱 এই অঞ্চলে আনুমানিক 3D ভূপ্রকৃতি আছে (১ ব্লক ≈ ২.৫ কিমি)','🧱 Approximate 3D terrain here (1 block ≈ 2.5 km)'):t('🛠 এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই — শীঘ্রই','🛠 No 3D terrain for this area yet — coming soon'))+'</div>';
  if(GL.sel&&GL.sel.built!=null||inR)h+='<button id="glGo" class="bq" style="text-align:center;background:#166534;margin:0">🪂 '+t('এখানে নামো','Drop here')+'</button>';
  glI.innerHTML=h;glI.style.display='block';const b=document.getElementById('glGo');if(b)b.onclick=()=>glDrop(pt)}
-function glDrop(pt){const s=GL.sel,k0=GL.z,t0=performance.now();const go=()=>{glClose();if(s&&s.built!=null){tpSite(s.built);P.y+=90}else{tpGeo(pt[0],pt[1]);P.y+=90}P.fly=false;flyUI();P.drop=1;P.vy=0;toast('🪂 '+T2('প্যারাসুট খুলেছে — নামছো!','Parachute open — descending!'))};
+function glDrop(pt){const s=GL.sel,k0=GL.z,t0=performance.now();const go=()=>{glClose();const kk=s&&s.built!=null?SITES[s.built].k:null,cl=GS.find(g=>kk?g.k===kk:Math.hypot(g.lo-pt[0],g.la-pt[1])<.15);if(cl){tpGS(cl);P.y+=90}else if(s&&s.built!=null){tpSite(s.built);P.y+=90}else{tpGeo(pt[0],pt[1]);P.y+=90}P.fly=false;flyUI();P.drop=1;P.vy=0;toast('🪂 '+T2('প্যারাসুট খুলেছে — নামছো!','Parachute open — descending!'))};
  const st=()=>{const u=Math.min(1,(performance.now()-t0)/900);GL.z=k0*(1+7*u*u);GL.lon+=((pt[0])-GL.lon)*.18;GL.lat+=((pt[1])-GL.lat)*.18;glDraw();u<1?requestAnimationFrame(st):(GL.z=k0,go())};st()}
+function tpGS(t){P.fly=false;flyUI();P.x=t.x+.5+t.bk[0];P.z=t.z+.5+t.bk[1]+4;P.y=t.h+6;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.2;toast('📍 '+t.n[BK.lang==='en'?'en':'bn']+' — '+T2('আনুমানিক অবস্থান','approximate position'))}
+let glAuto=0;function glZ(z){GL.z=Math.max(.6,Math.min(600,z));glDraw();if(GL.z>=100&&!glAuto&&gl2.style.display==='block'){const pt=[GL.lon,GL.lat];if(regOfLL(pt[0],pt[1])){glAuto=1;GL.sel=null;glDrop(pt);setTimeout(()=>glAuto=0,3000)}}}
 function glOpen(){paused=true;Object.keys(K).forEach(k=>K[k]=0);joy.x=joy.y=0;document.exitPointerLock&&document.exitPointerLock();bOpen.style.display='none';atl.style.display='none';gl2.style.display='block';glSize();document.getElementById('glT').innerHTML='🌐 '+T2('পৃথিবী — ঘোরাও, জুম করো, ট্যাপ করে নামো','Earth — drag, zoom, tap to drop in');GL.sel=null;GL.pt=null;glI.style.display='none';glDraw()}
 function glClose(){gl2.style.display='none';paused=false;last=performance.now()}
 (function(){let dn=null,mv=0,pin=0;const pts={};
  glC.addEventListener('pointerdown',e=>{glC.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];dn=[e.clientX,e.clientY];mv=0;pin=0});
- glC.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;const ks=Object.keys(pts);if(ks.length===2){const a=pts[ks[0]],b=pts[ks[1]],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts[e.pointerId]=[e.clientX,e.clientY];const a2=pts[ks[0]],b2=pts[ks[1]],d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);if(d0>0)GL.z=Math.max(.6,Math.min(40,GL.z*d1/d0));mv=99;glDraw();return}
+ glC.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;const ks=Object.keys(pts);if(ks.length===2){const a=pts[ks[0]],b=pts[ks[1]],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts[e.pointerId]=[e.clientX,e.clientY];const a2=pts[ks[0]],b2=pts[ks[1]],d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);if(d0>0)glZ(GL.z*d1/d0);mv=99;return}
   const o=pts[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1];pts[e.pointerId]=[e.clientX,e.clientY];mv+=Math.abs(dx)+Math.abs(dy);const R=glR(),f=57.3/R;GL.lon-=dx*f;GL.lat=Math.max(-85,Math.min(85,GL.lat+dy*f));glDraw()});
  const up=e=>{if(!pts[e.pointerId])return;const n=Object.keys(pts).length;delete pts[e.pointerId];if(n===1&&mv<6){glTap(e.clientX,e.clientY)}};
  glC.addEventListener('pointerup',up);glC.addEventListener('pointercancel',e=>{delete pts[e.pointerId]});
- glC.addEventListener('wheel',e=>{e.preventDefault();GL.z=Math.max(.6,Math.min(40,GL.z*(e.deltaY<0?1.15:1/1.15)));glDraw()},{passive:false});
- document.getElementById('glZ1').onclick=()=>{GL.z=Math.min(40,GL.z*1.5);glDraw()};document.getElementById('glZ0').onclick=()=>{GL.z=Math.max(.6,GL.z/1.5);glDraw()};document.getElementById('glX').onclick=glClose;document.getElementById('mapG').onclick=glOpen;window.addEventListener('resize',()=>{if(gl2.style.display==='block'){glSize();glDraw()}})})();
+ glC.addEventListener('wheel',e=>{e.preventDefault();glZ(GL.z*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+ document.getElementById('glZ1').onclick=()=>{glZ(GL.z*1.5)};document.getElementById('glZ0').onclick=()=>{glZ(GL.z/1.5)};document.getElementById('glX').onclick=glClose;document.getElementById('mapG').onclick=glOpen;window.addEventListener('resize',()=>{if(gl2.style.display==='block'){glSize();glDraw()}})})();
 function glTap(x,y){let best=null,bd=18;DB.forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=s}});GL.sel=best;GL.pt=best?null:glInv(x,y);if(best)GL.pt=[best.lon,best.lat];glCard();glDraw()}
-window.__W={glOpen:glOpen,glTap:glTap,glDrop:glDrop,GL:GL,glP:glP,glDraw:glDraw,tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+window.__W={GS:GS,partAt:partAt,partInfo:partInfo,glZ:glZ,glOpen:glOpen,glTap:glTap,glDrop:glDrop,GL:GL,glP:glP,glDraw:glDraw,tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
