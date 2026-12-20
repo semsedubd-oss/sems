@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SEMS ব্লক-জগত (3D)</title>
+<title>Geocraft</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,"Noto Sans Bengali",sans-serif;touch-action:none}
@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <div id="book"><div class="bk-in"><div class="bk-h"><b id="bkT"></b><span id="bkL"></span><button id="bkX">✕ বন্ধ</button></div><canvas id="bkC" width="640" height="320"></canvas><div id="bkP"></div><div id="bkN"><button id="bkB">◀</button><button id="bkS">🔊</button><span id="bkD"></span><button id="bkF">▶</button></div></div></div>
 <canvas id="shC" class="hud" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="shF" class="hud" style="position:fixed;inset:0;background:#b91c1c;opacity:0;pointer-events:none"></div><div id="shH" class="hud" style="left:50%;top:160px;transform:translateX(-50%);font-size:24px;display:none"></div><button id="shBtn" class="hud" style="left:50%;bottom:66px;transform:translateX(-50%);pointer-events:auto;display:none;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:17px;background:#7f1d1d;color:#fff;box-shadow:0 4px 0 #450a0a;z-index:7">🛡 আউযু বিল্লাহ পড়ো</button><div id="shP" class="hud" style="left:50%;bottom:70px;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(15,23,42,.96);border-radius:14px;padding:12px 16px;text-align:center;max-width:92vw;z-index:8;color:#fff"><div style="font-size:30px;direction:rtl;line-height:1.6">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div><div id="shTr" style="font-weight:700"></div><div id="shW" style="font-size:14px;opacity:.8;margin:4px 0"></div><div style="margin-top:6px"><button class="bq" style="display:inline-block;width:auto;margin:3px" id="shMic"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shOk"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shX">✕</button></div><div id="shCnt" style="font-size:12px;opacity:.7"></div></div>
 <div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div></div>
-<div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0" id="introH">SEMS ব্লক-জগত</h1>
+<div id="intro"><div style="font-size:48px">🌍</div><h1 style="margin:0" id="introH">Geocraft</h1>
 <p id="introP"></p>
 <p id="how"></p><div style="margin:8px 0"><button class="chip on" id="iLb">বাংলা</button> <button class="chip on" id="iLe">English</button></div><button id="go">▶ শুরু করি</button><div style="margin-top:14px"><button id="bRst" class="chip" style="pointer-events:auto">🗑 নতুন জগত</button></div></div>
 <script src="world-sites.js" onerror="window.WORLD_SITES=window.WORLD_SITES||[]"></script>
@@ -468,7 +468,65 @@ ANT.surf=function(x,z,h){const lo=rgLon(x,ANT),la=rgLat(z,ANT),e=(h-SEA)*80;if(h
 ANT.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80;
  if(RS===B.GRASS){if(la>40.3&&dPoly(lo,la,ABK)<.8){if(r<.04)treeAt(d,x,h+1,z,5)}else if(e>1000&&e<1900&&la<38&&r<.03)treeAt(d,x,h+1,z,7);else if(r<.012)treeAt(d,x,h+1,z,4)}
  else if(RS===B.SAND&&h<=SEA+4&&la<37.5&&r<.006)palmAt(d,x,h+1,z,4)};
-const RGS=[RG,SHM,MSP,PRS,TRX,AND,EGY,ANT];
+
+/* ===== সিন্দ ও হিন্দ (ভারতীয় উপমহাদেশ) — আনুমানিক ভূপ্রকৃতি, ১ ব্লক ≈ ২.৫ কিমি ===== */
+const IND={id:'in',lon0:61,lon1:93,lat0:6,lat1:36,X0:6400,Z0:400,cy:21,kx:41.5,kz:44.4,
+ cities:[['দিল্লি','Delhi',77.2,28.64],['লাহোর','Lahore',74.34,31.55],['মুলতান','Multan',71.47,30.2],['দেবাল (বানবোর)','Debal (Banbhore)',67.45,24.77],['মানসূরা (সিন্ধ)','Mansura (Sind)',68.6,25.9],['উচ্চ','Uch',71.07,29.2],['গজনী','Ghazni',68.4,33.55],['কাবুল','Kabul',69.2,34.5],['পেশোয়ার','Peshawar',71.57,34.0],['আগ্রা','Agra',78.0,27.18],['বারানসী','Varanasi',83.0,25.32],['পাটনা','Patna',85.14,25.6],['গৌড়','Gaur',88.13,24.87],['পলাশী','Plassey (Palashi)',88.25,23.8],['মুর্শিদাবাদ','Murshidabad',88.27,24.18],['সোনারগাঁও','Sonargaon',90.6,23.65],['ঢাকা','Dhaka',90.41,23.81],['সিলেট','Sylhet',91.87,24.9],['চট্টগ্রাম','Chittagong',91.8,22.34],['বাগেরহাট','Bagerhat',89.78,22.66],['হায়দরাবাদ','Hyderabad',78.48,17.39],['বিজাপুর','Bijapur',75.7,16.83],['কালিকট','Calicut',75.78,11.25],['কোডুঙ্গাল্লুর','Kodungallur',76.2,10.2],['পানিপথ','Panipat',76.97,29.39],['তরাইন (আনুমানিক)','Tarain (approx.)',76.9,29.8],['কলম্বো','Colombo',79.85,6.93]],
+ sea:['',''],
+ rg:[['সিন্দ — সিন্ধু উপত্যকা','Sind — the Indus valley'],['পাঞ্জাব — পাঁচ নদীর দেশ','Punjab — land of five rivers'],['হিন্দ — গাঙ্গেয় সমভূমি','Hind — the Gangetic plain'],['বাংলা (বঙ্গ)','Bengal (Banga)'],['আসাম ও উত্তর-পূর্ব','Assam and the north-east'],['হিমালয় ও কারাকোরাম','The Himalaya and Karakoram'],['দাক্ষিণাত্য মালভূমি','The Deccan Plateau'],['পশ্চিম ঘাট ও মালাবার','The Western Ghats and Malabar'],['দক্ষিণ ভারত','South India'],['থর মরুভূমি','The Thar Desert'],['বালুচিস্তান (মাকরান)','Balochistan (Makran)'],['আফগান সীমান্ত — গান্ধার','The Afghan frontier — Gandhara'],['গুজরাট ও কচ্ছ','Gujarat and Kutch'],['সিলোন (শ্রীলঙ্কা)','Ceylon (Sri Lanka)'],['কলিঙ্গ (ওড়িশা)','Kalinga (Odisha)'],['তিব্বতী মালভূমির কিনারা','The edge of the Tibetan Plateau'],['সুন্দরবন','The Sundarbans']]};
+IND.seaN=(lo,la)=>lo<77.4?['আরব সাগর','Arabian Sea']:['বঙ্গোপসাগর','Bay of Bengal'];
+const IPI=[[61,36],[93,36],[93,19.8],[92.3,20.87],[91.98,21.45],[91.8,22.3],[91.1,22.45],[90.3,22.0],[89.5,21.75],[88.7,21.6],[88.1,21.6],[86.9,21.5],[86.7,20.3],[85.8,19.8],[84.5,18.8],[83.3,17.7],[82.2,16.95],[81.1,16.2],[80.1,15.4],[80.3,13.1],[79.85,11.9],[79.85,10.8],[79.4,9.2],[78.2,8.8],[77.55,8.08],[76.5,8.9],[76.25,9.95],[75.7,11.2],[74.85,12.9],[74.2,14.3],[73.8,15.5],[73.3,17.0],[72.8,19.0],[72.8,20.3],[72.8,21.2],[72.6,21.9],[72.2,21.7],[71.0,20.7],[70.4,20.9],[69.6,21.64],[69.0,22.25],[69.8,22.8],[70.2,22.95],[68.6,23.3],[68.0,23.7],[67.5,24.0],[67.0,24.85],[66.4,25.2],[65.0,25.3],[64.6,25.2],[63.5,25.35],[62.3,25.1],[61.6,25.2],[61,25.2]];
+const ISL=[[79.7,9.8],[80.5,9.4],[81.2,8.6],[81.8,7.5],[81.7,6.5],[81.1,6.1],[80.2,6.0],[79.85,6.9],[79.8,8.2]];
+const IRV=[[[[75.6,35.3],[74.6,35.5],[73.0,34.9],[72.7,34.1],[72.25,33.9],[71.55,32.96],[70.9,31.8],[70.4,28.9],[68.85,27.7],[68.3,25.4],[67.7,24.1]],.018],
+ [[[78.0,31.5],[76.3,31.2],[75.0,31.2],[74.0,30.8],[73.0,29.9],[71.9,29.3],[70.4,28.9]],.014],
+ [[[75.2,33.0],[74.3,32.6],[73.5,31.5],[72.0,30.6],[71.2,29.7],[70.5,29.0]],.014],
+ [[[74.6,34.0],[73.5,33.1],[72.6,32.6],[72.2,31.2],[71.8,30.8]],.012],
+ [[[78.17,29.95],[79.5,27.5],[80.35,26.45],[81.85,25.43],[83.0,25.32],[84.0,25.6],[85.14,25.6],[86.5,25.3],[87.4,25.2],[87.9,24.8],[88.4,24.3],[88.6,24.37],[89.75,23.8],[90.5,23.35],[90.65,23.2],[91.0,22.4]],.02],
+ [[[77.5,30.2],[77.2,28.65],[78.0,27.18],[79.4,26.5],[80.5,25.9],[81.85,25.43]],.014],
+ [[[93.0,26.7],[91.75,26.18],[90.5,26.2],[90.0,26.0],[89.7,25.2],[89.75,23.8]],.028],
+ [[[92.8,24.8],[91.87,24.9],[91.2,24.2],[90.8,23.7],[90.65,23.2]],.018],
+ [[[81.7,22.7],[79.95,23.1],[78.3,22.6],[76.8,22.5],[76.15,22.25],[74.0,21.9],[72.8,21.7]],.012],
+ [[[73.8,20.0],[75.5,19.2],[77.3,19.15],[79.5,18.9],[80.9,17.5],[81.78,17.0],[82.3,16.7]],.012],
+ [[[73.7,17.9],[75.0,16.7],[77.0,16.2],[79.0,16.5],[80.6,16.5],[81.0,16.0]],.012],
+ [[[75.5,12.4],[76.7,12.4],[77.8,11.7],[78.7,10.8],[79.8,11.0]],.012],
+ [[[88.4,23.3],[88.36,22.57],[88.1,21.6]],.014]];
+const IHB=[[74.6,35.24,.5,3500],[76.5,35.88,.6,3500],[77.5,34.0,.8,2400],[79.0,30.9,.5,3000],[79.97,30.37,.4,3500],[83.9,28.6,.5,3500],[86.93,27.99,.4,3800],[88.15,27.7,.4,3500],[90.0,27.8,.5,2800],[92.5,28.0,.6,2400],[75.0,33.5,.5,2600],[70.0,35.5,.8,3000],[69.5,31.0,.6,1800],[67.5,26.5,.5,1200],[92.7,22.5,.4,1300],[92.5,24.0,.4,1300],[91.5,25.5,.4,1500],[73.4,19.5,.3,1200],[73.7,17.5,.3,1100],[74.5,15.0,.3,1000],[75.6,12.5,.3,1500],[77.06,10.17,.3,1900],[77.2,9.0,.3,1300],[82.5,18.0,.5,900],[78.8,13.2,.4,600],[77.0,23.0,.6,500],[77.0,21.8,.6,600],[80.0,22.0,.5,700],[73.7,24.6,.4,800],[85.0,23.3,.8,400],[80.8,7.2,.35,1200]];
+function iLand(lo,la){return pip(lo,la,IPI)||pip(lo,la,ISL)}
+function iDr(lo,la){let m=9;for(const r of IRV){const d=dLine(r[0],lo,la)-r[1]+.014;if(d<m)m=d}return m}
+IND.name=(lo,la)=>{if(!iLand(lo,la))return -1;if(pip(lo,la,ISL))return 13;
+ if(la>26.9&&lo>80&&lo<93.5&&la<29.5)return 5;if(la>30.5&&lo>79&&la>32)return 15;if(la>29.5&&lo>76&&!(la<31&&lo<80&&0))return(la>30.8&&lo>74)?5:2;
+ if(Math.hypot((lo-71.0)*.9/2.3,(la-27.2)/2.0)<1)return 9;if(lo<67&&la<30)return 10;if(lo<71.5&&la>31.5)return 11;if(lo>68&&lo<73&&la>20&&la<24.7)return 12;
+ if(lo>88.4&&lo<90.1&&la<22.7)return 16;if(lo>88&&la<26.4&&lo<92.8)return 3;if(la>25.5&&lo>89.8)return 4;
+ if(lo>71.5&&lo<76.7&&la>29.5)return 1;if(lo<72&&la>23&&la<31)return 0;if(la>24&&la<30.6&&lo>76)return 2;
+ if(lo>82&&lo<87.5&&la>17.5&&la<22.5)return 14;if(lo<76.6&&la<20)return 7;if(la<12.8)return 8;if(la>12&&la<24)return 6;return 2};
+IND.elev=function(lo,la){if(!iLand(lo,la))return -60;
+ if(pip(lo,la,ISL)){const q=Math.hypot((lo-80.8)*.93/.35,(la-7.2)/.3);return 40+1200*Math.exp(-q*q)+(fbm(lo*4,la*4)-.5)*80}
+ const dc=Math.min(dPoly(lo,la,IPI),9);let e=100;
+ if(la<23.5&&la>8&&lo>73&&lo<84)e+=450*sm((23.5-la)/1.5)*sm((lo-73)/1.2);
+ if(lo<70.5)e+=700*sm((70.5-lo)/2);if(lo<70&&la>31)e+=600*sm((la-31)/2);
+ if(la>29.5)e+=2400*sm((la-29.5)/2.8)*sm((lo-78.5)/2.5);
+ e=20+(e-20)*sm(dc/1.0);
+ for(const b of IHB){const q=Math.hypot((lo-b[0])*.88,la-b[1])/b[2];if(q<3)e+=b[3]*Math.exp(-q*q)}
+ e+=(fbm(lo*3.6,la*3.6)-.5)*(e>400?220:12);
+ if(lo>88&&lo<92.8&&la<25.8&&dc>.2)e=Math.max(e*.2,30);
+ if(lo>88.4&&lo<90.1&&la<22.7&&fbm(lo*28,la*28)>.6)return -50;
+ if(lo>90.5&&lo<91.9&&la>24.3&&la<25.3&&fbm(lo*14,la*14)>.55)return -50;
+ for(const r of IRV){const d=dLine(r[0],lo,la);if(d<r[1])return -90;if(d<.3&&e<900)e=50+(e-50)*sm(d/.3)}
+ return Math.max(30,e)};
+IND.surf=function(x,z,h){const lo=rgLon(x,IND),la=rgLat(z,IND),e=(h-SEA)*80;if(!iLand(lo,la))return B.SAND;
+ const dc=Math.min(dPoly(lo,la,IPI),pip(lo,la,ISL)?dPoly(lo,la,ISL):9);if(dc<.1)return B.SAND;
+ if(e>1950)return B.WHITE;const sl=Math.max(Math.abs(rgH(x+1,z)-h),Math.abs(rgH(x,z+1)-h));if((sl>=2&&e>200)||e>2100)return B.STONE;
+ if(lo>88.4&&lo<90.1&&la<22.7)return B.MUD;
+ if(Math.hypot((lo-70.0)/.5,(la-23.8)/.35)<1&&fbm(lo*9,la*9)>.4)return B.WHITE;
+ if(Math.hypot((lo-71.0)*.9/2.3,(la-27.2)/2.0)<1||(lo<67&&la<30)||(lo<70&&la>26&&la<33&&lo>63))return fbm(lo*14,la*14)>.78?B.GRASS:B.SAND;
+ const lush=(lo>86&&la<28)||(lo<76.5&&la<19)||(la>28&&la<31&&lo>77&&lo<92)||la<11,dr=iDr(lo,la);let th=lush?.1:(lo>73&&lo<86&&la>24&&la<31)?.15:.35;
+ if(dr<.3)th=.08;for(const c of IND.cities)if(Math.hypot((lo-c[2])*.9,la-c[3])<.2){th=.05;break}
+ return fbm(lo*12,la*12)>th?B.GRASS:B.SAND};
+IND.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80;
+ if(RS===B.MUD){if(r<.12)treeAt(d,x,h+1,z,3);return}
+ if(RS===B.GRASS){const lush=(lo>86&&la<28)||(lo<76.5&&la<19)||la<11;if(e>400&&e<1900&&la>27&&r<.03)treeAt(d,x,h+1,z,6);else if(lush&&r<.03)treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2));else if(r<.01)treeAt(d,x,h+1,z,4);if(la<14&&r>.9)palmAt(d,x,h+1,z,5)}
+ else if(RS===B.SAND&&e<400&&la<28&&r<.01)palmAt(d,x,h+1,z,4)};
+const RGS=[RG,SHM,MSP,PRS,TRX,AND,EGY,ANT,IND];
 function regOf(x,z){for(const r of RGS){const lo=r.lon0+(x-r.X0)/r.kx,la=r.cy-(z-r.Z0)/r.kz;if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r}return null}
 function regOfLL(lo,la){for(const r of RGS)if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r;return null}
 function rgX(lon,r){r=r||RG;return r.X0+(lon-r.lon0)*r.kx}
@@ -1061,7 +1119,7 @@ function mDraw(){mg.fillStyle='#0b2a4a';mg.fillRect(0,0,MV.W,MV.H);
   mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.fillStyle=CAT[s.cat].c+(s.ap?'55':'ff');mg.fill();mg.lineWidth=s.built!=null?3:1.5;mg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';mg.beginPath();mg.arc(p[0],p[1],s.ap?9:6,0,7);mg.stroke();
   if(s===MV.sel){mg.strokeStyle='#f43f5e';mg.lineWidth=3;mg.beginPath();mg.arc(p[0],p[1],14,0,7);mg.stroke()}
   if((MV.k>=9&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16))||s===MV.sel){lab.push(p);mg.fillStyle='#fff';mg.font='12px sans-serif';mg.textAlign='left';mg.fillText(lbl(s,''),p[0]+12,p[1]+4)}})}
-function gDraw(){RGS.forEach((r,i)=>{const a=px(r.lon0,r.lat1),b=px(r.lon1,r.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2(['🧱 3D: হিজাজ অঞ্চল','🧱 3D: শাম অঞ্চল','🧱 3D: ইরাক অঞ্চল','🧱 3D: পারস্য অঞ্চল','🧱 3D: মা ওয়ারা আন-নাহার','🧱 3D: আল-আন্দালুস ও মাগরিব','🧱 3D: মিশর','🧱 3D: আনাতোলিয়া'][i],['🧱 3D: Hijaz region','🧱 3D: Sham (Levant)','🧱 3D: Iraq / Mesopotamia','🧱 3D: Persia','🧱 3D: Transoxiana','🧱 3D: Al-Andalus & Maghrib','🧱 3D: Egypt','🧱 3D: Anatolia'][i]),a[0]+4,a[1]+13);mg.restore()});
+function gDraw(){RGS.forEach((r,i)=>{const a=px(r.lon0,r.lat1),b=px(r.lon1,r.lat0);mg.save();mg.strokeStyle='rgba(34,197,94,.8)';mg.setLineDash([4,4]);mg.lineWidth=1.5;mg.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);mg.setLineDash([]);mg.fillStyle='#86efac';mg.font='11px sans-serif';mg.textAlign='left';mg.fillText(T2(['🧱 3D: হিজাজ অঞ্চল','🧱 3D: শাম অঞ্চল','🧱 3D: ইরাক অঞ্চল','🧱 3D: পারস্য অঞ্চল','🧱 3D: মা ওয়ারা আন-নাহার','🧱 3D: আল-আন্দালুস ও মাগরিব','🧱 3D: মিশর','🧱 3D: আনাতোলিয়া','🧱 3D: সিন্দ ও হিন্দ'][i],['🧱 3D: Hijaz region','🧱 3D: Sham (Levant)','🧱 3D: Iraq / Mesopotamia','🧱 3D: Persia','🧱 3D: Transoxiana','🧱 3D: Al-Andalus & Maghrib','🧱 3D: Egypt','🧱 3D: Anatolia','🧱 3D: Sind & Hind (Indian subcontinent)'][i]),a[0]+4,a[1]+13);mg.restore()});
  const lb=[],tx=(o,x,y,col,f,it)=>{mg.font=(it?'italic ':'')+f+' sans-serif';mg.textAlign='center';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.55)';const w=lbl(o,'');mg.strokeText(w,x,y);mg.fillStyle=col;mg.fillText(w,x,y)};
  GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;const T=GT[o.t],sel=o===MV.gs;
   if(o.pts){const q=o.pts.map(p=>px(p[0],p[1]));if(q.every(p=>p[0]<-50||p[0]>MV.W+50)&&q.every(p=>p[1]<-50||p[1]>MV.H+50))return;mg.save();mg.strokeStyle=sel?'#fff':T[2];mg.lineWidth=o.t==='riv'?(sel?4:2.2):(sel?4:2);if(o.t==='rte')mg.setLineDash([7,6]);mg.beginPath();q.forEach((p,i)=>i?mg.lineTo(p[0],p[1]):mg.moveTo(p[0],p[1]));mg.stroke();mg.restore();
@@ -1116,7 +1174,7 @@ function applyLang(){const en=BK.lang==='en';document.documentElement.lang=en?'e
  const set=(id,bn,e)=>{const el=document.getElementById(id);if(el)el.textContent=en?e:bn};
  document.getElementById('bBack').title=en?'Portal':'পোর্টাল';ftxt();
  (t=>{[['bMap','মানচিত্র','Map'],['bSnd','শব্দ','Sound'],['bLang','English','বাংলা']].forEach(a=>{const e=document.getElementById(a[0]);if(e)e.title=en?a[2]:a[1]})})();set('bkX','✕ বন্ধ','✕ Close');set('bRst','🗑 নতুন জগত (সব মুছে নতুন করে)','🗑 New world (erase everything)');set('go','▶ শুরু করি','▶ Start');0;
- set('introH','SEMS ব্লক-জগত','SEMS Block World');
+ set('introH','Geocraft','Geocraft');
  set('introP','বিশাল 3D ব্লক-জগতে হাঁটো, ব্লক ভাঙো ও বসাও, ঘর বানাও, গাছ লাগাও, পানি দাও। প্রতিদিন ২টি করে টাস্ক আসে — ওপরের তীর দেখে ঘটনাস্থলে পৌঁছাও, 📖 বই খুলে ঘটনা দেখো ও শোনো (বাংলা / English)। ঘটনাস্থলের স্থাপনা ভাঙা বা বদলানো যায় না — বাইরে নিজের ইচ্ছেমতো বানাও। মাঝে মাঝে শয়তান আসবে — "আউযু বিল্লাহ" পড়লেই সে পালাবে!','Walk, break and place blocks, build houses, plant trees and add water in a huge 3D block world. Two tasks arrive every day — follow the arrow to the historic site, then open the 📖 book to watch and listen to the story (Bangla / English). Historic structures cannot be broken or changed — build freely outside them. Sometimes Shaytan appears — say "A\'udhu billah" and he flees!');
  how.textContent=HOWT[en?'en':'bn'][0];
  document.querySelectorAll('#bar .sl').forEach((e,i)=>{e.title=en?HNE[HOT[i]]:HN[HOT[i]]});
