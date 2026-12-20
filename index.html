@@ -2245,7 +2245,7 @@ const SR = {
   ld(src) { return new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = src; }); },
   async assets(i) {
     const A = SR.A = SR.A || { bg: {} };
-    if (!('boy' in A)) { A.boy = await SR.ld('risalah/boy.png'); A.girl = await SR.ld('risalah/girl.png'); A.b1 = await SR.ld('risalah/bg1.jpg'); }
+    if (!('boy' in A)) { A.boy = await SR.ld('risalah/boy.png'); A.girl = await SR.ld('risalah/girl.png'); A.b1 = await SR.ld('risalah/bg1.jpg'); A.boyR = await SR.ld('risalah/boy_run.png'); A.girlR = await SR.ld('risalah/girl_run.png'); }
     if (!(i in A.bg)) A.bg[i] = await SR.ld('risalah/bg' + (i + 1) + '.jpg');
     SR.im = A.bg[i] || A.b1;
   },
@@ -2353,6 +2353,12 @@ const SR = {
     if (G && spr && spr.naturalWidth) {
       const lw2 = p.rw * 2 / 3, X0 = p.mid + (S.lane - 1) * lw2, h = 250 * G.sc, w = h * spr.naturalWidth / spr.naturalHeight, ph2 = S.run * 2.2, air = S.jy > .02;
       cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(X0, p.y, w * (.42 - S.jy * .08), w * .08, 0, 0, 7); cx.fill();
+      const sh = SR.A && (g ? SR.A.girlR : SR.A.boyR);
+      if (sh && sh.naturalWidth) {
+        const fw = sh.naturalWidth / 6, hh = 250 * G.sc * (sh.naturalHeight / 380), ww = hh * fw / sh.naturalHeight, fi = air ? 1 : Math.floor(S.run * 2.1) % 6;
+        cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(X0, p.y, ww * (.3 - S.jy * .06), ww * .06, 0, 0, 7); cx.fill();
+        cx.save(); cx.translate(X0, p.y + 4 * G.sc - S.jy * H * .1); cx.rotate((S.tl - S.lane) * .1); cx.drawImage(sh, fi * fw, 0, fw, sh.naturalHeight, -ww / 2, -hh, ww, hh); cx.restore(); return;
+      }
       cx.save(); cx.translate(X0, p.y - S.jy * H * .1 - (air ? 0 : Math.abs(Math.sin(ph2)) * h * .025)); cx.rotate((S.tl - S.lane) * .1 + (air ? 0 : Math.sin(ph2) * .025)); cx.scale(1 + (air ? -.04 : Math.sin(ph2 * 2) * .015), 1 + (air ? .08 : Math.sin(ph2 * 2 + 1) * .02)); cx.drawImage(spr, -w / 2, -h, w, h); cx.restore();
       return;
     }
