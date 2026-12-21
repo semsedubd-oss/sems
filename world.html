@@ -526,8 +526,21 @@ IND.deco=function(d,x,h,z,wx,wz,lo,la,RS){const r=h2(wx*2.3,wz*3.7),e=(h-SEA)*80
  if(RS===B.MUD){if(r<.12)treeAt(d,x,h+1,z,3);return}
  if(RS===B.GRASS){const lush=(lo>86&&la<28)||(lo<76.5&&la<19)||la<11;if(e>400&&e<1900&&la>27&&r<.03)treeAt(d,x,h+1,z,6);else if(lush&&r<.03)treeAt(d,x,h+1,z,4+Math.floor(h2(wx,wz*5)*2));else if(r<.01)treeAt(d,x,h+1,z,4);if(la<14&&r>.9)palmAt(d,x,h+1,z,5)}
  else if(RS===B.SAND&&e<400&&la<28&&r<.01)palmAt(d,x,h+1,z,4)};
+const LM={id:'mk',loc:1,lon0:39.65,lon1:40.02,lat0:21.30,lat1:21.50,X0:40000,Z0:0,cy:21.40,kx:103650,kz:110950,cities:[],rg:[['মক্কা অঞ্চল (১ ব্লক = ১ মিটার)','Makkah area (1 block = 1 metre)']],name:()=>0,elev:()=>0};
+LM.surf=(x,z,h)=>h>=26?B.STONE:(h>=21&&h2(x*.3,z*.3)<.5?B.STONE:B.SAND);
+LM.K={x:Math.round(LM.X0+(39.8262-LM.lon0)*LM.kx),z:Math.round(LM.Z0-(21.4225-LM.cy)*LM.kz)};
+function llx(lo,la){return [LM.X0+(lo-LM.lon0)*LM.kx,LM.Z0-(la-LM.cy)*LM.kz]}
+function inLMll(lo,la){return lo>=LM.lon0&&lo<=LM.lon1&&la>=LM.lat0&&la<=LM.lat1}
+LM.pk=[['hira',39.8591,21.4576,26,550,26],['thawr',39.8483,21.3787,22,420,22],['qubays',39.8283,21.4172,10,220,0],['khandama',39.8215,21.4085,12,300,0],['rahmah',39.9843,21.3548,9,110,12]].map(a=>{const p=llx(a[1],a[2]);return {id:a[0],x:p[0],z:p[1],A:a[3],s:a[4],cap:a[5]}});
+LM.box=(lo0,lo1,la0,la1,m)=>{const a=llx(lo0,la1),b=llx(lo1,la0),K=LM.K;return [a[0]-K.x,b[0]-K.x,a[1]-K.z,b[1]-K.z,m]};
+LM.flat=[[-230,300,-410,190,60],LM.box(39.866,39.918,21.402,21.430,150),LM.box(39.918,39.972,21.372,21.396,150),LM.box(39.962,40.0,21.340,21.368,100),LM.box(39.8325,39.8352,21.4322,21.435,60)];
+LM.hfn=function(x,z){const K=LM.K,ex=x-K.x,sz=z-K.z;let n=(fbm(x*.0035,z*.0035)-.5)*8;const dK=Math.hypot(ex,sz),g=Math.max(0,Math.min(1,(dK-1800)/2500));n+=g*(fbm(x*.0012+9,z*.0012)-.4)*20;
+ let f=0;for(const q of LM.flat){const dx=Math.max(q[0]-ex,0,ex-q[1]),dz=Math.max(q[2]-sz,0,sz-q[3]),d=Math.hypot(dx,dz),k=Math.max(0,Math.min(1,1-d/q[4]));f=Math.max(f,k*k*(3-2*k))}
+ let h=15+n*(1-f);for(const p of LM.pk){const d=Math.hypot(x-p.x,z-p.z);if(p.cap&&d<p.cap)h=15+p.A;else h+=p.A*Math.exp(-(d*d)/(p.s*p.s))}
+ return Math.max(14,Math.min(44,Math.round(h)))};
+
 const RGS=[RG,SHM,MSP,PRS,TRX,AND,EGY,ANT,IND];
-function regOf(x,z){for(const r of RGS){const lo=r.lon0+(x-r.X0)/r.kx,la=r.cy-(z-r.Z0)/r.kz;if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r}return null}
+function regOf(x,z){{const lo=LM.lon0+(x-LM.X0)/LM.kx,la=LM.cy-(z-LM.Z0)/LM.kz;if(lo>=LM.lon0&&lo<=LM.lon1&&la>=LM.lat0&&la<=LM.lat1)return LM}for(const r of RGS){const lo=r.lon0+(x-r.X0)/r.kx,la=r.cy-(z-r.Z0)/r.kz;if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r}return null}
 function regOfLL(lo,la){for(const r of RGS)if(lo>=r.lon0&&lo<=r.lon1&&la>=r.lat0&&la<=r.lat1)return r;return null}
 function rgX(lon,r){r=r||RG;return r.X0+(lon-r.lon0)*r.kx}
 function rgZ(lat,r){r=r||RG;return Math.round(r.Z0-(lat-r.cy)*r.kz)}
@@ -538,14 +551,14 @@ function rgCoast(lat,r){const c=(r||RG).coast;for(let i=0;i<c.length-1;i++)if(la
 function palmAt(d,x,y,z,th){for(let dy=0;dy<th;dy++)put(d,x,y+dy,z,B.LOG,0);const t=y+th;for(let dx=-2;dx<=2;dx++){if(dx)put(d,x+dx,t,z,B.LEAVES,1),put(d,x,t,z+dx,B.LEAVES,1);}put(d,x,t,z,B.LEAVES,1);put(d,x,t+1,z,B.LEAVES,1);put(d,x+2,t-1,z,B.LEAVES,1);put(d,x-2,t-1,z,B.LEAVES,1);put(d,x,t-1,z+2,B.LEAVES,1);put(d,x,t-1,z-2,B.LEAVES,1)}
 function eCmp(e){return e>1200?1200+(e-1200)*.55:e}
 function eInv(e){return e>1200?1200+(e-1200)/.55:e}
-function rgH(x,z){const r=regOf(x,z)||RG;let e=eCmp(r.elev(rgLon(x,r),rgLat(z,r)));if(e>20&&e<900){const dd=Math.floor(vn(x*.22,z*.22)*1.6);e+=dd*80}return Math.max(5,Math.min(CH-6,Math.round(SEA+e/80)))}
+function rgH(x,z){const r=regOf(x,z)||RG;if(r.hfn)return r.hfn(x,z);let e=eCmp(r.elev(rgLon(x,r),rgLat(z,r)));if(e>20&&e<900){const dd=Math.floor(vn(x*.22,z*.22)*1.6);e+=dd*80}return Math.max(5,Math.min(CH-6,Math.round(SEA+e/80)))}
 function rgSurf(x,z,h){return (regOf(x,z)||RG).surf(x,z,h)}
 
-const GS=[['kaaba',21.4225,39.8262],['nabawi',24.4672,39.6111]].map(g=>{const b=SITES.find(t=>t.k===g[0]);if(!b)return null;const r=regOfLL(g[2],g[1]);if(!r)return null;const x=Math.round(rgX(g[2],r)),z=rgZ(g[1],r);return Object.assign({},b,{g:1,la:g[1],lo:g[2],x:x,z:z,h:Math.max(SEA+3,rgH(x,z))})}).filter(Boolean);
-const SA=SITES.concat(GS);
+const GS=[['nabawi',24.4672,39.6111]].map(g=>{const b=SITES.find(t=>t.k===g[0]);if(!b)return null;const r=regOfLL(g[2],g[1]);if(!r)return null;const x=Math.round(rgX(g[2],r)),z=rgZ(g[1],r);return Object.assign({},b,{g:1,la:g[1],lo:g[2],x:x,z:z,h:Math.max(SEA+3,rgH(x,z))})}).filter(Boolean);
+let SA=SITES.concat(GS);
 function height(x,z){if(inReg(x,z)){for(const t of GS){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(rgH(x,z)-t.h)*m)}}return rgH(x,z)}const r=rawH(x,z);for(const t of SITES){const d=Math.hypot(x-t.x,z-t.z);if(d<=22)return t.h;if(d<30){const k=(d-22)/8,m=k*k*(3-2*k);return Math.round(t.h+(r-t.h)*m)}}return r}
 function nearSite(x,z,r){for(const t of SA)if(Math.hypot(x-t.x,z-t.z)<r)return true;return false}
-function prot(x,y,z){for(const t of SA){if(Math.abs(x-t.x)<=PR&&Math.abs(z-t.z)<=PR&&y>=t.h-10&&y<=t.h+24)return true}return false}
+function prot(x,y,z){for(const t of SA){if(t.k==="none")continue;const q=t.pr||PR;if(Math.abs(x-t.x)<=q&&Math.abs(z-t.z)<=q&&y>=t.h-10&&y<=t.h+24)return true}return false}
 const rnd=(x,z)=>{const n=Math.sin(x*12.9898+z*78.233)*43758.5453;return n-Math.floor(n)};
 function mkO(t,cx,cz,d){const y0=t.h+1;
  const wr=(dx,dy,dz,b)=>{const x=t.x+dx-cx*CS,z=t.z+dz-cz*CS,y=y0+dy;if(x<0||z<0||x>=CS||z>=CS||y<0||y>=CH)return;d[ix(x,y,z)]=b};
@@ -554,7 +567,7 @@ function mkO(t,cx,cz,d){const y0=t.h+1;
  const ring=(px,pz,r,y1,y2,b)=>{const R=Math.ceil(r)+1;for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){const h=Math.hypot(x,z);if(h<=r+.45&&h>r-.7)bx(px+x,y1,pz+z,px+x,y2,pz+z,b)}};
  const el=(px,py,pz,rx,ry,rz,b)=>{for(let x=-Math.ceil(rx);x<=rx;x++)for(let y=-Math.ceil(ry);y<=ry;y++)for(let z=-Math.ceil(rz);z<=rz;z++)if((x/rx)**2+(y/ry)**2+(z/rz)**2<=1){const v=typeof b==='function'?b(x,y,z):b;if(v!==null)wr(px+x,py+y,pz+z,v)}};
  const palm=(x,z,h)=>{bx(x,0,z,x,h,z,B.LOG);cy(x,z,2,h+1,h+1,B.LEAVES);bx(x-1,h+2,z,x+1,h+2,z,B.LEAVES);bx(x,h+2,z-1,x,h+2,z+1,B.LEAVES)};
- return {w:wr,b:bx,cy,ring,el,palm}}
+ return {w:wr,b:bx,cy,ring,el,palm,t:t}}
 const BUILD={
  gate(o){const W=B.WHITE,G=B.GOLD,K=B.BRICK;
   for(let x=-12;x<=12;x++)for(let z=-12;z<=14;z++)o.w(x,-1,z,(x+z)&1?W:K);
@@ -738,7 +751,71 @@ BUILD.khandaq=function(o){
  o.b(-9,0,6,-7,6,8,B.BRICK);o.b(-8,7,7,-8,8,7,B.LOG);o.b(-8,9,7,-8,9,7,B.CLOTHG);
  o.palm(6,8,5);o.palm(11,10,6);o.palm(-12,12,5);
 };
-function stamp(d,cx,cz){for(const t of SA){if(Math.abs(t.x-(cx*CS+8))>CS+27||Math.abs(t.z-(cz*CS+8))>CS+27)continue;const o=mkO(t,cx,cz,d);
+/* ---- Makkah 1:1 — features drawn per column ---- */
+const LMIN=[[-180,-160],[-180,140],[140,140],[140,-160],[190,70],[190,-365],[140,-365],[-180,-10]];
+const LMT=LM.box(39.8745,39.912,21.405,21.4215,0),LMC=LM.box(39.8327,39.8349,21.4328,21.4346,0);
+function mp8(v){return ((v%8)+8)%8}
+function haramCol(d,x,h,z,ex,sz){const W=B.WHITE;
+ for(const m of LMIN)if(Math.abs(ex-m[0])<=1&&Math.abs(sz-m[1])<=1){for(let dy=1;dy<=31;dy++)put(d,x,h+dy,z,dy>=29?B.GOLD:W,0);put(d,x,h,z,W,0);return}
+ const inPlaza=ex>=-150&&ex<=110&&sz>=-130&&sz<=110,inRing=ex>=-180&&ex<=140&&sz>=-160&&sz<=140,inMas=ex>140&&ex<=190&&sz>=-365&&sz<=70;
+ if(!inRing&&!inMas)return;put(d,x,h,z,W,0);if(inPlaza)return;
+ let wall=false;
+ if(inRing){wall=(ex===-180&&Math.abs(sz)>6)||(ex===140&&(sz>70||sz<-365)&&Math.abs(sz)>6)||(sz===-160&&Math.abs(ex+20)>6&&ex<=140)||(sz===140&&Math.abs(ex+20)>6)}
+ if(inMas){wall=wall||ex===190||sz===70||sz===-365}
+ if(ex===140&&sz<-160&&sz>=-365)wall=true;
+ if(wall){const win=(ex===-180||ex===140||ex===190)?(mp8(sz)>=2&&mp8(sz)<=5):(mp8(ex)>=2&&mp8(ex)<=5);for(let dy=1;dy<=10;dy++){if(win&&dy>=3&&dy<=6)continue;put(d,x,h+dy,z,W,0)}}
+ else if(mp8(ex)===0&&mp8(sz)===0){for(let dy=1;dy<=10;dy++)put(d,x,h+dy,z,W,0)}
+ put(d,x,h+11,z,W,0)}
+function lmTent(wx,wz){const u=((wx%12)+12)%12,v=((wz%14)+14)%14;if(u<2||u>9||v<2||v>11)return 0;const r=Math.max(Math.abs(u-5.5)/4,Math.abs(v-6.5)/5);return r>1?0:1+Math.floor(4*(1-r))}
+LM.deco=function(d,x,h,z,wx,wz){const K=LM.K,ex=wx-K.x,sz=wz-K.z;
+ if(ex>=-180&&ex<=250&&sz>=-365&&sz<=140)haramCol(d,x,h,z,ex,sz);
+ if(wx>=LMT[0]+K.x&&wx<=LMT[1]+K.x&&wz>=LMT[2]+K.z&&wz<=LMT[3]+K.z){const t=lmTent(wx,wz);for(let dy=1;dy<=t;dy++)put(d,x,h+dy,z,B.WHITE,0)}
+ if(wx>=LMC[0]+K.x&&wx<=LMC[1]+K.x&&wz>=LMC[2]+K.z&&wz<=LMC[3]+K.z){const edge=wx===Math.round(LMC[0]+K.x)||wx===Math.round(LMC[1]+K.x)||wz===Math.round(LMC[2]+K.z)||wz===Math.round(LMC[3]+K.z);if(edge){for(let dy=1;dy<=3;dy++)put(d,x,h+dy,z,B.STONE,0)}else if(wx%3===0&&wz%4===0)put(d,x,h+1,z,B.STONE,0)}};
+function locCol(wx,wz){const K=LM.K,ex=wx-K.x,sz=wz-K.z,h=height(wx,wz);let b=0;
+ if(Math.abs(ex)<=4&&sz>=-4&&sz<=3)b=B.BLACK;
+ else if(ex>=-180&&ex<=250&&sz>=-365&&sz<=140&&((ex>=-180&&ex<=140&&sz>=-160&&sz<=140)||(ex>140&&ex<=190&&sz>=-365&&sz<=70)))b=B.WHITE;
+ else if(wx>=LMT[0]+K.x&&wx<=LMT[1]+K.x&&wz>=LMT[2]+K.z&&wz<=LMT[3]+K.z&&lmTent(wx,wz))b=B.WHITE;
+ else if(wx>=LMC[0]+K.x&&wx<=LMC[1]+K.x&&wz>=LMC[2]+K.z&&wz<=LMC[3]+K.z)b=B.STONE;
+ let sh=1;if(b===B.WHITE&&!(ex>=-150&&ex<=110&&sz>=-130&&sz<=110)&&((ex>=-180&&ex<=140&&sz>=-160&&sz<=140)||(ex>140&&ex<=190&&sz>=-365&&sz<=70)))sh=((ex%8+8)%8<3?.78:.9);if(!b)b=LM.surf(wx,wz,h);const c=MC[b]||[154,154,138],f=(.8+Math.min(.4,(h-12)/80))*sh;return [Math.min(255,c[0]*f),Math.min(255,c[1]*f),Math.min(255,c[2]*f)]}
+
+/* ---- Makkah 1:1 sites ---- */
+function lsMk(id,k,cat,cert,lo,la,b,e,sb,se,o){o=o||{};const p=llx(lo,la),x=Math.round(p[0]),z=Math.round(p[1]);return Object.assign({id:'l-'+id,k:k,cat:cat,cert:cert,ap:1,b:b,e:e,sb:sb,se:se,lat:la,lon:lo,n:{bn:b,en:e},bn:[sb],en:[se],x:x,z:z,h:height(x,z),g:1,loc:1,pr:o.pr||20,R:o.R||40},o)}
+const KLO=39.8262,KLA=21.4225;
+const LS=[
+lsMk('kaaba','kaaba','h','sure',KLO,KLA,'কাবা, মক্কা (১:১)','Kaaba, Makkah (1:1)','ঘনক আকৃতির বাইতুল্লাহ; মুসলিমদের কিবলা।','The cube-shaped Baytullah; the qibla of Muslims.',{pr:16,R:60}),
+lsMk('haram','none','h','sure',KLO,KLA,'মাসজিদুল হারাম','Al-Masjid al-Haram','মক্কার প্রধান মসজিদ, যার কেন্দ্রে কাবা। বিশ্বের বৃহত্তম মসজিদগুলোর একটি। (মডেলে অনেক সরলীকৃত: আসল নকশা বহুতল ও আরও জটিল; মিনারগুলো উচ্চতার সীমার কারণে খাটো দেখানো)।','The main mosque of Makkah with the Kaaba at its centre, one of the largest mosques in the world. (Greatly simplified here: the real building is multi-storey and more complex; minarets are shown shorter because of the height limit.)',{bx:[-180,250,-365,140],R:300,noMark:1}),
+lsMk('zamzam','zamzam','h','trad',KLO+22/LM.kx,KLA-6/LM.kz,'যমযম কূপ','Zamzam Well','কাবার কাছের বরকতময় পানির উৎস, হাজার (আ.) ও ইসমাঈল (আ.)-এর ঘটনার সাথে জড়িত। এখন কূপ ভূগর্ভে, পানি পাইপে সরবরাহ হয়; মডেলে ছোট ঢাকনা-ঘর দিয়ে অবস্থান দেখানো (আনুমানিক)।','The blessed water source near the Kaaba, linked to Hajar and Ismail (peace be upon them). The well is now underground and water is piped; the model marks it with a small covered pavilion (approximate).',{pr:7,R:20}),
+lsMk('safa','hill','h','sure',39.8277,21.4220,'সাফা','As-Safa','সাঈ শুরুর স্থান। সূরা বাকারা ২:১৫৮ অনুযায়ী সাফা ও মারওয়া আল্লাহর নিদর্শন। পাহাড়ের অংশ এখন মসজিদের ভেতরে (আনুমানিক অবস্থান)।','Where sai begins. According to Surah al-Baqarah 2:158, Safa and Marwa are among the signs of Allah. The hill is now inside the mosque (approximate position).',{pr:14,R:30}),
+lsMk('marwa','hill','h','sure',39.8278,21.4254,'মারওয়া','Al-Marwa','সাঈ শেষ হয় এখানে (সপ্তম চক্করে)। সাফা থেকে মারওয়া পর্যন্ত পথ প্রায় ৪০০ মিটার (আনুমানিক অবস্থান)।','Where sai ends (on the seventh lap). The distance from Safa to Marwa is roughly 400 m (approximate position).',{pr:14,R:30}),
+lsMk('masa','none','h','sure',39.8278,21.4237,'মাসআ (সাঈর পথ)','Al-Masa (the sai path)','সাফা ও মারওয়ার মাঝের পথ। হাজার (আ.)-এর পানির সন্ধানে ছোটাছুটির স্মরণে সাতবার সাঈ করা হয়: সাফা থেকে শুরু, মারওয়ায় শেষ।','The path between Safa and Marwa. Seven laps of sai commemorate Hajar’s search for water: starting at Safa and ending at Marwa.',{bx:[-30,30,-200,200],R:200,noMark:1}),
+lsMk('muala','none','h','trad',39.8338,21.4337,'জান্নাতুল মু\'আল্লা (হুজুন)','Jannat al-Mu\'alla (Hujun)','মক্কার প্রধান কবরস্থান। উম্মুল মু\'মিনীন খাদীজা (রা.)-সহ অনেক সাহাবী ও পূর্বসূরির কবর এখানে বলে পরিচিত। (মডেলে সরলীকৃত; নির্দিষ্ট কবর চিহ্নিত করা হয়নি।)','The main cemetery of Makkah, known as the resting place of Khadijah (may Allah be pleased with her) and many companions and early Muslims. (Simplified; no specific graves are marked.)',{bx:[-130,130,-100,100],R:200}),
+lsMk('aqaba','jamarat','h','sure',39.8715,21.4224,'জামরাতুল আকাবা (বড়)','Jamrat al-Aqabah (the large)','মক্কার নিকটতম জামারা। ১০ যিলহজে শুধু এটিতে সাতটি কঙ্কর নিক্ষেপ করা হয় (আনুমানিক অবস্থান, সরলীকৃত)।','The jamrah nearest Makkah. On the 10th of Dhul-Hijjah only this one is stoned, with seven pebbles (approximate position, simplified).',{pr:24,R:50}),
+lsMk('wusta','jamarat','h','sure',39.8726,21.4224,'জামরাতুল উসতা (মধ্য)','Jamrat al-Wusta (the middle)','তিন জামারার মাঝেরটি। ১১ ও ১২ যিলহজ তিনটিতেই কঙ্কর মারা হয়।','The middle of the three jamarat. On the 11th and 12th of Dhul-Hijjah all three are stoned.',{pr:24,R:50}),
+lsMk('ula','jamarat','h','sure',39.8741,21.4224,'জামরাতুল উলা (ছোট)','Jamrat al-Ula (the small)','মসজিদে খাইফের দিকের জামারা। ইবরাহীম (আ.) শয়তানকে বাধা দেওয়ার ঘটনার স্মরণে হাজীরা কঙ্কর নিক্ষেপ করেন।','The jamrah on the Masjid al-Khayf side. Pilgrims stone it in remembrance of Ibrahim (peace be upon him) rejecting Satan.',{pr:24,R:50}),
+lsMk('mina','none','s','sure',39.8933,21.4133,'মিনা (তাঁবুর শহর)','Mina (the tent city)','হজের সময় হাজীদের তাঁবুর শহর। ৮ যিলহজ এখানে অবস্থান করা হয়; ১০–১২/১৩ যিলহজ জামারায় কঙ্কর নিক্ষেপ ও কুরবানী করা হয়। (তাঁবু সরলীকৃত)','The tent city of the pilgrims during Hajj: the 8th of Dhul-Hijjah is spent here, and from the 10th to 12th/13th stoning and sacrifice take place. (Tents simplified.)',{bx:[-2200,2200,-1100,1100],R:2300,noMark:1}),
+lsMk('khayf','mosque','h','trad',39.8870,21.4165,'মসজিদে খাইফ (মিনা)','Masjid al-Khayf (Mina)','মিনার ঐতিহাসিক মসজিদ; বর্ণিত আছে বহু নবী এখানে সালাত আদায় করেছেন (অবস্থান ও মডেল আনুমানিক)।','A historic mosque in Mina; it is narrated that many prophets prayed here (position and model approximate).',{pr:34,R:50,mw:26,md:16,mh:16}),
+lsMk('muzdalifah','none','s','sure',39.9445,21.3840,'মুযদালিফা','Muzdalifah','আরাফাত থেকে ফেরার পথে ৯ যিলহজ রাতে খোলা আকাশের নিচে অবস্থান; মাগরিব-ইশা একসাথে পড়া ও কঙ্কর সংগ্রহ। (সীমানা আনুমানিক)','The open plain where pilgrims spend the night of the 9th of Dhul-Hijjah after Arafat, praying Maghrib and Isha together and gathering pebbles. (Boundary approximate.)',{bx:[-2200,2200,-900,900],R:2300,noMark:1}),
+lsMk('mashar','mosque','h','trad',39.9385,21.3872,'মাশ\'আরুল হারাম মসজিদ','Al-Mash\'ar al-Haram Mosque','মুযদালিফার মসজিদ; কুরআনে আল-মাশ\'আরুল হারামের উল্লেখ আছে (সূরা বাকারা ২:১৯৮)। (অবস্থান আনুমানিক)','The mosque of Muzdalifah; al-Mash\'ar al-Haram is mentioned in Surah al-Baqarah 2:198. (Position approximate.)',{pr:36,R:50,mw:30,md:18,mh:20}),
+lsMk('arafat','none','s','sure',39.9800,21.3525,'আরাফাত ময়দান','Plain of Arafat','৯ যিলহজ হজের প্রধান রুকন \'উকুফে আরাফা\' এখানে। হাদীসে এসেছে, "হজ হলো আরাফা"। (সীমানা আনুমানিক)','The place of the central rite of Hajj, standing at Arafat, on the 9th of Dhul-Hijjah. The hadith says, "Hajj is Arafah". (Boundary approximate.)',{bx:[-2400,2400,-1500,1500],R:2600,noMark:1}),
+lsMk('rahmah','rahmah','s','trad',39.9843,21.3548,'জাবালে রহমত','Jabal ar-Rahmah','আরাফাতের ছোট পাহাড়। বিদায় হজের ভাষণ আরাফাতের উরানা উপত্যকায় দেওয়া হয় বলে বর্ণিত। পাহাড়ে ওঠা হজের অংশ নয়। (সরলীকৃত)','The small hill at Arafat. The Farewell Hajj sermon is reported to have been given in the Wadi Uranah at Arafat. Climbing the hill is not part of Hajj. (Simplified.)',{pr:30,R:50}),
+lsMk('namirah','mosque','h','trad',39.9755,21.3537,'মসজিদে নামিরা','Masjid Namirah','আরাফাতের মসজিদ; ৯ যিলহজ যোহর-আসর একত্রে পড়া হয়। আলেমগণ উল্লেখ করেন এর পশ্চিম অংশ আরাফাতের সীমার বাইরে (উরানা)। (সরলীকৃত)','The mosque at Arafat where Dhuhr and Asr are prayed together on the 9th of Dhul-Hijjah. Scholars note its western part lies outside the boundary of Arafat (Uranah). (Simplified.)',{pr:70,R:90,mw:60,md:26,mh:24}),
+lsMk('hira','hiraL','s','sure',39.8591,21.4576,'হেরা গুহা (জাবালে নূর)','Cave of Hira (Jabal an-Nur)','নবুওয়াতের প্রথম ওহী (সূরা আলাক ৯৬:১–৫) এখানে নাযিল হয়। মক্কা থেকে প্রায় ৪–৫ কিমি দূরে। (পাহাড়ের উচ্চতা মডেলে প্রায় ১/৬ ভাগে কমানো)','Where the first revelation (Surah al-Alaq 96:1–5) came. About 4–5 km from Makkah. (The mountain’s height is reduced to roughly one sixth in the model.)',{pr:14,R:30}),
+lsMk('thawr','thawrL','s','trad',39.8483,21.3787,'সাওর গুহা','Cave of Thawr','হিজরতের সময় নবী ﷺ ও আবু বকর (রা.) তিন রাত এখানে আশ্রয় নেন (সূরা তাওবা ৯:৪০)। (পাহাড়ের উচ্চতা কমানো)','During the Hijrah the Prophet ﷺ and Abu Bakr (may Allah be pleased with him) sheltered here for three nights (Surah at-Tawbah 9:40). (Height reduced in the model.)',{pr:14,R:30})
+];
+const LSM=LS.filter(s=>!s.noMark);
+Object.assign(BUILD,{
+ none(o){},
+ zamzam(o){o.ring(0,0,3,0,1,B.STONE);o.b(-2,-1,-2,2,-1,2,B.WATER);o.cy(0,0,3,2,2,B.GLASS);for(const sx of [-3,3])for(const sz of [-3,3])o.b(sx,0,sz,sx,1,sz,B.STONE)},
+ hill(o){for(let i=0;i<6;i++)o.b(-8+i,0,-8+i,8-i,i,8-i,B.STONE);o.b(-1,6,-1,1,6,1,B.GOLD)},
+ jamarat(o){o.b(-8,0,-16,8,0,16,B.STONE);o.b(-8,1,-16,8,1,-16,B.STONE);o.b(-8,1,16,8,1,16,B.STONE);o.b(-8,1,-16,-8,1,16,B.STONE);o.b(8,1,-16,8,1,16,B.STONE);o.b(-1,1,-13,1,7,13,B.STONE);o.b(-1,8,-13,1,8,13,B.SILVER)},
+ mosque(o){const t=o.t,L=t.mw||20,D=t.md||14,H=5,W=B.WHITE;o.b(-L,-1,-D,L,-1,D,W);o.b(-L,0,-D,L,H,-D,W);o.b(-L,0,D,L,H,D,W);o.b(-L,0,-D,-L,H,D,W);o.b(L,0,-D,L,H,D,W);o.b(-L,H+1,-D,L,H+1,D,W);o.b(-1,0,D,1,3,D,B.AIR);o.b(-1,0,-D,1,3,-D,B.AIR);for(let x=-L+4;x<L;x+=6){o.b(x,2,-D,x+1,4,-D,B.AIR);o.b(x,2,D,x+1,4,D,B.AIR)}const mh=t.mh||16;o.b(L+1,0,-D-2,L+2,mh,-D-1,W);o.b(L+1,mh+1,-D-2,L+2,mh+2,-D-1,B.GOLD);o.b(-L-2,0,-D-2,-L-1,mh,-D-1,W);o.b(-L-2,mh+1,-D-2,-L-1,mh+2,-D-1,B.GOLD)},
+ rahmah(o){o.b(-2,0,-2,2,0,2,B.WHITE);o.b(0,1,0,0,8,0,B.WHITE);o.b(-1,1,-1,1,1,1,B.WHITE)},
+ hiraL(o){o.b(-4,0,-3,4,5,3,B.STONE);o.b(-1,0,-3,0,3,2,B.AIR);o.b(-5,0,-4,5,0,4,B.STONE)},
+ thawrL(o){o.b(-5,0,-3,5,5,3,B.STONE);o.b(-3,0,-3,-2,2,1,B.AIR);o.b(2,0,3,3,2,3,B.AIR);o.b(-6,0,-4,6,0,4,B.STONE)}
+});
+SA=SITES.concat(GS,LS);
+
+function stamp(d,cx,cz){for(const t of SA){if(t.k==="none")continue;const R_=CS+(t.R||27);if(Math.abs(t.x-(cx*CS+8))>R_||Math.abs(t.z-(cz*CS+8))>R_)continue;const o=mkO(t,cx,cz,d);
  BUILD[t.k](o);if(!t.g){o.b(-8,0,-8,-8,CH,-8,B.LIGHT);o.b(t.bk[0],-3,t.bk[1],t.bk[0],0,t.bk[1],B.STONE);o.w(t.bk[0],1,t.bk[1],B.BOOK)}}}
 /* ---- chunks ---- */
 const chunks=new Map();
@@ -1046,12 +1123,12 @@ const PARTS=[
 {k:'nabawi',b:[-12,-1,-12,12,-1,10],bn:['মসজিদের আঙিনা','খোলা বালুময় আঙিনা। হিজরতের পর নবী ﷺ-এর উটনী যেখানে বসে, সেই জমি দুই এতিম বালক থেকে কিনে এই মসজিদ নির্মাণ করা হয়।'],en:['The courtyard','An open sandy yard. After the Hijrah, the land where the Prophet’s ﷺ camel knelt was bought from two orphan boys and the mosque was built on it.']},
 {k:'nabawi',b:[-12,0,-12,12,3,10],bn:['মাটির ইটের দেয়াল','মসজিদের চারপাশের দেয়াল ছিল কাঁচা মাটির ইট ও পাথরের ভিত দিয়ে তৈরি, অল্প উঁচু।'],en:['Mud-brick wall','The mosque’s surrounding walls were made of unbaked mud brick on a stone foundation, and were not high.']}
 ];
-function siteOf(x,z){for(const t of SA)if(Math.abs(x-t.x)<=PR&&Math.abs(z-t.z)<=PR)return t;return null}
+function siteOf(x,z){let b=null,ba=1e18;for(const t of SA){let a;if(t.bx){const ex=x-t.x,sz=z-t.z;if(ex<t.bx[0]||ex>t.bx[1]||sz<t.bx[2]||sz>t.bx[3])continue;a=(t.bx[1]-t.bx[0])*(t.bx[3]-t.bx[2])}else{const q=t.pr||PR;if(Math.abs(x-t.x)>q||Math.abs(z-t.z)>q)continue;a=4*q*q}if(a<ba){ba=a;b=t}}return b}
 function partAt(x,y,z){const t=siteOf(x,z);if(!t)return null;for(const q of PARTS){if(q.k!==t.k)continue;const dx=x-t.x,dy=y-(t.h+1),dz=z-t.z,bs=Array.isArray(q.b[0])?q.b:[q.b];for(const b of bs)if(dx>=b[0]&&dx<=b[3]&&dy>=b[1]&&dy<=b[4]&&dz>=b[2]&&dz<=b[5])return {t:q[BK.lang==='en'?'en':'bn']}}
- const L=BK.lang==='en'?'en':'bn';return {t:[t.n[L],(t[L]||t.bn)[0]+(L==='en'?'  (Details of each part of this structure are coming soon.)':'  (এই স্থাপনার প্রতিটি অংশের আলাদা বিবরণ শীঘ্রই আসছে।)')]}}
+ const L=BK.lang==='en'?'en':'bn';return {t:[t.n[L],(t[L]||t.bn)[0]+(t.loc?'':(L==='en'?'  (Details of each part of this structure are coming soon.)':'  (এই স্থাপনার প্রতিটি অংশের আলাদা বিবরণ শীঘ্রই আসছে।)'))]}}
 const pIe=document.createElement('div');pIe.className='hud';pIe.style.cssText='left:50%;bottom:74px;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(15,23,42,.96);border-radius:14px;padding:10px 14px;width:min(92vw,460px);z-index:9;color:#fff';document.body.appendChild(pIe);let pIt=0;
 function partInfo(r){const q=partAt(r.x,r.y,r.z);if(!q)return false;pIe.innerHTML='<div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-size:16px">'+esc(q.t[0])+'</b><button id="pIs" style="border:0;border-radius:8px;padding:6px 10px;font-size:16px">🔊</button><button id="pIx" style="border:0;border-radius:8px;padding:6px 10px;font-size:16px">✕</button></div><div style="font-size:14px;line-height:1.55;margin-top:4px">'+esc(q.t[1])+'</div>';pIe.style.display='block';const L=BK.lang==='en'?'en':'bn',say=()=>speak(q.t[0]+'. '+q.t[1],L);document.getElementById('pIs').onclick=say;document.getElementById('pIx').onclick=()=>{pIe.style.display='none';try{speechSynthesis.cancel()}catch(e){}};clearTimeout(pIt);pIt=setTimeout(()=>{pIe.style.display='none'},40000);say();return true}
-function kaabaGuard(){for(const t of GS.concat(SITES)){if(t.k!=='kaaba')continue;const dx=P.x-t.x,dz=P.z-t.z,dy=P.y-(t.h+1);if(dx>-4.5&&dx<5.5&&dz>-4.5&&dz<4.5&&dy>=9.6&&dy<=14){const e=[[dx+4.5,-1],[5.5-dx,1],[dz+4.5,-2],[4.5-dz,2]].sort((a,b)=>a[0]-b[0])[0][1];if(e===-1)P.x=t.x-5.2;else if(e===1)P.x=t.x+6.2;else if(e===-2)P.z=t.z-5.2;else P.z=t.z+5.2;P.y=t.h+2.5;P.vy=0;P.vx=P.vz=0;toast('🕋 কাবার ছাদে ওঠা যায় না')}}}
+function kaabaGuard(){for(const t of GS.concat(SITES,LS)){if(t.k!=='kaaba')continue;const dx=P.x-t.x,dz=P.z-t.z,dy=P.y-(t.h+1);if(dx>-4.5&&dx<5.5&&dz>-4.5&&dz<4.5&&dy>=9.6&&dy<=14){const e=[[dx+4.5,-1],[5.5-dx,1],[dz+4.5,-2],[4.5-dz,2]].sort((a,b)=>a[0]-b[0])[0][1];if(e===-1)P.x=t.x-5.2;else if(e===1)P.x=t.x+6.2;else if(e===-2)P.z=t.z-5.2;else P.z=t.z+5.2;P.y=t.h+2.5;P.vy=0;P.vx=P.vz=0;toast('🕋 কাবার ছাদে ওঠা যায় না')}}}
 function vidHTML(v){const u=typeof v==='string'?v:(v[BK.lang]||v.bn||v.en||v.ar||'');if(!u)return '<p>'+T2('এই ভাষার ভিডিও এখনো যোগ হয়নি।','No video in this language yet.')+'</p>';
  const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||(/^[\w-]{11}$/.test(u)?[0,u]:null);
  if(m)return '<div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&modestbranding=1&playsinline=1" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
@@ -1168,7 +1245,7 @@ function gHit(x,y){let best=null,bd=20;GEO.forEach(o=>{if(!MV.f[GF[o.t]])return;
 function gCard(o){MV.sel=null;MV.gs=o;if(!o){mI.style.display='none';mDraw();return}const T=GT[o.t];
  mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(o,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+T[2]+'">● '+T2(T[0],T[1])+'</span>'+(o.ap?' · '+T2('অবস্থান আনুমানিক','approximate'):'')+((o.pts||o.t==='reg')?' · '+T2('সাংকেতিক রেখা/অবস্থান','schematic'):'')+'</div><div style="font-size:14px;line-height:1.5;margin-top:4px">'+esc(lbl(o,'d'))+'</div><div style="font-size:12px;opacity:.6;margin-top:6px">'+(gIn(o)?'</div><button id="mapGo" class="bq" style="margin-top:8px;text-align:center;background:#166534">▶ '+T2('3D ভূপ্রকৃতিতে যাও','Go to the 3D terrain')+'</button>':T2('🧱 এই স্থানের 3D সিমুলেশন ধাপে ধাপে আসবে।','🧱 A 3D simulation of this place will come step by step.')+'</div>');if(gIn(o))document.getElementById('mapGo').onclick=()=>{mClose();tpGeo(gPt(o)[0],gPt(o)[1])};mDraw()}
 function gIn(o){const q=gPt(o);return !!regOfLL(q[0],q[1])}
-function tpGeo(lon,lat){const r=regOfLL(lon,lat)||RG,x=Math.round(rgX(lon,r)),z=rgZ(lat,r),h=height(x,z);P.fly=true;flyUI();P.x=x+.5;P.z=z+.5;P.y=h+26;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.35;toast('📍 '+lon.toFixed(2)+'°E, '+lat.toFixed(2)+'°N — '+T2('আনুমানিক, ১ ব্লক ≈ ২.৫ কিমি','approximate, 1 block ≈ 2.5 km'))}
+function tpGeo(lon,lat){if(inLMll(lon,lat)){const q=llx(lon,lat),x=Math.round(q[0]);let z=Math.round(q[1]);const h=height(x,z);P.fly=true;flyUI();P.x=x+.5;P.z=z+.5;if(LS.some(t=>Math.hypot(x-t.x,z-t.z)<3)){z+=14;P.z=z+.5}P.y=h+3;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.15;toast('📍 '+lon.toFixed(3)+'°E, '+lat.toFixed(3)+'°N — '+T2('১:১ স্কেল (১ ব্লক = ১ মিটার)','1:1 scale (1 block = 1 m)'));return}const r=regOfLL(lon,lat)||RG,x=Math.round(rgX(lon,r)),z=rgZ(lat,r),h=height(x,z);P.fly=true;flyUI();P.x=x+.5;P.z=z+.5;P.y=h+26;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.35;toast('📍 '+lon.toFixed(2)+'°E, '+lat.toFixed(2)+'°N — '+T2('আনুমানিক, ১ ব্লক ≈ ২.৫ কিমি','approximate, 1 block ≈ 2.5 km'))}
 function mCard(s){MV.gs=null;MV.sel=s;if(!s){mI.style.display='none';mDraw();return}
  const c=CAT[s.cat],ce=CERT[s.cert||'trad'],bt=s.built!=null;
  mI.style.display='block';mI.innerHTML='<b style="font-size:17px">'+esc(lbl(s,''))+'</b><div style="font-size:13px;opacity:.85;margin:2px 0"><span style="color:'+c.c+'">● '+T2(c.bn,c.en)+'</span> · '+T2(ce.bn,ce.en)+(s.ap?' · '+T2('অবস্থান আনুমানিক','approximate area'):'')+'</div><div style="margin:6px 0;line-height:1.6">'+esc(lbl(s,'s'))+'</div>'+(s.lat!=null?'<div style="font-size:12px;opacity:.7">'+s.lat.toFixed(3)+'°, '+s.lon.toFixed(3)+'°</div>':'')+(bt?'<button id="mapGo" class="bq" style="margin-top:8px;text-align:center;background:#166534">▶ '+T2('এখানে যাও (সিমুলেশন)','Go here (simulation)')+'</button>':'<div style="margin-top:8px;opacity:.75">🛠 '+T2('সিমুলেশন শীঘ্রই আসছে','Simulation coming soon')+'</div>');
@@ -1284,7 +1361,7 @@ setInterval(()=>{const el=document.getElementById('regL');if(!el||!started)retur
  el.textContent='🧭 '+nm+(near?' • 📍 '+near+(en?' (near)':' (কাছে)'):'')+rt+' • ~'+Math.max(0,Math.round(eInv((height(Math.round(P.x),Math.round(P.z))-SEA)*80)))+(en?' m':' মি.')+' • '+lo.toFixed(2)+'°E '+la.toFixed(2)+'°N'},500);
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;fa=fa*.9+dt*.1;
-  if(started&&!paused){step(dt);shUpd(dt);earthStep(dt)}manage();draw();shDraw();updTask();
+  if(started&&!paused){step(dt);shUpd(dt);earthStep(dt);lbDraw()}manage();draw();shDraw();updTask();
   if(now-lastSave>4000){lastSave=now;info.textContent='X '+Math.round(P.x)+'  Y '+Math.round(P.y)+'  Z '+Math.round(P.z)+'  • '+Math.round(1/fa)+' fps';if(dirtySave||started){dirtySave=false;try{localStorage.setItem(SK,JSON.stringify({s:SEED,e:[...edits].map(([k,b])=>k.split(',').map(Number).concat([b])),p:[P.x,P.y,P.z,P.yaw,P.pitch]}))}catch(e){}}}
   requestAnimationFrame(frame)}
 
@@ -1316,7 +1393,8 @@ function glMesh(m,cv,sc){const r=m.r,N=Math.max(2,Math.ceil((r.lon1-r.lon0)/(GL.
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=P[j][i],b=P[j][i+1],c=P[j+1][i],d=P[j+1][i+1];if(a[2]<.02||b[2]<.02||c[2]<.02||d[2]<.02)continue;const x0=Math.min(a[0],b[0],c[0],d[0]),x1=Math.max(a[0],b[0],c[0],d[0]),y0=Math.min(a[1],b[1],c[1],d[1]),y1=Math.max(a[1],b[1],c[1],d[1]);if(x1<0||x0>W||y1<0||y0>H)continue;
   const u0=cw*i/N,u1=cw*(i+1)/N,v0=ch*j/M,v1=ch*(j+1)/M;glTri(cv,[u0,v0],[u1,v0],[u0,v1],a,b,c);glTri(cv,[u1,v0],[u1,v1],[u0,v1],b,d,c)}}
 function glMaps(){gg.imageSmoothingEnabled=GL.z<18;const ppb=glPPB();for(const r of RGS){const m=rmGet(r);glMesh(m,m.lo);if(m.hi&&ppb>=2.2){gg.imageSmoothingEnabled=false;glMesh(m,m.hi)}gg.imageSmoothingEnabled=GL.z<18}}
-function glDraw(){const W=GL.W,H=GL.H,R=glR(),cx=W/2,cy=H/2;gg.setTransform(1,0,0,1,0,0);gg.clearRect(0,0,W,H);mapWork();const OP=GM.on?GL.op:1;if(OP<.995&&OP>0){}gg.globalAlpha=OP;if(OP<.01){gg.globalAlpha=1;glMarks();return}
+function glDraw(){const W=GL.W,H=GL.H,R=glR(),cx=W/2,cy=H/2;gg.setTransform(1,0,0,1,0,0);gg.clearRect(0,0,W,H);mapWork();lmWork();const OP=GM.on?GL.op:1;if(OP<.995&&OP>0){}gg.globalAlpha=OP;if(OP<.01){gg.globalAlpha=1;glMarks();return}
+ if(GM.on&&GM.alt*2500<12000&&inLMll(GL.lon,GL.lat)){gg.fillStyle="#a89878";gg.fillRect(0,0,W,H);lmMaps();gg.globalAlpha=1;glMarks();return}
  if(OP>=.99){gg.fillStyle='#02040a';gg.fillRect(0,0,W,H)}
  // stars
  gg.fillStyle='#fff';for(let i=0;i<70;i++){const a=(i*97.3)%W,b=(i*57.7+i*i*3.1)%H;gg.globalAlpha=.25+(i%5)*.1;gg.fillRect(a,b,1.5,1.5)}gg.globalAlpha=1;
@@ -1329,46 +1407,48 @@ function glDraw(){const W=GL.W,H=GL.H,R=glR(),cx=W/2,cy=H/2;gg.setTransform(1,0,
  gg.strokeStyle='rgba(255,255,255,.12)';gg.lineWidth=1;for(let lo=-180;lo<180;lo+=30){gg.beginPath();let on=0;for(let la=-85;la<=85;la+=5){const p=glP(lo,la);if(p[2]<0){on=0;continue}on?gg.lineTo(p[0],p[1]):gg.moveTo(p[0],p[1]);on=1}gg.stroke()}for(let la=-60;la<=60;la+=30){gg.beginPath();let on=0;for(let lo=-180;lo<=180;lo+=5){const p=glP(lo,la);if(p[2]<0){on=0;continue}on?gg.lineTo(p[0],p[1]):gg.moveTo(p[0],p[1]);on=1}gg.stroke()}
  // land
  gg.fillStyle='#3d7a46';gg.strokeStyle='#8fcf8f';gg.lineWidth=1;LAND.forEach(poly=>{if(!poly.some(q=>glP(q[0],q[1])[2]>-.2))return;gg.beginPath();poly.forEach((q,i)=>{const p=glP(q[0],q[1]);i?gg.lineTo(p[0],p[1]):gg.moveTo(p[0],p[1])});gg.closePath();gg.fill();gg.stroke()});
- glMaps();gg.setTransform(1,0,0,1,0,0);
+ glMaps();if(inLMll(GL.lon,GL.lat))lmMaps();gg.setTransform(1,0,0,1,0,0);
  // 3D regions
  gg.strokeStyle='rgba(250,204,21,.35)';gg.lineWidth=1.5;RGS.forEach(r=>{gg.beginPath();[[r.lon0,r.lat1],[r.lon1,r.lat1],[r.lon1,r.lat0],[r.lon0,r.lat0]].forEach((q,i)=>{const p=glP(q[0],q[1]);i?gg.lineTo(p[0],p[1]):gg.moveTo(p[0],p[1])});gg.closePath();gg.stroke()});
  // shade
  const sg=gg.createRadialGradient(cx-R*.4,cy-R*.4,R*.3,cx,cy,R*1.02);sg.addColorStop(0,'rgba(255,255,255,.1)');sg.addColorStop(.6,'rgba(0,0,0,0)');sg.addColorStop(1,'rgba(0,0,20,.55)');gg.fillStyle=sg;gg.fillRect(cx-R,cy-R,2*R,2*R);
  gg.restore();gg.globalAlpha=1;glMarks()}
+function glList(){if(GM.on&&GM.alt*2500<200&&inLMll(GL.lon,GL.lat))return [];return GL.z>=400?DB.filter(d=>!inLMll(d.lon,d.lat)).concat(LSM):DB}
 function glMarks(){const W=GL.W,H=GL.H;
  // markers
- const lab=[];DB.forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;gg.beginPath();gg.arc(p[0],p[1],s===GL.sel?7:4,0,7);gg.fillStyle=CAT[s.cat].c;gg.fill();gg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';gg.lineWidth=s.built!=null?2:1;gg.stroke();if((GL.z>=2.5||s===GL.sel)&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14)){lab.push(p);gg.fillStyle='#fff';gg.font='11px sans-serif';gg.textAlign='left';gg.lineWidth=3;gg.strokeStyle='rgba(0,0,0,.6)';gg.strokeText(lbl(s,''),p[0]+8,p[1]+4);gg.fillText(lbl(s,''),p[0]+8,p[1]+4)}});
+ const lab=[];glList().forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;gg.beginPath();gg.arc(p[0],p[1],s===GL.sel?7:4,0,7);gg.fillStyle=CAT[s.cat].c;gg.fill();gg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';gg.lineWidth=s.built!=null?2:1;gg.stroke();if((GL.z>=2.5||s===GL.sel)&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14)){lab.push(p);gg.fillStyle='#fff';gg.font='11px sans-serif';gg.textAlign='left';gg.lineWidth=3;gg.strokeStyle='rgba(0,0,0,.6)';gg.strokeText(lbl(s,''),p[0]+8,p[1]+4);gg.fillText(lbl(s,''),p[0]+8,p[1]+4)}});
  if(GL.pt){const p=glP(GL.pt[0],GL.pt[1]);if(p[2]>0){gg.strokeStyle='#f43f5e';gg.lineWidth=2.5;gg.beginPath();gg.arc(p[0],p[1],11,0,7);gg.moveTo(p[0]-16,p[1]);gg.lineTo(p[0]-6,p[1]);gg.moveTo(p[0]+16,p[1]);gg.lineTo(p[0]+6,p[1]);gg.moveTo(p[0],p[1]-16);gg.lineTo(p[0],p[1]-6);gg.moveTo(p[0],p[1]+16);gg.lineTo(p[0],p[1]+6);gg.stroke()}}}
 function glSize(){GL.W=glC.width=gl2.clientWidth;GL.H=glC.height=gl2.clientHeight}
 function glCard(){const t=T2;let h='';if(GL.sel){const s=GL.sel,c=CAT[s.cat],ce=CERT[s.cert||'trad'];h='<b style="font-size:16px">'+esc(lbl(s,''))+'</b><div style="font-size:12px;opacity:.85"><span style="color:'+c.c+'">● '+t(c.bn,c.en)+'</span> · '+t(ce.bn,ce.en)+(s.ap?' · '+t('অবস্থান আনুমানিক','approximate'):'')+'</div><div style="font-size:13px;line-height:1.5;margin:4px 0">'+esc(lbl(s,'s'))+'</div>'}else if(GL.pt){h='<b>'+GL.pt[1].toFixed(2)+'°, '+GL.pt[0].toFixed(2)+'°</b>'}
  if(!h){glI.style.display='none';return}const pt=GL.sel?[GL.sel.lon,GL.sel.lat]:GL.pt,inR=pt&&regOfLL(pt[0],pt[1]);
- h+='<div style="font-size:12px;opacity:.7;margin-bottom:6px">'+(GL.sel&&GL.sel.built!=null?t('🧱 এখানে বিস্তারিত 3D সিমুলেশন আছে','🧱 Detailed 3D simulation here'):inR?t('🧱 এই অঞ্চলে আনুমানিক 3D ভূপ্রকৃতি আছে (১ ব্লক ≈ ২.৫ কিমি)','🧱 Approximate 3D terrain here (1 block ≈ 2.5 km)'):t('🛠 এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই — শীঘ্রই','🛠 No 3D terrain for this area yet — coming soon'))+'</div>';
+ h+='<div style="font-size:12px;opacity:.7;margin-bottom:6px">'+(GL.sel&&GL.sel.loc?t('🧱 ১:১ স্কেলের বিস্তারিত 3D (১ ব্লক = ১ মিটার)','🧱 Detailed 1:1 3D (1 block = 1 metre)'):GL.sel&&GL.sel.built!=null?t('🧱 এখানে বিস্তারিত 3D সিমুলেশন আছে','🧱 Detailed 3D simulation here'):inR?t('🧱 এই অঞ্চলে আনুমানিক 3D ভূপ্রকৃতি আছে (১ ব্লক ≈ ২.৫ কিমি)','🧱 Approximate 3D terrain here (1 block ≈ 2.5 km)'):t('🛠 এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই — শীঘ্রই','🛠 No 3D terrain for this area yet — coming soon'))+'</div>';
  if(GL.sel)h+='<button id="glWp" class="bq" style="text-align:center;background:#1d4ed8;margin:0 0 6px">🧭 '+t('এখানে যাওয়ার পথনির্দেশ চালু করো','Guide me here')+'</button>';if(GL.sel&&GL.sel.built!=null||inR)h+='<button id="glGo" class="bq" style="text-align:center;background:#166534;margin:0">🔍 '+t('জুম করে নামো','Zoom in here')+'</button>';
  glI.innerHTML=h;glI.style.display='block';const w=document.getElementById('glWp');if(w)w.onclick=()=>{WP.s=GL.sel;toast('🧭 '+lbl(GL.sel,''))};const b=document.getElementById('glGo');if(b)b.onclick=()=>glDive(GL.sel?(GL.sel.built!=null&&GS.find(g=>g.k===SITES[GL.sel.built].k)?(c=>[c.lo,c.la])(GS.find(g=>g.k===SITES[GL.sel.built].k)):[GL.sel.lon,GL.sel.lat]):pt)}
 function tpGS(t){P.fly=false;flyUI();P.x=t.x+.5+t.bk[0];P.z=t.z+.5+t.bk[1]+4;P.y=t.h+6;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.2;toast('📍 '+t.n[BK.lang==='en'?'en':'bn']+' — '+T2('আনুমানিক অবস্থান','approximate position'))}
 /* ---- continuous Earth: one altitude from the ground to orbit ---- */
-const GM={on:0,alt:250,auto:null,warn:0};GL.op=1;const GZK=23*260;
-function glSyncP(){const r=regOfLL(GL.lon,GL.lat);if(r){P.x=rgX(GL.lon,r);P.z=rgZ(GL.lat,r)+.5}return r}
+const GM={on:0,alt:250,auto:null,warn:0,lc:0};GL.op=1;const GZK=23*260;
+function glMin(){return inLMll(GL.lon,GL.lat)?12/2500:16}
+function glSyncP(){GM.lc=0;if(inLMll(GL.lon,GL.lat)&&GM.alt*2500<5000){const q=llx(GL.lon,GL.lat);P.x=q[0];P.z=q[1]+.5;GM.lc=1;return LM}const r=regOfLL(GL.lon,GL.lat);if(r){P.x=rgX(GL.lon,r);P.z=rgZ(GL.lat,r)+.5}return r}
 function glDive(pt){GL.sel=null;GL.pt=null;glI.style.display='none';if(!regOfLL(pt[0],pt[1])){toast(T2('এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই','No 3D terrain for this area yet'));return}
  if(!GM.on)glEnter(3000);GM.auto={lon:pt[0],lat:pt[1],land:0};toast('🔍 '+T2('জুম করে যাচ্ছি…','Zooming in…'))}
 function glEnter(alt){let r=regOf(P.x,P.z);if(!r){tpGeo(39.83,21.43);r=regOf(P.x,P.z)}try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}Object.keys(K).forEach(k=>K[k]=0);P.fly=true;flyUI();GL.lon=rgLon(P.x,r);GL.lat=rgLat(P.z,r);GM.on=1;GM.auto=null;GM.alt=alt||3500;gl2.style.display='block';gl2.style.opacity=1;glSize();glC.style.pointerEvents='auto'}
 function glOpen(){atl.style.display='none';paused=false;last=performance.now();glEnter(3500);GL.sel=null;GL.pt=null;glI.style.display='none';document.getElementById('glT').innerHTML='🌐 '+T2('পৃথিবী — যত খুশি জুম করো, ঘোরাও','Earth — zoom as far as you like, drag to move')}
 function glClose(){if(GM.on)GM.auto={lon:null,land:1}}
-function glLand(){const gh=height(Math.floor(P.x),Math.floor(P.z));GM.on=0;GM.auto=null;gl2.style.display='none';P.fly=false;flyUI();P.y=gh+GL_MIN+1;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.35;P.drop=1;toast('🪂 '+T2('নামছো…','Landing…'))}
+function glLand(){const gh=height(Math.floor(P.x),Math.floor(P.z));if(GM.alt<.5)glSyncP();GM.on=0;GM.auto=null;gl2.style.display='none';P.fly=false;flyUI();P.y=gh+GL_MIN+1;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.35;P.drop=1;toast('🪂 '+T2('নামছো…','Landing…'))}
 const GL_MIN=16;
 function earthStep(dt){if(!started)return;
- if(!GM.on){if(gl2.style.display==='block')gl2.style.display='none';const r=regOf(P.x,P.z);if(P.fly&&r&&!paused&&(K[' ']||K.jump)){const rel=P.y-height(Math.floor(P.x),Math.floor(P.z));if(rel>=60)glEnter(rel)}return}
+ if(!GM.on){if(gl2.style.display==='block')gl2.style.display='none';const r=regOf(P.x,P.z);if(P.fly&&r&&!paused&&(K[' ']||K.jump)){const rel=P.y-height(Math.floor(P.x),Math.floor(P.z));if(rel>=60)glEnter(r===LM?rel/2500:rel)}return}
  if(!P.fly){GM.on=0;gl2.style.display='none';return}
  const A=GM.auto;
- if(A){if(A.lon!=null){GL.lon+=(A.lon-GL.lon)*Math.min(1,dt*1.5);GL.lat+=(A.lat-GL.lat)*Math.min(1,dt*1.5)}GM.alt/=Math.exp(dt*(A.land?1.1:.85));if(GM.alt<=GL_MIN+.6){if(A.land){glLand();return}GM.auto=null}}
+ if(A){if(A.lon!=null){GL.lon+=(A.lon-GL.lon)*Math.min(1,dt*1.5);GL.lat+=(A.lat-GL.lat)*Math.min(1,dt*1.5)}GM.alt/=Math.exp(dt*(A.land?1.5:1.2));if(GM.alt<=glMin()*1.05){if(A.land){glLand();return}GM.auto=null}}
  else{if(K[' ']||K.jump)GM.alt*=Math.exp(dt*.8);if(K.shift)GM.alt/=Math.exp(dt*.8)}
- GM.alt=Math.max(GL_MIN,Math.min(9900,GM.alt));
+ GM.alt=Math.max(glMin(),Math.min(9900,GM.alt));
  const r2=glSyncP();if(!r2&&GM.alt<300){GM.alt=300;if(!GM.warn){GM.warn=1;toast(T2('এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই','No 3D terrain for this area yet'));setTimeout(()=>GM.warn=0,4000)}}
- const gh=height(Math.floor(P.x),Math.floor(P.z));P.y=gh+Math.min(GM.alt,250);P.vx=P.vz=P.vy=0;
+ const gh=height(Math.floor(P.x),Math.floor(P.z));P.y=gh+(GM.lc?Math.min(GM.alt*2500,250):Math.min(GM.alt,250));P.vx=P.vz=P.vy=0;
  const k=Math.min(1,dt*4);P.pitch+=(-1.45-P.pitch)*k;P.yaw+=Math.atan2(Math.sin(-P.yaw),Math.cos(-P.yaw))*k;
- GL.z=GZK/GM.alt;GL.op=Math.max(0,Math.min(1,(GM.alt-20)/25));gl2.style.display='block';glC.style.pointerEvents='auto';glSize2();glDraw()}
+ GL.z=GZK/GM.alt;GL.op=GM.lc||inLMll(GL.lon,GL.lat)?Math.max(0,Math.min(1,(GM.alt*2500-40)/40)):Math.max(0,Math.min(1,(GM.alt-20)/25));gl2.style.display='block';glC.style.pointerEvents='auto';glSize2();glDraw()}
 function glSize2(){if(GL.W!==gl2.clientWidth||GL.H!==gl2.clientHeight)glSize()}
-function glZ(z,fx,fy){z=Math.max(GZK/9900,z);if(GM.on){const a=fx!=null?glInv(fx,fy):null;GM.alt=Math.max(GL_MIN,GZK/z);GL.z=GZK/GM.alt;if(a)for(let i=0;i<3;i++){const b=glInv(fx,fy);if(!b)break;let dl=a[0]-b[0];dl=((dl+540)%360)-180;GL.lon+=dl;GL.lat=Math.max(-85,Math.min(85,GL.lat+a[1]-b[1]))}GM.auto=null;glDraw()}else glDraw()}
+function glZ(z,fx,fy){z=Math.max(GZK/9900,z);if(GM.on){const a=fx!=null?glInv(fx,fy):null;GM.alt=Math.max(glMin(),GZK/z);GL.z=GZK/GM.alt;if(a)for(let i=0;i<3;i++){const b=glInv(fx,fy);if(!b)break;let dl=a[0]-b[0];dl=((dl+540)%360)-180;GL.lon+=dl;GL.lat=Math.max(-85,Math.min(85,GL.lat+a[1]-b[1]))}GM.auto=null;glDraw()}else glDraw()}
 (function(){let dn=null,mv=0,pin=0;const pts={};
  glC.addEventListener('pointerdown',e=>{glC.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];dn=[e.clientX,e.clientY];mv=0;pin=0});
  glC.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;const ks=Object.keys(pts);if(ks.length===2){const a=pts[ks[0]],b=pts[ks[1]],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts[e.pointerId]=[e.clientX,e.clientY];const a2=pts[ks[0]],b2=pts[ks[1]],d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);if(d0>0)glZ(GL.z*d1/d0,(a2[0]+b2[0])/2,(a2[1]+b2[1])/2);mv=99;return}
@@ -1377,7 +1457,37 @@ function glZ(z,fx,fy){z=Math.max(GZK/9900,z);if(GM.on){const a=fx!=null?glInv(fx
  glC.addEventListener('pointerup',up);glC.addEventListener('pointercancel',e=>{delete pts[e.pointerId]});
  glC.addEventListener('wheel',e=>{e.preventDefault();glZ(GL.z*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)},{passive:false});
  document.getElementById('glZ1').onclick=()=>{glZ(GL.z*1.5)};document.getElementById('glZ0').onclick=()=>{glZ(GL.z/1.5)};document.getElementById('glX').onclick=glClose;document.getElementById('mapG').onclick=glOpen;window.addEventListener('resize',()=>{if(gl2.style.display==='block'){glSize();glDraw()}})})();
-function glTap(x,y){let best=null,bd=18;DB.forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=s}});GL.sel=best;GL.pt=best?null:glInv(x,y);if(best)GL.pt=[best.lon,best.lat];glCard();glDraw()}
+function glTap(x,y){let best=null,bd=18;glList().forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=s}});GL.sel=best;GL.pt=best?null:glInv(x,y);if(best)GL.pt=[best.lon,best.lat];glCard();glDraw()}
+/* ---- Makkah local map tiles + floating location labels ---- */
+const LMP={base:null,row:0,W:0,H:0,T:new Map(),ZT:Math.round(-(LM.lat1-LM.cy)*LM.kz)};
+function lmPx(cv,x0,z0,m,n){const g=cv.getContext('2d'),im=g.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const c=locCol(Math.floor(x0+i*m+m/2),Math.floor(z0+j*m+m/2)),k=(j*n+i)*4;im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}g.putImageData(im,0,0)}
+function lmPpm(){return glR()*D2R/LM.kx}
+function lmView(){const q=llx(GL.lon,GL.lat),ppm=lmPpm();return {cx:q[0],cz:q[1],hx:GL.W/2/ppm,hz:GL.H/2/ppm,ppm:ppm}}
+function lmLevels(ppm){const L=[];if(ppm>=.06)L.push(16);if(ppm>=.25)L.push(4);if(ppm>=1)L.push(1);return L}
+function lmWork(){if(!LMP.base){LMP.W=Math.ceil((LM.lon1-LM.lon0)*LM.kx/64);LMP.H=Math.ceil(2*Math.abs(LMP.ZT)/64);LMP.base=document.createElement('canvas');LMP.base.width=LMP.W;LMP.base.height=LMP.H}
+ const t0=performance.now();if(LMP.row<LMP.H){const g=LMP.base.getContext('2d'),n=Math.min(6,LMP.H-LMP.row),im=g.createImageData(LMP.W,n);for(let j=0;j<n;j++)for(let i=0;i<LMP.W;i++){const c=locCol(LM.X0+i*64+32,LMP.ZT+(LMP.row+j)*64+32),k=(j*LMP.W+i)*4;im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}g.putImageData(im,0,LMP.row);LMP.row+=n;if(performance.now()-t0>6)return}
+ if(!inLMll(GL.lon,GL.lat)||!GM.on)return;const v=lmView();let cnt=0;if(LMP.T.size>1000)LMP.T.clear();
+ for(const m of lmLevels(v.ppm)){const S=64*m,need=[];for(let ty=Math.floor((v.cz-v.hz-LMP.ZT)/S);ty<=Math.floor((v.cz+v.hz-LMP.ZT)/S);ty++)for(let tx=Math.floor((v.cx-v.hx-LM.X0)/S);tx<=Math.floor((v.cx+v.hx-LM.X0)/S);tx++){if(tx<0||ty<0||tx*S>=LMP.W*64||ty*S>=LMP.H*64)continue;const key=m+':'+tx+':'+ty;if(LMP.T.has(key))continue;need.push([Math.hypot(LM.X0+tx*S+S/2-v.cx,LMP.ZT+ty*S+S/2-v.cz),tx,ty,key])}
+  need.sort((a,b)=>a[0]-b[0]);for(const q of need){const cv=document.createElement('canvas');cv.width=cv.height=64;lmPx(cv,LM.X0+q[1]*S,LMP.ZT+q[2]*S,m,64);LMP.T.set(q[3],cv);cnt++;if(cnt>=40||performance.now()-t0>9)return}}}
+function lmTile(cv,x0,z0,S,W,H){const L=(x,z)=>glP(LM.lon0+(x-LM.X0)/LM.kx,LM.cy-(z-LM.Z0)/LM.kz),a=L(x0,z0),b=L(x0+S,z0),c=L(x0,z0+S),d=L(x0+S,z0+S);if(Math.max(a[0],b[0],c[0],d[0])<0||Math.min(a[0],b[0],c[0],d[0])>W||Math.max(a[1],b[1],c[1],d[1])<0||Math.min(a[1],b[1],c[1],d[1])>H)return;const w=cv.width,h=cv.height;glTri(cv,[0,0],[w,0],[0,h],a,b,c);glTri(cv,[w,0],[w,h],[0,h],b,d,c)}
+function lmMaps(){if(!LMP.base||!LMP.row)return;const W=GL.W,H=GL.H,v=lmView();gg.imageSmoothingEnabled=v.ppm<.3;
+ const bh=Math.min(LMP.H,LMP.row);{const cv=LMP.base,L=(x,z)=>glP(LM.lon0+(x-LM.X0)/LM.kx,LM.cy-(z-LM.Z0)/LM.kz),a=L(LM.X0,LMP.ZT),b=L(LM.X0+LMP.W*64,LMP.ZT),c=L(LM.X0,LMP.ZT+bh*64),d=L(LM.X0+LMP.W*64,LMP.ZT+bh*64);
+  if(v.ppm<.03||LMP.row<LMP.H){const w=LMP.W;glTri(cv,[0,0],[w,0],[0,bh],a,b,c);glTri(cv,[w,0],[w,bh],[0,bh],b,d,c)}
+  else{/* zoomed: draw only the visible slice of base to keep numbers sane */const S=64,i0=Math.max(0,Math.floor((v.cx-v.hx-LM.X0)/S)-1),i1=Math.min(LMP.W-1,Math.ceil((v.cx+v.hx-LM.X0)/S)+1),j0=Math.max(0,Math.floor((v.cz-v.hz-LMP.ZT)/S)-1),j1=Math.min(LMP.H-1,Math.ceil((v.cz+v.hz-LMP.ZT)/S)+1);if(i1>=i0&&j1>=j0){const x0=LM.X0+i0*S,z0=LMP.ZT+j0*S,x1=LM.X0+(i1+1)*S,z1=LMP.ZT+(j1+1)*S,a2=L(x0,z0),b2=L(x1,z0),c2=L(x0,z1),d2=L(x1,z1),sx=i0,sy=j0,ex=i1+1,ey=j1+1;glTri(cv,[sx,sy],[ex,sy],[sx,ey],a2,b2,c2);glTri(cv,[ex,sy],[ex,ey],[sx,ey],b2,d2,c2)}}}
+ for(const m of lmLevels(v.ppm)){const S=64*m;gg.imageSmoothingEnabled=false;for(let ty=Math.floor((v.cz-v.hz-LMP.ZT)/S);ty<=Math.floor((v.cz+v.hz-LMP.ZT)/S);ty++)for(let tx=Math.floor((v.cx-v.hx-LM.X0)/S);tx<=Math.floor((v.cx+v.hx-LM.X0)/S);tx++){const cv=LMP.T.get(m+':'+tx+':'+ty);if(cv)lmTile(cv,LM.X0+tx*S,LMP.ZT+ty*S,S,W,H)}}}
+/* floating labels */
+const lbC=document.createElement('canvas');lbC.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5';document.body.appendChild(lbC);const lg=lbC.getContext('2d');
+function lbDraw(){const W=lbC.clientWidth,H=lbC.clientHeight;if(lbC.width!==W||lbC.height!==H){lbC.width=W;lbC.height=H}lg.clearRect(0,0,W,H);
+ if(!started||!regOf(P.x,P.z)||regOf(P.x,P.z)!==LM||(GM.on&&GM.alt*2500>=160))return;
+ const cp=Math.cos(P.pitch),fx=-Math.sin(P.yaw)*cp,fy=Math.sin(P.pitch),fz=-Math.cos(P.yaw)*cp,rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy,ex=P.x,ey=P.y+1.62,ez=P.z,T=Math.tan(.6),asp=W/H;
+ const L=LS.map(t=>{const hh=t.k==='kaaba'?14:(t.k==='hiraL'||t.k==='thawrL'||t.k==='hill'?9:(t.k==='none'?4:8)),vx=t.x+.5-ex,vy=t.h+hh-ey,vz=t.z+.5-ez,dist=Math.hypot(vx,vy,vz),dep=vx*fx+vy*fy+vz*fz,sx=vx*rx+vz*rz,sy=vx*ux+vy*uy+vz*uz;return {t:t,dist:dist,dep:dep,sx:sx,sy:sy}}).sort((a,b)=>a.dist-b.dist);
+ const used=[];let edge=0;lg.textAlign='center';
+ for(const o of L){const t=o.t,col=CAT[t.cat].c;let nx=0,ny=0,on=false;if(o.dep>.5){nx=o.sx/(o.dep*asp*T);ny=o.sy/(o.dep*T);on=Math.abs(nx)<1&&Math.abs(ny)<1}
+  const name=lbl(t,''),ds=fmtKm(o.dist/1000);
+  if(on){const px=(nx+1)/2*W,py=(1-ny)/2*H,w=Math.max(lg.measureText(name).width,60)+10,r=[px-w/2,py-14,w,52];if(used.some(u=>r[0]<u[0]+u[2]&&r[0]+r[2]>u[0]&&r[1]<u[1]+u[3]&&r[1]+r[3]>u[1]))continue;used.push(r);
+   lg.font='22px sans-serif';lg.fillStyle='#000';lg.fillText('📍',px,py+4);lg.font='bold 13px sans-serif';lg.lineWidth=3.5;lg.strokeStyle='rgba(0,0,0,.75)';lg.fillStyle='#fff';lg.strokeText(name,px,py+20);lg.fillText(name,px,py+20);lg.font='12px sans-serif';lg.fillStyle=col;lg.strokeText(ds,px,py+34);lg.fillText(ds,px,py+34)}
+  else if(edge<4){let dx=o.sx,dy=o.sy;if(o.dep<=.5&&Math.abs(dx)+Math.abs(dy)<1e-6)dx=1;const m=Math.max(Math.abs(dx)/(W/2-70),Math.abs(dy)/(H/2-40));const px=W/2+dx/m,py=H/2-dy/m;edge++;const txt=name+' · '+ds,w=lg.measureText(txt).width;lg.font='bold 12px sans-serif';const ww=lg.measureText(txt).width+14;let bx=Math.max(4,Math.min(W-ww-4,px-ww/2)),by=Math.max(60,Math.min(H-110,py-11))+(py<90?edge*0:0);const ey_=edge*25;by=Math.min(H-120,by+(by<120?ey_-25:0));lg.fillStyle='rgba(15,23,42,.8)';lg.beginPath();lg.roundRect?lg.roundRect(bx,by,ww,22,11):lg.rect(bx,by,ww,22);lg.fill();lg.fillStyle='#fff';lg.fillText(txt,bx+ww/2,by+15)}}}
+
 /* ---- nearby places, real distances, waypoint compass ---- */
 const WP={s:null};
 function hav(a,b,c,d){const q=Math.sin((d-b)*D2R/2)**2+Math.cos(b*D2R)*Math.cos(d*D2R)*Math.sin((c-a)*D2R/2)**2;return 12742*Math.asin(Math.sqrt(q))}
@@ -1389,16 +1499,16 @@ function fmtKm(k){const en=BK.lang==='en';if(k<1)return Math.round(k*1000)+(en?'
 const nbE=document.createElement('div');nbE.style.cssText='position:fixed;left:58px;top:8px;width:min(86vw,360px);max-height:62vh;overflow:auto;background:rgba(15,23,42,.96);color:#fff;border-radius:14px;padding:10px 12px;z-index:8;display:none;font-size:14px';document.body.appendChild(nbE);
 const wpE=document.createElement('div');wpE.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);background:rgba(15,23,42,.88);color:#fff;border-radius:20px;padding:6px 14px;z-index:7;display:none;font-size:15px;pointer-events:auto;white-space:nowrap';document.body.appendChild(wpE);
 function nbRender(){const c=curLL();if(!c){nbE.innerHTML='<b>'+T2('এখানে অবস্থান-ভিত্তিক তালিকা নেই','No location list here')+'</b><div style="opacity:.8;margin-top:6px">'+T2('গল্পের দ্বীপের বাইরে, ভূগোল অঞ্চলে গেলে কাছাকাছি স্থান ও দূরত্ব দেখা যাবে।','Go to a geographic region to see nearby places and distances.')+'</div>';return}
- const L=DB.filter(d=>d.lat!=null).map(d=>({d:d,km:hav(c[0],c[1],d.lon,d.lat),b:bearTo(c[0],c[1],d.lon,d.lat)})).sort((a,b)=>a.km-b.km).slice(0,9);
- nbE.innerHTML='<div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1">📍 '+T2('কাছাকাছি স্থান','Nearby places')+'</b><button id="nbX" style="border:0;border-radius:8px;padding:4px 10px">✕</button></div>'+L.map((o,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #fff2"><div style="flex:1"><b>'+esc(lbl(o.d,''))+'</b><div style="font-size:12px;opacity:.8">'+fmtKm(o.km)+' · '+dirName(o.b)+'</div></div><button data-i="'+i+'" data-a="w" style="border:0;border-radius:8px;padding:6px 9px;background:#166534;color:#fff">🧭</button><button data-i="'+i+'" data-a="z" style="border:0;border-radius:8px;padding:6px 9px;background:#334155;color:#fff">🔍</button></div>').join('')+'<div style="font-size:11px;opacity:.65;margin-top:6px">'+T2('দূরত্ব আসল ভৌগোলিক (কিমি)। 🧭 = পথনির্দেশ চালু, 🔍 = ম্যাপে দেখো। এই জগতে ১ ব্লক ≈ ২.৫ কিমি।','Distances are real geographic km. 🧭 = guide me, 🔍 = show on map. In this world 1 block ≈ 2.5 km.')+'</div>';
+ const inL=inLMll(c[0],c[1]),src=inL?LS.concat(DB.filter(d=>!inLMll(d.lon,d.lat))):DB;const L=src.filter(d=>d.lat!=null).map(d=>({d:d,km:hav(c[0],c[1],d.lon,d.lat),b:bearTo(c[0],c[1],d.lon,d.lat)})).sort((a,b)=>a.km-b.km).slice(0,inL?14:9);
+ nbE.innerHTML='<div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1">📍 '+T2('কাছাকাছি স্থান','Nearby places')+'</b><button id="nbX" style="border:0;border-radius:8px;padding:4px 10px">✕</button></div>'+L.map((o,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #fff2"><div style="flex:1"><b>'+esc(lbl(o.d,''))+'</b><div style="font-size:12px;opacity:.8">'+fmtKm(o.km)+' · '+dirName(o.b)+'</div></div><button data-i="'+i+'" data-a="w" style="border:0;border-radius:8px;padding:6px 9px;background:#166534;color:#fff">🧭</button><button data-i="'+i+'" data-a="z" style="border:0;border-radius:8px;padding:6px 9px;background:#334155;color:#fff">🔍</button></div>').join('')+'<div style="font-size:11px;opacity:.65;margin-top:6px">'+T2('দূরত্ব আসল ভৌগোলিক (কিমি)। 🧭 = পথনির্দেশ চালু, 🔍 = ম্যাপে দেখো। এই জগতে ১ ব্লক ≈ ২.৫ কিমি।','Distances are real geographic km. 🧭 = guide me, 🔍 = show on map. In this world 1 block ≈ 2.5 km.')+'</div>';if(inL)nbE.lastChild.innerHTML=T2('দূরত্ব আসল ভৌগোলিক দূরত্ব। মক্কা অঞ্চলে ১ ব্লক = ১ মিটার। 🧭 = পথনির্দেশ, 🔍 = ম্যাপে দেখো।','Real geographic distances. In the Makkah area 1 block = 1 metre. 🧭 = guide, 🔍 = show on map.');
  document.getElementById('nbX').onclick=()=>nbE.style.display='none';
  nbE.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const o=L[+b.dataset.i];if(b.dataset.a==='w'){WP.s=o.d;nbE.style.display='none';toast('🧭 '+lbl(o.d,'')+' — '+fmtKm(o.km)+' '+dirName(o.b))}else{nbE.style.display='none';glDive([o.d.lon,o.d.lat])}})}
 document.getElementById('bNb').onclick=()=>{if(nbE.style.display==='block'){nbE.style.display='none';return}nbRender();nbE.style.display='block'};
 setInterval(()=>{if(!WP.s||!started){wpE.style.display='none';return}const c=curLL();if(!c){wpE.style.display='none';return}const km=hav(c[0],c[1],WP.s.lon,WP.s.lat),b=bearTo(c[0],c[1],WP.s.lon,WP.s.lat);
- if(!GM.on&&km<3){toast('✅ '+T2('পৌঁছে গেছো: ','Arrived: ')+lbl(WP.s,''));WP.s=null;wpE.style.display='none';return}
+ if(!GM.on&&km<(inLMll(c[0],c[1])?.03:3)){toast('✅ '+T2('পৌঁছে গেছো: ','Arrived: ')+lbl(WP.s,''));WP.s=null;wpE.style.display='none';return}
  let arrow='';if(!GM.on){const hd=((-P.yaw/D2R)%360+360)%360,rel=((b-hd)+540)%360-180;arrow='<span style="display:inline-block;transform:rotate('+Math.round(rel)+'deg)">⬆</span> '}
  wpE.innerHTML='🧭 '+esc(lbl(WP.s,''))+' · '+fmtKm(km)+' · '+arrow+dirName(b)+' <button id="wpX" style="border:0;border-radius:10px;padding:2px 8px;margin-left:6px">✕</button>';wpE.style.display='block';document.getElementById('wpX').onclick=()=>{WP.s=null}},400);
-window.__W={glInv:glInv,WP:WP,GS:GS,partAt:partAt,partInfo:partInfo,glZ:glZ,glOpen:glOpen,glTap:glTap,glDive:glDive,GM:GM,earthStep:earthStep,GL:GL,glP:glP,glDraw:glDraw,tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+window.__W={LM:LM,LS:LS,llx:llx,regOf:regOf,lbDraw:lbDraw,height:height,siteOf:siteOf,glInv:glInv,WP:WP,GS:GS,partAt:partAt,partInfo:partInfo,glZ:glZ,glOpen:glOpen,glTap:glTap,glDive:glDive,GM:GM,earthStep:earthStep,GL:GL,glP:glP,glDraw:glDraw,tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
