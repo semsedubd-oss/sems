@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <div id="joy" class="hud"><div id="knob"></div></div>
 <div id="task" class="hud"><span id="tArr">➤</span><span id="tTx"></span></div>
 <button id="bOpen" class="hud"></button>
-<div id="globe" style="position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(#0a1530,#02040a);display:none;color:#fff;touch-action:none"><canvas id="glC" style="width:100%;height:100%;display:block;pointer-events:auto"></canvas><div style="position:absolute;left:0;right:0;top:0;padding:8px 8px 8px 60px;display:flex;gap:6px;align-items:center;background:linear-gradient(#000a,#0000);pointer-events:auto"><b id="glT" style="flex:1;font-size:15px"></b><button class="ib" id="glZ1" style="border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#334155;color:#fff">＋</button><button class="ib" id="glZ0" style="border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#334155;color:#fff">－</button><button class="ib" id="glX" style="border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#334155;color:#fff">✕</button></div><div id="glI" style="position:absolute;left:8px;right:8px;bottom:74px;pointer-events:auto;max-width:520px;margin:0 auto;background:rgba(15,23,42,.96);border-radius:14px;padding:10px 14px;display:none"></div></div><div id="atlas"><canvas id="mapC"></canvas><div id="mapH"><b id="mapT"></b><span id="mapLg"></span><button class="ib" id="mapZ1">＋</button><button class="ib" id="mapZ0">－</button><button class="ib" id="mapW">🌍</button><button class="ib" id="mapG">🌐</button><button class="ib" id="mapX">✕</button></div><div id="mapL"></div><div id="mapI"></div></div>
+<div id="globe" style="position:fixed;inset:0;z-index:3;pointer-events:none;display:none;color:#fff;touch-action:none"><canvas id="glC" style="width:100%;height:100%;display:block;pointer-events:auto"></canvas><div style="position:absolute;left:0;right:0;top:0;padding:8px 8px 8px 60px;display:flex;gap:6px;align-items:center;background:linear-gradient(#000a,#0000);pointer-events:auto"><b id="glT" style="flex:1;font-size:15px"></b><button class="ib" id="glZ1" style="border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#334155;color:#fff">＋</button><button class="ib" id="glZ0" style="border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#334155;color:#fff">－</button><button class="ib" id="glX" style="border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#166534;color:#fff">🚶</button></div><div id="glI" style="position:absolute;left:8px;right:8px;bottom:74px;pointer-events:auto;max-width:520px;margin:0 auto;background:rgba(15,23,42,.96);border-radius:14px;padding:10px 14px;display:none"></div></div><div id="atlas"><canvas id="mapC"></canvas><div id="mapH"><b id="mapT"></b><span id="mapLg"></span><button class="ib" id="mapZ1">＋</button><button class="ib" id="mapZ0">－</button><button class="ib" id="mapW">🌍</button><button class="ib" id="mapG">🌐</button><button class="ib" id="mapX">✕</button></div><div id="mapL"></div><div id="mapI"></div></div>
 <div id="book"><div class="bk-in"><div class="bk-h"><b id="bkT"></b><span id="bkL"></span><button id="bkX">✕ বন্ধ</button></div><canvas id="bkC" width="640" height="320"></canvas><div id="bkP"></div><div id="bkN"><button id="bkB">◀</button><button id="bkS">🔊</button><span id="bkD"></span><button id="bkF">▶</button></div></div></div>
 <canvas id="shC" class="hud" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="shF" class="hud" style="position:fixed;inset:0;background:#b91c1c;opacity:0;pointer-events:none"></div><div id="shH" class="hud" style="left:50%;top:160px;transform:translateX(-50%);font-size:24px;display:none"></div><button id="shBtn" class="hud" style="left:50%;bottom:66px;transform:translateX(-50%);pointer-events:auto;display:none;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;font-size:17px;background:#7f1d1d;color:#fff;box-shadow:0 4px 0 #450a0a;z-index:7">🛡 আউযু বিল্লাহ পড়ো</button><div id="shP" class="hud" style="left:50%;bottom:70px;transform:translateX(-50%);display:none;pointer-events:auto;background:rgba(15,23,42,.96);border-radius:14px;padding:12px 16px;text-align:center;max-width:92vw;z-index:8;color:#fff"><div style="font-size:30px;direction:rtl;line-height:1.6">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div><div id="shTr" style="font-weight:700"></div><div id="shW" style="font-size:14px;opacity:.8;margin:4px 0"></div><div style="margin-top:6px"><button class="bq" style="display:inline-block;width:auto;margin:3px" id="shMic"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shOk"></button> <button class="bq" style="display:inline-block;width:auto;margin:3px" id="shX">✕</button></div><div id="shCnt" style="font-size:12px;opacity:.7"></div></div>
 <div id="bR" class="hud"><div class="btn" id="bJump">⬆</div><div class="btn" id="bDown" style="display:none">⬇</div></div>
@@ -750,7 +750,7 @@ function genChunk(cx,cz){
   for(let x=-2;x<CS+2;x++)for(let z=-2;z<CS+2;z++){const wx=cx*CS+x,wz=cz*CS+z,r=regOf(wx,wz);if(!r)continue;const h=height(wx,wz);if(h<=SEA+1)continue;r.deco(d,x,h,z,wx,wz,rgLon(wx,r),rgLat(wz,r),rgSurf(wx,wz,h))}
   (HJP.get(cx+','+cz)||[]).forEach(q=>{const px=q[0]-cx*CS,pz=q[1]-cz*CS;if(px<0||pz<0||px>=CS||pz>=CS)return;const h=height(q[0],q[1]);for(let y=h+1;y<=h+3;y++)d[ix(px,y,pz)]=B.FIRE;d[ix(px,h,pz)]=B.GOLD});
   stamp(d,cx,cz);
-  RGS.forEach(r=>r.cities.forEach(c=>{const bx=Math.round(rgX(c[2],r)),bz=rgZ(c[3],r),px=bx-cx*CS,pz=bz-cz*CS;if(px<0||pz<0||px>=CS||pz>=CS)return;const h=height(bx,bz);for(let y=h+1;y<=Math.min(CH-1,h+22);y++)d[ix(px,y,pz)]=B.LIGHT;d[ix(px,h,pz)]=B.GOLD}));
+  RGS.forEach(r=>r.cities.forEach(c=>{const bx=Math.round(rgX(c[2],r)),bz=rgZ(c[3],r),px=bx-cx*CS,pz=bz-cz*CS;if(px<0||pz<0||px>=CS||pz>=CS)return;const h=height(bx,bz);if(GS.some(g=>Math.hypot(g.x-bx,g.z-bz)<40))return;d[ix(px,h,pz)]=B.GOLD}));
   const m=chEdits.get(cx+','+cz);if(m)m.forEach((b,i)=>{const lx=i%CS,lz=Math.floor(i/CS)%CS,ly=Math.floor(i/(CS*CS));if(!prot(cx*CS+lx,ly,cz*CS+lz))d[i]=b});
   return d;
 }
@@ -1298,7 +1298,7 @@ function glInv(px_,py_){const R=glR(),x=(px_-GL.W/2)/R,y=(GL.H/2-py_)/R,r=Math.h
 
 /* ---- map layer: the real world's own terrain, drawn from above ---- */
 const MC={1:[90,154,69],2:[138,106,68],3:[140,140,140],4:[220,201,138],5:[107,74,42],6:[63,125,58],7:[176,138,90],11:[48,48,48],12:[220,180,40],13:[255,240,150],14:[242,242,242],15:[160,90,60],22:[107,82,56]};
-function bcol(x,z){const h=rgH(x,z);if(h<=SEA){const d=Math.min(1,(SEA-h)/9);return [30-d*18,100-d*50,190-d*70]}const b=rgSurf(x,z,h),c=MC[b]||[154,154,138],f=.78+Math.min(.45,(h-SEA)/70);return [Math.min(255,c[0]*f),Math.min(255,c[1]*f),Math.min(255,c[2]*f)]}
+function bcol(x,z){const h=height(x,z);if(h<=SEA){const d=Math.min(1,(SEA-h)/9);return [30-d*18,100-d*50,190-d*70]}const b=rgSurf(x,z,h),c=MC[b]||[154,154,138],f=.78+Math.min(.45,(h-SEA)/70);return [Math.min(255,c[0]*f),Math.min(255,c[1]*f),Math.min(255,c[2]*f)]}
 const RM=new Map();
 function rmGet(r){let m=RM.get(r);if(m)return m;const W=Math.ceil((r.lon1-r.lon0)*r.kx),H=Math.ceil((r.lat1-r.lat0)*r.kz),zT=Math.round(rgZ(r.lat1,r));m={r:r,W:W,H:H,zT:zT,lw:Math.ceil(W/4),lh:Math.ceil(H/4),row:0,lo:null,hi:null,tiles:new Set()};m.lo=document.createElement('canvas');m.lo.width=m.lw;m.lo.height=m.lh;RM.set(r,m);return m}
 function mapWork(){const t0=performance.now();
@@ -1316,7 +1316,8 @@ function glMesh(m,cv,sc){const r=m.r,N=Math.max(2,Math.ceil((r.lon1-r.lon0)/(GL.
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=P[j][i],b=P[j][i+1],c=P[j+1][i],d=P[j+1][i+1];if(a[2]<.02||b[2]<.02||c[2]<.02||d[2]<.02)continue;const x0=Math.min(a[0],b[0],c[0],d[0]),x1=Math.max(a[0],b[0],c[0],d[0]),y0=Math.min(a[1],b[1],c[1],d[1]),y1=Math.max(a[1],b[1],c[1],d[1]);if(x1<0||x0>W||y1<0||y0>H)continue;
   const u0=cw*i/N,u1=cw*(i+1)/N,v0=ch*j/M,v1=ch*(j+1)/M;glTri(cv,[u0,v0],[u1,v0],[u0,v1],a,b,c);glTri(cv,[u1,v0],[u1,v1],[u0,v1],b,d,c)}}
 function glMaps(){gg.imageSmoothingEnabled=GL.z<18;const ppb=glPPB();for(const r of RGS){const m=rmGet(r);glMesh(m,m.lo);if(m.hi&&ppb>=2.2){gg.imageSmoothingEnabled=false;glMesh(m,m.hi)}gg.imageSmoothingEnabled=GL.z<18}}
-function glDraw(){const W=GL.W,H=GL.H,R=glR(),cx=W/2,cy=H/2;gg.setTransform(1,0,0,1,0,0);gg.clearRect(0,0,W,H);mapWork();
+function glDraw(){const W=GL.W,H=GL.H,R=glR(),cx=W/2,cy=H/2;gg.setTransform(1,0,0,1,0,0);gg.clearRect(0,0,W,H);mapWork();const OP=GM.on?GL.op:1;if(OP<.995&&OP>0){}gg.globalAlpha=OP;if(OP<.01){gg.globalAlpha=1;glMarks();return}
+ if(OP>=.99){gg.fillStyle='#02040a';gg.fillRect(0,0,W,H)}
  // stars
  gg.fillStyle='#fff';for(let i=0;i<70;i++){const a=(i*97.3)%W,b=(i*57.7+i*i*3.1)%H;gg.globalAlpha=.25+(i%5)*.1;gg.fillRect(a,b,1.5,1.5)}gg.globalAlpha=1;
  // atmosphere
@@ -1333,7 +1334,8 @@ function glDraw(){const W=GL.W,H=GL.H,R=glR(),cx=W/2,cy=H/2;gg.setTransform(1,0,
  gg.strokeStyle='rgba(250,204,21,.35)';gg.lineWidth=1.5;RGS.forEach(r=>{gg.beginPath();[[r.lon0,r.lat1],[r.lon1,r.lat1],[r.lon1,r.lat0],[r.lon0,r.lat0]].forEach((q,i)=>{const p=glP(q[0],q[1]);i?gg.lineTo(p[0],p[1]):gg.moveTo(p[0],p[1])});gg.closePath();gg.stroke()});
  // shade
  const sg=gg.createRadialGradient(cx-R*.4,cy-R*.4,R*.3,cx,cy,R*1.02);sg.addColorStop(0,'rgba(255,255,255,.1)');sg.addColorStop(.6,'rgba(0,0,0,0)');sg.addColorStop(1,'rgba(0,0,20,.55)');gg.fillStyle=sg;gg.fillRect(cx-R,cy-R,2*R,2*R);
- gg.restore();
+ gg.restore();gg.globalAlpha=1;glMarks()}
+function glMarks(){const W=GL.W,H=GL.H;
  // markers
  const lab=[];DB.forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;gg.beginPath();gg.arc(p[0],p[1],s===GL.sel?7:4,0,7);gg.fillStyle=CAT[s.cat].c;gg.fill();gg.strokeStyle=s.built!=null?'#fff':'rgba(0,0,0,.6)';gg.lineWidth=s.built!=null?2:1;gg.stroke();if((GL.z>=2.5||s===GL.sel)&&!lab.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14)){lab.push(p);gg.fillStyle='#fff';gg.font='11px sans-serif';gg.textAlign='left';gg.lineWidth=3;gg.strokeStyle='rgba(0,0,0,.6)';gg.strokeText(lbl(s,''),p[0]+8,p[1]+4);gg.fillText(lbl(s,''),p[0]+8,p[1]+4)}});
  if(GL.pt){const p=glP(GL.pt[0],GL.pt[1]);if(p[2]>0){gg.strokeStyle='#f43f5e';gg.lineWidth=2.5;gg.beginPath();gg.arc(p[0],p[1],11,0,7);gg.moveTo(p[0]-16,p[1]);gg.lineTo(p[0]-6,p[1]);gg.moveTo(p[0]+16,p[1]);gg.lineTo(p[0]+6,p[1]);gg.moveTo(p[0],p[1]-16);gg.lineTo(p[0],p[1]-6);gg.moveTo(p[0],p[1]+16);gg.lineTo(p[0],p[1]+6);gg.stroke()}}}
@@ -1345,31 +1347,28 @@ function glCard(){const t=T2;let h='';if(GL.sel){const s=GL.sel,c=CAT[s.cat],ce=
  glI.innerHTML=h;glI.style.display='block';const b=document.getElementById('glGo');if(b)b.onclick=()=>glDive(GL.sel?(GL.sel.built!=null&&GS.find(g=>g.k===SITES[GL.sel.built].k)?(c=>[c.lo,c.la])(GS.find(g=>g.k===SITES[GL.sel.built].k)):[GL.sel.lon,GL.sel.lat]):pt)}
 function tpGS(t){P.fly=false;flyUI();P.x=t.x+.5+t.bk[0];P.z=t.z+.5+t.bk[1]+4;P.y=t.h+6;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.2;toast('📍 '+t.n[BK.lang==='en'?'en':'bn']+' — '+T2('আনুমানিক অবস্থান','approximate position'))}
 /* ---- continuous Earth: one altitude from the ground to orbit ---- */
-const GM={on:0,alt:250,auto:null,warn:0};const GZK=23*260;
+const GM={on:0,alt:250,auto:null,warn:0};GL.op=1;const GZK=23*260;
 function glSyncP(){const r=regOfLL(GL.lon,GL.lat);if(r){P.x=rgX(GL.lon,r);P.z=rgZ(GL.lat,r)+.5}return r}
 function glDive(pt){GL.sel=null;GL.pt=null;glI.style.display='none';if(!regOfLL(pt[0],pt[1])){toast(T2('এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই','No 3D terrain for this area yet'));return}
- if(!GM.on)glEnter(GM.alt=Math.max(GM.alt,3000));GM.auto={lon:pt[0],lat:pt[1]};toast('🔍 '+T2('জুম করে নামছি…','Zooming in…'))}
-function glEnter(alt){let r=regOf(P.x,P.z);if(!r){tpGeo(39.83,21.43);r=regOf(P.x,P.z)}P.fly=true;flyUI();P.y=250;P.vy=0;GL.lon=rgLon(P.x,r);GL.lat=rgLat(P.z,r);GM.on=1;GM.alt=alt||3500;gl2.style.display='block';glSize();gl2.style.pointerEvents='none';glC.style.pointerEvents='auto'}
-function glOpen(){atl.style.display='none';paused=false;last=performance.now();glEnter(3500);GL.sel=null;GL.pt=null;glI.style.display='none';document.getElementById('glT').innerHTML='🌐 '+T2('পৃথিবী — জুম/স্ক্রল করে নামো, ঘোরাও','Earth — zoom, drag, scroll down to land')}
-function glClose(){if(GM.on){GM.auto={lon:null}}}
-function earthStep(dt){if(!started)return;const r=regOf(P.x,P.z);
- if(!GM.on){if(!P.fly||!r){if(P.fly&&P.y>250)P.y=250;if(gl2.style.display==='block')gl2.style.display='none';return}
-  if(P.y>=250){if(!GM.auto&&(K[' ']||K.jump)){glEnter(250)}else if(!GM.auto){P.y=250}}
-  else if(GM.auto){if(GM.auto.lon!=null){}}
-  if(!GM.on){const u=Math.max(P.y,1);if(u>=35){GL.lon=rgLon(P.x,r);GL.lat=rgLat(P.z,r);GL.z=GZK/u;gl2.style.display='block';gl2.style.opacity=Math.min(1,(u-35)/65);glC.style.pointerEvents='none';glSize2();glDraw()}else if(gl2.style.display==='block'){gl2.style.display='none';gl2.style.opacity=1}
-   if(u>=60&&!GM.auto){const k=Math.min(1,dt*2.5)*Math.min(1,(u-60)/60);P.pitch+=(-1.45-P.pitch)*k;let dy=-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*k}
-   if(GM.auto&&!GM.on){const gh=height(Math.floor(P.x),Math.floor(P.z))+30;if(P.y>gh){P.y=Math.max(gh,P.y-dt*Math.max(10,P.y*.9));P.vy=0;P.pitch+=(-.5-P.pitch)*Math.min(1,dt*1.5)}else{GM.auto=null;P.fly=false;flyUI();P.drop=1;P.vy=0;toast('🪂 '+T2('প্যারাসুট খুলেছে — নামছো!','Parachute open — descending!'))}}
-   return}}
- // globe domain
- P.y=250;P.vy=0;P.vx=P.vz=0;const A=GM.auto;
- if(A){if(A.lon!=null){GL.lon+=(A.lon-GL.lon)*Math.min(1,dt*1.5);GL.lat+=(A.lat-GL.lat)*Math.min(1,dt*1.5)}GM.alt/=Math.exp(dt*(A.lon!=null?.85:1.2))}
+ if(!GM.on)glEnter(3000);GM.auto={lon:pt[0],lat:pt[1],land:0};toast('🔍 '+T2('জুম করে যাচ্ছি…','Zooming in…'))}
+function glEnter(alt){let r=regOf(P.x,P.z);if(!r){tpGeo(39.83,21.43);r=regOf(P.x,P.z)}try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}Object.keys(K).forEach(k=>K[k]=0);P.fly=true;flyUI();GL.lon=rgLon(P.x,r);GL.lat=rgLat(P.z,r);GM.on=1;GM.auto=null;GM.alt=alt||3500;gl2.style.display='block';gl2.style.opacity=1;glSize();glC.style.pointerEvents='auto'}
+function glOpen(){atl.style.display='none';paused=false;last=performance.now();glEnter(3500);GL.sel=null;GL.pt=null;glI.style.display='none';document.getElementById('glT').innerHTML='🌐 '+T2('পৃথিবী — যত খুশি জুম করো, ঘোরাও','Earth — zoom as far as you like, drag to move')}
+function glClose(){if(GM.on)GM.auto={lon:null,land:1}}
+function glLand(){const gh=height(Math.floor(P.x),Math.floor(P.z));GM.on=0;GM.auto=null;gl2.style.display='none';P.fly=false;flyUI();P.y=gh+GL_MIN+1;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.35;P.drop=1;toast('🪂 '+T2('নামছো…','Landing…'))}
+const GL_MIN=16;
+function earthStep(dt){if(!started)return;
+ if(!GM.on){if(gl2.style.display==='block')gl2.style.display='none';const r=regOf(P.x,P.z);if(P.fly&&r&&!paused&&(K[' ']||K.jump)){const rel=P.y-height(Math.floor(P.x),Math.floor(P.z));if(rel>=60)glEnter(rel)}return}
+ if(!P.fly){GM.on=0;gl2.style.display='none';return}
+ const A=GM.auto;
+ if(A){if(A.lon!=null){GL.lon+=(A.lon-GL.lon)*Math.min(1,dt*1.5);GL.lat+=(A.lat-GL.lat)*Math.min(1,dt*1.5)}GM.alt/=Math.exp(dt*(A.land?1.1:.85));if(GM.alt<=GL_MIN+.6){if(A.land){glLand();return}GM.auto=null}}
  else{if(K[' ']||K.jump)GM.alt*=Math.exp(dt*.8);if(K.shift)GM.alt/=Math.exp(dt*.8)}
- GM.alt=Math.min(9900,GM.alt);glSyncP();
- if(GM.alt<=250){const r2=glSyncP();if(r2||GM.auto){GM.on=0;GM.alt=250;P.y=249.5;gl2.style.display='block';return}}
- if(GM.alt<300&&!regOfLL(GL.lon,GL.lat)){GM.alt=300;if(!GM.warn){GM.warn=1;toast(T2('এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই','No 3D terrain for this area yet'));setTimeout(()=>GM.warn=0,4000)}}
- GL.z=GZK/GM.alt;gl2.style.display='block';gl2.style.opacity=1;glC.style.pointerEvents='auto';glSize2();glDraw()}
+ GM.alt=Math.max(GL_MIN,Math.min(9900,GM.alt));
+ const r2=glSyncP();if(!r2&&GM.alt<300){GM.alt=300;if(!GM.warn){GM.warn=1;toast(T2('এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই','No 3D terrain for this area yet'));setTimeout(()=>GM.warn=0,4000)}}
+ const gh=height(Math.floor(P.x),Math.floor(P.z));P.y=gh+Math.min(GM.alt,250);P.vx=P.vz=P.vy=0;
+ const k=Math.min(1,dt*4);P.pitch+=(-1.45-P.pitch)*k;P.yaw+=Math.atan2(Math.sin(-P.yaw),Math.cos(-P.yaw))*k;
+ GL.z=GZK/GM.alt;GL.op=Math.max(0,Math.min(1,(GM.alt-20)/25));gl2.style.display='block';glC.style.pointerEvents='auto';glSize2();glDraw()}
 function glSize2(){if(GL.W!==gl2.clientWidth||GL.H!==gl2.clientHeight)glSize()}
-function glZ(z){z=Math.max(GZK/9900,z);if(GM.on){GM.alt=GZK/z;GM.auto=null}else glDraw()}
+function glZ(z){z=Math.max(GZK/9900,z);if(GM.on){GM.alt=Math.max(GL_MIN,GZK/z);GM.auto=null}else glDraw()}
 (function(){let dn=null,mv=0,pin=0;const pts={};
  glC.addEventListener('pointerdown',e=>{glC.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];dn=[e.clientX,e.clientY];mv=0;pin=0});
  glC.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;const ks=Object.keys(pts);if(ks.length===2){const a=pts[ks[0]],b=pts[ks[1]],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts[e.pointerId]=[e.clientX,e.clientY];const a2=pts[ks[0]],b2=pts[ks[1]],d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);if(d0>0)glZ(GL.z*d1/d0);mv=99;return}
