@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
 <div id="regL" style="position:fixed;left:60px;bottom:96px;max-width:46vw;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:6"></div>
-<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
+<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bNb" title="কাছাকাছি স্থান">📍</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -1343,8 +1343,8 @@ function glSize(){GL.W=glC.width=gl2.clientWidth;GL.H=glC.height=gl2.clientHeigh
 function glCard(){const t=T2;let h='';if(GL.sel){const s=GL.sel,c=CAT[s.cat],ce=CERT[s.cert||'trad'];h='<b style="font-size:16px">'+esc(lbl(s,''))+'</b><div style="font-size:12px;opacity:.85"><span style="color:'+c.c+'">● '+t(c.bn,c.en)+'</span> · '+t(ce.bn,ce.en)+(s.ap?' · '+t('অবস্থান আনুমানিক','approximate'):'')+'</div><div style="font-size:13px;line-height:1.5;margin:4px 0">'+esc(lbl(s,'s'))+'</div>'}else if(GL.pt){h='<b>'+GL.pt[1].toFixed(2)+'°, '+GL.pt[0].toFixed(2)+'°</b>'}
  if(!h){glI.style.display='none';return}const pt=GL.sel?[GL.sel.lon,GL.sel.lat]:GL.pt,inR=pt&&regOfLL(pt[0],pt[1]);
  h+='<div style="font-size:12px;opacity:.7;margin-bottom:6px">'+(GL.sel&&GL.sel.built!=null?t('🧱 এখানে বিস্তারিত 3D সিমুলেশন আছে','🧱 Detailed 3D simulation here'):inR?t('🧱 এই অঞ্চলে আনুমানিক 3D ভূপ্রকৃতি আছে (১ ব্লক ≈ ২.৫ কিমি)','🧱 Approximate 3D terrain here (1 block ≈ 2.5 km)'):t('🛠 এই অঞ্চলের 3D ভূপ্রকৃতি এখনো নেই — শীঘ্রই','🛠 No 3D terrain for this area yet — coming soon'))+'</div>';
- if(GL.sel&&GL.sel.built!=null||inR)h+='<button id="glGo" class="bq" style="text-align:center;background:#166534;margin:0">🔍 '+t('জুম করে নামো','Zoom in here')+'</button>';
- glI.innerHTML=h;glI.style.display='block';const b=document.getElementById('glGo');if(b)b.onclick=()=>glDive(GL.sel?(GL.sel.built!=null&&GS.find(g=>g.k===SITES[GL.sel.built].k)?(c=>[c.lo,c.la])(GS.find(g=>g.k===SITES[GL.sel.built].k)):[GL.sel.lon,GL.sel.lat]):pt)}
+ if(GL.sel)h+='<button id="glWp" class="bq" style="text-align:center;background:#1d4ed8;margin:0 0 6px">🧭 '+t('এখানে যাওয়ার পথনির্দেশ চালু করো','Guide me here')+'</button>';if(GL.sel&&GL.sel.built!=null||inR)h+='<button id="glGo" class="bq" style="text-align:center;background:#166534;margin:0">🔍 '+t('জুম করে নামো','Zoom in here')+'</button>';
+ glI.innerHTML=h;glI.style.display='block';const w=document.getElementById('glWp');if(w)w.onclick=()=>{WP.s=GL.sel;toast('🧭 '+lbl(GL.sel,''))};const b=document.getElementById('glGo');if(b)b.onclick=()=>glDive(GL.sel?(GL.sel.built!=null&&GS.find(g=>g.k===SITES[GL.sel.built].k)?(c=>[c.lo,c.la])(GS.find(g=>g.k===SITES[GL.sel.built].k)):[GL.sel.lon,GL.sel.lat]):pt)}
 function tpGS(t){P.fly=false;flyUI();P.x=t.x+.5+t.bk[0];P.z=t.z+.5+t.bk[1]+4;P.y=t.h+6;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-.2;toast('📍 '+t.n[BK.lang==='en'?'en':'bn']+' — '+T2('আনুমানিক অবস্থান','approximate position'))}
 /* ---- continuous Earth: one altitude from the ground to orbit ---- */
 const GM={on:0,alt:250,auto:null,warn:0};GL.op=1;const GZK=23*260;
@@ -1368,17 +1368,37 @@ function earthStep(dt){if(!started)return;
  const k=Math.min(1,dt*4);P.pitch+=(-1.45-P.pitch)*k;P.yaw+=Math.atan2(Math.sin(-P.yaw),Math.cos(-P.yaw))*k;
  GL.z=GZK/GM.alt;GL.op=Math.max(0,Math.min(1,(GM.alt-20)/25));gl2.style.display='block';glC.style.pointerEvents='auto';glSize2();glDraw()}
 function glSize2(){if(GL.W!==gl2.clientWidth||GL.H!==gl2.clientHeight)glSize()}
-function glZ(z){z=Math.max(GZK/9900,z);if(GM.on){GM.alt=Math.max(GL_MIN,GZK/z);GM.auto=null}else glDraw()}
+function glZ(z,fx,fy){z=Math.max(GZK/9900,z);if(GM.on){const a=fx!=null?glInv(fx,fy):null;GM.alt=Math.max(GL_MIN,GZK/z);GL.z=GZK/GM.alt;if(a)for(let i=0;i<3;i++){const b=glInv(fx,fy);if(!b)break;let dl=a[0]-b[0];dl=((dl+540)%360)-180;GL.lon+=dl;GL.lat=Math.max(-85,Math.min(85,GL.lat+a[1]-b[1]))}GM.auto=null;glDraw()}else glDraw()}
 (function(){let dn=null,mv=0,pin=0;const pts={};
  glC.addEventListener('pointerdown',e=>{glC.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];dn=[e.clientX,e.clientY];mv=0;pin=0});
- glC.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;const ks=Object.keys(pts);if(ks.length===2){const a=pts[ks[0]],b=pts[ks[1]],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts[e.pointerId]=[e.clientX,e.clientY];const a2=pts[ks[0]],b2=pts[ks[1]],d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);if(d0>0)glZ(GL.z*d1/d0);mv=99;return}
+ glC.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;const ks=Object.keys(pts);if(ks.length===2){const a=pts[ks[0]],b=pts[ks[1]],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts[e.pointerId]=[e.clientX,e.clientY];const a2=pts[ks[0]],b2=pts[ks[1]],d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);if(d0>0)glZ(GL.z*d1/d0,(a2[0]+b2[0])/2,(a2[1]+b2[1])/2);mv=99;return}
   const o=pts[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1];pts[e.pointerId]=[e.clientX,e.clientY];mv+=Math.abs(dx)+Math.abs(dy);const R=glR(),f=57.3/R;GL.lon-=dx*f;GL.lat=Math.max(-85,Math.min(85,GL.lat+dy*f));GM.auto=null;glDraw()});
  const up=e=>{if(!pts[e.pointerId])return;const n=Object.keys(pts).length;delete pts[e.pointerId];if(n===1&&mv<6){glTap(e.clientX,e.clientY)}};
  glC.addEventListener('pointerup',up);glC.addEventListener('pointercancel',e=>{delete pts[e.pointerId]});
- glC.addEventListener('wheel',e=>{e.preventDefault();glZ(GL.z*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+ glC.addEventListener('wheel',e=>{e.preventDefault();glZ(GL.z*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)},{passive:false});
  document.getElementById('glZ1').onclick=()=>{glZ(GL.z*1.5)};document.getElementById('glZ0').onclick=()=>{glZ(GL.z/1.5)};document.getElementById('glX').onclick=glClose;document.getElementById('mapG').onclick=glOpen;window.addEventListener('resize',()=>{if(gl2.style.display==='block'){glSize();glDraw()}})})();
 function glTap(x,y){let best=null,bd=18;DB.forEach(s=>{if(s.lat==null)return;const p=glP(s.lon,s.lat);if(p[2]<.05)return;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=s}});GL.sel=best;GL.pt=best?null:glInv(x,y);if(best)GL.pt=[best.lon,best.lat];glCard();glDraw()}
-window.__W={GS:GS,partAt:partAt,partInfo:partInfo,glZ:glZ,glOpen:glOpen,glTap:glTap,glDive:glDive,GM:GM,earthStep:earthStep,GL:GL,glP:glP,glDraw:glDraw,tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
+/* ---- nearby places, real distances, waypoint compass ---- */
+const WP={s:null};
+function hav(a,b,c,d){const q=Math.sin((d-b)*D2R/2)**2+Math.cos(b*D2R)*Math.cos(d*D2R)*Math.sin((c-a)*D2R/2)**2;return 12742*Math.asin(Math.sqrt(q))}
+function bearTo(a,b,c,d){const dl=(c-a)*D2R,y=Math.sin(dl)*Math.cos(d*D2R),x=Math.cos(b*D2R)*Math.sin(d*D2R)-Math.sin(b*D2R)*Math.cos(d*D2R)*Math.cos(dl);return (Math.atan2(y,x)/D2R+360)%360}
+const DIRB=['উত্তর','উত্তর-পূর্ব','পূর্ব','দক্ষিণ-পূর্ব','দক্ষিণ','দক্ষিণ-পশ্চিম','পশ্চিম','উত্তর-পশ্চিম'],DIRE=['north','north-east','east','south-east','south','south-west','west','north-west'];
+function dirName(b){const i=Math.round(b/45)%8;return BK.lang==='en'?DIRE[i]:DIRB[i]}
+function curLL(){if(GM.on)return [GL.lon,GL.lat];const r=regOf(P.x,P.z);return r?[rgLon(P.x,r),rgLat(P.z,r)]:null}
+function fmtKm(k){const en=BK.lang==='en';if(k<1)return Math.round(k*1000)+(en?' m':' মি.');return (k<10?k.toFixed(1):Math.round(k))+(en?' km':' কিমি')}
+const nbE=document.createElement('div');nbE.style.cssText='position:fixed;left:58px;top:8px;width:min(86vw,360px);max-height:62vh;overflow:auto;background:rgba(15,23,42,.96);color:#fff;border-radius:14px;padding:10px 12px;z-index:8;display:none;font-size:14px';document.body.appendChild(nbE);
+const wpE=document.createElement('div');wpE.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);background:rgba(15,23,42,.88);color:#fff;border-radius:20px;padding:6px 14px;z-index:7;display:none;font-size:15px;pointer-events:auto;white-space:nowrap';document.body.appendChild(wpE);
+function nbRender(){const c=curLL();if(!c){nbE.innerHTML='<b>'+T2('এখানে অবস্থান-ভিত্তিক তালিকা নেই','No location list here')+'</b><div style="opacity:.8;margin-top:6px">'+T2('গল্পের দ্বীপের বাইরে, ভূগোল অঞ্চলে গেলে কাছাকাছি স্থান ও দূরত্ব দেখা যাবে।','Go to a geographic region to see nearby places and distances.')+'</div>';return}
+ const L=DB.filter(d=>d.lat!=null).map(d=>({d:d,km:hav(c[0],c[1],d.lon,d.lat),b:bearTo(c[0],c[1],d.lon,d.lat)})).sort((a,b)=>a.km-b.km).slice(0,9);
+ nbE.innerHTML='<div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1">📍 '+T2('কাছাকাছি স্থান','Nearby places')+'</b><button id="nbX" style="border:0;border-radius:8px;padding:4px 10px">✕</button></div>'+L.map((o,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #fff2"><div style="flex:1"><b>'+esc(lbl(o.d,''))+'</b><div style="font-size:12px;opacity:.8">'+fmtKm(o.km)+' · '+dirName(o.b)+'</div></div><button data-i="'+i+'" data-a="w" style="border:0;border-radius:8px;padding:6px 9px;background:#166534;color:#fff">🧭</button><button data-i="'+i+'" data-a="z" style="border:0;border-radius:8px;padding:6px 9px;background:#334155;color:#fff">🔍</button></div>').join('')+'<div style="font-size:11px;opacity:.65;margin-top:6px">'+T2('দূরত্ব আসল ভৌগোলিক (কিমি)। 🧭 = পথনির্দেশ চালু, 🔍 = ম্যাপে দেখো। এই জগতে ১ ব্লক ≈ ২.৫ কিমি।','Distances are real geographic km. 🧭 = guide me, 🔍 = show on map. In this world 1 block ≈ 2.5 km.')+'</div>';
+ document.getElementById('nbX').onclick=()=>nbE.style.display='none';
+ nbE.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const o=L[+b.dataset.i];if(b.dataset.a==='w'){WP.s=o.d;nbE.style.display='none';toast('🧭 '+lbl(o.d,'')+' — '+fmtKm(o.km)+' '+dirName(o.b))}else{nbE.style.display='none';glDive([o.d.lon,o.d.lat])}})}
+document.getElementById('bNb').onclick=()=>{if(nbE.style.display==='block'){nbE.style.display='none';return}nbRender();nbE.style.display='block'};
+setInterval(()=>{if(!WP.s||!started){wpE.style.display='none';return}const c=curLL();if(!c){wpE.style.display='none';return}const km=hav(c[0],c[1],WP.s.lon,WP.s.lat),b=bearTo(c[0],c[1],WP.s.lon,WP.s.lat);
+ if(!GM.on&&km<3){toast('✅ '+T2('পৌঁছে গেছো: ','Arrived: ')+lbl(WP.s,''));WP.s=null;wpE.style.display='none';return}
+ let arrow='';if(!GM.on){const hd=((-P.yaw/D2R)%360+360)%360,rel=((b-hd)+540)%360-180;arrow='<span style="display:inline-block;transform:rotate('+Math.round(rel)+'deg)">⬆</span> '}
+ wpE.innerHTML='🧭 '+esc(lbl(WP.s,''))+' · '+fmtKm(km)+' · '+arrow+dirName(b)+' <button id="wpX" style="border:0;border-radius:10px;padding:2px 8px;margin-left:6px">✕</button>';wpE.style.display='block';document.getElementById('wpX').onclick=()=>{WP.s=null}},400);
+window.__W={glInv:glInv,WP:WP,GS:GS,partAt:partAt,partInfo:partInfo,glZ:glZ,glOpen:glOpen,glTap:glTap,glDive:glDive,GM:GM,earthStep:earthStep,GL:GL,glP:glP,glDraw:glDraw,tpGeo:tpGeo,GEO:GEO,gHit:gHit,gCard:gCard,mDraw:mDraw,px:px,SH:SH,spawnShaytan:spawnShaytan,shWin:shWin,applyLang:applyLang,DB:DB,MV:MV,SITES:SITES,BK:BK,bkOpen:bkOpen,bkAns:bkAns,bkPage:bkPage,done:()=>done,P:P,get:get,setB:setB,breakB:breakB,placeB:placeB,sel:sel,chunks:chunks,ray:ray,edits:edits,start:()=>{document.getElementById('go').click()}};
 requestAnimationFrame(frame);
 })();
 </script></body></html>
