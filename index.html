@@ -653,7 +653,8 @@ var QE = {
       '<div class="qe-help" style="margin-top:8px"><b>অনুশীলন কুইজ:</b> লেখা পেস্ট করে বা PDF/ছবি দিয়ে AI-কে দিয়ে MCQ বানান, অথবা নিজের MCQ (উত্তরসহ) পেস্ট করুন। শিক্ষার্থী একবারই পয়েন্ট পায়, পরে শুধু অনুশীলন।<br>' +
       '<b>মাসিক পরীক্ষা:</b> মাসের কুইজ থেকে (যেসব প্রশ্নে শিক্ষার্থীরা বেশি ভুল করেছে সেগুলো আগে) ২০টি প্রশ্ন বেছে দেয়। দেখে ঠিক করে প্রকাশ করুন। শিক্ষার্থী শুরু চাপলে ২০ মিনিটের টাইমার চলে।' +
       (QE.admin ? '<br><b>মাস শেষে:</b> "ফল রেজাল্টে যোগ করুন" চাপলে অনুশীলনের মোট নম্বর ও পরীক্ষার নম্বর মাসিক রেজাল্টে মার্ক হিসেবে বসে যায়।' : '') + '</div></div>' +
-      '<div class="qe-box" style="overflow:auto"><table class="qe-tbl" id="qeTbl"></table></div>';
+      '<div class="qe-box" style="overflow:auto"><table class="qe-tbl" id="qeTbl"></table></div>' +
+      '<div class="qe-box"><h3 style="margin:0 0 8px;color:#065f46">🌙 হিফজ গেম — শিক্ষার্থীদের অগ্রগতি</h3><button class="btn ghost" onclick="QE.hifz()">📖 রিপোর্ট দেখাও</button><div id="qeHz" style="overflow:auto;margin-top:8px"></div></div>';
   },
   modal: function () {
     return '<div class="qe-ov" id="qeOv"><div class="qe-md">' +
@@ -720,6 +721,19 @@ var QE = {
     QE.err(''); QE.kindUi(); QE.setLang('bn'); QE.g('qeOv').classList.add('show');
   },
   err: function (m) { var el = QE.g('qeErr'); el.textContent = m || ''; el.style.display = m ? '' : 'none'; },
+  hifz: async function () {
+    var o = QE.g('qeHz'); if (!o) return; o.innerHTML = '<div class="qe-help">লোড হচ্ছে…</div>'; var r;
+    try { r = await call('hifzReport', TOKEN); } catch (x) { o.innerHTML = '<div class="qe-err">লোড করা যায়নি</div>'; return; }
+    if (r && r.error === 'SESSION') return QE.expired(); if (!r || !r.ok) { o.innerHTML = '<div class="qe-err">' + QE.e((r && r.error) || 'লোড করা যায়নি') + '</div>'; return; }
+    if (!r.rows.length) { o.innerHTML = '<div class="qe-help">এখনও কেউ হিফজ গেমে লেভেল শেষ করেনি।</div>'; return; }
+    var h = '<table class="qe-tbl"><tr><th>শিক্ষার্থী</th><th>ক্লাস</th><th>লেভেল শেষ</th><th>⭐</th><th>জুজ (লেভেল)</th><th>🔥</th><th>শেষ খেলা</th></tr>';
+    r.rows.forEach(function (x) {
+      var ju = Object.keys(x.juz).sort(function (a, b) { return b - a; }).map(function (j) { return j + ': ' + x.juz[j]; }).join(' • ');
+      var old = x.last && x.last < r.today && (new Date(r.today) - new Date(x.last)) > 7 * 864e5;
+      h += '<tr><td>' + QE.e(x.name) + '<br><small>' + QE.e(x.id) + '</small></td><td>' + QE.e(x.cls) + '</td><td><b>' + x.levels + '</b></td><td>' + x.stars + '</td><td>' + QE.e(ju) + '</td><td>' + x.streak + '</td><td>' + QE.e(x.last || '—') + (old ? ' <span class="qe-warn">৭+ দিন বিরতি</span>' : '') + '</td></tr>';
+    });
+    o.innerHTML = h + '</table><div class="qe-help" style="margin-top:6px">জুজ কলামে "জুজ নম্বর: শেষ করা লেভেল সংখ্যা"। হিসাব শিক্ষার্থীর নিজের ডিভাইসের গেম থেকে সার্ভারে জমা হওয়া তথ্য অনুযায়ী।</div>';
+  },
   newQ: function () { QE.openEd({ cls: QE.g('qeCls').value }); },
   kindUi: function () { QE.g('qeMinW').style.display = QE.g('qeKind').value === 'exam' ? '' : 'none'; },
   close: function () { if (QE.qs.length && !confirm('বন্ধ করলে সংরক্ষণ না করা পরিবর্তন হারাবে। বন্ধ করবেন?')) return; QE.g('qeOv').classList.remove('show'); },
