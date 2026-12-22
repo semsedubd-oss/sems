@@ -2284,7 +2284,7 @@ const HZ = Object.assign({
     const p = LG.p; if (!st.all && k > 1 && !p.done['hz-' + j + '-' + k] && !p.done['hz-' + j + '-' + (k - 1)]) { LG.toast(HZ.T('🔒 আগের লেভেল শেষ করো', '🔒 Finish the previous level first'), 2500); return; }
     let ays = HZ.CA && HZ.CA[j]; if (!ays) { try { ays = await HZ.loadJ(j); (HZ.CA = HZ.CA || {})[j] = ays; } catch (e) { LG.toast(HZ.T('📡 আয়াত আনা যায়নি', '📡 Could not load verses'), 2500); return; } }
     const ay = ays.filter(a => a.s === c[0] && a.n >= c[1] && a.n <= c[2]);
-    HZ.S = LG.S = { j: j, k: k, c: c, ay: ay, pool: ays, mode: mode || 'lv', step: 0, mist: 0, hint: 0, fin: 0, id: 'hz-' + j + '-' + k, steps: mode === 'rv' ? ['fill2', 'recite'] : ['listen', 'puzzle', 'fill1', 'fill2', 'recite'], rec: {}, ri: 0 };
+    HZ.S = LG.S = { j: j, k: k, c: c, ay: ay, pool: ays, mode: mode || 'lv', step: 0, mist: 0, hint: 0, fin: 0, id: 'hz-' + j + '-' + k, steps: (mode === 'rv' ? ['fill2', 'recite'] : ['listen', 'puzzle', 'fill1', 'fill2', 'recite']).map(x => x === 'recite' && !(window.SpeechRecognition || window.webkitSpeechRecognition) ? 'chain' : x), rec: {}, ri: 0 };
     HZ.next(0);
   },
   pct() { const S = HZ.S; return (S.si + (S.sub || 0)) / S.steps.length * .96 + .02; },
@@ -2336,6 +2336,30 @@ const HZ = Object.assign({
     else { S.mist++; S.combo = 0; S.fm++; LG.beep('bad'); const btn = document.querySelector('#hzFb [data-i="' + i + '"]'); if (btn) { btn.classList.add('lg-shake'); setTimeout(() => btn.classList.remove('lg-shake'), 350); } if (S.fm >= 2) { S.fm = 0; HZ.fillHint(true); } }
   },
   fillHint(auto) { const S = HZ.S; if (!S) return; if (!auto) S.hint++; const x = S.fw[S.fh[S.fn]]; document.querySelectorAll('#hzFb .lg-tile').forEach(b => { if (!b.disabled && HZ.nw(b.textContent) === HZ.nw(x.w)) b.classList.add('hint'); }); },
+  /* ভয়েস না থাকলে স্বয়ংক্রিয় বিকল্প: "পরের শব্দ কী?" (নিজে নিজে যাচাই হয়) */
+  s_chain() { const S = HZ.S; S.cand = S.mode === 'rv' ? [S.ay[Math.floor(Math.random() * S.ay.length)]] : S.ay.slice(); S.ri = 0; S.sub = 0; HZ.chAyah(); },
+  chAyah() {
+    const S = HZ.S, a = S.cand[S.ri]; if (!a) return HZ.next(S.si + 1); const w = HZ.wc(a), n = w.length, pos = [];
+    for (let i = 1; i < n; i++) if (HZ.nw(w[i]).length >= 2) pos.push(i);
+    const want = Math.min(pos.length, 6), pk = []; for (let q = 0; q < want; q++) pk.push(pos[Math.floor(q * pos.length / want)]);
+    S.cw = w; S.cp = pk; S.cn = 0; S.cm = 0; S.ca = a; HZ.chDraw();
+  },
+  chDraw() {
+    const S = HZ.S, T = HZ.T, E = LG.E, w = S.cw;
+    if (S.cn >= S.cp.length) { S.ri++; S.sub = S.ri / S.cand.length; if (S.ri >= S.cand.length) { LG.toast('🌟 ' + LG.pickMsg(LG.OKM), 1000); return setTimeout(() => { if (HZ.S === S) HZ.next(S.si + 1); }, 700); } return HZ.chAyah(); }
+    const p = S.cp[S.cn], right = w[p], have = {}; have[HZ.nw(right)] = 1; const dist = [];
+    LG.sh(S.pool).some(a => HZ.wc(a).some(x => { const k = HZ.nw(x); if (k.length >= 2 && !have[k] && dist.length < 3) { have[k] = 1; dist.push(x); } return dist.length >= 3; }) && dist.length >= 3);
+    S.cb = LG.sh([right].concat(dist));
+    const shown = w.slice(Math.max(0, p - 4), p).map(E).join(' ');
+    S.sub = (S.ri + S.cn / S.cp.length) / S.cand.length;
+    HZ.frame(HZ.head('🧩 ' + T('পরের শব্দ কী?', 'What is the next word?')) + '<div class="help" style="margin-bottom:8px">' + T('এই ব্রাউজারে ভয়েস নেই, তাই শব্দ বেছে নিজেকে যাচাই করো। আয়াত ', 'No voice here, so check yourself by picking words. Verse ') + HZ.num(S.ca.n) + '</div><div class="jz-ay"><div class="jz-ar lg-ar" style="direction:rtl">' + (p > 4 ? '… ' : '') + shown + ' <span class="hz-slot cur">؟</span></div></div><div class="pw-tl lg-ar" id="hzCb" style="direction:rtl;margin-top:14px">' + S.cb.map((t, i) => '<button class="lg-tile ar" data-i="' + i + '" onclick="HZ.chPick(' + i + ')">' + E(t) + '</button>').join('') + '</div><div style="text-align:center;margin-top:10px"><button class="lg-skip" onclick="HZ.chHint()">💡 ' + T('লুকমা', 'Hint') + '</button> <button class="lg-skip" onclick="HZ.one(' + S.ca.n + ')">👂 ' + T('কারির পড়া', 'Listen') + '</button></div>', '', HZ.pct());
+  },
+  chPick(i) {
+    const S = HZ.S, t = S.cb[i], right = S.cw[S.cp[S.cn]];
+    if (HZ.nw(t) === HZ.nw(right)) { LG.beep('ok'); S.cn++; S.cm = 0; HZ.chDraw(); }
+    else { S.mist++; S.cm++; LG.beep('bad'); const b = document.querySelector('#hzCb [data-i="' + i + '"]'); if (b) { b.classList.add('lg-shake'); b.disabled = true; } if (S.cm >= 2) HZ.chHint(true); }
+  },
+  chHint(auto) { const S = HZ.S; if (!S) return; if (!auto) S.hint++; const r = S.cw[S.cp[S.cn]]; document.querySelectorAll('#hzCb .lg-tile').forEach(b => { if (HZ.nw(b.textContent) === HZ.nw(r)) b.classList.add('hint'); }); },
   /* ধাপ ৫: মুখস্ত তিলাওয়াত (ভয়েস, শব্দ মার্কিং, লুকমা, মুতাশাবিহ সতর্কতা) */
   s_recite() { const S = HZ.S; S.sub = 0; S.ri = 0; S.cand = S.mode === 'rv' ? [S.ay[Math.floor(Math.random() * S.ay.length)]] : S.ay.slice(); S.rec = {}; HZ.rcDraw(); },
   rcDraw() {
