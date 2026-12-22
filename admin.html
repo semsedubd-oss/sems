@@ -37,9 +37,10 @@ label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px;color:var(-
 input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 15px 'Hind Siliguri',sans-serif;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .err{background:var(--badbg);color:var(--bad);padding:9px 12px;border-radius:10px;margin-top:12px;font-weight:600;font-size:14px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
+.nwb{display:inline-block;margin-left:6px;min-width:18px;background:#e11d48;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:999px;font:600 14px 'Hind Siliguri',sans-serif;cursor:pointer}
 .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .hello{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:0}
 .hello h2{color:#fff;margin:0;font-size:20px}
@@ -71,6 +72,13 @@ a.btn{text-decoration:none;display:inline-block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:0 0 auto}
 .help{font-size:13px;color:var(--mut);background:#f7f8ff;border-radius:8px;padding:8px 10px;margin:8px 0}
+
+.gh{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin:14px 0}.gh-t{border:0;background:none;font:inherit;cursor:pointer;text-align:center;padding:0;color:inherit}.gh-i{position:relative;display:block;width:min(150px,38vw);aspect-ratio:1;margin:0 auto 8px;border-radius:24%;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.25)}.gh-i em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-style:normal}.gh-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gh-t b{display:block;font-size:17px}.gh-t small{display:block;color:#5b6078;font-size:12px}.gh-t:active .gh-i{transform:scale(.95)}.lg-back{border:0;background:#eef0ff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:10px}
+
+.sr-med{position:absolute;left:10px;top:10px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d6a0,#a9833a 60%,#5b3f13);border:4px solid #d6b25e;box-shadow:0 0 0 3px #4a3210,0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}.sr-med b{width:42px;height:42px;border-radius:50%;background:radial-gradient(#7d8a96,#3d4650);border:2px solid #e9d6a0;color:#fff7d6;display:flex;align-items:center;justify-content:center;font-size:18px;text-shadow:0 1px 2px #000}
+.sr-hud{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.sr-pill{min-width:92px;box-sizing:border-box;padding:5px 14px;border-radius:12px;background:linear-gradient(#4b4a45,#2a2925);border:3px solid #b9a064;box-shadow:0 0 0 2px #3a2b12,0 3px 8px rgba(0,0,0,.5);color:#fff7d6;font-weight:700;font-size:14px;text-align:right;text-shadow:0 1px 2px #000;display:flex;gap:6px;justify-content:flex-end;align-items:center}.sr-pill i{font-style:normal}
+.sr-pause{position:absolute;right:10px;bottom:12px;width:54px;height:54px;border-radius:14px;border:4px solid #d6b25e;background:linear-gradient(#6b4a1c,#2f2008);color:#fff7d6;font-size:20px;box-shadow:0 0 0 2px #3a2b12,0 4px 10px rgba(0,0,0,.5);cursor:pointer}
+#lgPlay:has(#srCv){background:#05060f}
 </style>
 
 <!-- SEMS Academy: মাসিক রিপোর্ট ও মার্কশিট সার্টিফিকেটের ডিজাইন ইঞ্জিন (Index ও Admin দুই পেজেই ব্যবহার হয়) -->
@@ -570,7 +578,8 @@ var QE = {
       '<div class="qe-help" style="margin-top:8px"><b>অনুশীলন কুইজ:</b> লেখা পেস্ট করে বা PDF/ছবি দিয়ে AI-কে দিয়ে MCQ বানান, অথবা নিজের MCQ (উত্তরসহ) পেস্ট করুন। শিক্ষার্থী একবারই পয়েন্ট পায়, পরে শুধু অনুশীলন।<br>' +
       '<b>মাসিক পরীক্ষা:</b> মাসের কুইজ থেকে (যেসব প্রশ্নে শিক্ষার্থীরা বেশি ভুল করেছে সেগুলো আগে) ২০টি প্রশ্ন বেছে দেয়। দেখে ঠিক করে প্রকাশ করুন। শিক্ষার্থী শুরু চাপলে ২০ মিনিটের টাইমার চলে।' +
       (QE.admin ? '<br><b>মাস শেষে:</b> "ফল রেজাল্টে যোগ করুন" চাপলে অনুশীলনের মোট নম্বর ও পরীক্ষার নম্বর মাসিক রেজাল্টে মার্ক হিসেবে বসে যায়।' : '') + '</div></div>' +
-      '<div class="qe-box" style="overflow:auto"><table class="qe-tbl" id="qeTbl"></table></div>';
+      '<div class="qe-box" style="overflow:auto"><table class="qe-tbl" id="qeTbl"></table></div>' +
+      '<div class="qe-box"><h3 style="margin:0 0 8px;color:#065f46">🌙 হিফজ গেম — শিক্ষার্থীদের অগ্রগতি</h3><button class="btn ghost" onclick="QE.hifz()">📖 রিপোর্ট দেখাও</button><div id="qeHz" style="overflow:auto;margin-top:8px"></div></div>';
   },
   modal: function () {
     return '<div class="qe-ov" id="qeOv"><div class="qe-md">' +
@@ -637,6 +646,19 @@ var QE = {
     QE.err(''); QE.kindUi(); QE.setLang('bn'); QE.g('qeOv').classList.add('show');
   },
   err: function (m) { var el = QE.g('qeErr'); el.textContent = m || ''; el.style.display = m ? '' : 'none'; },
+  hifz: async function () {
+    var o = QE.g('qeHz'); if (!o) return; o.innerHTML = '<div class="qe-help">লোড হচ্ছে…</div>'; var r;
+    try { r = await call('hifzReport', TOKEN); } catch (x) { o.innerHTML = '<div class="qe-err">লোড করা যায়নি</div>'; return; }
+    if (r && r.error === 'SESSION') return QE.expired(); if (!r || !r.ok) { o.innerHTML = '<div class="qe-err">' + QE.e((r && r.error) || 'লোড করা যায়নি') + '</div>'; return; }
+    if (!r.rows.length) { o.innerHTML = '<div class="qe-help">এখনও কেউ হিফজ গেমে লেভেল শেষ করেনি।</div>'; return; }
+    var h = '<table class="qe-tbl"><tr><th>শিক্ষার্থী</th><th>ক্লাস</th><th>লেভেল শেষ</th><th>⭐</th><th>জুজ (লেভেল)</th><th>🔥</th><th>শেষ খেলা</th></tr>';
+    r.rows.forEach(function (x) {
+      var ju = Object.keys(x.juz).sort(function (a, b) { return b - a; }).map(function (j) { return j + ': ' + x.juz[j]; }).join(' • ');
+      var old = x.last && x.last < r.today && (new Date(r.today) - new Date(x.last)) > 7 * 864e5;
+      h += '<tr><td>' + QE.e(x.name) + '<br><small>' + QE.e(x.id) + '</small></td><td>' + QE.e(x.cls) + '</td><td><b>' + x.levels + '</b></td><td>' + x.stars + '</td><td>' + QE.e(ju) + '</td><td>' + x.streak + '</td><td>' + QE.e(x.last || '—') + (old ? ' <span class="qe-warn">৭+ দিন বিরতি</span>' : '') + '</td></tr>';
+    });
+    o.innerHTML = h + '</table><div class="qe-help" style="margin-top:6px">জুজ কলামে "জুজ নম্বর: শেষ করা লেভেল সংখ্যা"। হিসাব শিক্ষার্থীর নিজের ডিভাইসের গেম থেকে সার্ভারে জমা হওয়া তথ্য অনুযায়ী।</div>';
+  },
   newQ: function () { QE.openEd({ cls: QE.g('qeCls').value }); },
   kindUi: function () { QE.g('qeMinW').style.display = QE.g('qeKind').value === 'exam' ? '' : 'none'; },
   close: function () { if (QE.qs.length && !confirm('বন্ধ করলে সংরক্ষণ না করা পরিবর্তন হারাবে। বন্ধ করবেন?')) return; QE.g('qeOv').classList.remove('show'); },
