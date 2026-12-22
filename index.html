@@ -1595,6 +1595,19 @@ const FD = {
 .jz-ar{flex:1;direction:rtl;text-align:right;font-size:28px;line-height:2.1}.jz-ar .g{color:#15803d}.jz-ar .r{color:#dc2626}.jz-no{font-size:20px;color:#b98700}.jz-qa{font-size:30px;margin:8px 0;text-align:center}
 .jz-bn{font-size:17px;line-height:1.6;margin-top:4px}.jz-rs{font-size:13px;font-weight:700;color:#5b6078;margin-top:2px}
 .jz-tf{background:#f7f8ff;border:1px solid #e3e5f2;border-radius:12px;padding:10px 12px;margin:8px 0}.jz-tx{white-space:pre-wrap;line-height:1.7}.jz-tx.clip{max-height:7.5em;overflow:hidden}.jz-ref{background:#fef3c7;border-radius:12px;padding:10px 12px;margin:12px 0}
+.hz-hero{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#065f46,#d97706);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:10px}.hz-hero h2{margin:0;font-size:24px}.hz-hero p{margin:2px 0 0;font-size:13px;opacity:.95}.hz-moon{font-size:42px;animation:hzf 3s ease-in-out infinite}@keyframes hzf{50%{transform:translateY(-5px) rotate(8deg)}}
+.hz-rv{width:100%;border:2px dashed #d9dcef;background:#fff;border-radius:14px;padding:12px;font:inherit;font-weight:700;margin:8px 0;cursor:pointer;color:#5b6078}.hz-rv.on{border:2px solid #f59e0b;background:#fff7e0;color:#92400e;animation:lgp 1.6s infinite}.hz-rv b{background:#f59e0b;color:#fff;border-radius:10px;padding:1px 9px;margin-left:6px}
+.hz-ad{font-size:13px;color:#065f46;background:#ecfdf5;border-radius:12px;padding:9px 12px;margin:6px 0}
+.hz-jg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hz-j{border:0;background:none;font:inherit;text-align:center;cursor:pointer;padding:0;color:inherit}.hz-r{display:flex;align-items:center;justify-content:center;width:76px;height:76px;margin:0 auto;border-radius:50%;background:conic-gradient(#16a34a var(--pg),#e3e5f2 0)}.hz-r b{width:62px;height:62px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;color:#065f46}.hz-j.ok .hz-r{background:#f5b301}.hz-j.lk{opacity:.55}.hz-j small{display:block;font-weight:700;margin-top:3px}.hz-j em{display:block;font-style:normal;font-size:11px;color:#5b6078}
+.hz-set{display:flex;gap:8px;margin-top:14px}.hz-set button{flex:1;border:1px solid #d9dcef;background:#fff;border-radius:12px;padding:9px 6px;font:inherit;font-size:12px;cursor:pointer}
+.hz-bn{color:#5b6078;font-size:14px}
+.hz-slot{display:inline-block;min-width:54px;height:34px;border-bottom:3px dashed #9aa0c4;margin:0 4px;vertical-align:middle;text-align:center;color:#9aa0c4}.hz-slot.cur{border-color:#f59e0b;background:#fff7e0;border-radius:8px;animation:lgp 1.2s infinite;color:#f59e0b}.hz-in{color:#15803d}
+.hz-fl{font-size:26px}.lg-tile.hint{border-color:#f59e0b!important;background:#fff7e0;animation:lgp 1s infinite}.hz-ok{border-color:#16a34a!important;background:#dcfce7}.hz-cb{color:#dc2626}
+.hz-mt{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:9px 12px;margin:6px 0 10px;font-size:14px}.hz-cmp{background:#fff;border:1px solid #e3e5f2;border-radius:12px;padding:8px;margin:6px 0}.hz-cmp small{display:block;direction:ltr;color:#5b6078;font-size:11px}.hz-cmp .df{background:#fde68a;border-radius:6px}
+.hz-rc{min-height:92px}.hz-dot{color:#b9bedb;letter-spacing:2px;font-size:20px}.jz-ar .r.st{background:#fee2e2;border-radius:6px}
+.hz-bt{text-align:center;margin:10px 0}.hz-mic{border:0;width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;font-size:38px;cursor:pointer;box-shadow:0 6px 0 #991b1b}.hz-mic.on{animation:lgp .8s infinite;background:#7f1d1d}
+.hz-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.hz-act button{border:2px solid #d9dcef;border-bottom-width:4px;background:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.hz-cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.hz-cf i{position:absolute;top:-30px;font-style:normal;animation:hzc 2.2s ease-in forwards}@keyframes hzc{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
 .lg-shake{animation:lgs .3s}@keyframes lgs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .lg-bd{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f8}.lg-bd.me{background:#eef0ff;border-radius:10px}.lg-bd .r{width:28px;text-align:center;font-weight:700}.lg-bd .n{flex:1}.lg-bd .x{font-weight:700;color:#0009b5}
 </style>
@@ -1751,6 +1764,7 @@ const LG = {
       ['safar', '⛏️', 'Safar', X('কুরআনের গল্প-জগত', 'Quran story world'), 'QG.home()', '#15803d,#65a30d'],
       ['risalah', '🏃', 'Risalah', X('সীরাত রান', 'Seerah run'), 'SR.home()', '#b45309,#f59e0b'],
       ['iqra', '📖', 'Iqra', X('জুয আম্মা: তিলাওয়াত', 'Juz Amma: recitation'), 'JZ.open()', '#047857,#0ea5e9'],
+      ['hifz', '🌙', 'Hifz', X('কুরআন হিফজ', 'Quran memorisation'), 'HZ.open()', '#065f46,#d97706'],
       ['mufrad', '🧩', 'Mufrad', X('ছবি-শব্দ গেম', 'Word to picture'), 'PW.start()', '#7c3aed,#ec4899'],
       ['lessons', '📚', 'Lessons', X('আরবি ও ইংরেজি পাঠ', 'Arabic & English lessons'), "LG.setV('path')", '#1d4ed8,#6366f1']];
     const grid = '<div class="gh">' + GM.map(g => '<button class="gh-t" onclick="' + g[4] + '"><span class="gh-i" style="background:linear-gradient(135deg,' + g[5] + ')"><em>' + g[1] + '</em><img src="icons/' + g[0] + '.png" alt="" onerror="this.remove()"></span><b>' + g[2] + '</b><small>' + g[3] + '</small></button>').join('') + '</div>';
@@ -2187,6 +2201,207 @@ const JZ = {
     JZ.frame('<div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>রাউন্ড সম্পন্ন! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন রাউন্ড' : 'পুনরাবৃত্তি') + '</small></div><div>❌ ' + S.mist + '<br><small>ভুল</small></div><div>🎤 ' + JZ.bn(rd) + '/' + JZ.bn(S.ay.length) + '<br><small>তিলাওয়াত</small></div></div><p class="help">ক্লাসে শিক্ষককে এই আয়াতগুলো তিলাওয়াত করে শুনিয়ে দাও — শুদ্ধতা শিক্ষকই দেখবেন।</p>' + (nx ? '<button class="lg-go" onclick="JZ.go(' + nx[0] + ',' + nx[1] + ')">পরের রাউন্ড ➜</button>' : '') + '<button class="lg-skip" onclick="JZ.home()">সূরার তালিকায় ফিরি</button></div>', '', 1);
   }
 };
+const HZD={
+ NA:[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6],
+ NM:['আল-ফাতিহা','আল-বাকারা','আলে ইমরান','আন-নিসা','আল-মায়িদা','আল-আনআম','আল-আরাফ','আল-আনফাল','আত-তাওবা','ইউনুস','হূদ','ইউসুফ','আর-রাদ','ইবরাহীম','আল-হিজর','আন-নাহল','আল-ইসরা','আল-কাহফ','মারইয়াম','ত্বা-হা','আল-আম্বিয়া','আল-হাজ্জ','আল-মুমিনূন','আন-নূর','আল-ফুরকান','আশ-শুআরা','আন-নামল','আল-কাসাস','আল-আনকাবূত','আর-রূম','লুকমান','আস-সাজদা','আল-আহযাব','সাবা','ফাতির','ইয়াসীন','আস-সাফফাত','সোয়াদ','আয-যুমার','গাফির','ফুসসিলাত','আশ-শূরা','আয-যুখরুফ','আদ-দুখান','আল-জাসিয়া','আল-আহকাফ','মুহাম্মাদ','আল-ফাতহ','আল-হুজুরাত','ক্বাফ','আয-যারিয়াত','আত-তূর','আন-নাজম','আল-কামার','আর-রহমান','আল-ওয়াকিআ','আল-হাদীদ','আল-মুজাদালা','আল-হাশর','আল-মুমতাহিনা','আস-সাফ','আল-জুমুআ','আল-মুনাফিকূন','আত-তাগাবুন','আত-তালাক','আত-তাহরীম','আল-মুলক','আল-কালাম','আল-হাক্কা','আল-মাআরিজ','নূহ','আল-জিন','আল-মুযযাম্মিল','আল-মুদ্দাসসির','আল-কিয়ামাহ','আদ-দাহর','আল-মুরসালাত'],
+ JS:[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]]
+};
+
+/* ===== 🌙 হিফজ: খেলতে খেলতে কুরআন মুখস্ত (আয়াত ও উসমানি টেক্সট এপিআই থেকে হুবহু আসে; অ্যাপ নিজে কোনো আয়াত বদলায় না) ===== */
+const HZ = Object.assign({
+  S: null, ST: null, tk: 0, LAD: [1, 3, 7, 14, 30, 60],
+  T(b, e) { return XL.on() ? e : b; },
+  num(x) { return JZ.bn(x); },
+  sn(s) { if (HZ.NM[s - 1]) return HZ.NM[s - 1]; const u = JZ.SU.find(x => x[0] === s); return u ? u[2] : 'সূরা ' + s; },
+  today() { return new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); },
+  addD(d, n) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); },
+  st() { if (HZ.ST) return HZ.ST; const v = JZ.cg('hz') || {}; v.rev = v.rev == null ? 1 : v.rev; v.all = v.all || 0; v.ch = v.ch || {}; v.rv = v.rv || {}; HZ.ST = v; return v; },
+  save() { JZ.cs('hz', HZ.ST); },
+  order() { const a = []; for (let i = 1; i <= 30; i++) a.push(i); return HZ.st().rev ? a.reverse() : a; },
+  segs(j) { const a = HZ.JS[j - 1], b = HZ.JS[j] || [115, 1], out = []; let s = a[0], f = a[1]; while (s < b[0] || (s === b[0] && f < b[1])) { const last = s < b[0] ? HZ.NA[s - 1] : b[1] - 1; out.push([s, f, last]); s++; f = 1; } return out; },
+  done(j) { const p = LG.p, n = (HZ.st().ch[j] || []).length; let d = 0; for (let k = 1; k <= n; k++) if (p.done['hz-' + j + '-' + k]) d++; return { d: d, n: n }; },
+  jopen(j) { const o = HZ.order(), i = o.indexOf(j); if (HZ.st().all || i <= 0) return true; const q = HZ.done(o[i - 1]); return (q.n > 0 && q.d >= q.n) || HZ.done(j).d > 0; },
+  wc(a) { return String(a.ar).split(/\s+/).filter(Boolean); },
+  nw(w) { return JZ.norm(w); },
+  async loadJ(j) { const ays = []; for (const g of HZ.segs(j)) { const d = await JZ.load(g[0]); d.ayahs.forEach(a => { if (a.n >= g[1] && a.n <= g[2]) ays.push(Object.assign({ s: g[0] }, a)); }); } return ays; },
+  mkCh(ays) { const out = []; let cur = null, w = 0; for (const a of ays) { const n = HZ.wc(a).length; if (cur && (cur[0] !== a.s || w >= 14 || (cur[2] - cur[1] + 1) >= 5 || w + n > 38)) { out.push(cur); cur = null; w = 0; } if (!cur) cur = [a.s, a.n, a.n]; else cur[2] = a.n; w += n; } if (cur) out.push(cur); return out; },
+  grp(words) { const g = Math.max(1, Math.ceil(words.length / 8)), out = []; for (let i = 0; i < words.length; i += g) out.push(words.slice(i, i + g).join(' ')); return out; },
+  /* ---- মুতাশাবিহ (কাছাকাছি আয়াত) স্বয়ংক্রিয় শনাক্তকরণ: শুধু লোড হওয়া আয়াতের মধ্যে তুলনা ---- */
+  mut(a, pool) {
+    const an = HZ.wc(a).map(HZ.nw); if (an.length < 4) return null; let best = null, bs = 0;
+    pool.forEach(b => { if (b.s === a.s && b.n === a.n) return; const bn = HZ.wc(b).map(HZ.nw); let p = 0; while (p < an.length && p < bn.length && an[p] === bn[p]) p++;
+      const set = {}; bn.forEach(w => { set[w] = (set[w] || 0) + 1; }); let c = 0; an.forEach(w => { if (set[w] > 0) { set[w]--; c++; } }); const r = c / Math.max(an.length, bn.length);
+      if (an.join(' ') === bn.join(' ')) return; if (p >= 3 || r >= .7) { const sc = p * 2 + r * 10; if (sc > bs) { bs = sc; best = { b: b, p: p, r: r }; } } });
+    return best;
+  },
+  /* ---- কাঠামো ---- */
+  top(pct, fn) { return '<div class="lg-top"><button class="x" onclick="' + (fn || 'HZ.back()') + '">✕</button><div class="lg-pb"><i style="width:' + Math.round((pct || 0) * 100) + '%"></i></div><button class="x" id="lgSnd" onclick="LG.tgSnd()">' + (LG.snd ? '🔊' : '🔇') + '</button></div>'; },
+  frame(body, ft, pct, fn, cls) { const o = JZ.shell(); o.innerHTML = HZ.top(pct, fn) + '<div class="lg-body hz">' + body + '</div>' + (ft ? '<div class="lg-ft ' + (cls || '') + '">' + ft + '</div>' : ''); const b = o.querySelector('.lg-body'); if (b) b.scrollTop = 0; },
+  close() { JZ.stop(); HZ.tk++; HZ.S = null; LG.S = null; const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.draw(); },
+  back() { const S = HZ.S; if (S && S.step >= 1 && !S.fin && !confirm('এখন বের হলে এই লেভেলের অগ্রগতি হারাবে। বের হবেন?')) return; JZ.stop(); if (S && S.mode === 'lv') HZ.juz(S.j); else HZ.home(); },
+  open() { HZ.home(); },
+  one(n) { const S = HZ.S; if (!S) return; const a = S.ay.filter(x => x.n === n)[0]; if (a) JZ.audio([a], 0); },
+  all() { const S = HZ.S; if (S) JZ.audio(S.ay, 0); },
+  no(n) { return JZ.no(n); },
+  conf() { const o = document.getElementById('lgPlay'); if (!o) return; const w = document.createElement('div'); w.className = 'hz-cf'; w.innerHTML = Array.from({ length: 26 }, (_, i) => '<i style="left:' + (Math.random() * 100) + '%;animation-delay:' + (Math.random() * .6) + 's;font-size:' + (16 + Math.random() * 14) + 'px">' + ['⭐', '🌙', '✨', '💚', '🌟'][i % 5] + '</i>').join(''); o.appendChild(w); setTimeout(() => w.remove(), 2600); },
+  /* ---- হোম ---- */
+  home() {
+    JZ.stop(); HZ.S = null; LG.S = {}; HZ.tk++; const p = LG.p, T = HZ.T, st = HZ.st(), E = LG.E, td = HZ.today(), ord = HZ.order();
+    const due = Object.keys(st.rv).filter(k => st.rv[k].due <= td).length;
+    let tot = 0, dn = 0; ord.forEach(j => { const q = HZ.done(j); tot += q.n; dn += q.d; });
+    const grid = ord.map(j => {
+      const q = HZ.done(j), pg = q.n ? Math.round(q.d / q.n * 100) : 0, open = HZ.jopen(j), s0 = HZ.JS[j - 1][0];
+      return '<button class="hz-j' + (open ? '' : ' lk') + (q.n && q.d >= q.n ? ' ok' : '') + '" style="--pg:' + pg + '%" onclick="HZ.pickJ(' + j + ')"><span class="hz-r"><b>' + (open ? HZ.num(j) : '🔒') + '</b></span><small>' + T('জুজ ', 'Juz ') + HZ.num(j) + '</small><em>' + E(HZ.sn(s0)) + (q.n ? ' • ' + HZ.num(pg) + '%' : '') + '</em></button>';
+    }).join('');
+    HZ.frame('<div class="hz-hero"><div class="hz-moon">🌙</div><div><h2>' + T('হিফজ', 'Hifz') + '</h2><p>' + T('একটু একটু করে, খেলতে খেলতে — আল্লাহ সহজ করে দিন', 'Little by little, playfully — may Allah make it easy') + '</p></div></div>' +
+      '<div class="lg-st"><div>🔥 ' + p.streak + '<small>' + T('দিনের স্ট্রিক', 'Day streak') + '</small></div><div>⚡ ' + p.xp + '<small>' + T('মোট XP', 'Total XP') + '</small></div><div>✅ ' + HZ.num(dn) + '<small>' + T('লেভেল পূর্ণ', 'Levels done') + '</small></div></div>' +
+      '<button class="hz-rv' + (due ? ' on' : '') + '" onclick="HZ.review()">' + (due ? '🔁 ' + T('আজকের রিভিশন চ্যালেঞ্জ', "Today's revision challenge") + ' <b>' + HZ.num(due) + '</b>' : '✅ ' + T('আজ কোনো রিভিশন বাকি নেই', 'No revision due today')) + '</button>' +
+      '<div class="hz-ad">📿 ' + T('শুরুর আগে বিসমিল্লাহ বলো, সম্ভব হলে ওযু করে নাও। কুরআনের প্রতি সম্মান নিয়ে পড়ো।', 'Say Bismillah first and, if possible, be in wudu. Recite with respect for the Quran.') + '</div>' +
+      '<div class="lg-q" style="margin-top:14px">' + T('জুজ বেছে নাও', 'Choose a juz') + '</div><div class="hz-jg">' + grid + '</div>' +
+      '<div class="hz-set"><button onclick="HZ.tgOrd()">↕ ' + (st.rev ? T('এখন: ৩০ → ১ (আম্মা আগে)', 'Now: 30 → 1 (Amma first)') : T('এখন: ১ → ৩০', 'Now: 1 → 30')) + '</button><button onclick="HZ.tgAll()">' + (st.all ? '🔓 ' + T('সব জুজ খোলা', 'All juz open') : '🔐 ' + T('শিক্ষক: সব জুজ খোলো', 'Teacher: open all')) + '</button></div>' +
+      '<div class="help" style="margin-top:10px">' + T('ধাপ: শোনো → সাজাও → ফাঁকা পূরণ → মুখস্ত তিলাওয়াত। ভুল হলে কোনো সমস্যা নেই — আবার চেষ্টা করো!', 'Steps: listen → arrange → fill the gaps → recite from memory. Mistakes are fine — just try again!') + '</div>', '', 0, 'HZ.close()');
+  },
+  tgOrd() { const s = HZ.st(); s.rev = s.rev ? 0 : 1; HZ.save(); HZ.home(); },
+  tgAll() { const s = HZ.st(); if (!s.all && !confirm('সব জুজ খোলা হলে ক্রম মানার নিয়ম থাকবে না। শিক্ষক/অভিভাবকের অনুমতিতে খুলবেন?')) return; s.all = s.all ? 0 : 1; HZ.save(); HZ.home(); },
+  pickJ(j) { if (!HZ.jopen(j)) { LG.toast(HZ.T('🔒 আগের জুজ শেষ করলে এটি খুলবে', '🔒 Finish the previous juz to unlock this one'), 2800); return; } HZ.juz(j); },
+  /* ---- জুজের ভেতরের লেভেল-পথ ---- */
+  async juz(j) {
+    JZ.stop(); const tk = ++HZ.tk, T = HZ.T, st = HZ.st(); HZ.S = null; LG.S = {};
+    HZ.frame('<div class="lg-fin"><div class="st">⏳</div><p>' + T('জুজ ', 'Juz ') + HZ.num(j) + T('-এর আয়াত লোড হচ্ছে… (প্রথমবার একটু সময় লাগতে পারে)', ' is loading… (the first time may take a moment)') + '</p></div>', '', 0, 'HZ.home()');
+    let ays; try { ays = await HZ.loadJ(j); } catch (e) { if (tk !== HZ.tk) return; HZ.frame('<div class="lg-fin"><div class="st">📡</div><p>' + T('আয়াত আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not load the verses. Check the internet and try again.') + '</p><button class="lg-go" onclick="HZ.juz(' + j + ')">🔄 ' + T('আবার চেষ্টা', 'Try again') + '</button></div>', '', 0, 'HZ.home()'); return; }
+    if (tk !== HZ.tk) return;
+    if (!st.ch[j] || !st.ch[j].length) { st.ch[j] = HZ.mkCh(ays); HZ.save(); }
+    HZ.CA = HZ.CA || {}; HZ.CA[j] = ays; const ch = st.ch[j], q = HZ.done(j), p = LG.p, E = LG.E, pat = [0, 38, 60, 38, 0, -38, -60, -38], all = st.all;
+    let nodes = ''; let prev = true;
+    ch.forEach((c, i) => { const k = i + 1, d = p.done['hz-' + j + '-' + k] || 0, open = all || k === 1 || prev || d, cur = open && !d && (k === 1 || p.done['hz-' + j + '-' + (k - 1)] || all);
+      nodes += '<button class="lg-n ' + (d ? 'done' : cur ? 'cur' : (open ? 'cur' : 'lock')) + '" style="margin-left:' + (pat[i % 8] * 2) + 'px" onclick="HZ.go(' + j + ',' + k + ')">' + (d ? '✓' : open ? '▶' : '🔒') + (d ? '<span class="s">' + LG.stars(d) + '</span>' : '') + '<small>' + E(HZ.sn(c[0])) + ' ' + HZ.num(c[1]) + (c[2] > c[1] ? '–' + HZ.num(c[2]) : '') + '</small></button>';
+      prev = !!d; });
+    HZ.frame('<div class="lg-q">🌙 ' + T('জুজ ', 'Juz ') + HZ.num(j) + '</div><div class="lg-goal">' + T('সম্পন্ন লেভেল', 'Levels done') + ': <b>' + HZ.num(q.d) + '/' + HZ.num(q.n) + '</b><div class="lg-bar"><i style="width:' + Math.round(q.d / Math.max(1, q.n) * 100) + '%"></i></div></div><div class="help" style="margin-bottom:6px">' + T('প্রতিটি গোল বোতাম একটি ছোট লক্ষ্য (কয়েকটি আয়াত)। একটি শেষ হলে পরেরটি খুলবে।', 'Each round button is a small goal (a few verses). Finish one to open the next.') + '</div><div class="lg-path">' + nodes + '</div>', '', 0, 'HZ.home()');
+  },
+  /* ---- লেভেল শুরু ---- */
+  async go(j, k, mode) {
+    const st = HZ.st(), c = (st.ch[j] || [])[k - 1]; if (!c) return HZ.juz(j);
+    const p = LG.p; if (!st.all && k > 1 && !p.done['hz-' + j + '-' + k] && !p.done['hz-' + j + '-' + (k - 1)]) { LG.toast(HZ.T('🔒 আগের লেভেল শেষ করো', '🔒 Finish the previous level first'), 2500); return; }
+    let ays = HZ.CA && HZ.CA[j]; if (!ays) { try { ays = await HZ.loadJ(j); (HZ.CA = HZ.CA || {})[j] = ays; } catch (e) { LG.toast(HZ.T('📡 আয়াত আনা যায়নি', '📡 Could not load verses'), 2500); return; } }
+    const ay = ays.filter(a => a.s === c[0] && a.n >= c[1] && a.n <= c[2]);
+    HZ.S = LG.S = { j: j, k: k, c: c, ay: ay, pool: ays, mode: mode || 'lv', step: 0, mist: 0, hint: 0, fin: 0, id: 'hz-' + j + '-' + k, steps: mode === 'rv' ? ['fill2', 'recite'] : ['listen', 'puzzle', 'fill1', 'fill2', 'recite'], rec: {}, ri: 0 };
+    HZ.next(0);
+  },
+  pct() { const S = HZ.S; return (S.si + (S.sub || 0)) / S.steps.length * .96 + .02; },
+  next(i) { const S = HZ.S; if (!S) return; JZ.stop(); S.si = i; if (i >= S.steps.length) return HZ.finish(); S.step = i + 1; HZ['s_' + S.steps[i]](); },
+  head(t) { const S = HZ.S, T = HZ.T; return '<div class="lg-q">' + t + '</div><div class="help" style="margin-bottom:8px">' + T('সূরা ', 'Surah ') + LG.E(HZ.sn(S.c[0])) + ' • ' + T('আয়াত ', 'Verse ') + HZ.num(S.c[1]) + (S.c[2] > S.c[1] ? '–' + HZ.num(S.c[2]) : '') + '</div>'; },
+  /* ধাপ ১: শোনো */
+  s_listen() {
+    const S = HZ.S, T = HZ.T, E = LG.E;
+    HZ.frame(HZ.head('🎧 ' + T('শোনো ও দেখো', 'Listen and look')) + '<div class="help" style="margin-bottom:8px">' + T('কমপক্ষে ৩ বার শোনো আর আয়াতের দিকে তাকিয়ে সাথে সাথে পড়ো।', 'Listen at least 3 times and read along while looking.') + '</div><button class="pw-go" style="background:linear-gradient(135deg,#047857,#d97706);box-shadow:0 5px 0 #065f46" onclick="HZ.all()">▶ ' + T('সব আয়াত একটানা শুনি', 'Play all verses') + '</button>' +
+      S.ay.map(a => '<div class="jz-ay" id="jzA' + a.n + '"><button class="jz-pl" onclick="HZ.one(' + a.n + ')">▶</button><div style="flex:1"><div class="jz-ar lg-ar">' + E(a.ar) + ' ' + HZ.no(a.n) + '</div>' + (a.bn ? '<div class="jz-bn hz-bn">' + E(a.bn) + '</div>' : '') + '</div></div>').join(''),
+      '<button class="lg-go" onclick="HZ.next(' + S.si + '+1)">' + T('পরের ধাপ: শব্দ সাজাই ➜', 'Next: arrange the words ➜') + '</button>', HZ.pct());
+  },
+  /* ধাপ ২: শব্দ সাজাও */
+  s_puzzle() { const S = HZ.S; S.pi = 0; S.sub = 0; HZ.pzDraw(); },
+  pzDraw() {
+    const S = HZ.S, T = HZ.T, E = LG.E, a = S.ay[S.pi]; if (!a) return HZ.next(S.si + 1);
+    const g = HZ.grp(HZ.wc(a)); S.pg = g; S.pn = 0; S.bank = LG.sh(g.map((t, i) => ({ t: t, i: i })));
+    S.sub = S.pi / S.ay.length;
+    HZ.frame(HZ.head('🧩 ' + T('শব্দ সাজাও', 'Arrange the words')) + '<div class="help" style="margin-bottom:6px">' + T('আয়াত ', 'Verse ') + HZ.num(a.n) + ' • ' + HZ.num(S.pi + 1) + '/' + HZ.num(S.ay.length) + ' — ' + T('সঠিক ক্রমে একটার পর একটা ট্যাপ করো', 'Tap the pieces in the right order') + '</div><button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="HZ.one(' + a.n + ')">🔊</button>' +
+      '<div class="lg-ans lg-ar" id="hzAns" style="direction:rtl"></div><div class="pw-tl lg-ar" id="hzBank" style="direction:rtl">' + S.bank.map((b, i) => '<button class="lg-tile ar" data-i="' + i + '" onclick="HZ.pzPick(' + i + ')">' + E(b.t) + '</button>').join('') + '</div><div style="margin-top:12px;text-align:center"><button class="lg-skip" onclick="HZ.pzHint()">💡 ' + T('লুকমা (ইঙ্গিত)', 'Hint') + '</button></div>',
+      '', HZ.pct());
+  },
+  pzPick(i) {
+    const S = HZ.S, b = S.bank[i], btn = document.querySelector('#hzBank [data-i="' + i + '"]'); if (!b || !btn || btn.disabled) return;
+    if (b.t === S.pg[S.pn]) { btn.disabled = true; btn.classList.add('gone'); S.pn++; const s = document.createElement('span'); s.className = 'lg-tile ar hz-ok'; s.textContent = b.t; document.getElementById('hzAns').appendChild(s); LG.beep('ok'); document.querySelectorAll('#hzBank .hint').forEach(x => x.classList.remove('hint'));
+      if (S.pn >= S.pg.length) { const a = S.ay[S.pi]; JZ.audio([a], 0); LG.toast('✅ ' + LG.pickMsg(LG.OKM), 1400); setTimeout(() => { if (HZ.S === S && S.steps[S.si] === 'puzzle') { S.pi++; HZ.pzDraw(); } }, 1700); } }
+    else { S.mist++; LG.beep('bad'); btn.classList.add('lg-shake'); setTimeout(() => btn.classList.remove('lg-shake'), 350); S.pw = (S.pw || 0) + 1; if (S.pw >= 2) { S.pw = 0; HZ.pzHint(true); } }
+  },
+  pzHint(auto) { const S = HZ.S; if (!S) return; if (!auto) S.hint++; const t = S.pg[S.pn]; document.querySelectorAll('#hzBank .lg-tile').forEach(b => { if (!b.disabled && b.textContent === t) b.classList.add('hint'); }); },
+  /* ধাপ ৩–৪: ফাঁকা পূরণ */
+  s_fill1() { HZ.fillInit(.3, '🙈 ' + HZ.T('লুকোচুরি ১: কিছু শব্দ লুকিয়ে গেছে', 'Hide & seek 1: some words are hidden')); },
+  s_fill2() { HZ.fillInit(.6, '🙈 ' + HZ.T('লুকোচুরি ২: আরও বেশি শব্দ লুকিয়ে', 'Hide & seek 2: even more hidden')); },
+  fillInit(fr, title) {
+    const S = HZ.S, words = []; S.ay.forEach(a => HZ.wc(a).forEach((w, i) => words.push({ a: a.n, i: i, w: w, h: false })));
+    const idx = words.map((x, i) => i).filter(i => HZ.nw(words[i].w).length >= 2), want = Math.max(2, Math.round(idx.length * fr)), pick = LG.sh(idx).slice(0, want); pick.forEach(i => { words[i].h = true; });
+    const hid = words.filter(x => x.h), have = {}; hid.forEach(x => { have[HZ.nw(x.w)] = 1; }); const dist = []; LG.sh(S.pool).some(a => { HZ.wc(a).some(w => { const k = HZ.nw(w); if (k.length >= 2 && !have[k] && dist.length < 3) { have[k] = 1; dist.push(w); } return dist.length >= 3; }); return dist.length >= 3; });
+    S.fw = words; S.fh = hid.map(x => words.indexOf(x)); S.fn = 0; S.fb = LG.sh(hid.map(x => x.w).concat(dist).map((t, i) => ({ t: t, id: i }))); S.fm = 0; S.combo = 0; S.sub = 0; S.ftitle = title; HZ.fillDraw();
+  },
+  fillDraw() {
+    const S = HZ.S, T = HZ.T, E = LG.E, cur = S.fh[S.fn]; let body = '', last = -1;
+    S.ay.forEach(a => { body += '<div class="jz-ay"><button class="jz-pl" onclick="HZ.one(' + a.n + ')">▶</button><div class="jz-ar lg-ar hz-fl">'; S.fw.forEach((x, wi) => { if (x.a !== a.n) return; if (x.h && S.fh.indexOf(wi) >= S.fn) body += '<span class="hz-slot' + (wi === cur ? ' cur' : '') + '" id="hzS' + wi + '">' + (wi === cur ? '؟' : '&nbsp;') + '</span> '; else body += '<span class="' + (x.h ? 'hz-in' : '') + '">' + E(x.w) + '</span> '; }); body += HZ.no(a.n) + '</div></div>'; });
+    S.sub = S.fn / Math.max(1, S.fh.length);
+    HZ.frame('<div class="lg-q">' + S.ftitle + '</div><div class="help" style="margin-bottom:6px">' + T('যে শব্দটি জ্বলজ্বল করছে সেখানে কোন শব্দ বসবে? নিচ থেকে বেছে নাও।', 'Which word goes in the glowing gap? Pick it below.') + (S.combo >= 3 ? ' <b class="hz-cb">🔥 ×' + HZ.num(S.combo) + '</b>' : '') + '</div>' + body + '<div class="pw-tl lg-ar" id="hzFb" style="direction:rtl;margin-top:14px">' + S.fb.map((b, i) => '<button class="lg-tile ar' + (b.used ? ' gone' : '') + '" ' + (b.used ? 'disabled' : '') + ' data-i="' + i + '" onclick="HZ.fillPick(' + i + ')">' + E(b.t) + '</button>').join('') + '</div><div style="text-align:center;margin-top:10px"><button class="lg-skip" onclick="HZ.fillHint()">💡 ' + T('লুকমা', 'Hint') + '</button></div>', '', HZ.pct());
+    const c = document.getElementById('hzS' + cur); if (c) try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+  },
+  fillPick(i) {
+    const S = HZ.S, b = S.fb[i]; if (!b || b.used) return; const x = S.fw[S.fh[S.fn]];
+    if (HZ.nw(b.t) === HZ.nw(x.w)) { b.used = 1; S.fn++; S.combo++; LG.beep('ok'); if (S.fn >= S.fh.length) { S.sub = 1; LG.toast('🌟 ' + LG.pickMsg(LG.OKM), 1200); S.ay.forEach(() => 0); return setTimeout(() => { if (HZ.S === S) HZ.next(S.si + 1); }, 900); } HZ.fillDraw(); }
+    else { S.mist++; S.combo = 0; S.fm++; LG.beep('bad'); const btn = document.querySelector('#hzFb [data-i="' + i + '"]'); if (btn) { btn.classList.add('lg-shake'); setTimeout(() => btn.classList.remove('lg-shake'), 350); } if (S.fm >= 2) { S.fm = 0; HZ.fillHint(true); } }
+  },
+  fillHint(auto) { const S = HZ.S; if (!S) return; if (!auto) S.hint++; const x = S.fw[S.fh[S.fn]]; document.querySelectorAll('#hzFb .lg-tile').forEach(b => { if (!b.disabled && HZ.nw(b.textContent) === HZ.nw(x.w)) b.classList.add('hint'); }); },
+  /* ধাপ ৫: মুখস্ত তিলাওয়াত (ভয়েস, শব্দ মার্কিং, লুকমা, মুতাশাবিহ সতর্কতা) */
+  s_recite() { const S = HZ.S; S.sub = 0; S.ri = 0; S.cand = S.mode === 'rv' ? [S.ay[Math.floor(Math.random() * S.ay.length)]] : S.ay.slice(); S.rec = {}; HZ.rcDraw(); },
+  rcDraw() {
+    const S = HZ.S, T = HZ.T, a = S.cand[S.ri]; if (!a) return HZ.next(S.si + 1); S.hl = 0; S.att = 0; S.res = null; S.sub = S.ri / S.cand.length; const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition), m = HZ.mut(a, S.pool); S.mt = m;
+    const nw = HZ.wc(a).length;
+    HZ.frame(HZ.head('🎤 ' + T('এবার মুখস্ত শোনাও', 'Now recite from memory')) + '<div class="help" style="margin-bottom:8px">' + T('আয়াত ', 'Verse ') + HZ.num(a.n) + ' • ' + HZ.num(S.ri + 1) + '/' + HZ.num(S.cand.length) + ' — ' + T('আয়াত লুকানো আছে। মনে করে পড়ো; আটকে গেলে 💡 লুকমা চাপো।', 'The verse is hidden. Recite from memory; press 💡 if you get stuck.') + '</div>' +
+      (m ? '<div class="hz-mt">⚠️ <b>' + T('মুতাশাবিহ সতর্কতা', 'Similar-verse alert') + ':</b> ' + T('এই আয়াতের সাথে সূরা ', 'This verse resembles Surah ') + LG.E(HZ.sn(m.b.s)) + T(' আয়াত ', ' verse ') + HZ.num(m.b.n) + T('-এর মিল আছে', '') + (m.p >= 3 ? T(' (শুরুর ', ' (first ') + HZ.num(m.p) + T('টি শব্দ একই)', ' words are the same)') : '') + T('। কোথায় আলাদা হয় খেয়াল রাখো। (স্বয়ংক্রিয় অনুমান)', '. Watch where they differ. (automatic estimate)') + ' <button class="lg-skip" style="display:inline;margin:0" onclick="HZ.mtShow()">' + T('পাশাপাশি দেখি', 'Compare') + '</button></div><div id="hzMt"></div>' : '') +
+      '<div class="jz-ay hz-rc" id="jzR' + a.n + '"><div class="jz-ar lg-ar" id="hzT"></div></div><div id="hzMsg" class="jz-rs" style="text-align:center;min-height:22px"></div><div class="hz-bt"><button class="hz-mic" id="hzM" onclick="HZ.rec()">' + (sr ? '🎤' : '✅') + '</button></div><div class="hz-act"><button onclick="HZ.hintBtn()">💡 ' + T('লুকমা', 'Hint') + '</button><button onclick="HZ.one(' + a.n + ')">👂 ' + T('কারির পড়া', 'Listen to qari') + '</button><button onclick="HZ.reveal()">👁 ' + T('দেখে নিই', 'Show it') + '</button><button onclick="HZ.selfOk()">✅ ' + T('নিজে পড়েছি', 'I recited') + '</button></div>' +
+      (sr ? '' : '<div class="help" style="margin-top:8px">' + T('এই ব্রাউজারে ভয়েস শনাক্তকরণ নেই। নিজে পড়ে ✅ চাপো (ফোনে Chrome হলে ভয়েস কাজ করবে)।', 'Voice recognition is not available here. Recite and tap ✅ (Chrome on phones supports voice).') + '</div>') + '<div id="hzNx"></div>', '', HZ.pct());
+    HZ.rcPaint();
+  },
+  rcPaint() {
+    const S = HZ.S, a = S.cand[S.ri], w = HZ.wc(a), r = S.res, el = document.getElementById('hzT'); if (!el) return; const E = LG.E; let h = '';
+    const first = r && r.f ? r.f.indexOf(false) : -1;
+    w.forEach((x, i) => { let t; const lv = S.hl;
+      if (S.show || (r && r.f && r.f[i])) t = E(x); else if (r && r.f && i === first) t = E(x); else if (lv >= 3) t = E(x); else if (lv === 2) t = E(HZ.ini(x)) + '…'; else if (lv === 1 && i === 0) t = E(x); else t = '<span class="hz-dot">•••</span>';
+      const cls = r && r.f ? (r.f[i] ? 'g' : (i === first ? 'r st' : 'r')) : ''; h += '<span class="' + cls + '">' + t + (i === first && r && r.f ? '<sup>🚩</sup>' : '') + '</span> '; });
+    el.innerHTML = h + HZ.no(a.n);
+  },
+  ini(w) { const m = String(w).match(/^[\u0621-\u064A\u0671][\u064B-\u065F\u0670\u06D6-\u06ED]*/); return m ? m[0] : String(w).charAt(0); },
+  hintBtn() { const S = HZ.S; if (!S) return; S.hl = Math.min(3, (S.hl || 0) + 1); S.hint++; HZ.rcPaint(); LG.beep('ok'); const m = [, HZ.T('💡 প্রথম শব্দটি দেখো। এটা ধরে এগিয়ে যাও।', '💡 Here is the first word. Carry on from it.'), HZ.T('💡 প্রতিটি শব্দের প্রথম অক্ষর দেখো।', "💡 Here are the first letters of each word."), HZ.T('💡 পুরো আয়াত দেখে নিয়ে আবার চেষ্টা করো।', '💡 See the whole verse and then try again.')][S.hl]; const e = document.getElementById('hzMsg'); if (e) e.textContent = m; },
+  reveal() { const S = HZ.S; if (!S) return; S.show = 1; S.hint++; HZ.rcPaint(); setTimeout(() => { if (HZ.S === S) { S.show = 0; HZ.rcPaint(); } }, 6000); const e = document.getElementById('hzMsg'); if (e) e.textContent = HZ.T('👁 ৬ সেকেন্ড দেখো, তারপর আবার লুকিয়ে যাবে', '👁 Look for 6 seconds, then it hides again'); },
+  mtShow() { const S = HZ.S, m = S.mt, a = S.cand[S.ri], el = document.getElementById('hzMt'); if (!m || !el) return; const wa = HZ.wc(a), wb = HZ.wc(m.b), na = wa.map(HZ.nw), nb = wb.map(HZ.nw), E = LG.E; const pos = (ws, ns, os) => ws.map((x, i) => '<span class="' + (i < m.p ? '' : (ns[i] === os[i] ? '' : 'df')) + '">' + E(x) + '</span>').join(' '); el.innerHTML = '<div class="hz-cmp"><div class="lg-ar jz-ar">' + pos(wa, na, nb) + ' ' + HZ.no(a.n) + '<small>' + LG.E(HZ.sn(a.s)) + '</small></div><div class="lg-ar jz-ar">' + pos(wb, nb, na) + ' ' + HZ.no(m.b.n) + '<small>' + LG.E(HZ.sn(m.b.s)) + '</small></div><div class="help">' + HZ.T('হলুদ চিহ্নিত শব্দগুলোতে দুই আয়াত আলাদা।', 'Highlighted words differ between the two verses.') + '</div></div>'; },
+  selfOk() { const S = HZ.S; if (!S) return; const a = S.cand[S.ri]; S.rec[a.n] = { pct: null, self: 1 }; HZ.rcOk(true); },
+  rec() {
+    const S = HZ.S; if (!S) return; const SR_ = window.SpeechRecognition || window.webkitSpeechRecognition, a = S.cand[S.ri];
+    if (!SR_) return HZ.selfOk();
+    if (JZ.sr) { try { JZ.sr.stop(); } catch (e) {} return; }
+    JZ.stop(); const r = new SR_(); let txt = ''; r.lang = 'ar-SA'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; const btn = document.getElementById('hzM'), msg = document.getElementById('hzMsg');
+    r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; txt = t.trim(); };
+    r.onerror = e => { if (btn) { btn.classList.remove('on'); btn.textContent = '🎤'; } if (e.error === 'not-allowed' || e.error === 'service-not-allowed') LG.toast('🎤 ' + HZ.T('মাইক্রোফোনের অনুমতি দিন', 'Please allow the microphone'), 4000); else if (e.error === 'no-speech' && msg) msg.textContent = HZ.T('কিছু শোনা যায়নি — 💡 লুকমা নিতে পারো বা আবার চেষ্টা করো', 'Nothing heard — take a 💡 hint or try again'); };
+    r.onend = () => { JZ.sr = null; if (btn) { btn.classList.remove('on'); btn.textContent = '🎤'; } if (HZ.S !== S) return; if (!txt) { if (msg && !msg.textContent) msg.textContent = HZ.T('শুনতে পাইনি — আবার চেষ্টা করো', 'Did not hear — try again'); return; } HZ.judge(a, txt); };
+    try { JZ.sr = r; r.start(); if (btn) { btn.classList.add('on'); btn.textContent = '⏹'; } if (msg) msg.textContent = HZ.T('🎧 শুনছি… পড়ো', '🎧 Listening… recite'); } catch (e) { JZ.sr = null; }
+  },
+  judge(a, txt) {
+    const S = HZ.S, T = HZ.T, x = JZ.align(a.ar, txt); S.res = x; S.att++; S.rec[a.n] = x; const ok = x.pct >= 80, msg = document.getElementById('hzMsg');
+    let conf = ''; if (S.mt && !ok) { const y = JZ.align(S.mt.b.ar, txt); if (y.pct > x.pct + 10 && y.pct >= 60) conf = ' ' + T('⚠️ মনে হচ্ছে তুমি সূরা ', '⚠️ You may have recited Surah ') + LG.E(HZ.sn(S.mt.b.s)) + T(' আয়াত ', ' verse ') + HZ.num(S.mt.b.n) + T('-এর শব্দ বলে ফেলেছ!', '’s words instead!'); }
+    if (!ok) S.mist++; HZ.rcPaint(); LG.beep(ok ? 'ok' : 'bad');
+    const miss = x.f.map((f, i) => f ? -1 : i).filter(i => i >= 0).length;
+    if (msg) msg.innerHTML = (ok ? '🌟 ' + HZ.num(x.pct) + '% ' + T('মিলেছে — মাশা-আল্লাহ!', 'matched — Masha-Allah!') : (x.pct >= 50 ? '👍 ' : '🔁 ') + HZ.num(x.pct) + '% ' + T('মিলেছে। 🚩 চিহ্নিত শব্দে আটকেছ।', 'matched. You got stuck at the 🚩 word.')) + conf + (S.att >= 2 && !ok ? '<br><small>' + T('কারির পড়া শুনে আবার চেষ্টা করো; তোমার ইচ্ছেমতো যতবার খুশি!', 'Listen to the qari and try again — as many times as you like!') + '</small>' : '');
+    if (ok) HZ.rcOk(); else { const nx = document.getElementById('hzNx'); if (nx && S.att >= 3) nx.innerHTML = '<button class="lg-skip" onclick="HZ.rcOk(true)">' + T('এই আয়াত এখন থাক, পরে আবার করব ➜', 'Leave this verse for now ➜') + '</button>'; }
+  },
+  rcOk(soft) { const S = HZ.S, T = HZ.T, nx = document.getElementById('hzNx'); if (!nx) return; if (soft && !S.res) { /* নিজে পড়েছি */ } if (soft && S.res && S.res.pct < 80) S.mist++; const last = S.ri + 1 >= S.cand.length; nx.innerHTML = '<button class="lg-go" onclick="HZ.rcNext()">' + (last ? T('লেভেল শেষ করি ✅', 'Finish the level ✅') : T('পরের আয়াত ➜', 'Next verse ➜')) + '</button>'; },
+  rcNext() { const S = HZ.S; if (!S) return; JZ.stop(); S.ri++; S.show = 0; if (S.ri >= S.cand.length) return HZ.next(S.si + 1); HZ.rcDraw(); },
+  /* ---- শেষ ---- */
+  finish() {
+    const S = HZ.S, p = LG.p, T = HZ.T, st = HZ.st(); S.fin = 1; JZ.stop(); const sc = S.mist + S.hint * .5, stars = sc <= 1 ? 3 : sc <= 5 ? 2 : 1;
+    let gain = 0, msg = '';
+    if (S.mode === 'rv') { gain = 5; const o = st.rv[S.id] || { n: 0 }, ok = stars >= 2; o.n = ok ? Math.min(HZ.LAD.length - 1, (o.n || 0) + 1) : 0; o.due = HZ.addD(HZ.today(), ok ? HZ.LAD[o.n] : 1); st.rv[S.id] = o; p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; } LG.q = (LG.q || []).concat([{ l: S.id, s: Math.max(1, p.done[S.id] || 1), p: 0 }]); msg = ok ? T('মাশা-আল্লাহ! রিভিশন ঠিকঠাক — পরের রিভিশন ' + HZ.num(HZ.LAD[o.n]) + ' দিন পর।', 'Masha-Allah! Revision strong — next in ' + HZ.LAD[o.n] + ' days.') : T('আরেকটু ঝালাই দরকার — কাল আবার রিভিশন আসবে। কোনো সমস্যা নেই!', 'A little more practice needed — it comes again tomorrow. No worries!'); }
+    else { const first = !p.done[S.id], perfect = stars === 3; gain = first ? 15 + (perfect ? 5 : 0) : 5; p.done[S.id] = Math.max(p.done[S.id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
+      LG.q = (LG.q || []).concat([{ l: S.id, s: stars, p: perfect ? 1 : 0 }]); if (!st.rv[S.id]) st.rv[S.id] = { n: 0, due: HZ.addD(HZ.today(), 1) }; msg = stars === 3 ? T('সুবহানাল্লাহ! খুব সুন্দর মুখস্ত! 🌟', 'SubhanAllah! Beautiful memorisation! 🌟') : stars === 2 ? T('মাশা-আল্লাহ! খুব ভালো করেছ 👏', 'Masha-Allah! Well done 👏') : T('আলহামদুলিল্লাহ, শেষ করেছ! আবার করলে আরও ভালো হবে 💪', 'Alhamdulillah, you finished! Doing it again will make it stronger 💪'); }
+    HZ.save(); LG.cset(); LG.flush(); LG.beep('fin');
+    const ch = st.ch[S.j] || [], nxt = S.mode === 'rv' ? null : (S.k < ch.length ? [S.j, S.k + 1] : null), q = HZ.done(S.j);
+    HZ.frame('<div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>' + (S.mode === 'rv' ? T('রিভিশন সম্পন্ন! 🔁', 'Revision done! 🔁') : T('লেভেল সম্পন্ন! 🎉', 'Level complete! 🎉')) + '</h2><p style="font-weight:700;color:#065f46">' + msg + '</p><div class="row2"><div>⚡ +' + gain + ' XP</div><div>❌ ' + HZ.num(S.mist) + '<br><small>' + T('ভুল', 'Mistakes') + '</small></div><div>💡 ' + HZ.num(S.hint) + '<br><small>' + T('লুকমা', 'Hints') + '</small></div></div>' + (S.mode !== 'rv' && q.n && q.d >= q.n ? '<p style="font-weight:700">🏆 ' + T('এই জুজ সম্পূর্ণ! আলহামদুলিল্লাহ', 'This juz is complete! Alhamdulillah') + '</p>' : '') + '<div class="help">🔁 ' + T('শেখা অংশ ঝালাই রাখতে রিভিশন চ্যালেঞ্জ আসবে।', 'A revision challenge will come to keep this fresh.') + '</div></div>',
+      (S.mode === 'rv' ? '<button class="lg-go" onclick="HZ.rvNext()">' + T('পরের রিভিশন / শেষ ➜', 'Next revision / finish ➜') + '</button>' : (nxt ? '<button class="lg-go" onclick="HZ.go(' + nxt[0] + ',' + nxt[1] + ')">' + T('পরের লেভেল ➜', 'Next level ➜') + '</button>' : '') + '<button class="lg-skip" onclick="HZ.juz(' + S.j + ')">' + T('জুজের পথে ফিরি', 'Back to the juz path') + '</button>'), 1, 'HZ.home()');
+    HZ.conf();
+  },
+  /* ---- রিভিশন চ্যালেঞ্জ ---- */
+  review() {
+    const st = HZ.st(), td = HZ.today(), T = HZ.T, q = Object.keys(st.rv).filter(k => st.rv[k].due <= td).sort((a, b) => st.rv[a].due < st.rv[b].due ? -1 : 1).slice(0, 3);
+    if (!q.length) { LG.toast(T('✅ আজ কোনো রিভিশন বাকি নেই — মাশা-আল্লাহ!', '✅ Nothing to revise today — Masha-Allah!'), 2600); return; }
+    HZ.RQ = q; HZ.rvNext();
+  },
+  rvNext() { const q = HZ.RQ || []; const id = q.shift(); if (!id) return HZ.home(); const m = id.match(/^hz-(\d+)-(\d+)$/); if (!m) return HZ.rvNext(); HZ.go(+m[1], +m[2], 'rv'); }
+}, HZD);
+
 /* ===== 🏃 সীরাত রান: দৌড়াতে দৌড়াতে নবী ﷺ-এর জীবনী জানো (ছবি/কণ্ঠ: নবী ও সাহাবীদের চেহারা দেখানো হয় না) ===== */
 const SR = {
   CH: [
