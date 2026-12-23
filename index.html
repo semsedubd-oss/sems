@@ -2522,7 +2522,9 @@ const HZ = Object.assign({
   /* ধাপ ১: শোনো */
   s_mean() {
     const S = HZ.S, T = HZ.T, E = LG.E;
-    HZ.frame(HZ.head('📖 ' + T('আগে অর্থ বুঝে নাও', 'First, understand the meaning')) + '<div class="dh-m"><div class="jz-ar lg-ar" dir="rtl">' + E(S.ay.map(a => a.ar).join(' ')) + '</div></div>' + (S.fbn ? '<div class="dh-b"><b>' + T('পুরো হাদীসের বাংলা অনুবাদ', 'Translation of the whole hadith') + '</b><div>' + E(S.fbn) + '</div></div>' : '<div class="help">' + T('এই হাদীসের বাংলা অনুবাদ উৎসে পাওয়া যায়নি।', 'No translation found in the source.') + '</div>') + '',
+    HZ.frame(HZ.head('📖 ' + T('মুখস্থের অংশ — আগে অর্থ বুঝে নাও', 'Part to memorise — understand first')) + '<div class="dh-m"><div class="jz-ar lg-ar" dir="rtl">' + E(S.ay.map(a => a.ar).join(' ')) + '</div></div>' + (S.fbn ? '<div class="dh-b"><b>' + T('বাংলা অনুবাদ (পুরো হাদীসের)', 'Translation (whole hadith)') + '</b><div>' + E(S.fbn) + '</div></div>' : '<div class="help">' + T('এই হাদীসের বাংলা অনুবাদ উৎসে পাওয়া যায়নি।', 'No translation found in the source.') + '</div>') +
+      '<div class="dh-b" style="background:#f8fafc;border-color:#cbd5e1"><b style="color:#475569">📚 ' + T('সনদ ও সূত্র — শুধু জানার জন্য, মুখস্থ নয়', 'Chain and source — to know, not to memorise') + '</b>' + (S.fis ? '<div dir="rtl" style="font-size:16px;line-height:1.9">' + E(S.fis) + '</div>' : '') + '<div>' + E(S.src) + '</div></div>' +
+      (S.far && S.ay.map(a => a.ar).join(' ') !== S.far ? '<details class="help" style="margin-top:6px"><summary>' + T('পুরো হাদীসের মূল বক্তব্য (শুধু পড়ার জন্য)', 'Whole text of the hadith (reading only)') + '</summary><div dir="rtl" style="font-size:16px;line-height:1.9">' + E(S.far) + '</div></details>' : ''),
       '<button class="lg-go" onclick="HZ.next(' + S.si + '+1)">' + T('পরের ধাপ: শুনি ➜', 'Next: listen ➜') + '</button>', HZ.pct());
   },
   s_listen() {
@@ -2724,15 +2726,24 @@ const DH = {
     if (!ar) return null;
     const bm = {}; (bn || []).forEach(h => { bm[h.hadithnumber] = h.text; });
     const L = ar.filter(h => h && h.text && String(h.text).trim()).map(h => ({ n: h.hadithnumber, ar: String(h.text).replace(/\s+/g, ' ').trim(), bn: bm[h.hadithnumber] ? String(bm[h.hadithnumber]).trim() : '' }));
-    L.forEach(h => { h.seg = DH.seg(h.ar); }); DH.C = L; return L;
+    L.forEach(h => { const x = DH.split(h.ar); h.is = x.is; h.mt = x.mt; h.seg = DH.seg(x.mt); }); DH.C = L; return L;
+  },
+  nz(w) { return w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا'); },
+  split(t) {
+    const w = t.split(' ').filter(Boolean), n = w.map(DH.nz);
+    let k = -1; for (let i = 0; i < Math.min(n.length, 40); i++) { if (n[i] === 'وسلم' || n[i] === 'وسلم:' ) { let ok = false; for (let j = Math.max(0, i - 8); j < i; j++) if (n[j] === 'رسول' || n[j] === 'النبي') ok = true; if (ok) { k = i; break; } } }
+    if (k < 0) return { is: '', mt: t };
+    let st = k + 1; while (st < w.length && /^(قال|يقول|فقال)$/.test(n[st].replace(/[:،]/g, ''))) st++;
+    if (w.length - st < 4) return { is: '', mt: t };
+    return { is: w.slice(0, st).join(' '), mt: w.slice(st).join(' ').replace(/^[:،\s]+/, '') };
   },
   seg(t) {
     const wc = s => s.split(' ').filter(Boolean).length; let ps = t.split(/(?<=[،,.؛;:!؟?])\s+/).map(s => s.trim()).filter(Boolean), m = [];
-    ps.forEach(s => { if (m.length && (wc(m[m.length - 1]) < 3 || wc(s) < 3) && wc(m[m.length - 1]) + wc(s) <= 14) m[m.length - 1] += ' ' + s; else m.push(s); });
-    const o = []; m.forEach(s => { const w = s.split(' ').filter(Boolean), n = w.length; if (n <= 14) { o.push(s); return; } const k = Math.ceil(n / 12), z = Math.ceil(n / k); for (let i = 0; i < n; i += z) o.push(w.slice(i, i + z).join(' ')); });
+    ps.forEach(s => { if (m.length && (wc(m[m.length - 1]) < 3 || wc(s) < 3) && wc(m[m.length - 1]) + wc(s) <= 10) m[m.length - 1] += ' ' + s; else m.push(s); });
+    const o = []; m.forEach(s => { const w = s.split(' ').filter(Boolean), n = w.length; if (n <= 10) { o.push(s); return; } const k = Math.ceil(n / 8), z = Math.ceil(n / k); for (let i = 0; i < n; i += z) o.push(w.slice(i, i + z).join(' ')); });
     return o.length ? o : [t];
   },
-  parts(h) { const r = []; for (let i = 0; i < h.seg.length; i += 6) r.push([i, Math.min(h.seg.length, i + 6)]); return r; },
+  parts(h) { const m = h.seg.length; if (m <= 6) return [[0, m]]; const r = []; for (let i = 0; i < m; i += 5) r.push([i, Math.min(m, i + 5)]); if (r.length > 1 && r[r.length - 1][1] - r[r.length - 1][0] < 3) { const l = r.pop(); r[r.length - 1][1] = l[1]; } return r; },
   col: ['#b45309,#f59e0b', '#0f766e,#2dd4bf', '#7c3aed,#c084fc', '#be185d,#fb7185', '#1d4ed8,#60a5fa', '#15803d,#4ade80'],
   open() { DH.home(); },
   async home() {
@@ -2745,17 +2756,17 @@ const DH = {
     const card = (h, i) => { const ps = DH.parts(h), d = dn(h), pv = h.seg[0].split(' ').slice(0, 7).join(' ');
       return '<div class="du-c" style="--c:linear-gradient(135deg,' + DH.col[i % 6] + ')"><div class="du-h"><span class="du-e">📜</span><div style="flex:1"><b>' + T('হাদীস ', 'Hadith ') + HZ.num(h.n) + '</b><small dir="rtl" style="font-size:15px">' + E(pv) + ' …</small></div><span class="du-s">' + (d >= ps.length ? '✅' : d ? HZ.num(d) + '/' + HZ.num(ps.length) : '') + '</span></div><div class="du-b">' + (ps.length === 1 ? '<button class="g" onclick="DH.go(' + i + ',0,\'cu\')">🎮 ' + T('খেলি', 'Play') + '</button><button class="t" onclick="DH.go(' + i + ',0,\'ts\')">✅ ' + T('যাচাই', 'Test') + '</button>' : '<button class="g" onclick="DH.pick(' + i + ')">📂 ' + T('অংশ বাছি (' + HZ.num(ps.length) + 'টি)', 'Choose a part (' + ps.length + ')') + '</button>') + '</div></div>'; };
     HZ.frame('<div class="hz-hero" style="background:linear-gradient(135deg,#b45309,#f59e0b 55%,#ec4899)"><div class="hz-moon">📜</div><div><b style="font-size:20px">' + T('হাদীস মুখস্থ', 'Hadith memorisation') + '</b><div style="font-size:13px;opacity:.95">' + T('ইমাম নববীর ৪০ হাদীস (আরবি + বাংলা অর্থ)', 'Imam Nawawi’s Forty Hadith (Arabic + translation)') + '</div></div></div><div class="lg-goal">' + T('সম্পন্ন: ', 'Done: ') + '<b>' + HZ.num(done) + '/' + HZ.num(L.length) + '</b><div class="lg-bar"><i style="width:' + Math.round(done / L.length * 100) + '%"></i></div></div>' +
-      '<div class="help" style="margin:6px 0">' + T('বড় হাদীস কয়েক অংশে ভাগ করা আছে। হাদীসের টেক্সট ও অনুবাদ অনলাইন হাদীস-উৎস থেকে হুবহু আসে — আমরা নিজে লিখিনি।', 'Long hadith are split into parts. Text and translation come exactly from an online hadith source.') + '</div>' + L.map(card).join('') +
+      '<div class="help" style="margin:6px 0">' + T('সনদ (বর্ণনাকারীর অংশ) বাদ দিয়ে শুধু রাসূলের বক্তব্য মুখস্থ করানো হয়; প্রতি অংশে ৪–৬টি ছোট বাক্যাংশ। সনদ ও সূত্র পাতায় দেখানো থাকে। টেক্সট ও অনুবাদ অনলাইন উৎস থেকে হুবহু আসে — আমরা নিজে লিখিনি।', 'Chain is excluded; only the Prophet’s words are memorised, 4–6 short phrases per part. Text and translation come exactly from an online source.') + '</div>' + L.map(card).join('') +
       '<div class="help" style="text-align:center;margin:14px 0">⚠️ ' + T('এই উৎসে হাদীসের মান (সহীহ/হাসান) দেখানো নেই। শুদ্ধতা ও অর্থ শিক্ষক/আলেমের কাছ থেকে মিলিয়ে নিয়ো।', 'This source does not show hadith grading. Confirm text and meaning with a teacher or scholar.') + '</div>', '', 0, 'HZ.close()');
   },
   pick(i) {
     const L = DH.C, h = L[i], T = HZ.T, p = LG.p, ps = DH.parts(h); HZ.tk++;
-    HZ.frame('<div class="lg-q">📜 ' + T('হাদীস ', 'Hadith ') + HZ.num(h.n) + '</div>' + ps.map((r, k) => { const dn = p.done['dh-' + h.n + '-p' + (k + 1)] || 0; return '<div class="du-c" style="--c:linear-gradient(135deg,' + DH.col[(i + k) % 6] + ')"><div class="du-h"><span class="du-e">🔹</span><div style="flex:1"><b>' + T('অংশ ', 'Part ') + HZ.num(k + 1) + '</b><small>' + HZ.num(r[1] - r[0]) + T('টি বাক্যাংশ', ' phrases') + '</small></div><span class="du-s">' + (dn ? LG.stars(dn) : '') + '</span></div><div class="du-b"><button class="g" onclick="DH.go(' + i + ',' + k + ',\'cu\')">🎮 ' + T('খেলি', 'Play') + '</button><button class="t" onclick="DH.go(' + i + ',' + k + ',\'ts\')">✅ ' + T('যাচাই', 'Test') + '</button></div></div>'; }).join(''), '', 0, 'DH.home()');
+    HZ.frame('<div class="lg-q">📜 ' + T('হাদীস ', 'Hadith ') + HZ.num(h.n) + '</div>' + ps.map((r, k) => { const dn = p.done['dh-' + h.n + '-p' + (k + 1)] || 0; return '<div class="du-c" style="--c:linear-gradient(135deg,' + DH.col[(i + k) % 6] + ')"><div class="du-h"><span class="du-e">🔹</span><div style="flex:1"><b>' + (k === 0 ? T('মূল অংশ ', 'Core part ') : T('অংশ ', 'Part ')) + HZ.num(k + 1) + '</b><small>' + HZ.num(r[1] - r[0]) + T('টি বাক্যাংশ', ' phrases') + '</small></div><span class="du-s">' + (dn ? LG.stars(dn) : '') + '</span></div><div class="du-b"><button class="g" onclick="DH.go(' + i + ',' + k + ',\'cu\')">🎮 ' + T('খেলি', 'Play') + '</button><button class="t" onclick="DH.go(' + i + ',' + k + ',\'ts\')">✅ ' + T('যাচাই', 'Test') + '</button></div></div>'; }).join(''), '', 0, 'DH.home()');
   },
   go(i, k, mode) {
     const h = DH.C[i], T = HZ.T, ps = DH.parts(h), r = ps[k], sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition); JZ.stop(); HZ.tk++;
     const ay = h.seg.slice(r[0], r[1]).map((t, j) => ({ s: 0, n: r[0] + j + 1, ar: t, bn: '', au: '' })), pool = []; DH.C.forEach(x => x.seg.forEach((t, j) => pool.push({ s: 0, n: j + 1, ar: t, bn: '', au: '' })));
-    HZ.S = LG.S = { j: 0, k: 0, c: [0, 1, 1], ico: '📜', title: T('হাদীস ', 'Hadith ') + HZ.num(h.n) + (ps.length > 1 ? T(' • অংশ ', ' • part ') + HZ.num(k + 1) : ''), src: T('ইমাম নববীর ৪০ হাদীস', 'Forty Hadith of Imam Nawawi') + ' • ' + T('হাদীস নং ', 'No. ') + HZ.num(h.n), ay: ay, pool: pool, mode: 'dh', step: 0, mist: 0, hint: 0, fin: 0, id: 'dh-' + h.n + (ps.length > 1 ? '-p' + (k + 1) : ''), rec: {}, ri: 0, fbn: h.bn, far: h.ar,
+    HZ.S = LG.S = { j: 0, k: 0, c: [0, 1, 1], ico: '📜', title: T('হাদীস ', 'Hadith ') + HZ.num(h.n) + (ps.length > 1 ? T(' • অংশ ', ' • part ') + HZ.num(k + 1) : ''), src: T('ইমাম নববীর ৪০ হাদীস', 'Forty Hadith of Imam Nawawi') + ' • ' + T('হাদীস নং ', 'No. ') + HZ.num(h.n), ay: ay, pool: pool, mode: 'dh', step: 0, mist: 0, hint: 0, fin: 0, id: 'dh-' + h.n + (ps.length > 1 ? '-p' + (k + 1) : ''), rec: {}, ri: 0, fbn: h.bn, far: h.mt, fis: h.is, pk: k,
       steps: (mode === 'ts' ? ['fill2', 'recite'] : ['mean', 'listen', 'puzzle', 'fill1', 'fill2', 'recite']).map(x => x === 'recite' && !sr ? 'chain' : x) };
     HZ.next(0);
   }
