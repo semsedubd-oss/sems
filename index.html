@@ -2185,7 +2185,16 @@ const JZ = {
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = JZ.same(an[i - 1], sw[j - 1]) ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
     const fl = an.map(() => false); let i = m, j = n;
     while (i > 0 && j > 0) { if (JZ.same(an[i - 1], sw[j - 1]) && d[i][j] === d[i - 1][j - 1] + 1) { fl[i - 1] = true; i--; j--; } else if (d[i - 1][j] >= d[i][j - 1]) i--; else j--; }
-    return { w: aw, f: fl, pct: m ? Math.round(d[m][n] / m * 100) : 0 };
+    const res = { w: aw, f: fl, pct: m ? Math.round(d[m][n] / m * 100) : 0 };
+    if (res.pct < 100) { const q = JZ.mqL(an, sw); if (q) return { w: aw, f: an.map(() => true), pct: 100 }; }
+    return res;
+  },
+  /* হুরুফে মুকাত্তাআত (আলিফ-লাম-মীম, ইয়া-সীন, হা-মীম ইত্যাদি): অক্ষরের নাম বললেও গ্রহণযোগ্য */
+  LN: { 'الف': 'ا', 'لام': 'ل', 'ميم': 'م', 'صاد': 'ص', 'را': 'ر', 'راء': 'ر', 'كاف': 'ك', 'ها': 'ه', 'هاء': 'ه', 'يا': 'ي', 'ياء': 'ي', 'عين': 'ع', 'طا': 'ط', 'طاء': 'ط', 'سين': 'س', 'حا': 'ح', 'حاء': 'ح', 'قاف': 'ق', 'نون': 'ن', 'ما': 'م' },
+  mqL(an, sw) {
+    const tgt = an.join(''); if (tgt.length < 1 || tgt.length > 6 || !/^[ابتثجحخدذرزسشصضطظعغفقكلمنهوي]+$/.test(tgt)) return false;
+    const got = sw.map(x => JZ.LN[x] || x).join(''); if (got === tgt) return true;
+    const t2 = sw.map(x => JZ.LN[x] || '').join(''); return t2.length === tgt.length && t2 === tgt;
   },
   cg(k) { try { return JSON.parse(localStorage.getItem('sems_' + k) || 'null'); } catch (e) { return null; } },
   cs(k, v) { try { localStorage.setItem('sems_' + k, JSON.stringify(v)); } catch (e) {} },
