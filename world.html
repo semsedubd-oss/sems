@@ -1453,13 +1453,15 @@ const MAXRD=TOUCH?9:13,needC={};let rdE=RD,rdHold=0;
 function rdUpd(){const rel=P.y-height(Math.floor(P.x),Math.floor(P.z)),tg=Math.max(RD,Math.min(MAXRD,RD+Math.floor(Math.max(0,rel)/7))),now=performance.now();if(tg>rdE)rdE=tg;else if(tg<rdE&&now>rdHold){rdE--;rdHold=now+600}}
 function needL(r){let a=needC[r];if(!a){a=[];for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(dx*dx+dz*dz<=r*r+1)a.push([dx,dz]);a.sort((u,v)=>(u[0]*u[0]+u[1]*u[1])-(v[0]*v[0]+v[1]*v[1]));needC[r]=a}return a}
 function manage(){
-  rdUpd();const pcx=Math.floor(P.x/CS),pcz=Math.floor(P.z/CS);let built=0;const bud=(typeof MQ!=='undefined'&&performance.now()<MQ.boost)?(TOUCH?5:8):(TOUCH?1:2);
-  for(const [dx,dz] of needL(rdE)){const c=getC(pcx+dx,pcz+dz);if(c.dirty||(!c.o&&!c.w&&!c.empty&&!c.did)){meshChunk(c);c.did=1;if(++built>=bud)break}}
-  for(const [k,c] of chunks){if(Math.abs(c.cx-pcx)>rdE+2||Math.abs(c.cz-pcz)>rdE+2){free(c);chunks.delete(k)}}
+  rdUpd();const pcx=Math.floor(P.x/CS),pcz=Math.floor(P.z/CS),t0=performance.now(),boost=t0<MQ.boost,lim=boost?(TOUCH?9:14):(TOUCH?4:7);
+  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),miss=[];
+  for(const [dx,dz] of needL(rdE)){const c=getC(pcx+dx,pcz+dz);if(c.dirty||(!c.o&&!c.w&&!c.empty&&!c.did)){const d=Math.sqrt(dx*dx+dz*dz)||1,cs=(dx*fx+dz*fz)/d;miss.push([d-5*cs,c]);if(miss.length>=lim*2||performance.now()-t0>lim*.6)break}}
+  if(miss.length){miss.sort((a,b)=>a[0]-b[0]);let n=0;for(const m of miss){meshChunk(m[1]);m[1].did=1;n++;if(performance.now()-t0>=lim)break}}
+  for(const [k,c] of chunks){if(Math.abs(c.cx-pcx)>rdE+4||Math.abs(c.cz-pcz)>rdE+4){free(c);chunks.delete(k)}}
 }
 function draw(){
   gl.clearColor(SKY[0],SKY[1],SKY[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
-  const eye=[P.x,P.y+1.62,P.z],cp=Math.cos(P.pitch),ctr=[eye[0]-Math.sin(P.yaw)*cp,eye[1]+Math.sin(P.pitch),eye[2]-Math.cos(P.yaw)*cp],VP=mul(persp(1.2,cv.width/cv.height,.08,400),look(eye,ctr));
+  const eye=[P.x,P.y+1.62,P.z],cp=Math.cos(P.pitch),ctr=[eye[0]-Math.sin(P.yaw)*cp,eye[1]+Math.sin(P.pitch),eye[2]-Math.cos(P.yaw)*cp],VP=mul(persp(1.2,cv.width/cv.height,.15,400),look(eye,ctr));
   VPm=VP;gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,rdE*CS*.95);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.enableVertexAttribArray(L1.aP);gl.enableVertexAttribArray(L1.aT);gl.enableVertexAttribArray(L1.aS);
   const pass=(key,a)=>{gl.uniform1f(U1.A,a);for(const c of chunks.values()){const m=c[key];if(!m)continue;gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(L1.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(L1.aT,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(L1.aS,1,gl.FLOAT,false,24,20);gl.drawArrays(gl.TRIANGLES,0,m.n)}};
