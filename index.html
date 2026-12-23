@@ -1768,6 +1768,7 @@ const FD = {
 .jz .lg-goal{background:linear-gradient(135deg,#ecfeff,#f5f3ff);border-radius:16px}
 .jz-sk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;background:linear-gradient(135deg,#fff7ed,#fdf2f8);border:2px solid #fed7aa;border-radius:16px}.jz-sk span{width:100%;font-weight:800;font-size:13px;color:#9a3412}.jz-sk button{flex:1;border:0;border-radius:12px;padding:10px 8px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 0 #0f7a36;cursor:pointer}.jz-sk button.off{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#334155;box-shadow:0 4px 0 #64748b}
 .jz .hz-fm,.jz .hz-md{}
+.du-c{border-radius:20px;overflow:hidden;margin:10px 0;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 18px rgba(16,24,40,.08)}.du-h{display:flex;gap:12px;align-items:center;padding:14px;background:var(--c);color:#fff}.du-h b{display:block;font-size:17px}.du-h small{opacity:.95;font-size:12.5px;display:block;margin-top:2px}.du-e{font-size:32px;background:rgba(255,255,255,.25);border-radius:14px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex:none}.du-b{display:flex;gap:10px;padding:10px 12px;background:#faf5ff}.du-b button{flex:1;border:0;border-radius:12px;padding:10px 4px;font:inherit;font-weight:800;color:#fff;cursor:pointer}.du-b .g{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 3px 0 #0f7a36}.du-b .t{background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 3px 0 #b45309}.du-s{font-size:12px}
 .hz-cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.hz-cf i{position:absolute;top:-30px;font-style:normal;animation:hzc 2.2s ease-in forwards}@keyframes hzc{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
 .lg-shake{animation:lgs .3s}@keyframes lgs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .lg-bd{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f8}.lg-bd.me{background:#eef0ff;border-radius:10px}.lg-bd .r{width:28px;text-align:center;font-weight:700}.lg-bd .n{flex:1}.lg-bd .x{font-weight:700;color:#0009b5}
@@ -1925,7 +1926,7 @@ const LG = {
       ['safar', '⛏️', 'Safar', X('কুরআনের গল্প-জগত', 'Quran story world'), 'QG.home()', '#15803d,#65a30d'],
       ['risalah', '🏃', 'Risalah', X('সীরাত রান', 'Seerah run'), 'SR.home()', '#b45309,#f59e0b'],
       ['iqra', '📖', 'Iqra', X('জুয আম্মা: তিলাওয়াত', 'Juz Amma: recitation'), 'JZ.open()', '#047857,#0ea5e9'],
-      ['hifz', '🌙', 'Hifz', X('কুরআন হিফজ', 'Quran memorisation'), 'HZ.open()', '#065f46,#d97706'],
+      ['hifz', '🌙', 'Hifz', X('কুরআন হিফজ', 'Quran memorisation'), 'HZ.open()', '#065f46,#d97706'], ['dua', '🤲', 'Dua', X('মাসনূন দোয়া', 'Duas'), 'DU.open()', '#0d9488,#a855f7'],
       ['mufrad', '🧩', 'Mufrad', X('ছবি-শব্দ গেম', 'Word to picture'), 'PW.start()', '#7c3aed,#ec4899'],
       ['lessons', '📚', 'Lessons', X('আরবি ও ইংরেজি পাঠ', 'Arabic & English lessons'), "LG.setV('path')", '#1d4ed8,#6366f1']];
     const grid = '<div class="gh">' + GM.map(g => '<button class="gh-t" onclick="' + g[4] + '"><span class="gh-i" style="background:linear-gradient(135deg,' + g[5] + ')"><em>' + g[1] + '</em><img src="icons/' + g[0] + '.png" alt="" onerror="this.remove()"></span><b>' + g[2] + '</b><small>' + g[3] + '</small></button>').join('') + '</div>';
@@ -2241,7 +2242,7 @@ const JZ = {
     try { if (JZ.sr) { JZ.sr.onend = JZ.sr.onresult = JZ.sr.onerror = null; JZ.sr.abort && JZ.sr.abort(); } } catch (e) {} JZ.sr = null;
   },
   audio(list, i) {
-    JZ.stop(); const a = list[i]; if (!a || !a.au) { LG.toast('🔇 এই আয়াতের অডিও পাওয়া যায়নি', 2500); return; }
+    JZ.stop(); const a = list[i]; if (a && !a.au && a.ar) { try { const ss = window.speechSynthesis; if (ss && (ss.getVoices() || []).some(v => /^ar/i.test(v.lang))) { ss.cancel(); const u = new SpeechSynthesisUtterance(a.ar); u.lang = 'ar-SA'; u.rate = .8; ss.speak(u); return; } } catch (e) {} } if (!a || !a.au) { LG.toast('🔇 এই অংশের অডিও পাওয়া যায়নি', 2500); return; }
     const el = document.getElementById('jzA' + a.n) || document.getElementById('jzR' + a.n); if (el) { el.classList.add('on'); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
     const au = new Audio(a.au); JZ.au = au;
     au.onended = () => { if (el) el.classList.remove('on'); JZ.au = null; if (list[i + 1]) JZ.audio(list, i + 1); };
@@ -2436,7 +2437,7 @@ const HZ = Object.assign({
   top(pct, fn) { return '<div class="lg-top"><button class="x" onclick="' + (fn || 'HZ.back()') + '">✕</button><div class="lg-pb"><i style="width:' + Math.round((pct || 0) * 100) + '%"></i></div><button class="x" id="lgSnd" onclick="LG.tgSnd()">' + (LG.snd ? '🔊' : '🔇') + '</button></div>'; },
   frame(body, ft, pct, fn, cls) { const o = JZ.shell(); o.innerHTML = HZ.top(pct, fn) + '<div class="lg-body hz">' + body + '</div>' + (ft ? '<div class="lg-ft ' + (cls || '') + '">' + ft + '</div>' : ''); const b = o.querySelector('.lg-body'); if (b) b.scrollTop = 0; },
   close() { JZ.stop(); HZ.tk++; HZ.S = null; LG.S = null; const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.draw(); },
-  back() { const S = HZ.S; if (S && S.step >= 1 && !S.fin && !confirm('এখন বের হলে এই লেভেলের অগ্রগতি হারাবে। বের হবেন?')) return; JZ.stop(); if (S && S.mode === 'lv') HZ.juz(S.j); else HZ.home(); },
+  back() { const S = HZ.S; if (S && S.step >= 1 && !S.fin && !confirm('এখন বের হলে এই লেভেলের অগ্রগতি হারাবে। বের হবেন?')) return; JZ.stop(); if (S && S.mode === 'lv') HZ.juz(S.j); else if (S && S.mode === 'du') DU.home(); else HZ.home(); },
   open() { HZ.home(); },
   one(n) { const S = HZ.S; if (!S) return; const a = S.ay.filter(x => x.n === n)[0]; if (a) JZ.audio([a], 0); },
   all() { const S = HZ.S; if (S) JZ.audio(S.ay, 0); },
@@ -2517,7 +2518,7 @@ const HZ = Object.assign({
   },
   pct() { const S = HZ.S; return (S.si + (S.sub || 0)) / S.steps.length * .96 + .02; },
   next(i) { const S = HZ.S; if (!S) return; JZ.stop(); S.si = i; if (i >= S.steps.length) return HZ.finish(); S.step = i + 1; HZ['s_' + S.steps[i]](); },
-  head(t) { const S = HZ.S, T = HZ.T; return '<div class="lg-q">' + t + '</div><div class="help" style="margin-bottom:8px">' + T('সূরা ', 'Surah ') + LG.E(HZ.sn(S.c[0])) + ' • ' + T('আয়াত ', 'Verse ') + HZ.num(S.c[1]) + (S.c[2] > S.c[1] ? '–' + HZ.num(S.c[2]) : '') + '</div>'; },
+  head(t) { const S = HZ.S, T = HZ.T; if (S.title) return '<div class="lg-q">' + t + '</div><div class="help" style="margin-bottom:8px">🤲 ' + LG.E(S.title) + (S.src ? ' • ' + LG.E(S.src) : '') + '</div>'; return '<div class="lg-q">' + t + '</div><div class="help" style="margin-bottom:8px">' + T('সূরা ', 'Surah ') + LG.E(HZ.sn(S.c[0])) + ' • ' + T('আয়াত ', 'Verse ') + HZ.num(S.c[1]) + (S.c[2] > S.c[1] ? '–' + HZ.num(S.c[2]) : '') + '</div>'; },
   /* ধাপ ১: শোনো */
   s_listen() {
     const S = HZ.S, T = HZ.T, E = LG.E;
@@ -2652,7 +2653,7 @@ const HZ = Object.assign({
     HZ.save(); LG.cset(); LG.flush(); LG.beep('fin');
     const ch = st.ch[S.j] || [], nxt = S.mode !== 'lv' ? null : (S.k < ch.length ? [S.j, S.k + 1] : null), q = HZ.done(S.j);
     HZ.frame('<div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>' + (S.mode === 'rv' ? T('রিভিশন সম্পন্ন! 🔁', 'Revision done! 🔁') : T('লেভেল সম্পন্ন! 🎉', 'Level complete! 🎉')) + '</h2><p style="font-weight:700;color:#065f46">' + msg + '</p><div class="row2"><div>⚡ +' + gain + ' XP</div><div>❌ ' + HZ.num(S.mist) + '<br><small>' + T('ভুল', 'Mistakes') + '</small></div><div>💡 ' + HZ.num(S.hint) + '<br><small>' + T('লুকমা', 'Hints') + '</small></div></div>' + (S.mode === 'lv' && q.n && q.d >= q.n ? '<p style="font-weight:700">🏆 ' + T('এই জুজ সম্পূর্ণ! আলহামদুলিল্লাহ', 'This juz is complete! Alhamdulillah') + '</p>' : '') + '<div class="help">🔁 ' + T('শেখা অংশ ঝালাই রাখতে রিভিশন চ্যালেঞ্জ আসবে।', 'A revision challenge will come to keep this fresh.') + '</div></div>',
-      (S.mode === 'rv' ? '<button class="lg-go" onclick="HZ.rvNext()">' + T('পরের রিভিশন / শেষ ➜', 'Next revision / finish ➜') + '</button>' : (nxt ? '<button class="lg-go" onclick="HZ.go(' + nxt[0] + ',' + nxt[1] + ')">' + T('পরের লেভেল ➜', 'Next level ➜') + '</button>' : '') + '<button class="lg-skip" onclick="' + (S.j ? 'HZ.juz(' + S.j + ')' : 'HZ.cu()') + '">' + (S.j ? T('জুজের পথে ফিরি', 'Back to the juz path') : T('আরেকটি বাছাই করি', 'Pick another')) + '</button>'), 1, 'HZ.home()');
+      (S.mode === 'rv' ? '<button class="lg-go" onclick="HZ.rvNext()">' + T('পরের রিভিশন / শেষ ➜', 'Next revision / finish ➜') + '</button>' : (nxt ? '<button class="lg-go" onclick="HZ.go(' + nxt[0] + ',' + nxt[1] + ')">' + T('পরের লেভেল ➜', 'Next level ➜') + '</button>' : '') + '<button class="lg-skip" onclick="' + (S.j ? 'HZ.juz(' + S.j + ')' : S.mode === 'du' ? 'DU.home()' : 'HZ.cu()') + '">' + (S.j ? T('জুজের পথে ফিরি', 'Back to the juz path') : S.mode === 'du' ? T('আরেকটি দোয়া বাছি', 'Pick another dua') : T('আরেকটি বাছাই করি', 'Pick another')) + '</button>'), 1, 'HZ.home()');
     HZ.conf();
   },
   /* ---- রিভিশন চ্যালেঞ্জ ---- */
@@ -2664,6 +2665,48 @@ const HZ = Object.assign({
   rvNext() { const q = HZ.RQ || []; const id = q.shift(); if (!id) return HZ.home(); const m = id.match(/^hz-(\d+)-(\d+)$/); if (!m) return HZ.rvNext(); HZ.go(+m[1], +m[2], 'rv'); }
 }, HZD);
 
+/* ===== 🤲 Dua: মাসনূন দোয়া মুখস্ত (কুরআনের দোয়ার টেক্সট এপিআই থেকে হুবহু আসে; সুন্নাহর দোয়া যাচাইকৃত সূত্রসহ dua-data.js থেকে) ===== */
+const DU = {
+  /* শুধু সূরা:আয়াতের রেফারেন্স ও পরিস্থিতির শিরোনাম — আয়াতের টেক্সট নিজে লেখা নেই */
+  Q: [
+    { id: 'q2-201', e: '🌍', c: '#0ea5e9,#22d3ee', t: 'দুনিয়া ও আখিরাতের কল্যাণ', w: 'দুনিয়া ও আখিরাত দুই জায়গার মঙ্গল চাইতে', r: [2, 201, 201] },
+    { id: 'q3-8', e: '💚', c: '#16a34a,#4ade80', t: 'অন্তর সঠিক পথে অবিচল রাখা', w: 'হিদায়াতের পর অন্তর যেন বাঁকা না হয়', r: [3, 8, 8] },
+    { id: 'q7-23', e: '🌿', c: '#f59e0b,#fb923c', t: 'ভুল হলে তাওবা ও ক্ষমা', w: 'আদম ও হাওয়া (আ.)-এর দোয়া — গুনাহর পর ক্ষমা চাইতে', r: [7, 23, 23] },
+    { id: 'q14-40', e: '🕌', c: '#8b5cf6,#c084fc', t: 'নামাজে অটল থাকা ও সন্তানের জন্য', w: 'ইবরাহীম (আ.)-এর দোয়া', r: [14, 40, 40] },
+    { id: 'q17-24', e: '👪', c: '#ec4899,#fb7185', t: 'পিতামাতার জন্য দোয়া', w: 'বাবা-মায়ের প্রতি দয়া ও রহমতের দোয়া', r: [17, 24, 24] },
+    { id: 'q21-87', e: '🐋', c: '#0f766e,#14b8a6', t: 'বিপদ ও অন্ধকার থেকে মুক্তি', w: 'ইউনুস (আ.)-এর দোয়া', r: [21, 87, 87] },
+    { id: 'q23-118', e: '🤍', c: '#6366f1,#818cf8', t: 'ক্ষমা ও রহমতের দোয়া', w: 'আল্লাহর কাছে মাফ ও দয়া চাইতে', r: [23, 118, 118] },
+    { id: 'q25-74', e: '🏡', c: '#d946ef,#f472b6', t: 'পরিবারের জন্য দোয়া', w: 'স্ত্রী-সন্তান যেন চোখের শীতলতা হয়', r: [25, 74, 74] },
+    { id: 'q59-10', e: '🤝', c: '#0284c7,#38bdf8', t: 'মুমিন ভাইদের জন্য ক্ষমা', w: 'আগের মুমিনদের জন্য দোয়া ও অন্তরে বিদ্বেষ না রাখা', r: [59, 10, 10] },
+    { id: 'q20-25', e: '🗣️', c: '#ea580c,#fdba74', t: 'কাজ সহজ ও কথা স্পষ্ট হওয়া', w: 'মূসা (আ.)-এর দোয়া — বড় দায়িত্বের আগে', r: [20, 25, 28] },
+    { id: 'q28-24', e: '🍞', c: '#65a30d,#a3e635', t: 'প্রয়োজনে আল্লাহর কাছে চাওয়া', w: 'মূসা (আ.)-এর দোয়া — অভাবের সময়', r: [28, 24, 24] },
+    { id: 'q18-10', e: '⛰️', c: '#475569,#94a3b8', t: 'কঠিন সময়ে পথনির্দেশ', w: 'আসহাবে কাহফের দোয়া', r: [18, 10, 10] }
+  ],
+  X() { const x = window.DUA_EXTRA; return Array.isArray(x) ? x.filter(d => d && d.id && d.ar && d.t && d.src) : []; },
+  open() { DU.home(); },
+  home() {
+    JZ.stop(); HZ.S = null; LG.S = {}; HZ.tk++; const p = LG.p, E = LG.E, T = HZ.T, ex = DU.X();
+    const card = (d, sun) => { const dn = p.done['du-' + d.id] || 0; return '<div class="du-c" style="--c:linear-gradient(135deg,' + (d.c || '#10b981,#34d399') + ')"><div class="du-h"><span class="du-e">' + (d.e || '🤲') + '</span><div style="flex:1"><b>' + E(d.t) + '</b><small>' + E(d.w || '') + '</small></div><span class="du-s">' + (dn ? LG.stars(dn) : '') + '</span></div><div class="du-b"><button class="g" onclick="DU.go(\'' + d.id + '\',\'cu\')">🎮 ' + T('খেলি', 'Play') + '</button><button class="t" onclick="DU.go(\'' + d.id + '\',\'ts\')">✅ ' + T('যাচাই', 'Test') + '</button></div></div>'; };
+    const done = DU.Q.concat(ex).filter(d => p.done['du-' + d.id]).length, tot = DU.Q.length + ex.length;
+    HZ.frame('<div class="hz-hero" style="background:linear-gradient(135deg,#7c3aed,#ec4899 55%,#f59e0b)"><div class="hz-moon">🤲</div><div><b style="font-size:20px">' + T('মাসনূন দোয়া', 'Masnoon duas') + '</b><div style="font-size:13px;opacity:.95">' + T('পরিস্থিতি ধরে ধরে দোয়া মুখস্ত', 'Memorise duas by situation') + '</div></div></div><div class="lg-goal">' + T('সম্পন্ন: ', 'Done: ') + '<b>' + HZ.num(done) + '/' + HZ.num(tot) + '</b><div class="lg-bar"><i style="width:' + Math.round(done / tot * 100) + '%"></i></div></div>' +
+      '<div class="lg-q" style="margin-top:12px">📖 ' + T('কুরআনের দোয়া', 'Duas from the Quran') + '</div><div class="help" style="margin-bottom:6px">' + T('আয়াতের টেক্সট ও অডিও অনলাইন কুরআন-উৎস থেকে হুবহু আসে।', 'Verse text and audio come exactly from an online Quran source.') + '</div>' + DU.Q.map(d => card(d)).join('') +
+      '<div class="lg-q" style="margin-top:16px">🌿 ' + T('সুন্নাহর দোয়া', 'Duas from the Sunnah') + '</div>' + (ex.length ? ex.map(d => card(d)).join('') : '<div class="help">' + T('সহীহ সূত্র (হাদীস নম্বরসহ) যাচাই করে এগুলো পরের ধাপে যোগ হবে। কোনো দোয়া সূত্র ছাড়া যোগ করা হবে না।', 'These will be added in the next stage, each with a verified authentic source. No dua is added without its source.') + '</div>') +
+      '<div class="help" style="text-align:center;margin:14px 0">' + T('শুদ্ধ পড়া ও অর্থ শিক্ষক/আলেমের কাছ থেকে মিলিয়ে নিয়ো।', 'Please confirm correct reading and meaning with a teacher or scholar.') + '</div>', '', 0, 'HZ.close()');
+  },
+  async go(id, mode) {
+    const T = HZ.T, d = DU.Q.concat(DU.X()).filter(x => x.id === id)[0]; if (!d) return; const tk = ++HZ.tk; let ay = [], pool = [];
+    HZ.frame('<div class="lg-fin"><div class="st">⏳</div><p>' + T('দোয়া লোড হচ্ছে…', 'Loading dua…') + '</p></div>', '', 0, 'DU.home()');
+    if (d.r) {
+      let q; try { q = await JZ.load(d.r[0]); } catch (e) { if (tk !== HZ.tk) return; LG.toast(T('📡 আয়াত আনা যায়নি — ইন্টারনেট দেখো', '📡 Could not load — check internet'), 3000); return DU.home(); }
+      if (tk !== HZ.tk) return; pool = q.ayahs.map(x => Object.assign({ s: d.r[0] }, x)); ay = pool.filter(x => x.n >= d.r[1] && x.n <= d.r[2]);
+    } else { ay = [{ s: 0, n: 1, ar: d.ar, bn: d.tr || '', au: d.au || '' }]; pool = DU.X().map(x => ({ s: 0, n: 1, ar: x.ar, bn: x.tr || '', au: '' })); }
+    if (!ay.length) { LG.toast(T('পাওয়া যায়নি', 'Not found'), 2400); return DU.home(); }
+    const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    HZ.S = LG.S = { j: 0, k: 0, c: d.r || [0, 1, 1], title: d.t, src: d.r ? T('সূরা ', 'Surah ') + HZ.sn(d.r[0]) + ' ' + HZ.num(d.r[1]) + (d.r[2] > d.r[1] ? '–' + HZ.num(d.r[2]) : '') : d.src, ay: ay, pool: pool, mode: 'du', step: 0, mist: 0, hint: 0, fin: 0, id: 'du-' + d.id, rec: {}, ri: 0,
+      steps: (mode === 'ts' ? ['fill2', 'recite'] : ['listen', 'puzzle', 'fill1', 'fill2', 'recite']).map(x => x === 'recite' && !sr ? 'chain' : x) };
+    HZ.next(0);
+  }
+};
 /* ===== 🏃 সীরাত রান: দৌড়াতে দৌড়াতে নবী ﷺ-এর জীবনী জানো (ছবি/কণ্ঠ: নবী ও সাহাবীদের চেহারা দেখানো হয় না) ===== */
 const SR = {
   CH: [
