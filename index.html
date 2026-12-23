@@ -1655,6 +1655,119 @@ const FD = {
 .hz .lg-skip{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #fdba74;border-radius:999px;padding:8px 18px;color:#9a3412;font-weight:700}
 .hz .hz-act button{border:0;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);border-radius:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6)}.hz .hz-act button:nth-child(2){background:linear-gradient(135deg,#0ea5e9,#22d3ee)}.hz .hz-act button:nth-child(3){background:linear-gradient(135deg,#f59e0b,#fb923c)}.hz .hz-act button:nth-child(4){background:linear-gradient(135deg,#16a34a,#4ade80)}
 .hz .lg-pb,.lg-top .lg-pb{height:14px;border-radius:999px}.hz .jz-ar .g{background:#d1fae5;border-radius:8px;padding:0 4px}.hz .jz-ar .r{background:#fee2e2;border-radius:8px;padding:0 4px}
+/* Iqra (Hifz-এর মতো রঙিন): আয়াতের কার্ড ও পাজেলের টাইল — রঙিন ও মনোহর */
+.jz .lg-q{display:inline-block;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-radius:999px;padding:7px 18px;font-size:17px;box-shadow:0 3px 0 #6d28d9;margin-bottom:6px}
+.jz .help{background:linear-gradient(135deg,#ecfeff,#f5f3ff);border:1.5px solid #c7d2fe;border-radius:14px;padding:9px 12px;color:#3730a3}
+.jz .jz-ay{--c:#10b981;position:relative;background:linear-gradient(160deg,#fffdf4 0%,#f0fdf9 100%);border:2px solid color-mix(in srgb,var(--c) 45%,#fff);border-radius:20px;padding:14px 12px 12px 12px;margin:12px 0;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 40%,#fff),0 10px 22px rgba(16,24,40,.07);overflow:hidden}
+.jz .jz-ay:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 40%,#f59e0b))}
+.jz .jz-ay:after{content:"❁";position:absolute;right:8px;top:2px;font-size:15px;color:color-mix(in srgb,var(--c) 35%,#fff)}
+.jz .jz-ay:nth-of-type(5n+2){--c:#8b5cf6}.jz .jz-ay:nth-of-type(5n+3){--c:#f59e0b}.jz .jz-ay:nth-of-type(5n+4){--c:#ec4899}.jz .jz-ay:nth-of-type(5n+5){--c:#0ea5e9}
+.jz .jz-ay.on{background:linear-gradient(160deg,#ecfdf5,#d1fae5);border-color:#34d399}
+.jz .jz-ar{font-size:30px;line-height:2.15;color:#1e293b;padding-left:6px}.jz .jz-no{display:inline-block;color:#b45309;font-size:20px}
+.jz .jz-pl{background:linear-gradient(135deg,var(--c,#6366f1),color-mix(in srgb,var(--c,#6366f1) 55%,#fff));color:#fff;width:44px;height:44px;box-shadow:0 3px 0 color-mix(in srgb,var(--c,#6366f1) 70%,#000);align-self:center}
+.jz .jz-pl:active{transform:translateY(2px);box-shadow:none}
+.jz .lg-tile{--t1:#6366f1;--t2:#a78bfa;border:0;color:#fff;background:linear-gradient(145deg,var(--t1),var(--t2));border-radius:16px;padding:10px 16px;font-weight:700;box-shadow:0 5px 0 color-mix(in srgb,var(--t1) 65%,#000),0 8px 14px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .12s}
+.jz .lg-tile:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--t1) 65%,#000)}.jz .lg-tile.ar{font-size:27px;min-width:64px}
+.jz .pw-tl .lg-tile:nth-child(6n+2){--t1:#ec4899;--t2:#fb7185}.jz .pw-tl .lg-tile:nth-child(6n+3){--t1:#0d9488;--t2:#2dd4bf}.jz .pw-tl .lg-tile:nth-child(6n+4){--t1:#f59e0b;--t2:#fbbf24}.jz .pw-tl .lg-tile:nth-child(6n+5){--t1:#16a34a;--t2:#4ade80}.jz .pw-tl .lg-tile:nth-child(6n+6){--t1:#0ea5e9;--t2:#38bdf8}
+.jz .lg-tile.hint{--t1:#f59e0b;--t2:#fde047;color:#78350f;text-shadow:none;border:0!important;background:linear-gradient(145deg,#f59e0b,#fde047)!important}.jz .lg-tile:disabled,.jz .lg-tile.gone{opacity:.35;filter:grayscale(.8);box-shadow:none}
+.jz .pw-tl{gap:12px;padding:6px 2px}
+.jz .lg-ans{min-height:92px;background:repeating-linear-gradient(135deg,#faf5ff 0 12px,#f0f9ff 12px 24px);border:3px dashed #c4b5fd;border-radius:20px;padding:12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
+.jz .lg-ans .lg-tile{box-shadow:0 4px 0 color-mix(in srgb,var(--t1) 65%,#000);animation:hzp .35s ease}
+.jz .hz-slot{min-width:62px;height:44px;border:3px dashed #a78bfa;border-radius:12px;background:#f5f3ff;color:#7c3aed;line-height:38px;font-size:24px}.jz .hz-slot.cur{border-color:#f59e0b;background:linear-gradient(135deg,#fff7e0,#fef08a);color:#b45309;box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.jz .hz-in{color:#047857;background:#d1fae5;border-radius:10px;padding:0 6px}
+.jz .lg-sp{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-radius:50%;border:0;box-shadow:0 4px 0 #4338ca}
+.jz .lg-skip{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #fdba74;border-radius:999px;padding:8px 18px;color:#9a3412;font-weight:700}
+.jz .hz-act button{border:0;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);border-radius:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6)}.jz .hz-act button:nth-child(2){background:linear-gradient(135deg,#0ea5e9,#22d3ee)}.jz .hz-act button:nth-child(3){background:linear-gradient(135deg,#f59e0b,#fb923c)}.jz .hz-act button:nth-child(4){background:linear-gradient(135deg,#16a34a,#4ade80)}
+.jz .lg-pb,.lg-top .lg-pb{height:14px;border-radius:999px}.jz .jz-ar .g{background:#d1fae5;border-radius:8px;padding:0 4px}.jz .jz-ar .r{background:#fee2e2;border-radius:8px;padding:0 4px}
+.jz .jz-su{--h:150;background:linear-gradient(160deg,hsl(var(--h) 90% 96%),hsl(calc(var(--h) + 35) 90% 90%));border:2px solid hsl(var(--h) 60% 80%);border-radius:20px;box-shadow:0 5px 0 hsl(var(--h) 50% 72%);padding:12px 14px}.jz .jz-sh b{color:hsl(var(--h) 70% 25%);font-size:17px}
+.jz .jz-r{border:0;color:#fff;background:linear-gradient(145deg,hsl(var(--h,150) 75% 48%),hsl(calc(var(--h,150) + 30) 80% 58%));box-shadow:0 4px 0 hsl(var(--h,150) 60% 30%);border-radius:14px}.jz .jz-r.done{background:linear-gradient(145deg,#f59e0b,#fde047);color:#78350f;box-shadow:0 4px 0 #b45309}.jz .jz-r:active{transform:translateY(3px);box-shadow:none}
+.jz .lg-goal{background:linear-gradient(135deg,#ecfeff,#f5f3ff);border-radius:16px}
+/* Iqra: একই রঙিন সাজ */
+.jz .lg-q{display:inline-block;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-radius:999px;padding:7px 18px;font-size:17px;box-shadow:0 3px 0 #6d28d9;margin-bottom:6px}
+.jz .help{background:linear-gradient(135deg,#ecfeff,#f5f3ff);border:1.5px solid #c7d2fe;border-radius:14px;padding:9px 12px;color:#3730a3}
+.jz .jz-ay{--c:#10b981;position:relative;background:linear-gradient(160deg,#fffdf4 0%,#f0fdf9 100%);border:2px solid color-mix(in srgb,var(--c) 45%,#fff);border-radius:20px;padding:14px 12px 12px 12px;margin:12px 0;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 40%,#fff),0 10px 22px rgba(16,24,40,.07);overflow:hidden}
+.jz .jz-ay:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 40%,#f59e0b))}
+.jz .jz-ay:after{content:"❁";position:absolute;right:8px;top:2px;font-size:15px;color:color-mix(in srgb,var(--c) 35%,#fff)}
+.jz .jz-ay:nth-of-type(5n+2){--c:#8b5cf6}
+.jz .jz-ay:nth-of-type(5n+3){--c:#f59e0b}
+.jz .jz-ay:nth-of-type(5n+4){--c:#ec4899}
+.jz .jz-ay:nth-of-type(5n+5){--c:#0ea5e9}
+.jz .jz-ay.on{background:linear-gradient(160deg,#ecfdf5,#d1fae5);border-color:#34d399}
+.jz .jz-ar{font-size:30px;line-height:2.15;color:#1e293b;padding-left:6px}
+.jz .jz-no{display:inline-block;color:#b45309;font-size:20px}
+.jz .jz-pl{background:linear-gradient(135deg,var(--c,#6366f1),color-mix(in srgb,var(--c,#6366f1) 55%,#fff));color:#fff;width:44px;height:44px;box-shadow:0 3px 0 color-mix(in srgb,var(--c,#6366f1) 70%,#000);align-self:center}
+.jz .jz-pl:active{transform:translateY(2px);box-shadow:none}
+.jz .lg-tile{--t1:#6366f1;--t2:#a78bfa;border:0;color:#fff;background:linear-gradient(145deg,var(--t1),var(--t2));border-radius:16px;padding:10px 16px;font-weight:700;box-shadow:0 5px 0 color-mix(in srgb,var(--t1) 65%,#000),0 8px 14px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .12s}
+.jz .lg-tile:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--t1) 65%,#000)}
+.jz .lg-tile.ar{font-size:27px;min-width:64px}
+.jz .pw-tl .lg-tile:nth-child(6n+2){--t1:#ec4899;--t2:#fb7185}
+.jz .pw-tl .lg-tile:nth-child(6n+3){--t1:#0d9488;--t2:#2dd4bf}
+.jz .pw-tl .lg-tile:nth-child(6n+4){--t1:#f59e0b;--t2:#fbbf24}
+.jz .pw-tl .lg-tile:nth-child(6n+5){--t1:#16a34a;--t2:#4ade80}
+.jz .pw-tl .lg-tile:nth-child(6n+6){--t1:#0ea5e9;--t2:#38bdf8}
+.jz .lg-tile.hint{--t1:#f59e0b;--t2:#fde047;color:#78350f;text-shadow:none;border:0!important;background:linear-gradient(145deg,#f59e0b,#fde047)!important}
+.jz .lg-tile:disabled,.jz .lg-tile.gone{opacity:.35;filter:grayscale(.8);box-shadow:none}
+.jz .pw-tl{gap:12px;padding:6px 2px}
+.jz .lg-ans{min-height:92px;background:repeating-linear-gradient(135deg,#faf5ff 0 12px,#f0f9ff 12px 24px);border:3px dashed #c4b5fd;border-radius:20px;padding:12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
+.jz .lg-ans .lg-tile{box-shadow:0 4px 0 color-mix(in srgb,var(--t1) 65%,#000);animation:hzp .35s ease}
+.jz .hz-slot{min-width:62px;height:44px;border:3px dashed #a78bfa;border-radius:12px;background:#f5f3ff;color:#7c3aed;line-height:38px;font-size:24px}
+.jz .hz-slot.cur{border-color:#f59e0b;background:linear-gradient(135deg,#fff7e0,#fef08a);color:#b45309;box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.jz .hz-in{color:#047857;background:#d1fae5;border-radius:10px;padding:0 6px}
+.jz .lg-sp{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-radius:50%;border:0;box-shadow:0 4px 0 #4338ca}
+.jz .lg-skip{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #fdba74;border-radius:999px;padding:8px 18px;color:#9a3412;font-weight:700}
+.jz .hz-act button{border:0;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);border-radius:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.jz .hz-act button:nth-child(2){background:linear-gradient(135deg,#0ea5e9,#22d3ee)}
+.jz .hz-act button:nth-child(3){background:linear-gradient(135deg,#f59e0b,#fb923c)}
+.jz .hz-act button:nth-child(4){background:linear-gradient(135deg,#16a34a,#4ade80)}
+.jz .lg-pb{height:14px;border-radius:999px}
+.jz .jz-ar .g{background:#d1fae5;border-radius:8px;padding:0 4px}
+.jz .jz-ar .r{background:#fee2e2;border-radius:8px;padding:0 4px}
+.jz .help{background:linear-gradient(135deg,#ecfeff,#f5f3ff);border:1.5px solid #c7d2fe;border-radius:14px;padding:9px 12px;color:#3730a3}
+.jz .jz-ay{--c:#10b981;position:relative;background:linear-gradient(160deg,#fffdf4 0%,#f0fdf9 100%);border:2px solid color-mix(in srgb,var(--c) 45%,#fff);border-radius:20px;padding:14px 12px 12px 12px;margin:12px 0;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 40%,#fff),0 10px 22px rgba(16,24,40,.07);overflow:hidden}
+.jz .jz-ay:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 40%,#f59e0b))}
+.jz .jz-ay:after{content:"❁";position:absolute;right:8px;top:2px;font-size:15px;color:color-mix(in srgb,var(--c) 35%,#fff)}
+.jz .jz-ay:nth-of-type(5n+2){--c:#8b5cf6}
+.jz .jz-ay:nth-of-type(5n+3){--c:#f59e0b}
+.jz .jz-ay:nth-of-type(5n+4){--c:#ec4899}
+.jz .jz-ay:nth-of-type(5n+5){--c:#0ea5e9}
+.jz .jz-ay.on{background:linear-gradient(160deg,#ecfdf5,#d1fae5);border-color:#34d399}
+.jz .jz-ar{font-size:30px;line-height:2.15;color:#1e293b;padding-left:6px}
+.jz .jz-no{display:inline-block;color:#b45309;font-size:20px}
+.jz .jz-pl{background:linear-gradient(135deg,var(--c,#6366f1),color-mix(in srgb,var(--c,#6366f1) 55%,#fff));color:#fff;width:44px;height:44px;box-shadow:0 3px 0 color-mix(in srgb,var(--c,#6366f1) 70%,#000);align-self:center}
+.jz .jz-pl:active{transform:translateY(2px);box-shadow:none}
+.jz .lg-tile{--t1:#6366f1;--t2:#a78bfa;border:0;color:#fff;background:linear-gradient(145deg,var(--t1),var(--t2));border-radius:16px;padding:10px 16px;font-weight:700;box-shadow:0 5px 0 color-mix(in srgb,var(--t1) 65%,#000),0 8px 14px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .12s}
+.jz .lg-tile:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--t1) 65%,#000)}
+.jz .lg-tile.ar{font-size:27px;min-width:64px}
+.jz .pw-tl .lg-tile:nth-child(6n+2){--t1:#ec4899;--t2:#fb7185}
+.jz .pw-tl .lg-tile:nth-child(6n+3){--t1:#0d9488;--t2:#2dd4bf}
+.jz .pw-tl .lg-tile:nth-child(6n+4){--t1:#f59e0b;--t2:#fbbf24}
+.jz .pw-tl .lg-tile:nth-child(6n+5){--t1:#16a34a;--t2:#4ade80}
+.jz .pw-tl .lg-tile:nth-child(6n+6){--t1:#0ea5e9;--t2:#38bdf8}
+.jz .lg-tile.hint{--t1:#f59e0b;--t2:#fde047;color:#78350f;text-shadow:none;border:0!important;background:linear-gradient(145deg,#f59e0b,#fde047)!important}
+.jz .lg-tile:disabled,.jz .lg-tile.gone{opacity:.35;filter:grayscale(.8);box-shadow:none}
+.jz .pw-tl{gap:12px;padding:6px 2px}
+.jz .lg-ans{min-height:92px;background:repeating-linear-gradient(135deg,#faf5ff 0 12px,#f0f9ff 12px 24px);border:3px dashed #c4b5fd;border-radius:20px;padding:12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
+.jz .lg-ans .lg-tile{box-shadow:0 4px 0 color-mix(in srgb,var(--t1) 65%,#000);animation:hzp .35s ease}
+.jz .hz-slot{min-width:62px;height:44px;border:3px dashed #a78bfa;border-radius:12px;background:#f5f3ff;color:#7c3aed;line-height:38px;font-size:24px}
+.jz .hz-slot.cur{border-color:#f59e0b;background:linear-gradient(135deg,#fff7e0,#fef08a);color:#b45309;box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.jz .hz-in{color:#047857;background:#d1fae5;border-radius:10px;padding:0 6px}
+.jz .lg-sp{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-radius:50%;border:0;box-shadow:0 4px 0 #4338ca}
+.jz .lg-skip{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #fdba74;border-radius:999px;padding:8px 18px;color:#9a3412;font-weight:700}
+.jz .hz-act button{border:0;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);border-radius:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.jz .hz-act button:nth-child(2){background:linear-gradient(135deg,#0ea5e9,#22d3ee)}
+.jz .hz-act button:nth-child(3){background:linear-gradient(135deg,#f59e0b,#fb923c)}
+.jz .hz-act button:nth-child(4){background:linear-gradient(135deg,#16a34a,#4ade80)}
+.jz .lg-pb,.lg-top .lg-pb{height:14px;border-radius:999px}
+.jz .jz-ar .g{background:#d1fae5;border-radius:8px;padding:0 4px}
+.jz .jz-ar .r{background:#fee2e2;border-radius:8px;padding:0 4px}
+.jz .jz-su{--h:150;background:linear-gradient(160deg,hsl(var(--h) 90% 96%),hsl(calc(var(--h) + 35) 90% 90%));border:2px solid hsl(var(--h) 60% 80%);border-radius:20px;box-shadow:0 5px 0 hsl(var(--h) 50% 72%);padding:12px 14px}
+.jz .jz-sh b{color:hsl(var(--h) 70% 25%);font-size:17px}
+.jz .jz-r{border:0;color:#fff;background:linear-gradient(145deg,hsl(var(--h,150) 75% 48%),hsl(calc(var(--h,150) + 30) 80% 58%));box-shadow:0 4px 0 hsl(var(--h,150) 60% 30%);border-radius:14px}
+.jz .jz-r.done{background:linear-gradient(145deg,#f59e0b,#fde047);color:#78350f;box-shadow:0 4px 0 #b45309}
+.jz .jz-r:active{transform:translateY(3px);box-shadow:none}
+.jz .lg-goal{background:linear-gradient(135deg,#ecfeff,#f5f3ff);border-radius:16px}
+.jz-sk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;background:linear-gradient(135deg,#fff7ed,#fdf2f8);border:2px solid #fed7aa;border-radius:16px}.jz-sk span{width:100%;font-weight:800;font-size:13px;color:#9a3412}.jz-sk button{flex:1;border:0;border-radius:12px;padding:10px 8px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 0 #0f7a36;cursor:pointer}.jz-sk button.off{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#334155;box-shadow:0 4px 0 #64748b}
+.jz .hz-fm,.jz .hz-md{}
 .hz-cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.hz-cf i{position:absolute;top:-30px;font-style:normal;animation:hzc 2.2s ease-in forwards}@keyframes hzc{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
 .lg-shake{animation:lgs .3s}@keyframes lgs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .lg-bd{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0f1f8}.lg-bd.me{background:#eef0ff;border-radius:10px}.lg-bd .r{width:28px;text-align:center;font-weight:700}.lg-bd .n{flex:1}.lg-bd .x{font-weight:700;color:#0009b5}
@@ -2110,7 +2223,7 @@ const JZ = {
   /* ---- কাঠামো ---- */
   shell() { let o = document.getElementById('lgPlay'); if (!o) { o = document.createElement('div'); o.id = 'lgPlay'; document.body.appendChild(o); } document.body.style.overflow = 'hidden'; return o; },
   top(pct) { return '<div class="lg-top"><button class="x" onclick="JZ.back()">✕</button><div class="lg-pb"><i style="width:' + Math.round(pct * 100) + '%"></i></div><button class="x" id="lgSnd" onclick="LG.tgSnd()">' + (LG.snd ? '🔊' : '🔇') + '</button></div>'; },
-  frame(body, ft, pct, cls) { const o = JZ.shell(); o.innerHTML = JZ.top(pct || 0) + '<div class="lg-body">' + body + '</div>' + (ft ? '<div class="lg-ft ' + (cls || '') + '">' + ft + '</div>' : ''); const b = o.querySelector('.lg-body'); if (b) b.scrollTop = 0; },
+  frame(body, ft, pct, cls) { const o = JZ.shell(); o.innerHTML = JZ.top(pct || 0) + '<div class="lg-body jz">' + body + '</div>' + (ft ? '<div class="lg-ft ' + (cls || '') + '">' + ft + '</div>' : ''); const b = o.querySelector('.lg-body'); if (b) b.scrollTop = 0; },
   close() { JZ.stop(); JZ.tk++; JZ.S = null; LG.S = null; const o = document.getElementById('lgPlay'); if (o) o.remove(); document.body.style.overflow = ''; LG.draw(); },
   back() { const S = JZ.S; if (S && S.step >= 1 && !S.fin && !confirm('এখন বের হলে এই রাউন্ডের অগ্রগতি হারাবে। বের হবেন?')) return; if (!S) return JZ.close(); JZ.home(); },
   stop() {
@@ -2131,13 +2244,41 @@ const JZ = {
   /* ---- হোম: সূরার তালিকা ---- */
   home() {
     JZ.stop(); JZ.S = null; LG.S = {}; JZ.tk++; const p = LG.p, E = LG.E; let tot = 0, dn = 0;
-    const rows = JZ.order().map(su => {
+    const rows = JZ.order().map((su, si) => {
       const ps = JZ.parts(su[1]); tot += ps.length;
-      return '<div class="jz-su"><div class="jz-sh"><b>সূরা ' + E(su[2]) + '</b><small>সূরা নং ' + JZ.bn(su[0]) + ' • ' + JZ.bn(su[1]) + ' আয়াত</small></div><div class="jz-rd">' + ps.map((r, i) => { const d = p.done['jz-' + su[0] + '-' + (i + 1)] || 0; if (d) dn++; return '<button class="jz-r' + (d ? ' done' : '') + '" onclick="JZ.go(' + su[0] + ',' + (i + 1) + ')">' + JZ.bn(r[0]) + '–' + JZ.bn(r[1]) + (d ? '<span>' + LG.stars(d) + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+      return '<div class="jz-su" style="--h:' + ((si * 37 + 150) % 360) + '"><div class="jz-sh"><b>সূরা ' + E(su[2]) + '</b><small>সূরা নং ' + JZ.bn(su[0]) + ' • ' + JZ.bn(su[1]) + ' আয়াত</small></div><div class="jz-rd">' + ps.map((r, i) => { const d = p.done['jz-' + su[0] + '-' + (i + 1)] || 0; if (d) dn++; return '<button class="jz-r' + (d ? ' done' : '') + '" onclick="JZ.go(' + su[0] + ',' + (i + 1) + ')">' + JZ.bn(r[0]) + '–' + JZ.bn(r[1]) + (d ? '<span>' + LG.stars(d) + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
     }).join('');
-    JZ.frame('<div class="lg-q">📖 Iqra: জুয আম্মা (৩০ নং পারা)</div><div class="lg-goal">সম্পন্ন রাউন্ড: <b>' + JZ.bn(dn) + '/' + JZ.bn(tot) + '</b><div class="lg-bar"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div></div><div class="help" style="margin-bottom:8px">প্রতি রাউন্ডে ৫–১০ আয়াত: <b>শোনো → তিলাওয়াত → অর্থ → ব্যাখ্যা → কুইজ</b>। ছোট সূরা থেকে শুরু করা সহজ।</div><button class="lg-skip" style="margin:0 0 10px" onclick="JZ.tgOrd()">🔀 ক্রম বদলান: ' + (JZ.rev ? 'নাস → নাবা (ছোট থেকে)' : 'নাবা → নাস') + '</button>' + rows + '<div class="help" style="text-align:center;margin:14px 0">আয়াত, বাংলা অনুবাদ, অডিও ও ব্যাখ্যা অনলাইন কুরআন-উৎস থেকে আসে। তিলাওয়াতের শুদ্ধতা শিক্ষককে শুনিয়ে যাচাই করে নাও।</div>', '', dn / tot);
+    JZ.frame('<div class="lg-q">📖 Iqra: জুয আম্মা (৩০ নং পারা)</div><div class="lg-goal">সম্পন্ন রাউন্ড: <b>' + JZ.bn(dn) + '/' + JZ.bn(tot) + '</b><div class="lg-bar"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div></div><div class="help" style="margin-bottom:8px">প্রতি রাউন্ডে ৫–১০ আয়াত: <b>শোনো → তিলাওয়াত → অর্থ → ব্যাখ্যা → কুইজ</b>। ছোট সূরা থেকে শুরু করা সহজ।</div>' + JZ.skUI() + '<button class="hz-cu" onclick="JZ.cu()"><span class="e">🎯</span><span><b>নিজের পছন্দের সূরা/আয়াত</b><small>যেকোনো সূরা ও আয়াত বেছে নিয়ে Iqra-র পুরো রাউন্ড খেলো</small></span></button><button class="lg-skip" style="margin:0 0 10px" onclick="JZ.tgOrd()">🔀 ক্রম বদলান: ' + (JZ.rev ? 'নাস → নাবা (ছোট থেকে)' : 'নাবা → নাস') + '</button>' + rows + '<div class="help" style="text-align:center;margin:14px 0">আয়াত, বাংলা অনুবাদ, অডিও ও ব্যাখ্যা অনলাইন কুরআন-উৎস থেকে আসে। তিলাওয়াতের শুদ্ধতা শিক্ষককে শুনিয়ে যাচাই করে নাও।</div>', '', dn / tot);
     const x = document.querySelector('#lgPlay .lg-top .x'); if (x) x.setAttribute('onclick', 'JZ.close()');
   },
+  /* ---- নিজের পছন্দের সূরা/আয়াত ---- */
+  cu() {
+    JZ.stop(); JZ.S = null; LG.S = {}; JZ.tk++; const E = LG.E, v = JZ.cg('jzcu') || { s: 78, a: 1, b: 6 };
+    const opts = HZ.NA.map((n, i) => '<option value="' + (i + 1) + '"' + (v.s === i + 1 ? ' selected' : '') + '>' + JZ.bn(i + 1) + '. ' + E(HZ.sn(i + 1)) + ' (' + JZ.bn(n) + ')</option>').join('');
+    JZ.frame('<div class="lg-q">🎯 নিজের পছন্দের সূরা/আয়াত</div><div class="hz-fm"><label>সূরা (বন্ধনীতে আয়াত সংখ্যা)</label><select id="jzCs" onchange="JZ.cuS()">' + opts + '</select><div class="rw"><div><label>কোন আয়াত থেকে</label><input id="jzCa" type="number" min="1" value="' + v.a + '"></div><div><label>কোন আয়াত পর্যন্ত</label><input id="jzCb" type="number" min="1" value="' + v.b + '"></div></div><div class="help" style="margin-top:8px">একবারে সর্বোচ্চ ১২টি আয়াত বাছাই করা যায়।</div>' + JZ.skUI() + '<div class="hz-md"><button class="g" onclick="JZ.cuGo()">🎮 শুরু করি</button></div></div><div class="help">রাউন্ড: শোনো → তিলাওয়াত → অর্থ → ব্যাখ্যা → কুইজ। আয়াত ও অডিও অনলাইন কুরআন-উৎস থেকে আসে, তাই ইন্টারনেট লাগবে।</div>', '', 0);
+    const x = document.querySelector('#lgPlay .lg-top .x'); if (x) x.setAttribute('onclick', 'JZ.home()');
+  },
+  cuS() { const s = +document.getElementById('jzCs').value, n = HZ.NA[s - 1], a = document.getElementById('jzCa'), b = document.getElementById('jzCb'); a.max = b.max = n; a.value = 1; b.value = Math.min(6, n); },
+  async cuGo() {
+    const s = +document.getElementById('jzCs').value, n = HZ.NA[s - 1]; let a = parseInt(document.getElementById('jzCa').value, 10), b = parseInt(document.getElementById('jzCb').value, 10);
+    if (!(a >= 1) || !(b >= 1)) { LG.toast('আয়াত নম্বর লিখুন', 2200); return; }
+    if (a > n) a = n; if (b > n) b = n; if (b < a) { const t = a; a = b; b = t; }
+    if (b - a + 1 > 12) { b = a + 11; LG.toast('১২টি আয়াত পর্যন্ত নেওয়া হলো', 2400); }
+    JZ.cs('jzcu', { s: s, a: a, b: b }); const tk = ++JZ.tk, nm = HZ.sn(s);
+    JZ.frame('<div class="lg-fin"><div class="st">⏳</div><p>সূরা ' + LG.E(nm) + '-এর আয়াত লোড হচ্ছে…</p></div>', '', 0);
+    let d; try { d = await JZ.load(s); } catch (e) { if (tk !== JZ.tk) return; LG.toast('📡 আয়াত আনা যায়নি — ইন্টারনেট দেখুন', 3000); return JZ.cu(); }
+    if (tk !== JZ.tk) return; const ay = d.ayahs.filter(x => x.n >= a && x.n <= b); if (!ay.length) { LG.toast('আয়াত পাওয়া যায়নি', 2400); return JZ.cu(); }
+    JZ.S = LG.S = { jz: 1, cust: 1, s: s, k: 1, su: [s, n, nm], all: d.ayahs, ed: d.ed || {}, ay: ay, pr: [a, b], np: 1, step: 0, mist: 0, rec: {}, fin: 0, id: 'jzc-' + s + '-' + a + '-' + b };
+    JZ.step0();
+  },
+  /* অনুবাদ/ব্যাখ্যা চ্যালেঞ্জ স্কিপ (পছন্দ সংরক্ষিত থাকে) */
+  sk() { const v = JZ.cg('jzsk') || {}; return { tr: !!v.tr, ex: !!v.ex }; },
+  tgSk(k, el) { const v = JZ.sk(); v[k] = !v[k]; JZ.cs('jzsk', v); if (el) { el.classList.toggle('off', !!v[k]); el.innerHTML = JZ.skT(k, v[k]); } },
+  skT(k, off) { return (k === 'tr' ? '📝 অনুবাদ: ' : '💡 ব্যাখ্যা: ') + (off ? '⏭ বাদ' : '✅ থাকবে'); },
+  skUI() { const v = JZ.sk(); return '<div class="jz-sk"><span>রাউন্ডে কী কী থাকবে?</span><button class="' + (v.tr ? 'off' : '') + '" onclick="JZ.tgSk(\'tr\',this)">' + JZ.skT('tr', v.tr) + '</button><button class="' + (v.ex ? 'off' : '') + '" onclick="JZ.tgSk(\'ex\',this)">' + JZ.skT('ex', v.ex) + '</button></div>'; },
+  nx2() { if (JZ.sk().tr) JZ.nx3(); else JZ.step2(); },
+  nx3() { if (JZ.sk().ex) JZ.step4(); else JZ.step3(); },
+  nx4() { JZ.step4(); },
   tgOrd() { JZ.rev = !JZ.rev; try { localStorage.setItem('sems_jzo', JZ.rev ? '1' : '0'); } catch (e) {} JZ.home(); },
   open() { JZ.home(); },
   async go(s, k) {
@@ -2164,7 +2305,7 @@ const JZ = {
     const S = JZ.S; S.step = 1; JZ.stop(); const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
     JZ.frame(JZ.head('🎤 ধাপ ২: এবার নিজে তিলাওয়াত করো') + '<div class="help" style="margin-bottom:10px">' + (sr ? 'আয়াতের পাশের 🎤 চেপে আয়াত পড়ো। ফোন শুনে মিলিয়ে দেখবে — <b>সবুজ</b> শব্দ ঠিক, <b>লাল</b> শব্দ আবার অনুশীলন করো। (পরীক্ষামূলক: হরকত ও মাখরাজ ফোন ধরতে পারে না, শুদ্ধতা শিক্ষক দেখবেন।)' : 'এই ব্রাউজারে ভয়েস শনাক্তকরণ নেই (Android-এ Chrome ব্যবহার করুন)। আয়াত শুনে শুনে পড়ো, তারপর ✅ চাপো।') + '</div>' +
       S.ay.map(a => '<div class="jz-ay" id="jzR' + a.n + '"><div class="jz-bt">' + (sr ? '<button class="jz-mic" id="jzM' + a.n + '" onclick="JZ.rec(' + a.n + ')">🎤</button>' : '') + '<button class="jz-pl" onclick="JZ.one(' + a.n + ')">▶</button><button class="jz-pl" onclick="JZ.mark(' + a.n + ')">✅</button></div><div><div class="jz-ar lg-ar" id="jzT' + a.n + '">' + JZ.wordsHtml(a) + '</div><div class="jz-rs" id="jzS' + a.n + '"></div></div></div>').join(''),
-      '<div id="jzCnt" class="help" style="margin-bottom:8px"></div><button class="lg-go" onclick="JZ.step2()">পরের ধাপ: অর্থ শিখি ➜</button>', .22); JZ.cnt();
+      '<div id="jzCnt" class="help" style="margin-bottom:8px"></div><button class="lg-go" onclick="JZ.nx2()">পরের ধাপ: অর্থ শিখি ➜</button><button class="lg-skip" style="margin-top:8px" onclick="JZ.nx4()">⏭ অনুবাদ ও ব্যাখ্যা স্কিপ — কুইজে যাই</button>', .22); JZ.cnt();
   },
   cnt() { const S = JZ.S, e = document.getElementById('jzCnt'); if (!e) return; const n = S.ay.filter(a => S.rec[a.n]).length; e.textContent = '✅ পড়া হয়েছে: ' + JZ.bn(n) + '/' + JZ.bn(S.ay.length) + ' আয়াত'; },
   paint(n) { const S = JZ.S, a = S.all.filter(x => x.n === n)[0], r = S.rec[n], t = document.getElementById('jzT' + n), s = document.getElementById('jzS' + n); if (t) t.innerHTML = JZ.wordsHtml(a, r); if (s && r) s.textContent = JZ.recMsg(r); JZ.cnt(); },
@@ -2184,7 +2325,7 @@ const JZ = {
   step2() {
     const S = JZ.S; S.step = 2; JZ.stop();
     JZ.frame(JZ.head('📝 ধাপ ৩: বাংলা অর্থ শিখি') + S.ay.map(a => '<div class="jz-ay jz-tr" id="jzA' + a.n + '"><button class="jz-pl" onclick="JZ.one(' + a.n + ')">▶</button><div style="flex:1"><div class="jz-ar lg-ar">' + LG.E(a.ar) + ' ' + JZ.no(a.n) + '</div><div class="jz-bn"><b>' + JZ.bn(a.n) + '.</b> ' + LG.E(a.bn) + '</div></div></div>').join('') + (S.ed.bn ? '<div class="help" style="margin:10px 0">অনুবাদ: ' + LG.E(S.ed.bn) + '</div>' : ''),
-      '<button class="lg-go" onclick="JZ.step3()">পরের ধাপ: ব্যাখ্যা বুঝি ➜</button>', .4);
+      '<button class="lg-go" onclick="JZ.nx3()">পরের ধাপ: ব্যাখ্যা বুঝি ➜</button><button class="lg-skip" style="margin-top:8px" onclick="JZ.step4()">⏭ অনুবাদ ও ব্যাখ্যা স্কিপ — কুইজে যাই</button>', .4);
   },
   /* ধাপ ৪: ব্যাখ্যা */
   async step3() {
@@ -2218,7 +2359,7 @@ const JZ = {
     return sh(Q).slice(0, 8);
   },
   step4() {
-    const S = JZ.S; S.step = 4; JZ.stop(); S.Q = JZ.mkQuiz(); S.qi = 0; S.n0 = S.Q.length; if (!S.Q.length) return JZ.finish(); JZ.qDraw();
+    const S = JZ.S; S.step = 4; JZ.stop(); S.Q = JZ.mkQuiz(); if (JZ.sk().tr) S.Q = S.Q.filter(q => q.k === 'bl'); S.qi = 0; S.n0 = S.Q.length; if (!S.Q.length) return JZ.finish(); JZ.qDraw();
   },
   qDraw() {
     const S = JZ.S, q = S.Q[S.qi], E = LG.E; S.ck = null; S.sel = null; let h;
@@ -2244,7 +2385,7 @@ const JZ = {
     p.done[id] = Math.max(p.done[id] || 0, stars); p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; }
     LG.q = (LG.q || []).concat([{ l: id, s: stars, p: perfect ? 1 : 0 }]); LG.cset(); LG.flush(); LG.beep('fin');
     const fm = stars === 3 ? 'সুবহানাল্লাহ! একটিও ভুল হয়নি! 🌟' : stars === 2 ? 'মাশা-আল্লাহ! খুব ভালো করেছ 👏' : 'আলহামদুলিল্লাহ, শেষ করেছ! আবার করলে আরও ভালো হবে 💪';
-    let nx = null; if (S.k < S.np) nx = [S.s, S.k + 1]; else { const o = JZ.order(), j = o.map(x => x[0]).indexOf(S.s); if (j >= 0 && o[j + 1]) nx = [o[j + 1][0], 1]; }
+    let nx = null; if (S.cust) nx = null; else if (S.k < S.np) nx = [S.s, S.k + 1]; else { const o = JZ.order(), j = o.map(x => x[0]).indexOf(S.s); if (j >= 0 && o[j + 1]) nx = [o[j + 1][0], 1]; }
     const rd = S.ay.filter(a => S.rec[a.n]).length;
     JZ.frame('<div class="lg-fin"><div class="st">' + LG.stars(stars) + '</div><h2>রাউন্ড সম্পন্ন! 🎉</h2><p style="font-weight:700;color:#0009b5">' + fm + '</p><div class="row2"><div>⚡ +' + gain + ' XP<br><small>' + (first ? 'নতুন রাউন্ড' : 'পুনরাবৃত্তি') + '</small></div><div>❌ ' + S.mist + '<br><small>ভুল</small></div><div>🎤 ' + JZ.bn(rd) + '/' + JZ.bn(S.ay.length) + '<br><small>তিলাওয়াত</small></div></div><p class="help">ক্লাসে শিক্ষককে এই আয়াতগুলো তিলাওয়াত করে শুনিয়ে দাও — শুদ্ধতা শিক্ষকই দেখবেন।</p>' + (nx ? '<button class="lg-go" onclick="JZ.go(' + nx[0] + ',' + nx[1] + ')">পরের রাউন্ড ➜</button>' : '') + '<button class="lg-skip" onclick="JZ.home()">সূরার তালিকায় ফিরি</button></div>', '', 1);
   }
