@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
 <div id="regL" style="position:fixed;left:60px;bottom:96px;max-width:46vw;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:6"></div>
-<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bNb" title="কাছাকাছি স্থান">📍</button><button id="bMq" title="Mirqat">⚡ Mirqat</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
+<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bNb" title="কাছাকাছি স্থান">📍</button><button id="bMq" title="Mirqat">⚡ Mirqat</button><button id="bMqS" title="খোঁজো" style="display:none">🔎</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -1448,16 +1448,19 @@ applyLang();
 let dirtySave=false,lastSave=0,last=performance.now(),fps=0,fa=0;
 function resize(){const d=Math.min(devicePixelRatio||1,TOUCH?1.5:2);cv.width=Math.floor(innerWidth*d);cv.height=Math.floor(innerHeight*d);gl.viewport(0,0,cv.width,cv.height)}resize();addEventListener('resize',resize);
 const cubeB=gl.createBuffer();(function(){const v=[],c=[[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,1,0],[1,1,0],[1,1,1],[0,1,1]],E=[0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];E.forEach(i=>v.push(c[i][0],c[i][1],c[i][2]));gl.bindBuffer(gl.ARRAY_BUFFER,cubeB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW)})();
+/* উপরে উঠলে দৃষ্টিসীমা বাড়ে: যত উঁচু, তত বেশি এলাকা একসাথে দেখা যায় */
+const MAXRD=TOUCH?9:13,needC={};let rdE=RD,rdHold=0;
+function rdUpd(){const rel=P.y-height(Math.floor(P.x),Math.floor(P.z)),tg=Math.max(RD,Math.min(MAXRD,RD+Math.floor(Math.max(0,rel)/7))),now=performance.now();if(tg>rdE)rdE=tg;else if(tg<rdE&&now>rdHold){rdE--;rdHold=now+600}}
+function needL(r){let a=needC[r];if(!a){a=[];for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(dx*dx+dz*dz<=r*r+1)a.push([dx,dz]);a.sort((u,v)=>(u[0]*u[0]+u[1]*u[1])-(v[0]*v[0]+v[1]*v[1]));needC[r]=a}return a}
 function manage(){
-  const pcx=Math.floor(P.x/CS),pcz=Math.floor(P.z/CS);let built=0;
-  const need=[];for(let dx=-RD;dx<=RD;dx++)for(let dz=-RD;dz<=RD;dz++)if(dx*dx+dz*dz<=RD*RD+1)need.push([dx,dz]);need.sort((a,b)=>(a[0]*a[0]+a[1]*a[1])-(b[0]*b[0]+b[1]*b[1]));
-  for(const [dx,dz] of need){const c=getC(pcx+dx,pcz+dz);if(c.dirty||(!c.o&&!c.w&&!c.empty&&!c.did)){meshChunk(c);c.did=1;if(++built>=(TOUCH?1:2))break}}
-  for(const [k,c] of chunks){if(Math.abs(c.cx-pcx)>RD+2||Math.abs(c.cz-pcz)>RD+2){free(c);chunks.delete(k)}}
+  rdUpd();const pcx=Math.floor(P.x/CS),pcz=Math.floor(P.z/CS);let built=0;const bud=(typeof MQ!=='undefined'&&performance.now()<MQ.boost)?(TOUCH?5:8):(TOUCH?1:2);
+  for(const [dx,dz] of needL(rdE)){const c=getC(pcx+dx,pcz+dz);if(c.dirty||(!c.o&&!c.w&&!c.empty&&!c.did)){meshChunk(c);c.did=1;if(++built>=bud)break}}
+  for(const [k,c] of chunks){if(Math.abs(c.cx-pcx)>rdE+2||Math.abs(c.cz-pcz)>rdE+2){free(c);chunks.delete(k)}}
 }
 function draw(){
   gl.clearColor(SKY[0],SKY[1],SKY[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   const eye=[P.x,P.y+1.62,P.z],cp=Math.cos(P.pitch),ctr=[eye[0]-Math.sin(P.yaw)*cp,eye[1]+Math.sin(P.pitch),eye[2]-Math.cos(P.yaw)*cp],VP=mul(persp(1.2,cv.width/cv.height,.08,400),look(eye,ctr));
-  VPm=VP;gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,RD*CS*.95);gl.bindTexture(gl.TEXTURE_2D,tex);
+  VPm=VP;gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,rdE*CS*.95);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.enableVertexAttribArray(L1.aP);gl.enableVertexAttribArray(L1.aT);gl.enableVertexAttribArray(L1.aS);
   const pass=(key,a)=>{gl.uniform1f(U1.A,a);for(const c of chunks.values()){const m=c[key];if(!m)continue;gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(L1.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(L1.aT,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(L1.aS,1,gl.FLOAT,false,24,20);gl.drawArrays(gl.TRIANGLES,0,m.n)}};
   gl.disable(gl.BLEND);pass('o',1);
@@ -1600,30 +1603,34 @@ function lbDraw(){MQ.hits=[];const W=lbC.clientWidth,H=lbC.clientHeight;if(lbC.w
 
 
 /* ===== ⚡ Mirqat: ১ সেকেন্ডে টেলিপোর্ট ===== */
-const MQ={on:false,busy:false,hits:[],ease:null,q:''};
+const MQ={on:false,busy:false,hits:[],ease:null,q:'',boost:0};
 const mqFx=document.createElement('div');mqFx.id='mqFx';document.body.appendChild(mqFx);
 const mqP=document.createElement('div');mqP.id='mqP';document.body.appendChild(mqP);
 function mqName(o){return typeof o==='number'?SITES[o].n[BK.lang==='en'?'en':'bn']:lbl(o,'')}
 function mqDest(o){if(typeof o==='number'){tpSite(o);return}if(o.built!=null&&SITES[o.built]){tpSite(o.built);return}if(o.lat!=null)tpGeo(o.lon,o.lat)}
+function mqView(o){let t=o;if(typeof o==='number')t=SITES[o];else if(o.built!=null&&SITES[o.built])t=SITES[o.built];if(!t||t.x==null||t.z==null)return;
+ const R=Math.max(14,Math.min(t.R||(t.pr?t.pr*2:40),TOUCH?60:90)),cx=t.x+.5,cz=t.z+.5,h0=height(Math.floor(cx),Math.floor(cz)),dz=R*1.2,bz=cz+dz;let y=h0+R*.95+8;y=Math.max(y,height(Math.floor(cx),Math.floor(bz))+10);
+ P.fly=true;flyUI();P.x=cx;P.z=bz;P.y=y;P.vy=0;P.vx=P.vz=0;P.yaw=0;P.pitch=-Math.max(.25,Math.min(1.1,Math.atan2(y-(h0+6),dz)));MQ.boost=performance.now()+4500}
+function mqTo(o){mqGo(()=>{mqDest(o);mqView(o)},mqName(o))}
 function mqSnd(){try{if(localStorage.getItem('sems_world_snd')==='0')return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!MQ.ac)MQ.ac=new A();const c=MQ.ac;if(c.state==='suspended')c.resume();const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(1100,t+.45);o.frequency.exponentialRampToValueAtTime(420,t+.9);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.95)}catch(e){}}
 function mqGo(fn,name){if(MQ.busy||!started)return;MQ.busy=true;nbE.style.display='none';mqSnd();mqFx.classList.remove('go');void mqFx.offsetWidth;mqFx.classList.add('go');
  setTimeout(()=>{try{if(GM.on){GM.on=0;GM.auto=null;gl2.style.display='none'}K&&Object.keys(K).forEach(k=>K[k]=0);fn()}catch(e){MQ.busy=false;return}
-  MQ.ease={t0:performance.now(),d:520,ty:P.y,h:36};P.y+=36;P.vy=0;toast('⚡ Mirqat → '+name)},430)}
+  MQ.ease={t0:performance.now(),d:520,ty:P.y,h:24};P.y+=24;P.vy=0;toast('⚡ Mirqat → '+name)},430)}
 function mqStep(){const e=MQ.ease;if(!e)return;const k=Math.min(1,(performance.now()-e.t0)/e.d),q=1-Math.pow(1-k,3);P.y=e.ty+e.h*(1-q);P.vy=0;if(k>=1){MQ.ease=null;MQ.busy=false}}
-function mqTask(){const R=remain();if(!R.length){toast(T2('আজকের সব টাস্ক শেষ — মাশা-আল্লাহ!','All of today’s tasks are done — Masha-Allah!'));return}let a=R[0],bd=1e9;R.forEach(i=>{const d=Math.hypot(SITES[i].x-P.x,SITES[i].z-P.z);if(d<bd){bd=d;a=i}});mqGo(()=>tpSite(a),mqName(a))}
+function mqTask(){const R=remain();if(!R.length){toast(T2('আজকের সব টাস্ক শেষ — মাশা-আল্লাহ!','All of today’s tasks are done — Masha-Allah!'));return}let a=R[0],bd=1e9;R.forEach(i=>{const d=Math.hypot(SITES[i].x-P.x,SITES[i].z-P.z);if(d<bd){bd=d;a=i}});mqTo(a)}
 function mqHit(cx,cy){const r=lbC.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;for(let i=MQ.hits.length-1;i>=0;i--){const h=MQ.hits[i];if(x>=h[0]&&x<=h[0]+h[2]&&y>=h[1]&&y<=h[1]+h[3])return h[4]}return null}
 function mqRender(){const E=BK.lang==='en',q=MQ.q.trim().toLowerCase(),match=o=>!q||mqName(o).toLowerCase().indexOf(q)>=0;let h='<div style="display:flex;align-items:center;gap:6px"><b style="flex:1;font-size:16px">⚡ Mirqat</b><button id="mqX" style="border:0;border-radius:8px;padding:4px 10px">✕</button></div><div style="font-size:12px;opacity:.85;margin:4px 0">'+T2('যেকোনো নামে ট্যাপ করো — ১ সেকেন্ডে পৌঁছে যাবে। ভাসমান নাম ও উপরের টাস্ক বারেও ট্যাপ করা যায়।','Tap any name — you arrive in about 1 second. Floating names and the task bar work too.')+'</div><input id="mqQ" value="'+esc(MQ.q)+'" placeholder="'+T2('🔎 নাম খোঁজো…','🔎 Search a name…')+'" style="width:100%;box-sizing:border-box;border:0;border-radius:10px;padding:8px 10px;font:inherit;margin:4px 0">';
  const tk=remain().filter(match);if(tk.length){h+='<h4>📚 '+T2('আজকের টাস্ক','Today’s tasks')+'</h4>'+tk.map(i=>'<div class="mr" data-k="t" data-i="'+i+'">📖 <b style="flex:1">'+esc(mqName(i))+'</b></div>').join('')}
  const seen={},ls=LS.filter(match).filter(o=>{const n=mqName(o);if(seen[n])return false;seen[n]=1;return true}).slice(0,40);if(ls.length)h+='<h4>📍 '+T2('মক্কা-মদিনা ও আশপাশ (১:১)','Makkah, Madinah & around (1:1)')+'</h4>'+ls.map(o=>'<div class="mr" data-k="l" data-i="'+LS.indexOf(o)+'">📍 <b style="flex:1">'+esc(mqName(o))+'</b></div>').join('');
  const dbl=DB.filter(d=>d.lat!=null&&!seen[mqName(d)]&&match(d)).slice(0,q?60:25);if(dbl.length)h+='<h4>🌍 '+T2('বিশ্বের স্থান','Places of the world')+(q?'':' <small style="opacity:.7">('+T2('খুঁজলে আরও','search for more')+')</small>')+'</h4>'+dbl.map(d=>'<div class="mr" data-k="d" data-i="'+DB.indexOf(d)+'">🌍 <b style="flex:1">'+esc(mqName(d))+'</b></div>').join('');
  if(!tk.length&&!ls.length&&!dbl.length)h+='<div style="padding:10px;opacity:.8">'+T2('কিছু পাওয়া যায়নি','Nothing found')+'</div>';
- mqP.innerHTML=h;document.getElementById('mqX').onclick=()=>mqSet(false);const qi=document.getElementById('mqQ');qi.oninput=()=>{MQ.q=qi.value;const pos=qi.selectionStart;mqRender();const n=document.getElementById('mqQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
- mqP.querySelectorAll('.mr').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,k=e.dataset.k,o=k==='t'?i:k==='l'?LS[i]:DB[i];mqGo(()=>mqDest(o),mqName(o))})}
-function mqSet(on){MQ.on=on;document.body.classList.toggle('mq',on);document.getElementById('bMq').classList.toggle('on',on);if(on){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}mqRender();mqP.style.display='block';toast('⚡ '+T2('Mirqat চালু — যেকোনো নামে ট্যাপ করো','Mirqat on — tap any name'))}else{mqP.style.display='none';toast('⚡ '+T2('Mirqat বন্ধ','Mirqat off'))}}
-document.getElementById('bMq').onclick=()=>{if(!started)return;mqSet(!MQ.on)};
+ mqP.innerHTML=h;document.getElementById('mqX').onclick=()=>{mqP.style.display='none'};const qi=document.getElementById('mqQ');qi.oninput=()=>{MQ.q=qi.value;const pos=qi.selectionStart;mqRender();const n=document.getElementById('mqQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+ mqP.querySelectorAll('.mr').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,k=e.dataset.k,o=k==='t'?i:k==='l'?LS[i]:DB[i];mqP.style.display='none';mqTo(o)})}
+function mqSet(on){MQ.on=on;document.body.classList.toggle('mq',on);document.getElementById('bMq').classList.toggle('on',on);if(on){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}document.getElementById('bMqS').style.display='block';toast('⚡ '+T2('Mirqat চালু — আশপাশের যেকোনো নামে ট্যাপ করো','Mirqat on — tap any nearby name'))}else{document.getElementById('bMqS').style.display='none';mqP.style.display='none';toast('⚡ '+T2('Mirqat বন্ধ','Mirqat off'))}}
+document.getElementById('bMq').onclick=()=>{if(!started)return;mqSet(!MQ.on)};document.getElementById('bMqS').onclick=()=>{if(mqP.style.display==='block'){mqP.style.display='none'}else{mqRender();mqP.style.display='block'}};
 document.getElementById('task').addEventListener('click',()=>{if(MQ.on)mqTask()});
-cv.addEventListener('click',e=>{if(!MQ.on||!started)return;const t=mqHit(e.clientX,e.clientY);if(t)mqGo(()=>mqDest(t),mqName(t))});
-(()=>{let s0=null;cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];s0={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});cv.addEventListener('touchend',e=>{if(!MQ.on||!started||!s0)return;const t=e.changedTouches[0];if(Math.hypot(t.clientX-s0.x,t.clientY-s0.y)<12&&performance.now()-s0.t<450){const h=mqHit(t.clientX,t.clientY);if(h)mqGo(()=>mqDest(h),mqName(h))}s0=null},{passive:true})})();
+cv.addEventListener('click',e=>{if(!MQ.on||!started)return;const t=mqHit(e.clientX,e.clientY);if(t)mqTo(t)});
+(()=>{let s0=null;cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];s0={x:t.clientX,y:t.clientY,t:performance.now()}},{passive:true});cv.addEventListener('touchend',e=>{if(!MQ.on||!started||!s0)return;const t=e.changedTouches[0];if(Math.hypot(t.clientX-s0.x,t.clientY-s0.y)<12&&performance.now()-s0.t<450){const h=mqHit(t.clientX,t.clientY);if(h)mqTo(h)}s0=null},{passive:true})})();
 
 /* ---- nearby places, real distances, waypoint compass ---- */
 const WP={s:null};
@@ -1639,8 +1646,8 @@ function nbRender(){const c=curLL();if(!c){nbE.innerHTML='<b>'+T2('এখান�
  const inL=inLMll(c[0],c[1]),cr=locOf(c[0],c[1]),src=inL?LS.filter(s=>s.lr===cr).concat(DB.filter(d=>locOf(d.lon,d.lat)!==cr)):DB;const L=src.filter(d=>d.lat!=null).map(d=>({d:d,km:hav(c[0],c[1],d.lon,d.lat),b:bearTo(c[0],c[1],d.lon,d.lat)})).sort((a,b)=>a.km-b.km).slice(0,inL?14:9);
  nbE.innerHTML='<div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1">📍 '+T2('কাছাকাছি স্থান','Nearby places')+'</b><button id="nbX" style="border:0;border-radius:8px;padding:4px 10px">✕</button></div>'+L.map((o,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #fff2"><div style="flex:1" data-n="'+i+'"><b>'+esc(lbl(o.d,''))+'</b><div style="font-size:12px;opacity:.8">'+fmtKm(o.km)+' · '+dirName(o.b)+'</div></div><button data-i="'+i+'" data-a="w" style="border:0;border-radius:8px;padding:6px 9px;background:#166534;color:#fff">🧭</button><button data-i="'+i+'" data-a="z" style="border:0;border-radius:8px;padding:6px 9px;background:#334155;color:#fff">🔍</button></div>').join('')+'<div style="font-size:11px;opacity:.65;margin-top:6px">'+T2('দূরত্ব আসল ভৌগোলিক (কিমি)। 🧭 = পথনির্দেশ চালু, 🔍 = ম্যাপে দেখো। এই জগতে ১ ব্লক ≈ ২.৫ কিমি।','Distances are real geographic km. 🧭 = guide me, 🔍 = show on map. In this world 1 block ≈ 2.5 km.')+'</div>';if(inL)nbE.lastChild.innerHTML=T2('দূরত্ব আসল ভৌগোলিক দূরত্ব। মক্কা অঞ্চলে ১ ব্লক = ১ মিটার। 🧭 = পথনির্দেশ, 🔍 = ম্যাপে দেখো।','Real geographic distances. In the Makkah area 1 block = 1 metre. 🧭 = guide, 🔍 = show on map.');
  document.getElementById('nbX').onclick=()=>nbE.style.display='none';
- nbE.querySelectorAll('div[data-n]').forEach(e=>e.onclick=()=>{if(!MQ.on)return;const o=L[+e.dataset.n];nbE.style.display='none';mqGo(()=>mqDest(o.d),lbl(o.d,''))});
- nbE.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const o=L[+b.dataset.i];if(b.dataset.a!=='w'&&MQ.on){nbE.style.display='none';mqGo(()=>mqDest(o.d),lbl(o.d,''));return}if(b.dataset.a==='w'){WP.s=o.d;nbE.style.display='none';toast('🧭 '+lbl(o.d,'')+' — '+fmtKm(o.km)+' '+dirName(o.b))}else{nbE.style.display='none';glDive([o.d.lon,o.d.lat])}})}
+ nbE.querySelectorAll('div[data-n]').forEach(e=>e.onclick=()=>{if(!MQ.on)return;const o=L[+e.dataset.n];nbE.style.display='none';mqTo(o.d)});
+ nbE.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const o=L[+b.dataset.i];if(b.dataset.a!=='w'&&MQ.on){nbE.style.display='none';mqTo(o.d);return}if(b.dataset.a==='w'){WP.s=o.d;nbE.style.display='none';toast('🧭 '+lbl(o.d,'')+' — '+fmtKm(o.km)+' '+dirName(o.b))}else{nbE.style.display='none';glDive([o.d.lon,o.d.lat])}})}
 document.getElementById('bNb').onclick=()=>{if(nbE.style.display==='block'){nbE.style.display='none';return}nbRender();nbE.style.display='block'};
 setInterval(()=>{if(!WP.s||!started){wpE.style.display='none';return}const c=curLL();if(!c){wpE.style.display='none';return}const km=hav(c[0],c[1],WP.s.lon,WP.s.lat),b=bearTo(c[0],c[1],WP.s.lon,WP.s.lat);
  if(!GM.on&&km<(inLMll(c[0],c[1])?.03:3)){toast('✅ '+T2('পৌঁছে গেছো: ','Arrived: ')+lbl(WP.s,''));WP.s=null;wpE.style.display='none';return}
