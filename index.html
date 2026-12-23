@@ -2278,7 +2278,7 @@ const JZ = {
   skUI() { const v = JZ.sk(); return '<div class="jz-sk"><span>রাউন্ডে কী কী থাকবে?</span><button class="' + (v.tr ? 'off' : '') + '" onclick="JZ.tgSk(\'tr\',this)">' + JZ.skT('tr', v.tr) + '</button><button class="' + (v.ex ? 'off' : '') + '" onclick="JZ.tgSk(\'ex\',this)">' + JZ.skT('ex', v.ex) + '</button></div>'; },
   nx2() { if (JZ.sk().tr) JZ.nx3(); else JZ.step2(); },
   nx3() { if (JZ.sk().ex) JZ.step4(); else JZ.step3(); },
-  nx4() { JZ.step4(); },
+  nx4() { if (JZ.S) JZ.S.skAll = 1; JZ.step4(); },
   tgOrd() { JZ.rev = !JZ.rev; try { localStorage.setItem('sems_jzo', JZ.rev ? '1' : '0'); } catch (e) {} JZ.home(); },
   open() { JZ.home(); },
   async go(s, k) {
@@ -2325,7 +2325,7 @@ const JZ = {
   step2() {
     const S = JZ.S; S.step = 2; JZ.stop();
     JZ.frame(JZ.head('📝 ধাপ ৩: বাংলা অর্থ শিখি') + S.ay.map(a => '<div class="jz-ay jz-tr" id="jzA' + a.n + '"><button class="jz-pl" onclick="JZ.one(' + a.n + ')">▶</button><div style="flex:1"><div class="jz-ar lg-ar">' + LG.E(a.ar) + ' ' + JZ.no(a.n) + '</div><div class="jz-bn"><b>' + JZ.bn(a.n) + '.</b> ' + LG.E(a.bn) + '</div></div></div>').join('') + (S.ed.bn ? '<div class="help" style="margin:10px 0">অনুবাদ: ' + LG.E(S.ed.bn) + '</div>' : ''),
-      '<button class="lg-go" onclick="JZ.nx3()">পরের ধাপ: ব্যাখ্যা বুঝি ➜</button><button class="lg-skip" style="margin-top:8px" onclick="JZ.step4()">⏭ অনুবাদ ও ব্যাখ্যা স্কিপ — কুইজে যাই</button>', .4);
+      '<button class="lg-go" onclick="JZ.nx3()">পরের ধাপ: ব্যাখ্যা বুঝি ➜</button><button class="lg-skip" style="margin-top:8px" onclick="JZ.nx4()">⏭ অনুবাদ ও ব্যাখ্যা স্কিপ — কুইজে যাই</button>', .4);
   },
   /* ধাপ ৪: ব্যাখ্যা */
   async step3() {
@@ -2359,7 +2359,7 @@ const JZ = {
     return sh(Q).slice(0, 8);
   },
   step4() {
-    const S = JZ.S; S.step = 4; JZ.stop(); S.Q = JZ.mkQuiz(); if (JZ.sk().tr) S.Q = S.Q.filter(q => q.k === 'bl'); S.qi = 0; S.n0 = S.Q.length; if (!S.Q.length) return JZ.finish(); JZ.qDraw();
+    const S = JZ.S; S.step = 4; JZ.stop(); S.Q = JZ.mkQuiz(); if (JZ.sk().tr || S.skAll) S.Q = S.Q.filter(q => q.k === 'bl'); S.qi = 0; S.n0 = S.Q.length; if (!S.Q.length) return JZ.finish(); JZ.qDraw();
   },
   qDraw() {
     const S = JZ.S, q = S.Q[S.qi], E = LG.E; S.ck = null; S.sel = null; let h;
