@@ -43,6 +43,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 .sr span{flex:1;font-size:15px}.sr small{opacity:.8;display:block;font-size:12px}
 .sr button{border:0;border-radius:8px;padding:6px 8px;font-weight:700;background:#16a34a;color:#fff;font-size:13px}.sr button:disabled{background:#475569;opacity:.6}
 .sr button.u{background:#f59e0b}
+#bSap,#bSapOk{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:none;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:700;font-size:16px;color:#fff;box-shadow:0 4px 0 #14532d}
+#bSap{bottom:124px;background:#16a34a}#bSapOk{bottom:76px;background:#0d9488;font-size:14px;padding:8px 14px;box-shadow:0 3px 0 #115e59}
+#task{pointer-events:auto!important;cursor:pointer}
+.obk{display:grid;grid-template-columns:1fr 1fr;margin:10px 0;padding:7px;border-radius:10px;background:linear-gradient(#6b3f1c,#4a2a12);box-shadow:0 8px 20px #000a,inset 0 0 0 2px #8a5a2c;position:relative}
+.obk:after{content:"";position:absolute;left:50%;top:7px;bottom:7px;width:3px;margin-left:-1.5px;background:linear-gradient(90deg,#0004,#0000 40%,#0003);pointer-events:none}
+.obk .pgL,.obk .pgR{background:repeating-linear-gradient(#fbf3dc 0 27px,#efe2bd 27px 28px);color:#2b2013;padding:12px 11px 16px;min-height:310px;font-family:Georgia,"Noto Serif Bengali",serif;font-size:14px;line-height:1.65;position:relative;overflow:hidden}
+.obk .pgL{border-radius:7px 0 0 7px;box-shadow:inset -22px 0 24px -16px rgba(60,30,0,.55),inset 3px 0 0 #e6d6a8,inset 0 -5px 0 -1px #d9c58f}
+.obk .pgR{border-radius:0 7px 7px 0;box-shadow:inset 22px 0 24px -16px rgba(60,30,0,.55),inset -3px 0 0 #e6d6a8,inset 0 -5px 0 -1px #d9c58f}
+.obk .pgR{transform-origin:left center;animation:pgfl .45s ease-out}@keyframes pgfl{from{transform:perspective(900px) rotateY(-80deg);opacity:.3}to{transform:none;opacity:1}}
+.obk .vw{padding-top:60%}.obk h2{font-family:inherit}
 #bOpen{pointer-events:auto;left:50%;bottom:66px;transform:translateX(-50%);display:none;border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;font-size:17px;background:#f59e0b;color:#fff;box-shadow:0 4px 0 #92400e;z-index:6}
 #book{position:fixed;inset:0;z-index:30;background:rgba(8,12,30,.97);display:none;overflow:auto;touch-action:pan-y;color:#fff}
 .bk-in{max-width:700px;margin:0 auto;padding:10px}
@@ -136,6 +146,7 @@ addIt('টেবিল',8,'one',[[0,.7,0,1,.82,1],[0,0,0,.14,.7,.14],[.86,0,0,1,
 addIt('বইয়ের তাক',46,'full');
 addIt('বেড়া',8,'one',[[.4,0,.4,.6,1,.6],[0,.6,.46,1,.7,.54],[.46,.6,0,.54,.7,1],[0,.25,.46,1,.35,.54],[.46,.25,0,.54,.35,1]],[8,8,8],{col:[[.35,0,.35,.65,1.5,.65]]});
 addIt('লাল কার্পেট',48,'one',[[0,0,0,1,.06,1]],[48,48,48],{col:null});
+const SAPID=mkDef(SHP([[0,0,.48,1,.85,.52],[.48,0,0,.52,.85,1]],[11,11,11]),null,11,undefined);
 const ITK={};IT.forEach(i=>ITK[i.key]=i);
 const GK='sems_world_gold',IK='sems_world_inv',TK2='sems_world_tcur';
 let gold=0,inv={},tcur=0;try{gold=Math.max(0,+localStorage.getItem(GK)||0);inv=JSON.parse(localStorage.getItem(IK)||'{}')||{};tcur=Math.max(0,+localStorage.getItem(TK2)||0)}catch(e){}
@@ -1096,7 +1107,7 @@ function ray(nx,ny){
 const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=trn(t);toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
 function breakB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}const ik=DEF[r.b].item;SND.brk(ik?B.PLANKS:r.b);setB(r.x,r.y,r.z,B.AIR,true);if(ik){inv[ik]=(inv[ik]||0)+1;svG();spUpd()}}
 function placeB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;if(TOG[r.b]){togDoor(r.x,r.y,r.z);return}const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=P.sp||HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
-  if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}growTree(x,y,z);return}
+  if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}setB(x,y,z,SAPID,true);SND.plc(B.GLASS);toast('🌱 চারা লাগানো হলো! কাছে গিয়ে "সুবহানাল্লাহ" বাটন চাপলে বড় হবে');return}
   const old=get(x,y,z);if(old!==B.AIR&&old!==B.WATER)return;
   if(P.sp){placeSp(x,y,z);return}
   if(solid(it)&&hitBox(x,y,z)){toast('নিজের জায়গায় ব্লক বসানো যায় না');return}
@@ -1166,7 +1177,7 @@ function dayIds(){const k=dkey();if(DAY&&DAY.d===k)return DAY;let D=null;try{D=J
  DAY=D;return D}
 const remain=()=>dayIds().ids.filter(i=>!done[i]);
 const tTx=document.getElementById('tTx'),tArr=document.getElementById('tArr'),bOpen=document.getElementById('bOpen');
-const allowed=i=>TEACH||!!done[i]||remain().indexOf(i)>=0;
+const allowed=i=>true;
 function nearBook(){let bi=-1,bd=7;SITES.forEach((t,i)=>{const d=Math.hypot(P.x-(t.x+t.bk[0]+.5),P.z-(t.z+t.bk[1]+.5));if(d<bd&&Math.abs(P.y-(t.h+1))<9){bd=d;bi=i}});return bi}
 let nb=-1,nbl='';
 function updTask(){const R=remain(),D=dayIds();
@@ -1760,28 +1771,65 @@ const gTkP=document.createElement('div');gTkP.className='pn';document.body.appen
 function pnOpen(p){if(paused)return false;paused=true;Object.keys(K).forEach(k=>K[k]=0);joy.x=joy.y=0;document.exitPointerLock&&document.exitPointerLock();bOpen.style.display='none';p.style.display='block';return true}
 function pnClose(p){p.style.display='none';paused=false;last=performance.now();nb=-1;bagUpd()}
 function openShop(){if(!pnOpen(gShP))return;renderShop()}
-function renderShop(){let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">🎒 '+T2('গোল্ড ও ব্লকের দোকান','Gold & block shop')+'</h3><button class="x" id="shX">✕</button></div>'
+function renderShop(){let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">🎒 '+T2('গোল্ড ও ব্লকের দোকান','Gold & block shop')+'</h3><button class="x" id="gzShX">✕</button></div>'
  +'<div style="font-size:20px;margin:4px 0">💰 '+T2('গোল্ড: ','Gold: ')+'<b>'+bnum(gold)+'</b></div><div style="opacity:.85;font-size:14px;margin-bottom:6px">'+T2('১ গোল্ড = ১টি ব্লক। টাস্ক (📝) করলে ১০০ গোল্ড পাবে। ব্লক ভাঙলে ব্লকটি ব্যাগে ফিরে আসে। দরজা বসালে ২ ব্লক লাগে (ওপর-নিচ)। দরজায় ট্যাপ/ডান-ক্লিক করলে খোলে-বন্ধ হয়।','1 gold = 1 block. Finish a task (📝) to earn 100 gold. A broken block returns to your bag. A door uses 2 blocks. Tap/right-click a door to open or close it.')+'</div>';
  IT.forEach((it,i)=>{const n=inv[it.key]||0;h+='<div class="sr"><canvas width="16" height="16" data-i="'+i+'"></canvas><span>'+it.name+'<small>'+T2('আছে: ','Have: ')+bnum(n)+'</small></span>'
   +[1,10,100].map(q=>'<button data-b="'+i+'" data-q="'+q+'"'+(gold<q?' disabled':'')+'>+'+bnum(q)+'</button>').join('')+'<button class="u" data-u="'+i+'"'+(n<1?' disabled':'')+'>'+T2('নাও','Use')+'</button></div>'});
  gShP.innerHTML=h+'</div>';gShP.querySelectorAll('canvas[data-i]').forEach(c=>icoC(IT[+c.dataset.i],c));
- document.getElementById('shX').onclick=()=>pnClose(gShP);
+ document.getElementById('gzShX').onclick=()=>pnClose(gShP);
  gShP.querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const it=IT[+b.dataset.b],q=+b.dataset.q;if(gold<q)return;gold-=q;inv[it.key]=(inv[it.key]||0)+q;svG();renderShop()});
  gShP.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const it=IT[+b.dataset.u];P.sp=it.key;pnClose(gShP);spUpd();toast(it.name)})}
 document.getElementById('bBag').onclick=()=>{if(started)openShop()};
-const TL=()=>window.WORLD_TASKS||[];
 function shufSeed(a,sd){a=a.slice();let t=sd*2654435761>>>0;const r=()=>{t=(t+0x6D2B79F5)>>>0;let z=t;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function openTask(){if(!pnOpen(gTkP))return;renderTask(null)}
-function renderTask(res){const L=TL();let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">📝 '+T2('টাস্ক','Task')+'</h3><span style="font-size:17px">💰 <b>'+bnum(gold)+'</b></span> <button class="x" id="tkX">✕</button></div>';
- if(!L.length){gTkP.innerHTML=h+'<p>'+T2('টাস্ক শীঘ্রই আসছে…','Tasks coming soon…')+'</p></div>';document.getElementById('tkX').onclick=()=>pnClose(gTkP);return}
- const t=L[tcur%L.length],opts=shufSeed([t[2]].concat(t.slice(3,6)),tcur+7);
- h+='<span class="tcat">'+t[0]+'</span><div class="tq">'+t[1]+'</div>';
- if(res&&res.ok){h+='<div class="tex">✅ <b>'+T2('সঠিক! +১০০ গোল্ড পেলে 🎉','Correct! +100 gold 🎉')+'</b><br>'+t[2]+(t[6]?'<br>'+t[6]:'')+'</div><button class="bq ok" style="background:#16a34a;border-color:#22c55e" id="tkN">'+T2('➜ পরের টাস্ক','➜ Next task')+'</button>'}
- else{opts.forEach(o=>{h+='<button class="bq'+(res&&res.bad.indexOf(o)>=0?' bad':'')+'" data-o="'+o.replace(/"/g,'&quot;')+'"'+(res&&res.bad.indexOf(o)>=0?' disabled':'')+'>'+o+'</button>'});if(res&&res.bad.length)h+='<div style="opacity:.85;margin:6px 0">'+T2('ভুল হয়েছে — আবার চেষ্টা করো 🙂','Not quite — try again 🙂')+'</div>'}
- h+='<div style="opacity:.6;font-size:12px;margin-top:14px">'+T2('টাস্কের বিষয়বস্তু শিক্ষক/আলেমের পর্যালোচনার অপেক্ষায়। ভুল পেলে শিক্ষককে জানাও।','Task content awaits teacher/scholar review. Please report mistakes to your teacher.')+'</div></div>';
- gTkP.innerHTML=h;document.getElementById('tkX').onclick=()=>pnClose(gTkP);
- gTkP.querySelectorAll('button[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(o===t[2]){gold+=100;tcur++;svG();SND.plc(B.GLASS);renderTask({ok:1,bad:[]})}else{const bad=(res&&res.bad||[]).concat([o]);SND.deny();renderTask({bad:bad})}});
- const nx=document.getElementById('tkN');if(nx)nx.onclick=()=>renderTask(null)}
+const LS_K='sems_world_lcur';let lcur=0;try{lcur=Math.max(0,+localStorage.getItem(LS_K)||0)}catch(e){}
+const LL=()=>window.WORLD_LESSONS||[];
+function curLesson(){const L=LL();return L.length?L[lcur%L.length]:null}
+let LB=null;
+function openTask(){if(!pnOpen(gTkP))return;LB={pg:0,att:0};renderBook()}
+const esc2=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function bookPages(l){const P1=[],intro='<div style="text-align:center"><div style="font-size:30px;color:#8a5a1c">✦</div><h2 style="margin:4px 0;font-size:21px;color:#5b3410">'+esc2(l.topic)+'</h2><div style="font-size:13px;color:#8a6a3a">'+T2('পড়ো • দেখো • তারপর ৫টি প্রশ্ন','Read • Watch • then 5 questions')+'</div></div><p style="margin-top:12px">'+esc2(l.intro)+'</p>'+(TEACH?'<small style="color:#999">['+esc2(l.key)+']</small>':'');
+ const vid=l.vid?vidHTML(l.vid):'<div style="border:2px dashed #b89a6a;border-radius:10px;padding:18px 8px;text-align:center;color:#8a6a3a">🎬<br>'+T2('এই পাঠের ভিডিও শীঘ্রই যোগ হবে','Video for this lesson coming soon')+'</div>';
+ const fact=q=>'<div style="margin:0 0 10px"><b style="color:#5b3410">'+esc2(q[0])+'</b><br>✔ '+esc2(q[1])+(q[5]?'<br><span style="font-size:.92em;color:#4a3a22">'+esc2(q[5])+'</span>':'')+'</div>';
+ return [[intro,'<div style="font-weight:700;margin-bottom:6px;color:#5b3410">🎬 '+T2('ভিডিও','Video')+'</div>'+vid],
+  ['<div style="font-weight:700;margin-bottom:6px;color:#5b3410">📖 '+T2('জেনে নাও','Know this')+'</div>'+l.q.slice(0,3).map(fact).join(''),l.q.slice(3).map(fact).join('')+'<div style="margin-top:10px;font-size:.9em;color:#8a6a3a;text-align:center">✦ '+T2('এবার প্রশ্নের উত্তর দাও','Now answer the questions')+' ✦</div>']]}
+function renderBook(){const l=curLesson();let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">📝 '+T2('টাস্ক','Task')+'</h3><span style="font-size:17px">💰 <b>'+bnum(gold)+'</b></span> <button class="x" id="gzTkX">✕</button></div>';
+ if(!l){gTkP.innerHTML=h+'<p>'+T2('টাস্ক শীঘ্রই আসছে…','Tasks coming soon…')+'</p></div>';document.getElementById('gzTkX').onclick=()=>pnClose(gTkP);return}
+ const pg=bookPages(l),sp=Math.min(LB.pg,pg.length-1),last=sp===pg.length-1;
+ h+='<div class="obk"><div class="pgL fl">'+pg[sp][0]+'</div><div class="pgR fl">'+pg[sp][1]+'</div></div>'
+  +'<div style="display:flex;gap:10px;justify-content:space-between;margin:12px 0"><button class="x" id="gzPv"'+(sp?'':' disabled style="opacity:.4"')+'>◀ '+T2('আগের পাতা','Back')+'</button>'
+  +(last?'<button class="x" id="gzGo" style="background:#16a34a">✍ '+T2('প্রশ্ন শুরু করো','Start questions')+'</button>':'<button class="x" id="gzNx">'+T2('পরের পাতা','Next')+' ▶</button>')+'</div>'
+  +'<div style="opacity:.6;font-size:12px">'+T2('সব ৫টি প্রশ্ন প্রথমবারে ঠিক হলে ১০০ গোল্ড। বিষয়বস্তু শিক্ষক/আলেমের পর্যালোচনার অপেক্ষায়।','All 5 correct on the first try = 100 gold. Content awaits teacher review.')+'</div></div>';
+ gTkP.innerHTML=h;document.getElementById('gzTkX').onclick=()=>pnClose(gTkP);
+ const pv=document.getElementById('gzPv');if(pv)pv.onclick=()=>{LB.pg=Math.max(0,LB.pg-1);renderBook()};
+ const nx=document.getElementById('gzNx');if(nx)nx.onclick=()=>{LB.pg=sp+1;renderBook()};
+ const go=document.getElementById('gzGo');if(go)go.onclick=()=>{LB.qi=0;LB.mist=0;LB.fb=null;renderQ()}}
+function renderQ(){const l=curLesson(),q=l.q[LB.qi],opts=shufSeed([q[1]].concat(q.slice(2,5)),lcur*13+LB.qi+LB.att*101+7);
+ let dots='';for(let i=0;i<5;i++)dots+=i<LB.qi?'🟢':i===LB.qi?'🔵':'⚪';
+ let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">📝 '+esc2(l.topic)+'</h3><button class="x" id="gzTkX">✕</button></div><div style="letter-spacing:3px">'+dots+'</div><div class="tq">'+esc2(q[0])+'</div>';
+ if(LB.fb){h+=opts.map(o=>'<button class="bq'+(o===q[1]?' ok':(o===LB.fb.pick?' bad':''))+'" disabled>'+esc2(o)+'</button>').join('')
+  +'<div class="tex">'+(LB.fb.ok?'✅ <b>'+T2('সঠিক!','Correct!')+'</b>':'❌ <b>'+T2('সঠিক উত্তর: ','Correct answer: ')+esc2(q[1])+'</b>')+(q[5]?'<br>'+esc2(q[5]):'')+'</div><button class="bq ok" id="gzQn" style="text-align:center;background:#1d4ed8;border-color:#60a5fa">'+(LB.qi<4?T2('➜ পরের প্রশ্ন','➜ Next question'):T2('➜ ফলাফল দেখো','➜ See result'))+'</button>'}
+ else h+=opts.map((o,i)=>'<button class="bq" data-k="'+i+'">'+esc2(o)+'</button>').join('');
+ gTkP.innerHTML=h+'</div>';document.getElementById('gzTkX').onclick=()=>pnClose(gTkP);
+ gTkP.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k],ok=o===q[1];if(!ok){LB.mist++;SND.deny()}else SND.plc(B.GLASS);LB.fb={ok:ok,pick:o};renderQ()});
+ const n=document.getElementById('gzQn');if(n)n.onclick=()=>{LB.fb=null;if(LB.qi<4){LB.qi++;renderQ()}else renderRes()}}
+function renderRes(){const l=curLesson(),win=LB.mist===0;let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">📝 '+esc2(l.topic)+'</h3><button class="x" id="gzTkX">✕</button></div>';
+ if(win){gold+=100;lcur++;svG2();bagUpd();h+='<div class="tex" style="text-align:center;font-size:20px">🎉 <b>'+T2('মাশাআল্লাহ! সব ঠিক! +১০০ গোল্ড','Masha Allah! All correct! +100 gold')+'</b><br>💰 '+bnum(gold)+'</div><button class="bq ok" id="gzNt" style="text-align:center;background:#16a34a;border-color:#22c55e">'+T2('➜ পরের টাস্ক','➜ Next task')+'</button>'}
+ else h+='<div class="tex" style="text-align:center;font-size:18px;background:#2a1a14;border-color:#f59e0b">'+T2('এবার সবগুলো ঠিক হয়নি। আবার পাঠটি পড়ে চেষ্টা করো — তুমি পারবে ইনশাআল্লাহ 💪','Not all correct this time. Read the lesson again and retry — you can do it 💪')+'</div><button class="bq ok" id="gzNt" style="text-align:center;background:#b45309;border-color:#f59e0b">📖 '+T2('আবার পড়ি','Read again')+'</button>';
+ gTkP.innerHTML=h+'</div>';document.getElementById('gzTkX').onclick=()=>pnClose(gTkP);
+ document.getElementById('gzNt').onclick=()=>{LB={pg:0,att:win?0:LB.att+1};renderBook()}}
+function svG2(){svG();try{localStorage.setItem(LS_K,String(lcur))}catch(e){}}
+/* HUD: আজকের টাস্কের জায়গায় নতুন টাস্ক */
+const _ut=updTask;updTask=function(){_ut();if(MQ.on||paused)return;const l=curLesson();tArr.style.display='none';tTx.textContent=l?T2('📝 নতুন টাস্ক: '+l.topic+' — ট্যাপ করে ভিডিও-পাঠ ও ৫টি প্রশ্ন (১০০ গোল্ড)','📝 New task: '+l.topic+' — tap for video, lesson & 5 questions (100 gold)'):'📝 …'};
+document.getElementById('task').addEventListener('click',()=>{if(!MQ.on&&started&&!paused)openTask()});
+/* চারা: "সুবহানাল্লাহ" বললে বড় হয় */
+const sapB=document.createElement('button');sapB.id='bSap';sapB.textContent='🌱 সুবহানাল্লাহ';document.body.appendChild(sapB);let sapPos=null,sapT=0;
+function findSap(){let b=null,bd=36;const px=Math.floor(P.x),py=Math.floor(P.y),pz=Math.floor(P.z);for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++)for(let dy=-3;dy<=3;dy++)if(get(px+dx,py+dy,pz+dz)===SAPID){const d=dx*dx+dz*dz+dy*dy;if(d<bd){bd=d;b=[px+dx,py+dy,pz+dz]}}return b}
+const _ut2=updTask;updTask=function(){_ut2();const n=performance.now();if(n-sapT>350){sapT=n;sapPos=(started&&!paused)?findSap():null;sapB.style.display=sapO.style.display=sapPos?'block':'none'}};
+function sapGrow(){if(!sapPos)return;const[x,y,z]=sapPos;setB(x,y,z,B.AIR,true);toast('✨ সুবহানাল্লাহ!');SND.plc(B.GLASS);growTree(x,y,z);if(get(x,y,z)===B.AIR)setB(x,y,z,SAPID,true);sapPos=null;sapB.style.display='none';sapO.style.display='none'}
+const sapO=document.createElement('button');sapO.id='bSapOk';sapO.textContent='✅ জোরে বলেছি';document.body.appendChild(sapO);sapO.onclick=()=>{if(!paused)sapGrow()};
+sapB.textContent='🎤 সুবহানাল্লাহ বলো';
+sapB.onclick=()=>{if(!sapPos||paused)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('এই ব্রাউজারে মাইক নেই — "জোরে বলেছি" চাপো');return}
+ try{const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=4;r.onresult=e=>{let ok=false;for(let i=0;i<e.results[0].length;i++){const t=e.results[0][i].transcript.replace(/[\u064B-\u065F\u0670]/g,'');if(/(سبحان|সুবহান|সুবহা|subhan|subhaan|sobhan|subkhan)/i.test(t))ok=true}ok?sapGrow():toast('ঠিক শুনতে পাইনি — আবার বলো, বা "জোরে বলেছি" চাপো')};r.onerror=()=>toast('মাইক কাজ করেনি — "জোরে বলেছি" চাপো');r.start();toast('🎤 শুনছি… বলো: সুবহানাল্লাহ')}catch(e){}};
 document.getElementById('bTk').onclick=()=>{if(started)openTask()};
 spUpd();
 requestAnimationFrame(frame);
