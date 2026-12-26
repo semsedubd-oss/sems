@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 #task{left:50%;top:52px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:12px;font-size:13px;max-width:94vw;pointer-events:none}
 #tArr{font-size:24px;color:#facc15;display:inline-block;width:26px;text-align:center}
 #top #bBag{width:auto;padding:0 10px!important;font-size:14px;font-weight:700;display:block}
-#spSl{display:none}#spSl b{position:absolute;right:1px;bottom:0;font-size:12px;text-shadow:0 1px 2px #000}
+#top .sl,.sl{position:relative}.sl.z{opacity:.4}.sl b{position:absolute;right:2px;bottom:0;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}#spSl{display:none}#spSl b{position:absolute;right:1px;bottom:0;font-size:12px;text-shadow:0 1px 2px #000}
 .pn{position:fixed;inset:0;z-index:31;background:rgba(8,12,30,.97);display:none;overflow:auto;touch-action:pan-y;color:#fff}
 .pn-in{max-width:640px;margin:0 auto;padding:12px}
 .pn h3{margin:4px 0 8px;font-size:19px}.pn button{font:inherit}
@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 <canvas id="gl"></canvas>
 <div id="cross" class="hud"></div>
 <div id="regL" style="position:fixed;left:60px;bottom:96px;max-width:46vw;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:6"></div>
-<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bNb" title="কাছাকাছি স্থান">📍</button><button id="bTk" title="টাস্ক">📝</button><button id="bBag" title="গোল্ড ও ব্লক">🎒 💰০</button><button id="bMq" title="Mirqat">⚡ Mirqat</button><button id="bMqS" title="খোঁজো" style="display:none">🔎</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
+<div id="top" class="hud"><a href="index.html" id="bBack" title="পোর্টাল">⬅</a><button id="bFly" title="উড়ি">✈</button><button id="bMap" title="মানচিত্র">🗺</button><button id="bNb" title="কাছাকাছি স্থান">📍</button><button id="bPl" title="আমার স্থান">🏠</button><button id="bTk" title="টাস্ক">📝</button><button id="bBag" title="গোল্ড ও ব্লক">🎒 💰০</button><button id="bMq" title="Mirqat">⚡ Mirqat</button><button id="bMqS" title="খোঁজো" style="display:none">🔎</button><button id="bLang" style="display:none">🌐</button><button id="bSnd" style="display:none">🔊</button><div id="info"></div></div>
 <div id="toast" class="hud"></div>
 <div id="bar" class="hud"></div>
 <div id="joy" class="hud"><div id="knob"></div></div>
@@ -147,6 +147,9 @@ addIt('বইয়ের তাক',46,'full');
 addIt('বেড়া',8,'one',[[.4,0,.4,.6,1,.6],[0,.6,.46,1,.7,.54],[.46,.6,0,.54,.7,1],[0,.25,.46,1,.35,.54],[.46,.25,0,.54,.35,1]],[8,8,8],{col:[[.35,0,.35,.65,1.5,.65]]});
 addIt('লাল কার্পেট',48,'one',[[0,0,0,1,.06,1]],[48,48,48],{col:null});
 const SAPID=mkDef(SHP([[0,0,.48,1,.85,.52],[.48,0,0,.52,.85,1]],[11,11,11]),null,11,undefined);
+const BAS=[[1,'ঘাস'],[2,'মাটি'],[3,'পাথর'],[4,'বালি'],[7,'তক্তা'],[5,'কাঠ'],[6,'পাতা'],[8,'কাচ'],[9,'পানি'],[10,'চারাগাছ']];
+BAS.forEach((a,i)=>IT.splice(i,0,{key:a[0],name:a[1],ic:a[0]===10?11:a[0]===1?0:DEF[a[0]].t[1],mode:'basic',ids:[a[0]]}));
+const GLOW=new Set([34,35,37,DEF[B.LIGHT].t[1],DEF[B.FIRE].t[1]]);
 const ITK={};IT.forEach(i=>ITK[i.key]=i);
 const GK='sems_world_gold',IK='sems_world_inv',TK2='sems_world_tcur';
 let gold=0,inv={},tcur=0;try{gold=Math.max(0,+localStorage.getItem(GK)||0);inv=JSON.parse(localStorage.getItem(IK)||'{}')||{};tcur=Math.max(0,+localStorage.getItem(TK2)||0)}catch(e){}
@@ -979,12 +982,12 @@ const cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:false
 if(!gl){document.body.innerHTML='<p style="padding:30px;font-size:20px">এই ব্রাউজারে WebGL চলছে না। Chrome ব্যবহার করুন।</p>';throw 0}
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
 function prog(v,f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
-const SKY=[.53,.81,.92];
+const SKY=[.53,.81,.92];const ENV={L:1,fog:1};
 const P1=prog('attribute vec3 aP;attribute vec2 aT;attribute float aS;uniform mat4 uM;uniform vec3 uC;varying vec2 vT;varying float vS;varying float vD;void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vS=aS;vD=length(aP-uC);}',
-'precision mediump float;uniform sampler2D uTex;uniform vec3 uSky;uniform float uFog;uniform float uA;varying vec2 vT;varying float vS;varying float vD;void main(){vec4 c=texture2D(uTex,vT);if(c.a<.5)discard;vec3 col=c.rgb*vS;float f=clamp((vD-uFog*.6)/(uFog*.4),0.,1.);gl_FragColor=vec4(mix(col,uSky,f),uA);}');
+'precision mediump float;uniform sampler2D uTex;uniform vec3 uSky;uniform float uFog;uniform float uA;uniform float uL;varying vec2 vT;varying float vS;varying float vD;void main(){vec4 c=texture2D(uTex,vT);if(c.a<.5)discard;vec3 col=vS>1.5?c.rgb:c.rgb*vS*uL;float f=clamp((vD-uFog*.6)/(uFog*.4),0.,1.);gl_FragColor=vec4(mix(col,uSky,f),uA);}');
 const P2=prog('attribute vec3 aP;uniform mat4 uM;void main(){gl_Position=uM*vec4(aP,1.);gl_Position.z-=.0006;}','precision mediump float;void main(){gl_FragColor=vec4(0.,0.,0.,1.);}');
 const L1={aP:gl.getAttribLocation(P1,'aP'),aT:gl.getAttribLocation(P1,'aT'),aS:gl.getAttribLocation(P1,'aS')};
-const U1={M:gl.getUniformLocation(P1,'uM'),C:gl.getUniformLocation(P1,'uC'),Tex:gl.getUniformLocation(P1,'uTex'),Sky:gl.getUniformLocation(P1,'uSky'),Fog:gl.getUniformLocation(P1,'uFog'),A:gl.getUniformLocation(P1,'uA')};
+const U1={M:gl.getUniformLocation(P1,'uM'),C:gl.getUniformLocation(P1,'uC'),Tex:gl.getUniformLocation(P1,'uTex'),Sky:gl.getUniformLocation(P1,'uSky'),L:gl.getUniformLocation(P1,'uL'),Fog:gl.getUniformLocation(P1,'uFog'),A:gl.getUniformLocation(P1,'uA')};
 const U2={M:gl.getUniformLocation(P2,'uM'),A:gl.getAttribLocation(P2,'aP')};
 /* ---- atlas ---- */
 const atlas=document.createElement('canvas');atlas.width=atlas.height=256;
@@ -1056,11 +1059,11 @@ function meshChunk(c){
       const ti=q.t[F.k],u0=(ti%16)/16+e,v0=Math.floor(ti/16)/16+e,sz=1/16-2*e;
       for(let t=0;t<6;t++){const vi=[0,1,2,0,2,3][t],p=F.v[vi],qx=bb[0]+p[0]*(bb[3]-bb[0]),qy=bb[1]+p[1]*(bb[4]-bb[1]),qz=bb[2]+p[2]*(bb[5]-bb[2]);
         const fu=F.n[1]?qx:F.n[0]?qz:qx,fv=F.n[1]?qz:1-qy;
-        o.push(wx+qx,y+qy,wz+qz,u0+Math.min(1,Math.max(0,fu))*sz,v0+Math.min(1,Math.max(0,fv))*sz,F.s)}}}continue}
+        o.push(wx+qx,y+qy,wz+qz,u0+Math.min(1,Math.max(0,fu))*sz,v0+Math.min(1,Math.max(0,fv))*sz,GLOW.has(ti)?3:F.s)}}}continue}
     for(let f=0;f<6;f++){const F=FACES[f],nb=get(wx+F.n[0],y+F.n[1],wz+F.n[2]);
       if(df.liq){if(nb!==B.AIR)continue}else{if(opaque(nb))continue;if(df.cut&&nb===b)continue;if(nb===B.WATER&&false)continue}
       const ti=df.t[F.k],u0=(ti%16)/16+e,v0=Math.floor(ti/16)/16+e,sz=1/16-2*e,arr=df.liq?w:o;let top=1;
-      for(let t=0;t<6;t++){const vi=[0,1,2,0,2,3][t],p=F.v[vi],uv=UVC[vi];arr.push(wx+p[0],y+(df.liq&&p[1]===1?.88:p[1]),wz+p[2],u0+uv[0]*sz,v0+uv[1]*sz,F.s)}}
+      for(let t=0;t<6;t++){const vi=[0,1,2,0,2,3][t],p=F.v[vi],uv=UVC[vi];arr.push(wx+p[0],y+(df.liq&&p[1]===1?.88:p[1]),wz+p[2],u0+uv[0]*sz,v0+uv[1]*sz,GLOW.has(ti)?3:F.s)}}
   }
   free(c);c.o=mk(o);c.w=mk(w);c.dirty=false;
 }
@@ -1095,23 +1098,26 @@ function step(dt){
   if(P.y<-20){const sp2=findSpawn();P.x=sp2[0];P.y=sp2[1];P.z=sp2[2]}
 }
 /* ---- raycast ---- */
+const REACH=22;
 function ray(nx,ny){
   const cp=Math.cos(P.pitch),fx=-Math.sin(P.yaw)*cp,fy=Math.sin(P.pitch),fz=-Math.cos(P.yaw)*cp,ex=P.x,ey=P.y+1.62,ez=P.z;let dx=fx,dy=fy,dz=fz;
   if(nx||ny){const th=Math.tan(.6),as=cv.width/cv.height,rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy;dx=fx+rx*nx*as*th+ux*ny*th;dy=fy+uy*ny*th;dz=fz+rz*nx*as*th+uz*ny*th;const m=Math.hypot(dx,dy,dz);dx/=m;dy/=m;dz/=m}
   let x=Math.floor(ex),y=Math.floor(ey),z=Math.floor(ez);const sx=dx>0?1:-1,sy=dy>0?1:-1,sz=dz>0?1:-1,tdx=Math.abs(1/(dx||1e-9)),tdy=Math.abs(1/(dy||1e-9)),tdz=Math.abs(1/(dz||1e-9));
   let tx=((dx>0?x+1:x)-ex)/(dx||1e-9),ty=((dy>0?y+1:y)-ey)/(dy||1e-9),tz=((dz>0?z+1:z)-ez)/(dz||1e-9),face=[0,0,0],t=0;
-  for(let i=0;i<40;i++){const b=get(x,y,z);if(solid(b))return{x:x,y:y,z:z,n:face,b:b};
-    if(tx<ty&&tx<tz){t=tx;if(t>6)break;x+=sx;tx+=tdx;face=[-sx,0,0]}else if(ty<tz){t=ty;if(t>6)break;y+=sy;ty+=tdy;face=[0,-sy,0]}else{t=tz;if(t>6)break;z+=sz;tz+=tdz;face=[0,0,-sz]}}
+  for(let i=0;i<110;i++){const b=get(x,y,z);if(solid(b))return{x:x,y:y,z:z,n:face,b:b};
+    if(tx<ty&&tx<tz){t=tx;if(t>REACH)break;x+=sx;tx+=tdx;face=[-sx,0,0]}else if(ty<tz){t=ty;if(t>REACH)break;y+=sy;ty+=tdy;face=[0,-sy,0]}else{t=tz;if(t>REACH)break;z+=sz;tz+=tdz;face=[0,0,-sz]}}
   return null}
 /* ---- actions ---- */
 const toastEl=document.getElementById('toast');let tt=0;function toast(t){toastEl.textContent=trn(t);toastEl.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastEl.style.opacity=0,2200)}
-function breakB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}const ik=DEF[r.b].item;SND.brk(ik?B.PLANKS:r.b);setB(r.x,r.y,r.z,B.AIR,true);if(ik){inv[ik]=(inv[ik]||0)+1;svG();spUpd()}}
+function breakB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;if(r.y<=0||r.b===B.BOOK){toast(r.b===B.BOOK?'📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'এটি ভাঙা যায় না');return}if(prot(r.x,r.y,r.z)){toast('🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না');SND.deny();return}const ik=DEF[r.b].item,placed=edits.get(r.x+','+r.y+','+r.z)===r.b,bk=ik||(r.b===SAPID?10:(placed&&r.b<23&&ITK[r.b])?r.b:0);SND.brk(ik?B.PLANKS:r.b);setB(r.x,r.y,r.z,B.AIR,true);if(bk){inv[bk]=(inv[bk]||0)+1;svG();spUpd()}}
 function placeB(a){const r=a?ray(a[0],a[1]):ray();if(!r)return;if(partInfo(r))return;if(TOG[r.b]){togDoor(r.x,r.y,r.z);return}const x=r.x+r.n[0],y=r.y+r.n[1],z=r.z+r.n[2],it=P.sp||HOT[P.sel];if(y<0||y>=CH)return;if(prot(x,y,z)){toast('🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না');SND.deny();return}
-  if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}setB(x,y,z,SAPID,true);SND.plc(B.GLASS);toast('🌱 চারা লাগানো হলো! কাছে গিয়ে "সুবহানাল্লাহ" বাটন চাপলে বড় হবে');return}
+  if(it<23&&!(inv[it]>0)){toast('এই ব্লক নেই — 🎒 থেকে গোল্ড দিয়ে কিনো');SND.deny();return}
+  if(it===10){const below=get(r.x,r.y,r.z);if(r.n[1]!==1||(below!==B.GRASS&&below!==B.DIRT)){toast('চারাগাছ ঘাস বা মাটির ওপরে লাগাও');return}setB(x,y,z,SAPID,true);useB(10);SND.plc(B.GLASS);toast('🌱 চারা লাগানো হলো! কাছে গিয়ে "সুবহানাল্লাহ" বাটন চাপলে বড় হবে');return}
   const old=get(x,y,z);if(old!==B.AIR&&old!==B.WATER)return;
   if(P.sp){placeSp(x,y,z);return}
   if(solid(it)&&hitBox(x,y,z)){toast('নিজের জায়গায় ব্লক বসানো যায় না');return}
-  SND.plc(it);setB(x,y,z,it,true)}
+  SND.plc(it);setB(x,y,z,it,true);useB(it)}
+function useB(k){inv[k]=Math.max(0,(inv[k]||0)-1);svG();spUpd()}
 function facing(){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);return Math.abs(fz)>=Math.abs(fx)?(fz>0?0:1):(fx>0?2:3)}
 function togDoor(x,y,z){const b=get(x,y,z),nb=TOG[b];if(!nb)return;let y0=y;while(get(x,y0-1,z)===b)y0--;let y1=y;while(get(x,y1+1,z)===b)y1++;for(let yy=y0;yy<=y1;yy++)setB(x,yy,z,nb,true);SND.plc(B.PLANKS);toast(DEF[nb].col===null?'🚪 দরজা খুলল':'🚪 দরজা বন্ধ')}
 function placeSp(x,y,z){const it=ITK[P.sp];if(!it)return;const n=inv[it.key]||0;if(n<1){toast('এই ব্লক শেষ — 🎒 থেকে গোল্ড দিয়ে কেনো');return}
@@ -1130,7 +1136,8 @@ function sel(i){P.sp=0;P.sel=(i+HOT.length)%HOT.length;spUpd();[...bar.children]
 const spB=document.createElement('button');spB.id='spSl';spB.className='sl';bar.appendChild(spB);spB.onclick=()=>openShop();
 function icoC(it,c){const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,16,16);g.drawImage(atlas,(it.ic%16)*16,Math.floor(it.ic/16)*16,16,16,0,0,16,16)}
 function spUpd(){const it=P.sp&&ITK[P.sp];if(it){spB.style.display='block';spB.className='sl on';spB.innerHTML='<canvas width="16" height="16"></canvas><b>'+(inv[it.key]||0)+'</b>';icoC(it,spB.firstChild);[...bar.children].forEach(e=>{if(e!==spB)e.classList.remove('on')})}else{spB.style.display='none';spB.className='sl'}bagUpd()}
-function bagUpd(){const e=document.getElementById('bBag');if(e)e.textContent='🎒 💰'+bnum(gold)}
+function hotUpd(){[...bar.children].forEach((e,i)=>{if(i>=HOT.length)return;let b=e.querySelector('b');if(!b){b=document.createElement('b');e.appendChild(b)}const n=inv[HOT[i]]||0;b.textContent=n;e.classList.toggle('z',n<1)})}
+function bagUpd(){hotUpd();const e=document.getElementById('bBag');if(e)e.textContent='🎒 💰'+bnum(gold)}
 /* ---- input ---- */
 const how=document.getElementById('how');how.innerHTML=TOUCH?'📱 বাঁ দিকের চাকা = হাঁটা • ডান দিকে আঙুল টেনে চারদিকে তাকানো • ব্লকে চেপে ধরে থাকলে ভাঙবে • ফাঁকা জায়গায় ট্যাপ করলে ব্লক বসবে • ⬆ লাফ • নিচের বারে ব্লক বাছো':'🖥 WASD = হাঁটা • মাউস = তাকানো • বাঁ ক্লিক = ভাঙো • ডান ক্লিক = বসাও • স্পেস = লাফ • ১–০ বা চাকা = ব্লক বাছো • F = উড়া';
 const ftxt=()=>{const b=document.getElementById('bFly');b.textContent='✈';b.classList.toggle('on',!!P.fly);b.title=T2('উড়ি: '+(P.fly?'চালু':'বন্ধ'),'Fly: '+(P.fly?'on':'off'))};
@@ -1569,7 +1576,7 @@ function manage(){
 function draw(){
   gl.clearColor(SKY[0],SKY[1],SKY[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   const eye=[P.x,P.y+1.62,P.z],cp=Math.cos(P.pitch),ctr=[eye[0]-Math.sin(P.yaw)*cp,eye[1]+Math.sin(P.pitch),eye[2]-Math.cos(P.yaw)*cp],VP=mul(persp(1.2,cv.width/cv.height,.15,400),look(eye,ctr));
-  VPm=VP;gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,rdE*CS*.95);gl.bindTexture(gl.TEXTURE_2D,tex);
+  VPm=VP;gl.useProgram(P1);gl.uniformMatrix4fv(U1.M,false,VP);gl.uniform3fv(U1.C,eye);gl.uniform1i(U1.Tex,0);gl.uniform3fv(U1.Sky,SKY);gl.uniform1f(U1.Fog,rdE*CS*.95*ENV.fog);gl.uniform1f(U1.L,ENV.L);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.enableVertexAttribArray(L1.aP);gl.enableVertexAttribArray(L1.aT);gl.enableVertexAttribArray(L1.aS);
   const pass=(key,a)=>{gl.uniform1f(U1.A,a);for(const c of chunks.values()){const m=c[key];if(!m)continue;gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(L1.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(L1.aT,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(L1.aS,1,gl.FLOAT,false,24,20);gl.drawArrays(gl.TRIANGLES,0,m.n)}};
   gl.disable(gl.BLEND);pass('o',1);
@@ -1772,13 +1779,13 @@ function pnOpen(p){if(paused)return false;paused=true;Object.keys(K).forEach(k=>
 function pnClose(p){p.style.display='none';paused=false;last=performance.now();nb=-1;bagUpd()}
 function openShop(){if(!pnOpen(gShP))return;renderShop()}
 function renderShop(){let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">🎒 '+T2('গোল্ড ও ব্লকের দোকান','Gold & block shop')+'</h3><button class="x" id="gzShX">✕</button></div>'
- +'<div style="font-size:20px;margin:4px 0">💰 '+T2('গোল্ড: ','Gold: ')+'<b>'+bnum(gold)+'</b></div><div style="opacity:.85;font-size:14px;margin-bottom:6px">'+T2('১ গোল্ড = ১টি ব্লক। টাস্ক (📝) করলে ১০০ গোল্ড পাবে। ব্লক ভাঙলে ব্লকটি ব্যাগে ফিরে আসে। দরজা বসালে ২ ব্লক লাগে (ওপর-নিচ)। দরজায় ট্যাপ/ডান-ক্লিক করলে খোলে-বন্ধ হয়।','1 gold = 1 block. Finish a task (📝) to earn 100 gold. A broken block returns to your bag. A door uses 2 blocks. Tap/right-click a door to open or close it.')+'</div>';
+ +'<div style="font-size:20px;margin:4px 0">💰 '+T2('গোল্ড: ','Gold: ')+'<b>'+bnum(gold)+'</b></div><div style="opacity:.85;font-size:14px;margin-bottom:6px">'+T2('সব ব্লক গোল্ড দিয়ে কিনতে হয়: ১ গোল্ড = ১টি ব্লক। টাস্ক (📝) পূরণ করলে ১০০ গোল্ড পাবে। নিজে বসানো ব্লক ভাঙলে ব্যাগে ফিরে আসে। দরজা বসালে ২ ব্লক লাগে (ওপর-নিচ)। দরজায় ট্যাপ/ডান-ক্লিক করলে খোলে-বন্ধ হয়।','1 gold = 1 block. Finish a task (📝) to earn 100 gold. A broken block returns to your bag. A door uses 2 blocks. Tap/right-click a door to open or close it.')+'</div>';
  IT.forEach((it,i)=>{const n=inv[it.key]||0;h+='<div class="sr"><canvas width="16" height="16" data-i="'+i+'"></canvas><span>'+it.name+'<small>'+T2('আছে: ','Have: ')+bnum(n)+'</small></span>'
   +[1,10,100].map(q=>'<button data-b="'+i+'" data-q="'+q+'"'+(gold<q?' disabled':'')+'>+'+bnum(q)+'</button>').join('')+'<button class="u" data-u="'+i+'"'+(n<1?' disabled':'')+'>'+T2('নাও','Use')+'</button></div>'});
  gShP.innerHTML=h+'</div>';gShP.querySelectorAll('canvas[data-i]').forEach(c=>icoC(IT[+c.dataset.i],c));
  document.getElementById('gzShX').onclick=()=>pnClose(gShP);
  gShP.querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const it=IT[+b.dataset.b],q=+b.dataset.q;if(gold<q)return;gold-=q;inv[it.key]=(inv[it.key]||0)+q;svG();renderShop()});
- gShP.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const it=IT[+b.dataset.u];P.sp=it.key;pnClose(gShP);spUpd();toast(it.name)})}
+ gShP.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const it=IT[+b.dataset.u];if(it.mode==='basic'){P.sp=0;sel(HOT.indexOf(it.key))}else P.sp=it.key;pnClose(gShP);spUpd();toast(it.name)})}
 document.getElementById('bBag').onclick=()=>{if(started)openShop()};
 function shufSeed(a,sd){a=a.slice();let t=sd*2654435761>>>0;const r=()=>{t=(t+0x6D2B79F5)>>>0;let z=t;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const LS_K='sems_world_lcur';let lcur=0;try{lcur=Math.max(0,+localStorage.getItem(LS_K)||0)}catch(e){}
@@ -1832,6 +1839,51 @@ sapB.onclick=()=>{if(!sapPos||paused)return;const SR=window.SpeechRecognition||w
  try{const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=4;r.onresult=e=>{let ok=false;for(let i=0;i<e.results[0].length;i++){const t=e.results[0][i].transcript.replace(/[\u064B-\u065F\u0670]/g,'');if(/(سبحان|সুবহান|সুবহা|subhan|subhaan|sobhan|subkhan)/i.test(t))ok=true}ok?sapGrow():toast('ঠিক শুনতে পাইনি — আবার বলো, বা "জোরে বলেছি" চাপো')};r.onerror=()=>toast('মাইক কাজ করেনি — "জোরে বলেছি" চাপো');r.start();toast('🎤 শুনছি… বলো: সুবহানাল্লাহ')}catch(e){}};
 document.getElementById('bTk').onclick=()=>{if(started)openTask()};
 spUpd();
+/* ---- আমার স্থান ও হোম ---- */
+const PK2='sems_world_places';let PL={l:[],h:-1};try{PL=JSON.parse(localStorage.getItem(PK2)||'null')||PL}catch(e){}
+const svPL=()=>{try{localStorage.setItem(PK2,JSON.stringify(PL))}catch(e){}};
+const gPlP=document.createElement('div');gPlP.className='pn';document.body.appendChild(gPlP);
+function openPl(){if(pnOpen(gPlP))renderPl()}
+function goPl(p){P.fly=false;flyUI();P.x=p.x;P.z=p.z;P.y=p.y+.3;P.vy=0;P.vx=P.vz=0;let g=0;while(hit(P.x,P.y,P.z)&&g++<60)P.y+=1;toast('📍 '+p.n)}
+function renderPl(){let h='<div class="pn-in"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">🏠 '+T2('আমার স্থান','My places')+'</h3><button class="x" id="gzPlX">✕</button></div>';
+ if(PL.h>=0&&PL.l[PL.h])h+='<button class="bq ok" id="gzHome" style="text-align:center;background:#16a34a;border-color:#22c55e">🏠 '+T2('হোমে যাও','Go home')+': '+esc2(PL.l[PL.h].n)+'</button>';
+ h+='<div class="sr"><input id="gzPn" maxlength="30" placeholder="'+T2('স্থানের নাম (যেমন: আমার মসজিদ)','Place name')+'" style="flex:1;min-width:0;border:0;border-radius:8px;padding:8px;font:inherit"><button id="gzPa">📍 '+T2('এখানে সেট করো','Set here')+'</button></div>';
+ PL.l.forEach((p,i)=>{h+='<div class="sr"><span>'+(i===PL.h?'🏠 ':'📍 ')+esc2(p.n)+'<small>'+(p.lon!=null?p.lat.toFixed(2)+'°, '+p.lon.toFixed(2)+'°':'X '+Math.round(p.x)+' Z '+Math.round(p.z))+'</small></span><button data-g="'+i+'">'+T2('যাও','Go')+'</button><button class="u" data-h="'+i+'">'+(i===PL.h?T2('হোম ✔','Home ✔'):T2('হোম','Home'))+'</button><button data-r="'+i+'" style="background:#475569">✏</button><button data-d="'+i+'" style="background:#b91c1c">🗑</button></div>'});
+ if(!PL.l.length)h+='<p style="opacity:.8">'+T2('এখনো কোনো স্থান সেট করোনি। তোমার স্থাপনার পাশে দাঁড়িয়ে নাম দিয়ে "এখানে সেট করো" চাপো। ম্যাপেও এই স্থান দেখা যাবে।','No places yet. Stand near your building, give a name and tap "Set here". It will show on the map too.')+'</p>';
+ gPlP.innerHTML=h+'</div>';document.getElementById('gzPlX').onclick=()=>pnClose(gPlP);
+ const hm=document.getElementById('gzHome');if(hm)hm.onclick=()=>{pnClose(gPlP);goPl(PL.l[PL.h])};
+ document.getElementById('gzPa').onclick=()=>{const n=(document.getElementById('gzPn').value||'').trim()||T2('আমার স্থাপনা','My building'),ll=curLL();PL.l.push({n:n,x:P.x,y:P.y,z:P.z,lon:ll?ll[0]:null,lat:ll?ll[1]:null});if(PL.h<0)PL.h=PL.l.length-1;svPL();renderPl();toast('📍 '+n)};
+ gPlP.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{pnClose(gPlP);goPl(PL.l[+b.dataset.g])});
+ gPlP.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{PL.h=+b.dataset.h;svPL();renderPl()});
+ gPlP.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;PL.l.splice(i,1);if(PL.h===i)PL.h=-1;else if(PL.h>i)PL.h--;svPL();renderPl()});
+ gPlP.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const p=PL.l[+b.dataset.r],n=prompt(T2('নতুন নাম','New name'),p.n);if(n){p.n=n.slice(0,30);svPL();renderPl()}})}
+document.getElementById('bPl').onclick=()=>{if(started)openPl()};
+const _md=mDraw;mDraw=function(){_md();try{const me=curLL();const mk=(lo,la,col,txt,r)=>{const q=px(lo,la);if(q[0]<-20||q[1]<-20||q[0]>MV.W+20||q[1]>MV.H+20)return;mg.beginPath();mg.arc(q[0],q[1],r,0,7);mg.fillStyle=col;mg.fill();mg.lineWidth=2.5;mg.strokeStyle='#fff';mg.stroke();mg.font='bold 12px sans-serif';mg.textAlign='left';mg.lineWidth=3;mg.strokeStyle='rgba(0,0,0,.7)';mg.strokeText(txt,q[0]+r+4,q[1]+4);mg.fillStyle='#fff';mg.fillText(txt,q[0]+r+4,q[1]+4)};
+ PL.l.forEach((p,i)=>{if(p.lon!=null)mk(p.lon,p.lat,i===PL.h?'#22c55e':'#f59e0b',(i===PL.h?'🏠 ':'📍 ')+p.n,i===PL.h?8:6)});
+ if(me)mk(me[0],me[1],'#3b82f6',T2('আমি','Me'),8)}catch(e){}};
+/* ---- বাস্তব সময় ও আবহাওয়া ---- */
+const wxC=document.createElement('canvas');wxC.id='wxC';wxC.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4';document.body.appendChild(wxC);
+const wxI=document.createElement('div');wxI.id='wxI';wxI.style.cssText='position:fixed;top:34px;right:8px;z-index:6;font-size:12px;color:#fff;background:#0006;border-radius:10px;padding:3px 8px;pointer-events:none;text-align:right';document.body.appendChild(wxI);
+const WX={kind:'clear',cloud:0,key:'',at:0},mix=(a,b,t)=>a+(b-a)*t,smx=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+let wxLL=null;
+function wxFetch(lo,la){const key=Math.round(lo)+','+Math.round(la),n=Date.now();if(key===WX.key&&n-WX.at<900000)return;WX.key=key;WX.at=n;
+ try{fetch('https://api.open-meteo.com/v1/forecast?latitude='+la.toFixed(2)+'&longitude='+lo.toFixed(2)+'&current=weather_code,cloud_cover').then(r=>r.json()).then(j=>{const c=j&&j.current;if(!c)return;const w=c.weather_code;WX.cloud=(c.cloud_cover||0)/100;WX.kind=(w===45||w===48)?'fog':([71,73,75,77,85,86].indexOf(w)>=0)?'snow':((w>=51&&w<=67)||(w>=80&&w<=82)||w>=95)?'rain':'clear'}).catch(()=>{})}catch(e){}}
+window.__setWX=(k,c)=>{WX.kind=k;WX.cloud=c||0;WX.at=Date.now()+1e12;WX.key='x'};
+const pt=[];for(let i=0;i<150;i++)pt.push([Math.random(),Math.random(),Math.random()]);
+function envUpd(dt){const ll=curLL()||[-new Date().getTimezoneOffset()/4,23.8],lo=ll[0],la=ll[1];wxLL=ll;wxFetch(lo,la);
+ const d=new Date(),uh=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600,lt=(uh+lo/15+48)%24,doy=Math.floor((d-new Date(d.getUTCFullYear(),0,0))/864e5),
+  de=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+doy)/365),ph=la*Math.PI/180,Hh=(lt-12)*Math.PI/12,sE=Math.sin(ph)*Math.sin(de)+Math.cos(ph)*Math.cos(de)*Math.cos(Hh);
+ const day=smx(-.12,.2,sE),k=WX.kind,gl2=k==='clear'?Math.max(0,WX.cloud-.5)*.6:k==='fog'?.8:.7;
+ let L=.26+.74*day;L*=1-.18*gl2;let c=[mix(.03,.53,day),mix(.05,.81,day),mix(.14,.92,day)];const du=Math.max(0,1-Math.abs(sE)/.18);c=c.map((v,i)=>mix(v,[.92,.5,.28][i],du*.4));
+ const gc=k==='snow'?[.82,.85,.9]:k==='fog'?[.76,.78,.8]:[.55,.6,.66];c=c.map((v,i)=>mix(v,gc[i]*(.3+.7*day),k==='clear'?gl2*.7:k==='fog'?.9:.65));
+ SKY[0]=c[0];SKY[1]=c[1];SKY[2]=c[2];ENV.L=L;ENV.fog=k==='fog'?.28:k==='snow'?.6:k==='rain'?.7:1;
+ const hh=Math.floor(lt),mm=Math.floor((lt-hh)*60),ic=sE<-.05?'🌙':sE<.12?'🌅':'☀️',wi={fog:'🌫 '+T2('কুয়াশা','Fog'),snow:'❄️ '+T2('তুষারপাত','Snow'),rain:'🌧 '+T2('বৃষ্টি','Rain'),clear:WX.cloud>.6?'☁️ '+T2('মেঘলা','Cloudy'):''}[k];
+ wxI.textContent=ic+' '+T2('স্থানীয় সৌর-সময় ','Local solar time ')+bnumL2(hh)+':'+bnumL2(mm<10?'0'+mm:mm)+(wi?' • '+wi:'');
+ const g=wxC.getContext('2d'),W=wxC.width=innerWidth,H=wxC.height=innerHeight;g.clearRect(0,0,W,H);
+ if(k==='rain'||k==='snow'){const t=performance.now()/1000;g.strokeStyle='rgba(190,215,255,.55)';g.fillStyle='rgba(255,255,255,.85)';g.lineWidth=1.3;pt.forEach(p=>{if(k==='rain'){const y=((p[1]+t*1.3*(.7+p[2]*.6))%1)*H,x=p[0]*W-y*.12;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+16);g.stroke()}else{const y=((p[1]+t*.18*(.6+p[2]))%1)*H,x=(p[0]*W+Math.sin(t*1.2+p[2]*9)*14)%W;g.beginPath();g.arc(x,y,1.6+p[2]*1.6,0,7);g.fill()}})}}
+const bnumL2=n=>BK.lang==='en'?String(n):bnum(n);
+const _ut3=updTask;updTask=function(){_ut3();if(started)envUpd()};
+window.__T.ENV=ENV;window.__T.WX=WX;
 requestAnimationFrame(frame);
 })();
 </script></body></html>
