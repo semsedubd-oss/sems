@@ -1174,7 +1174,7 @@ if(TOUCH){document.getElementById('joy').style.display='block';document.getEleme
 const DK='sems_world_done',PK='sems_world_pend',YK='sems_world_day';
 const TEACH=/[?&]teacher=1/.test(location.search);
 let done={};try{done=JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){}
-const bnum=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const bnum=x=>{try{if(BK.lang==='en')return String(x)}catch(e){}return String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])};
 let paused=false;
 const WC=window.WORLD_CONTENT||{};
 const dkey=()=>{const n=new Date();return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate()};
@@ -1513,7 +1513,7 @@ function applyLang(){const en=BK.lang==='en';document.documentElement.lang=en?'e
  document.querySelectorAll('#bar .sl').forEach((e,i)=>{e.title=en?HNE[HOT[i]]:HN[HOT[i]]});
  const sb=document.getElementById('shBtn');if(sb)sb.textContent=en?'🛡 Say A\'udhu billah':'🛡 আউযু বিল্লাহ পড়ো';
  shLang();nb=-1;nbl=''}
-const EN_T={'🚶 নেমে এসেছো — এখন হাঁটছো':'🚶 You landed — walking now','📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'📖 The book cannot be broken — stand beside it and open it','এটি ভাঙা যায় না':'This cannot be broken','🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না':'🔒 Historic structure is protected — it cannot be broken or changed','🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না':'🔒 You cannot place blocks at a historic structure','চারাগাছ ঘাস বা মাটির ওপরে লাগাও':'Plant saplings on grass or dirt','নিজের জায়গায় ব্লক বসানো যায় না':'You cannot place a block where you stand','এখানে জায়গা নেই':'Not enough room here','🌳 গাছ বড় হয়ে গেল!':'🌳 The tree has grown!','❌ ভুল — আরেকটি উত্তর বেছে নাও':'❌ Wrong — choose another answer','🔒 এটি আজকের টাস্ক নয় — কাল আসবে':'🔒 Not today\'s task — it comes tomorrow','✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ Flying: ⬆ = up, ⬇ = down','✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)':'✈ Flying (Space = up, Shift = down)','হাঁটা মোড':'Walking mode'};
+const EN_T={'এই ব্লক নেই — 🎒 থেকে গোল্ড দিয়ে কিনো':"You don't have this block — buy it with gold from 🎒",'এই ব্লক শেষ — 🎒 থেকে গোল্ড দিয়ে কেনো':'Out of this block — buy more with gold from 🎒','🌱 চারা লাগানো হলো! কাছে গিয়ে "সুবহানাল্লাহ" বাটন চাপলে বড় হবে':'🌱 Sapling planted! Go close and press the "Subhanallah" button to make it grow','🚪 দরজা খুলল':'🚪 Door opened','🚪 দরজা বন্ধ':'🚪 Door closed','🕋 কাবার ছাদে ওঠা যায় না':"You can't climb onto the Ka'bah roof",'✨ সুবহানাল্লাহ!':'✨ Subhanallah!','ঠিক শুনতে পাইনি — আবার বলো, বা "জোরে বলেছি" চাপো':'Could not hear clearly — say it again, or tap "I said it aloud"','মাইক কাজ করেনি — "জোরে বলেছি" চাপো':'The microphone did not work — tap "I said it aloud"','🎤 শুনছি… বলো: সুবহানাল্লাহ':'🎤 Listening… say: Subhanallah','🚶 নেমে এসেছো — এখন হাঁটছো':'🚶 You landed — walking now','📖 বই ভাঙা যায় না — পাশে গিয়ে খোলো':'📖 The book cannot be broken — stand beside it and open it','এটি ভাঙা যায় না':'This cannot be broken','🔒 ঘটনার স্থাপনা সংরক্ষিত — ভাঙা বা বদলানো যায় না':'🔒 Historic structure is protected — it cannot be broken or changed','🔒 ঘটনার স্থাপনার কাছে ব্লক বসানো যায় না':'🔒 You cannot place blocks at a historic structure','চারাগাছ ঘাস বা মাটির ওপরে লাগাও':'Plant saplings on grass or dirt','নিজের জায়গায় ব্লক বসানো যায় না':'You cannot place a block where you stand','এখানে জায়গা নেই':'Not enough room here','🌳 গাছ বড় হয়ে গেল!':'🌳 The tree has grown!','❌ ভুল — আরেকটি উত্তর বেছে নাও':'❌ Wrong — choose another answer','🔒 এটি আজকের টাস্ক নয় — কাল আসবে':'🔒 Not today\'s task — it comes tomorrow','✈ উড়ছো: ⬆ = উপরে, ⬇ = নিচে':'✈ Flying: ⬆ = up, ⬇ = down','✈ উড়ছো (স্পেস = উপরে, Shift = নিচে)':'✈ Flying (Space = up, Shift = down)','হাঁটা মোড':'Walking mode'};
 const trn=s=>EN_T[s]?T2(s,EN_T[s]):s;
 /* ---- শয়তান ও আউযু বিল্লাহ ---- */
 const SH={s:null,hearts:3,next:45,cnt:0,panel:false,flash:0,lastHit:0};try{SH.cnt=+localStorage.getItem('sems_world_shay')||0}catch(e){}
@@ -1790,7 +1790,7 @@ document.getElementById('bBag').onclick=()=>{if(started)openShop()};
 function shufSeed(a,sd){a=a.slice();let t=sd*2654435761>>>0;const r=()=>{t=(t+0x6D2B79F5)>>>0;let z=t;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const LS_K='sems_world_lcur';let lcur=0;try{lcur=Math.max(0,+localStorage.getItem(LS_K)||0)}catch(e){}
 const LL=()=>window.WORLD_LESSONS||[];
-function curLesson(){const L=LL();return L.length?L[lcur%L.length]:null}
+function curLesson(){const L=LL();if(!L.length)return null;const l=L[lcur%L.length];if(BK.lang==='en'&&l.en)return Object.assign({},l,{topic:l.en.topic,intro:l.en.intro,q:l.en.q});return l}
 let LB=null;
 function openTask(){if(!pnOpen(gTkP))return;LB={pg:0,att:0};renderBook()}
 const esc2=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -1833,9 +1833,10 @@ const sapB=document.createElement('button');sapB.id='bSap';sapB.textContent='�
 function findSap(){let b=null,bd=36;const px=Math.floor(P.x),py=Math.floor(P.y),pz=Math.floor(P.z);for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++)for(let dy=-3;dy<=3;dy++)if(get(px+dx,py+dy,pz+dz)===SAPID){const d=dx*dx+dz*dz+dy*dy;if(d<bd){bd=d;b=[px+dx,py+dy,pz+dz]}}return b}
 const _ut2=updTask;updTask=function(){_ut2();const n=performance.now();if(n-sapT>350){sapT=n;sapPos=(started&&!paused)?findSap():null;sapB.style.display=sapO.style.display=sapPos?'block':'none'}};
 function sapGrow(){if(!sapPos)return;const[x,y,z]=sapPos;setB(x,y,z,B.AIR,true);toast('✨ সুবহানাল্লাহ!');SND.plc(B.GLASS);growTree(x,y,z);if(get(x,y,z)===B.AIR)setB(x,y,z,SAPID,true);sapPos=null;sapB.style.display='none';sapO.style.display='none'}
-const sapO=document.createElement('button');sapO.id='bSapOk';sapO.textContent='✅ জোরে বলেছি';document.body.appendChild(sapO);sapO.onclick=()=>{if(!paused)sapGrow()};
-sapB.textContent='🎤 সুবহানাল্লাহ বলো';
-sapB.onclick=()=>{if(!sapPos||paused)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('এই ব্রাউজারে মাইক নেই — "জোরে বলেছি" চাপো');return}
+const sapO=document.createElement('button');sapO.id='bSapOk';sapO.textContent=T2('✅ জোরে বলেছি','✅ I said it aloud');document.body.appendChild(sapO);sapO.onclick=()=>{if(!paused)sapGrow()};
+(function(){const TT={'পোর্টাল':'Portal','উড়ি':'Fly','মানচিত্র':'Map','কাছাকাছি স্থান':'Nearby places','আমার স্থান':'My places','টাস্ক':'Task','গোল্ড ও ব্লক':'Gold & blocks','খোঁজো':'Search'};if(BK.lang==='en')document.querySelectorAll('[title]').forEach(e=>{if(TT[e.title])e.title=TT[e.title]})})();
+sapB.textContent=T2('🎤 সুবহানাল্লাহ বলো','🎤 Say Subhanallah');
+sapB.onclick=()=>{if(!sapPos||paused)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast(T2('এই ব্রাউজারে মাইক নেই — "জোরে বলেছি" চাপো','No microphone support in this browser — tap "I said it aloud"'));return}
  try{const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=4;r.onresult=e=>{let ok=false;for(let i=0;i<e.results[0].length;i++){const t=e.results[0][i].transcript.replace(/[\u064B-\u065F\u0670]/g,'');if(/(سبحان|সুবহান|সুবহা|subhan|subhaan|sobhan|subkhan)/i.test(t))ok=true}ok?sapGrow():toast('ঠিক শুনতে পাইনি — আবার বলো, বা "জোরে বলেছি" চাপো')};r.onerror=()=>toast('মাইক কাজ করেনি — "জোরে বলেছি" চাপো');r.start();toast('🎤 শুনছি… বলো: সুবহানাল্লাহ')}catch(e){}};
 document.getElementById('bTk').onclick=()=>{if(started)openTask()};
 spUpd();
