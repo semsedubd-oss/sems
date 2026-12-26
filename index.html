@@ -2545,13 +2545,20 @@ const HZ = Object.assign({
       '<button class="lg-go" onclick="HZ.next(' + S.si + '+1)">' + T('পরের ধাপ: শব্দ সাজাই ➜', 'Next: arrange the words ➜') + '</button>', HZ.pct());
   },
   /* ধাপ ২: শব্দ সাজাও */
-  s_puzzle() { const S = HZ.S; S.pi = 0; S.sub = 0; HZ.pzDraw(); },
+  s_puzzle() { const S = HZ.S; S.pi = 0; S.sub = 0; S.m0 = S.mist; S.h0 = S.hint; HZ.pzDraw(); },
+  /* স্কিপ: এই ধাপের ভুল/ইঙ্গিত স্কোর থেকে বাদ; direct=1 হলে ফাঁকা-পূরণও বাদ দিয়ে সরাসরি তিলাওয়াতে */
+  pzSkip(direct) {
+    const S = HZ.S; if (!S || S.steps[S.si] !== 'puzzle') return;
+    S.mist = S.m0 || 0; S.hint = S.h0 || 0; S.pzSkip = 1; S.sub = 0;
+    let t = S.si + 1; if (direct) { const r = S.steps.findIndex((x, i) => i > S.si && (x === 'recite' || x === 'chain')); if (r > 0) t = r; }
+    HZ.next(t);
+  },
   pzDraw() {
     const S = HZ.S, T = HZ.T, E = LG.E, a = S.ay[S.pi]; if (!a) return HZ.next(S.si + 1);
     const g = HZ.grp(HZ.wc(a)); S.pg = g; S.pn = 0; S.bank = LG.sh(g.map((t, i) => ({ t: t, i: i })));
     S.sub = S.pi / S.ay.length;
     HZ.frame(HZ.head('🧩 ' + T('শব্দ সাজাও', 'Arrange the words')) + '<div class="help" style="margin-bottom:6px">' + T('আয়াত ', 'Verse ') + HZ.num(a.n) + ' • ' + HZ.num(S.pi + 1) + '/' + HZ.num(S.ay.length) + ' — ' + T('সঠিক ক্রমে একটার পর একটা ট্যাপ করো', 'Tap the pieces in the right order') + '</div><button class="lg-sp" style="width:54px;height:54px;font-size:22px;box-shadow:none" onclick="HZ.one(' + a.n + ')">🔊</button>' +
-      '<div class="lg-ans lg-ar" id="hzAns" style="direction:rtl"></div><div class="pw-tl lg-ar" id="hzBank" style="direction:rtl">' + S.bank.map((b, i) => '<button class="lg-tile ar" data-i="' + i + '" onclick="HZ.pzPick(' + i + ')">' + E(b.t) + '</button>').join('') + '</div><div style="margin-top:12px;text-align:center"><button class="lg-skip" onclick="HZ.pzHint()">💡 ' + T('লুকমা (ইঙ্গিত)', 'Hint') + '</button></div>',
+      '<div class="lg-ans lg-ar" id="hzAns" style="direction:rtl"></div><div class="pw-tl lg-ar" id="hzBank" style="direction:rtl">' + S.bank.map((b, i) => '<button class="lg-tile ar" data-i="' + i + '" onclick="HZ.pzPick(' + i + ')">' + E(b.t) + '</button>').join('') + '</div><div style="margin-top:12px;text-align:center"><button class="lg-skip" onclick="HZ.pzHint()">💡 ' + T('লুকমা (ইঙ্গিত)', 'Hint') + '</button></div><div style="margin-top:14px;text-align:center"><button class="lg-skip" onclick="HZ.pzSkip(0)">⏭ ' + T('শব্দ সাজানো স্কিপ করি', 'Skip arranging words') + '</button> <button class="lg-skip" onclick="HZ.pzSkip(1)">🎤 ' + T('সরাসরি তিলাওয়াতে যাই', 'Go straight to recitation') + '</button><div class="help" style="margin-top:6px">' + T('স্কিপ করলে এই ধাপের স্কোর পাবে না।', 'If you skip, you will not get a score for this step.') + '</div></div>',
       '', HZ.pct());
   },
   pzPick(i) {
