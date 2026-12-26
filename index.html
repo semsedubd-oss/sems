@@ -2190,14 +2190,19 @@ const JZ = {
   norm(s) { return String(s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ئ/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه').replace(/ء/g, '').replace(/[^\u0621-\u064A\s]/g, '').replace(/\s+/g, ' ').trim(); },
   nobsm(ar) { const t = String(ar).split(/\s+/).filter(Boolean); if (t.length > 4 && JZ.norm(t.slice(0, 4).join(' ')) === 'بسم الله الرحمن الرحيم') return t.slice(4).join(' '); return String(ar).trim(); },
   lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = []; for (let j = 0; j <= n; j++) p[j] = j; for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; },
-  same(a, b) { if (a === b) return true; const L = Math.max(a.length, b.length); if (L < 4) return false; return JZ.lev(a, b) <= (L >= 8 ? 2 : 1); },
+  same(a, b) { if (a === b) return true; if (a.replace(/ي/g, 'ا') === b.replace(/ي/g, 'ا')) return true; const L = Math.max(a.length, b.length); if (L < 4) return false; return JZ.lev(a, b) <= (L >= 8 ? 2 : 1); },
   align(ar, said) {
-    const aw = String(ar).split(/\s+/).filter(Boolean), an = aw.map(JZ.norm), sw = JZ.norm(said).split(' ').filter(Boolean), m = an.length, n = sw.length, d = [];
+    const aw = String(ar).split(/\s+/).filter(x => JZ.norm(x)), an = aw.map(JZ.norm), sw = JZ.norm(said).split(' ').filter(Boolean), m = an.length, n = sw.length, d = [];
     for (let i = 0; i <= m; i++) { d[i] = []; for (let j = 0; j <= n; j++) d[i][j] = 0; }
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = JZ.same(an[i - 1], sw[j - 1]) ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
     const fl = an.map(() => false); let i = m, j = n;
     while (i > 0 && j > 0) { if (JZ.same(an[i - 1], sw[j - 1]) && d[i][j] === d[i - 1][j - 1] + 1) { fl[i - 1] = true; i--; j--; } else if (d[i - 1][j] >= d[i][j - 1]) i--; else j--; }
-    const res = { w: aw, f: fl, pct: m ? Math.round(d[m][n] / m * 100) : 0 };
+    /* শব্দ জোড়া/ভাঙা: শনাক্তকারী "لا ريب" কে "لاريب" বা উল্টোটা লিখলে ঠিক ধরা হবে */
+    for (let k = 0; k < m; k++) { if (fl[k]) continue;
+      if (k + 1 < m && !(fl[k] && fl[k + 1])) { const jn = an[k] + an[k + 1]; if (sw.some(t => JZ.same(jn, t))) { fl[k] = true; fl[k + 1] = true; } }
+      if (!fl[k]) for (let q = 0; q + 1 < n; q++) { if (JZ.same(an[k], sw[q] + sw[q + 1])) { fl[k] = true; break; } } }
+    let hit = 0; fl.forEach(x => { if (x) hit++; });
+    const res = { w: aw, f: fl, pct: m ? Math.round(Math.max(d[m][n], hit) / m * 100) : 0 };
     if (res.pct < 100) { const q = JZ.mqL(an, sw); if (q) return { w: aw, f: an.map(() => true), pct: 100 }; }
     return res;
   },
@@ -2320,7 +2325,7 @@ const JZ = {
       '<button class="lg-go" onclick="JZ.step1()">পরের ধাপ: তিলাওয়াত ➜</button>', .06);
   },
   /* ধাপ ২: তিলাওয়াত */
-  wordsHtml(a, r) { const w = String(a.ar).split(/\s+/).filter(Boolean); return w.map((x, i) => '<span class="' + (r && r.f ? (r.f[i] ? 'g' : 'r') : '') + '">' + LG.E(x) + '</span>').join(' ') + ' ' + JZ.no(a.n); },
+  wordsHtml(a, r) { const w = String(a.ar).split(/\s+/).filter(Boolean); let k = 0; return w.map(x => { if (!JZ.norm(x)) return '<span>' + LG.E(x) + '</span>'; const i = k++; return '<span class="' + (r && r.f ? (r.f[i] ? 'g' : 'r') : '') + '">' + LG.E(x) + '</span>'; }).join(' ') + ' ' + JZ.no(a.n); },
   recMsg(r) { return r.self && r.pct == null ? '✅ নিজে পড়েছি' : (r.pct >= 80 ? '🌟 ' + r.pct + '% মিলেছে — মাশা-আল্লাহ!' : r.pct >= 50 ? '👍 ' + r.pct + '% মিলেছে — আরেকবার চেষ্টা করো' : '🔁 ' + r.pct + '% — আয়াতটি আবার শুনে তারপর পড়ো') + (r.self ? ' ✅' : ''); },
   step1() {
     const S = JZ.S; S.step = 1; JZ.stop(); const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -2431,7 +2436,7 @@ const HZ = Object.assign({
   segs(j) { const a = HZ.JS[j - 1], b = HZ.JS[j] || [115, 1], out = []; let s = a[0], f = a[1]; while (s < b[0] || (s === b[0] && f < b[1])) { const last = s < b[0] ? HZ.NA[s - 1] : b[1] - 1; out.push([s, f, last]); s++; f = 1; } return out; },
   done(j) { const p = LG.p, n = (HZ.st().ch[j] || []).length; let d = 0; for (let k = 1; k <= n; k++) if (p.done['hz-' + j + '-' + k]) d++; return { d: d, n: n }; },
   jopen(j) { const o = HZ.order(), i = o.indexOf(j); if (HZ.st().all || i <= 0) return true; const q = HZ.done(o[i - 1]); return (q.n > 0 && q.d >= q.n) || HZ.done(j).d > 0; },
-  wc(a) { return String(a.ar).split(/\s+/).filter(Boolean); },
+  wc(a) { return String(a.ar).split(/\s+/).filter(x => x && JZ.norm(x)); },
   nw(w) { return JZ.norm(w); },
   async loadJ(j) { const ays = []; for (const g of HZ.segs(j)) { const d = await JZ.load(g[0]); d.ayahs.forEach(a => { if (a.n >= g[1] && a.n <= g[2]) ays.push(Object.assign({ s: g[0] }, a)); }); } return ays; },
   mkCh(ays) { const out = []; let cur = null, w = 0; for (const a of ays) { const n = HZ.wc(a).length; if (cur && (cur[0] !== a.s || w >= 14 || (cur[2] - cur[1] + 1) >= 5 || w + n > 38)) { out.push(cur); cur = null; w = 0; } if (!cur) cur = [a.s, a.n, a.n]; else cur[2] = a.n; w += n; } if (cur) out.push(cur); return out; },
