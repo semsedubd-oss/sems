@@ -5670,8 +5670,8 @@ const LR = {
   cellOf(di, rid) { return LR.load().plan[di].find(x => x.rid === rid) || null; },
   /* পোর্টালের ক্লাস রুটিন থেকে অটো-যুক্ত */
   sync() {
-    const d = LR.load(), rows = (DATA && DATA.routine) || [], want = {};
-    rows.forEach(r => { const di = dayIdx(r.Day), pr = parseRange(r.Time); if (di === 99 || !pr || pr.e <= pr.s) return; const rw = LR.rowFor(pr.s, pr.e), k = di + '|' + rw.id; want[k] = { di: di, rid: rw.id, l: String(r.Subject || '') + (r.Class ? ' · ' + r.Class : '') }; });
+    const d = LR.load(), rows = (DATA && DATA.routine) || [], want = {}; d.skip = d.skip || {};
+    rows.forEach(r => { const di = dayIdx(r.Day), pr = parseRange(r.Time); if (di === 99 || !pr || pr.e <= pr.s || d.skip['R' + pr.s + '|' + pr.e] || d.skip[di + '|' + pr.s + '|' + pr.e]) return; const rw = LR.rowFor(pr.s, pr.e), k = di + '|' + rw.id; want[k] = { di: di, rid: rw.id, l: String(r.Subject || '') + (r.Class ? ' · ' + r.Class : '') }; });
     for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto || want[i + '|' + x.rid]);
     Object.keys(want).forEach(k => { const w = want[k], c = LR.cellOf(w.di, w.rid); if (!c) d.plan[w.di].push({ id: LR.id(), rid: w.rid, k: 'work', l: w.l, auto: 1 }); else if (c.auto) c.l = w.l; });
     if (!d.seeded) { // প্রথমবার: ২৪ ঘণ্টার ফাঁকা অংশগুলোও সারি হিসেবে দেখানো
@@ -5704,8 +5704,15 @@ const LR = {
   rowT(id, w, v) { const r = LR.row(id), m = LR.parse(v); if (!r || m < 0) return; const o = { s: r.s, e: r.e }; r[w] = (w === 'e' && v === '23:59') ? 1440 : m; if (r.e <= r.s) { r.s = o.s; r.e = o.e; flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); } LR.save(); LR.bump(); },
   addRow() { const s = LR.parse(document.getElementById('lrRS').value), e = LR.parse(document.getElementById('lrRE').value); if (s < 0 || e <= s) { flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); return; } LR.rowFor(s, e); LR.save(); LR.bump(); },
   split(id) { const d = LR.load(), r = LR.row(id); if (!r || r.e - r.s < 10) return; const mid = Math.round((r.s + r.e) / 2 / 5) * 5, nr = { id: LR.id(), s: mid, e: r.e }; r.e = mid; d.rows.push(nr); LR.save(); LR.bump(); },
-  delRow(id) { const d = LR.load(); if (d.plan.some(p => p.some(x => x.rid === id)) && !confirm(LR.X('এই সারির সব স্লট মুছে যাবে। নিশ্চিত?', 'All slots in this row will be removed. Sure?'))) return; d.rows = d.rows.filter(r => r.id !== id); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => x.rid !== id); LR.save(); LR.bump(); },
-  resync() { const d = LR.load(); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto); LR.save(); LR.sync(); LR.bump(); flash(LR.X('ক্লাস রুটিন আনা হয়েছে', 'Classes imported')); },
+  delRow(id) {
+    const d = LR.load(), r = LR.row(id); if (!r) return;
+    if (!d.plan[0].concat(d.plan[1], d.plan[2], d.plan[3], d.plan[4], d.plan[5], d.plan[6]).some(x => x.rid === id)) { LR.doDel(id); return; }
+    LR.close(); const ov = document.createElement('div'); ov.id = 'lrOv'; ov.className = 'lr-ov';
+    ov.innerHTML = '<div class="lr-box"><h3>🗑 ' + LR.fm(r.s) + ' – ' + LR.fm(r.e) + '</h3><div class="help">' + LR.X('এই সারি ও এর সব স্লট মুছে যাবে। নিশ্চিত?', 'This row and all its slots will be removed. Sure?') + '</div><div class="lr-row"><button class="btn" onclick="LR.doDel(\'' + id + '\')">' + LR.X('হ্যাঁ, মুছুন', 'Yes, delete') + '</button><button class="btn ghost" onclick="LR.close()">' + LR.X('বাতিল', 'Cancel') + '</button></div></div>';
+    document.body.appendChild(ov);
+  },
+  doDel(id) { const d = LR.load(), r = LR.row(id); if (!r) return; d.skip = d.skip || {}; d.skip['R' + r.s + '|' + r.e] = 1; d.rows = d.rows.filter(x => x.id !== id); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => x.rid !== id); LR.save(); LR.close(); LR.bump(); },
+  resync() { const d = LR.load(); d.skip = {}; for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto); LR.save(); LR.sync(); LR.bump(); flash(LR.X('ক্লাস রুটিন আনা হয়েছে', 'Classes imported')); },
   cell(rid, di) {
     const r = LR.row(rid), c = LR.cellOf(di, rid), d = LR.load(); if (!r) return; LR.close();
     const ov = document.createElement('div'); ov.id = 'lrOv'; ov.className = 'lr-ov'; const k = c ? c.k[0] : 'e';
@@ -5720,6 +5727,7 @@ const LR = {
   setCell(rid, di) {
     const d = LR.load(), k = (document.querySelector('input[name=lrKk]:checked') || {}).value || 'e', l = document.getElementById('lrCL').value.trim(), all = document.getElementById('lrAll').checked;
     (all ? [0, 1, 2, 3, 4, 5, 6] : [di]).forEach(i => {
+      const old = d.plan[i].find(x => x.rid === rid); if (old && old.auto && k === 'e') { const r = LR.row(rid); d.skip = d.skip || {}; d.skip[i + '|' + r.s + '|' + r.e] = 1; }
       d.plan[i] = d.plan[i].filter(x => x.rid !== rid);
       if (k !== 'e') d.plan[i].push({ id: LR.id(), rid: rid, k: k === 'w' ? 'work' : k === 'f' ? 'free' : 'rest', l: l });
     });
