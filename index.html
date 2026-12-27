@@ -90,6 +90,14 @@ a.btn{text-decoration:none;display:inline-block}
 .lr-box input[type=text],.lr-box input:not([type]),.lr-row input,.lr-form input,.lr-form select{border:1.5px solid var(--line);border-radius:8px;padding:8px;font:inherit;max-width:100%}
 .lr-box input:not([type]){width:100%;box-sizing:border-box}.lr-chk{display:block;margin:8px 0;font-size:13px}
 .lr-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.lr-form{display:flex;gap:8px;flex-wrap:wrap}.lr-today{border:2px solid var(--blue)}
+
+.lr-gw{overflow-x:auto;margin:8px -4px}.lr-g2{border-collapse:collapse;min-width:680px;width:100%;font-size:12px}.lr-g2 th,.lr-g2 td{border:1px solid var(--line);padding:4px;text-align:center}
+.lr-g2 th{background:#eef0ff;position:sticky;top:0}.lr-g2 td{height:44px;min-width:70px;cursor:pointer;color:#fff;font-weight:600;word-break:break-word}
+.lr-rh{min-width:100px;background:#f6f7fd!important}.lr-rh input{width:92px;font-size:12px;padding:2px;border:1px solid var(--line);border-radius:6px;display:block;margin:0 auto 2px}.lr-mb{border:0;background:none;cursor:pointer;font-size:14px;padding:2px 6px}
+.lr-kw{background:#17406b}.lr-kf{background:#d32f2f}.lr-kr{background:#6b4e16}.lr-ke{background:#fff;color:#999!important}.lr-g2 td.lr-ke{background:#fafbff}
+.lr-g2 th.lr-td{background:#cfd4ff}.lr-g2 td.lr-ke.lr-td{background:#eef0ff}.lr-now{outline:3px solid #ffb300;outline-offset:-3px}
+.lr-leg{display:flex;gap:6px;flex-wrap:wrap}.lr-c{padding:3px 8px;border-radius:8px;color:#fff;font-size:12px}.lr-c.lr-ke{color:#666;border:1px solid var(--line)}
+.lr-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.lr-ch{margin:3px 4px 3px 0}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -5556,6 +5564,8 @@ const LR = {
     if (!d || typeof d !== 'object') d = {};
     d.k = LR.key(); d.plan = d.plan || {}; d.tasks = Array.isArray(d.tasks) ? d.tasks : []; d.log = d.log || {};
     for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = [];
+    d.rows = Array.isArray(d.rows) ? d.rows : [];
+    for (let i = 0; i < 7; i++) d.plan[i].forEach(x => { if (!x.rid) { let r = d.rows.find(q => q.s === x.s && q.e === x.e); if (!r) { r = { id: LR.id(), s: x.s, e: x.e }; d.rows.push(r); } x.rid = r.id; } });
     LR.D = d; return d;
   },
   save() {
@@ -5566,12 +5576,12 @@ const LR = {
   dkey(n) { const p = x => ('0' + x).slice(-2); return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); },
   di(n) { return (n.getDay() + 1) % 7; },
   mins(n) { return n.getHours() * 60 + n.getMinutes(); },
-  fm(m) { const p = x => ('0' + x).slice(-2); return dg(p(Math.floor(m / 60) % 24) + ':' + p(m % 60)); },
+  fm(m) { const p = x => ('0' + x).slice(-2); if (m >= 1440) return dg('24:00'); return dg(p(Math.floor(m / 60) % 24) + ':' + p(m % 60)); },
   parse(v) { const m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? (+m[1]) * 60 + (+m[2]) : -1; },
   dn(i) { return LR.X(['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'][i], ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][i]); },
   kind(k) { return k === 'free' ? '🕒' : k === 'rest' ? '☕' : '📚'; },
   kn(k) { return k === 'free' ? LR.X('ফ্রি সময়', 'Free time') : k === 'rest' ? LR.X('অবকাশ', 'Break') : LR.X('নির্ধারিত কাজ', 'Scheduled work'); },
-  slots(di) { return LR.load().plan[di].slice().sort((a, b) => a.s - b.s); },
+  slots(di) { const d = LR.load(); return d.plan[di].filter(x => d.rows.some(r => r.id === x.rid)).map(x => { const r = d.rows.find(q => q.id === x.rid); x.s = r.s; x.e = r.e; return x; }).sort((a, b) => a.s - b.s); },
   cur(n) { const m = LR.mins(n); return LR.slots(LR.di(n)).find(s => m >= s.s && m < s.e) || null; },
   next(n) { const m = LR.mins(n); return LR.slots(LR.di(n)).find(s => s.s > m) || null; },
   ent(n, s) { const l = LR.load().log, k = LR.dkey(n); return (l[k] && l[k][s.id]) || null; },
@@ -5652,44 +5662,68 @@ const LR = {
   },
   drop(id, mode) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (!s) return; LR.setEnt(n, s, mode === 'free' ? { a: 'drop', text: '' } : { a: 'skip', text: '' }); LR.close(); LR.tick(true); },
   undo(id) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (!s) return; LR.setEnt(n, s, { a: 'ok', text: '' }); LR.tick(true); },
-  /* ---- সাপ্তাহিক এডিটর (ট্যাব) ---- */
+  /* ---- সাপ্তাহিক গ্রিড (ট্যাব) ---- */
+  ds(i) { return LR.X(['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'][i], ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'][i]); },
+  id() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); },
+  row(id) { return LR.load().rows.find(r => r.id === id); },
+  rowFor(s, e) { const d = LR.load(); let r = d.rows.find(x => x.s === s && x.e === e); if (!r) { r = { id: LR.id(), s: s, e: e }; d.rows.push(r); } return r; },
+  cellOf(di, rid) { return LR.load().plan[di].find(x => x.rid === rid) || null; },
+  /* পোর্টালের ক্লাস রুটিন থেকে অটো-যুক্ত */
+  sync() {
+    const d = LR.load(), rows = (DATA && DATA.routine) || [], want = {};
+    rows.forEach(r => { const di = dayIdx(r.Day), pr = parseRange(r.Time); if (di === 99 || !pr || pr.e <= pr.s) return; const rw = LR.rowFor(pr.s, pr.e), k = di + '|' + rw.id; want[k] = { di: di, rid: rw.id, l: String(r.Subject || '') + (r.Class ? ' · ' + r.Class : '') }; });
+    for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto || want[i + '|' + x.rid]);
+    Object.keys(want).forEach(k => { const w = want[k], c = LR.cellOf(w.di, w.rid); if (!c) d.plan[w.di].push({ id: LR.id(), rid: w.rid, k: 'work', l: w.l, auto: 1 }); else if (c.auto) c.l = w.l; });
+    if (!d.seeded) { // প্রথমবার: ২৪ ঘণ্টার ফাঁকা অংশগুলোও সারি হিসেবে দেখানো
+      d.seeded = 1; const cov = d.rows.slice().sort((a, b) => a.s - b.s); let p = 0;
+      cov.forEach(r => { if (r.s > p) d.rows.push({ id: LR.id(), s: p, e: r.s }); p = Math.max(p, r.e); });
+      if (p < 1440) d.rows.push({ id: LR.id(), s: p, e: 1440 });
+      if (!d.rows.length) d.rows.push({ id: LR.id(), s: 0, e: 1440 });
+    }
+    LR.save();
+  },
   view() {
-    const d = LR.load(), n = LR.now(), tk = n && LR.dkey(n);
+    LR.sync(); const d = LR.load(), n = LR.now(), td = LR.di(n), nm = LR.mins(n), cs = LR.cur(n);
     let h = '<div class="card"><h3>🛠 ' + LR.X('ফ্রি সময়ের ব্যাকআপ কাজ', 'Free-time backup tasks') + ' <span class="badge">' + dg(d.tasks.length) + '/' + dg(LR.MAXT) + '</span></h3><div class="help">' + LR.X('ফ্রি সময়ে করার জন্য ৫–৬টি কাজ ঠিক করে রাখুন (যেমন: খাতা দেখা, স্লাইড তৈরি, লেসন প্ল্যান)।', 'Set 5–6 tasks to pick from in free time (e.g. check notebooks, make slides, lesson plan).') + '</div>' +
       d.tasks.map((x, i) => '<div class="item"><div class="t">' + dg(i + 1) + '. ' + esc(x) + '</div><button class="btn sm ghost" onclick="LR.delTask(' + i + ')">✕</button></div>').join('') +
-      (d.tasks.length < LR.MAXT ? '<div class="lr-row"><input id="lrNT" maxlength="80" placeholder="' + LR.X('নতুন কাজ লিখুন', 'New task') + '"><button class="btn sm" onclick="LR.addTask()">' + LR.X('যোগ', 'Add') + '</button></div>' : '') + '</div>';
-    h += '<div class="card"><h3>➕ ' + LR.X('স্লট যোগ করুন', 'Add a slot') + '</h3><div class="lr-form"><select id="lrDay">' + [0, 1, 2, 3, 4, 5, 6].map(i => '<option value="' + i + '"' + (i === LR.di(n) ? ' selected' : '') + '>' + LR.dn(i) + '</option>').join('') + '</select>' +
-      '<input type="time" id="lrS" value="09:00"><input type="time" id="lrE" value="10:00">' +
-      '<select id="lrK"><option value="work">📚 ' + LR.kn('work') + '</option><option value="free">🕒 ' + LR.kn('free') + '</option><option value="rest">☕ ' + LR.kn('rest') + '</option></select>' +
-      '<input id="lrL" maxlength="60" placeholder="' + LR.X('নাম (যেমন: ক্লাস ৫, নামায)', 'Label (e.g. Class 5, Prayer)') + '"><button class="btn" onclick="LR.addSlot()">' + LR.X('যোগ করুন', 'Add') + '</button></div>' +
-      '<div class="lr-row"><button class="btn sm ghost" onclick="LR.imp()">📥 ' + LR.X('পোর্টালের ক্লাস রুটিন থেকে আনুন', 'Import from portal class routine') + '</button><button class="btn sm' + (LR.isLive() ? '' : ' ghost') + '" onclick="LR.toggleLive()">📌 ' + (LR.isLive() ? LR.X('লাইভ নোটিফিকেশন চালু (বন্ধ করুন)', 'Live notification ON (turn off)') : LR.X('ফোনের নোটিফিকেশনে লাইভ রাখুন', 'Keep live in phone notifications')) + '</button></div></div>';
-    for (let i = 0; i < 7; i++) {
-      const L = LR.slots(i);
-      h += '<div class="card' + (i === LR.di(n) ? ' lr-today' : '') + '"><h3>' + LR.dn(i) + (i === LR.di(n) ? ' <span class="badge">' + LR.X('আজ', 'Today') + '</span>' : '') + '</h3>' +
-        (L.length ? L.map(s => { const e = i === LR.di(n) ? LR.ent(n, s) : null; return '<div class="item"><div><div class="t">' + LR.kind(s.k) + ' ' + esc(s.l || LR.kn(s.k)) + '</div><div class="s">' + LR.fm(s.s) + ' – ' + LR.fm(s.e) + ' · ' + LR.kn(s.k) + (e && e.text ? ' · ' + (e.a === 'skip' ? '⚠️ ' : '🛠 ') + esc(e.text) : '') + '</div></div><button class="btn sm ghost" onclick="LR.delSlot(' + i + ',\'' + s.id + '\')">✕</button></div>'; }).join('') + '<div class="lr-row"><button class="btn sm ghost" onclick="LR.copyDay(' + i + ')">' + LR.X('এই দিনের রুটিন সব দিনে কপি', 'Copy this day to all days') + '</button></div>' : '<div class="empty">' + LR.X('কোনো স্লট নেই', 'No slots') + '</div>') + '</div>';
-    }
+      (d.tasks.length < LR.MAXT ? '<div class="lr-row"><input id="lrNT" maxlength="80" placeholder="' + LR.X('নতুন কাজ লিখুন', 'New task') + '"><button class="btn sm" onclick="LR.addTask()">' + LR.X('যোগ', 'Add') + '</button></div>' : '') +
+      '<div class="lr-row"><button class="btn sm' + (LR.isLive() ? '' : ' ghost') + '" onclick="LR.toggleLive()">📌 ' + (LR.isLive() ? LR.X('লাইভ নোটিফিকেশন চালু (বন্ধ করুন)', 'Live notification ON (turn off)') : LR.X('ফোনের নোটিফিকেশনে লাইভ রাখুন', 'Keep live in phone notifications')) + '</button></div></div>';
+    const rows = d.rows.slice().sort((a, b) => a.s - b.s || a.e - b.e);
+    h += '<div class="card"><h3>🗓️ ' + LR.X('সাপ্তাহিক রুটিন — ২৪ ঘণ্টা × ৭ দিন', 'Weekly plan — 24 hours × 7 days') + '</h3><div class="help">' + LR.X('সারির সময় বদলাতে পারবেন। ঘরে ট্যাপ করে কাজ/ফ্রি/অবকাশ ঠিক করুন। পোর্টালের ক্লাস নিজে নিজে বসে যায়।', 'Edit row times. Tap a cell to set work / free / break. Portal classes are filled in automatically.') + '</div>' +
+      '<div class="lr-leg"><span class="lr-c lr-kw">📚 ' + LR.kn('work') + '</span><span class="lr-c lr-kf">🕒 ' + LR.kn('free') + '</span><span class="lr-c lr-kr">☕ ' + LR.kn('rest') + '</span><span class="lr-c lr-ke">' + LR.X('খালি', 'Empty') + '</span></div>' +
+      '<div class="lr-gw"><table class="lr-g2"><tr><th>' + LR.X('সময়', 'Time') + '</th>' + [0, 1, 2, 3, 4, 5, 6].map(i => '<th class="' + (i === td ? 'lr-td' : '') + '">' + LR.ds(i) + '</th>').join('') + '</tr>' +
+      rows.map(r => '<tr><th class="lr-rh"><input type="time" value="' + LR.hhmm(r.s) + '" onchange="LR.rowT(\'' + r.id + '\',\'s\',this.value)"><input type="time" value="' + LR.hhmm(r.e) + '" onchange="LR.rowT(\'' + r.id + '\',\'e\',this.value)"><div><button class="lr-mb" title="split" onclick="LR.split(\'' + r.id + '\')">✂</button><button class="lr-mb" title="delete" onclick="LR.delRow(\'' + r.id + '\')">✕</button></div></th>' +
+        [0, 1, 2, 3, 4, 5, 6].map(i => { const c = LR.cellOf(i, r.id), on = c && cs && cs.id === c.id; return '<td class="lr-k' + (c ? c.k[0] : 'e') + (i === td ? ' lr-td' : '') + (on ? ' lr-now' : '') + '" onclick="LR.cell(\'' + r.id + '\',' + i + ')">' + (c ? esc(c.l || LR.kn(c.k)) : '') + '</td>'; }).join('') + '</tr>').join('') + '</table></div>' +
+      '<div class="lr-row"><input type="time" id="lrRS" value="09:00"><input type="time" id="lrRE" value="10:00"><button class="btn sm" onclick="LR.addRow()">➕ ' + LR.X('সারি যোগ', 'Add row') + '</button><button class="btn sm ghost" onclick="LR.resync()">🔄 ' + LR.X('ক্লাস রুটিন আবার আনুন', 'Re-import classes') + '</button></div></div>';
     return '<div class="help" style="margin-bottom:8px">🕒 ' + LR.X('সময় বাংলাদেশ সময় (Asia/Dhaka)। রুটিন এই ডিভাইসের ব্রাউজারে সংরক্ষিত হয়।', 'Times are Bangladesh time (Asia/Dhaka). The plan is saved in this device\'s browser.') + '</div>' + h;
   },
-  id() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); },
+  hhmm(m) { const p = x => ('0' + x).slice(-2); return m >= 1440 ? '23:59' : p(Math.floor(m / 60)) + ':' + p(m % 60); },
   addTask() { const el = document.getElementById('lrNT'), v = el && el.value.trim(), d = LR.load(); if (!v) return; if (d.tasks.length >= LR.MAXT) return; d.tasks.push(v); LR.save(); render(); },
   delTask(i) { LR.load().tasks.splice(i, 1); LR.save(); render(); },
-  ovl(di, s, e, skip) { return LR.load().plan[di].some(x => x.id !== skip && s < x.e && e > x.s); },
-  addSlot() {
-    const di = +document.getElementById('lrDay').value, s = LR.parse(document.getElementById('lrS').value), e = LR.parse(document.getElementById('lrE').value), k = document.getElementById('lrK').value, l = document.getElementById('lrL').value.trim();
-    if (s < 0 || e < 0 || e <= s) { flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); return; }
-    if (LR.ovl(di, s, e)) { flash(LR.X('এই সময়ে আগের স্লটের সাথে মিলে যাচ্ছে', 'Overlaps another slot')); return; }
-    LR.load().plan[di].push({ id: LR.id(), s: s, e: e, k: k, l: l }); LR.save(); LR.last = ''; render();
+  bump() { LR.last = ''; LR.tick(true); render(); },
+  rowT(id, w, v) { const r = LR.row(id), m = LR.parse(v); if (!r || m < 0) return; const o = { s: r.s, e: r.e }; r[w] = (w === 'e' && v === '23:59') ? 1440 : m; if (r.e <= r.s) { r.s = o.s; r.e = o.e; flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); } LR.save(); LR.bump(); },
+  addRow() { const s = LR.parse(document.getElementById('lrRS').value), e = LR.parse(document.getElementById('lrRE').value); if (s < 0 || e <= s) { flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); return; } LR.rowFor(s, e); LR.save(); LR.bump(); },
+  split(id) { const d = LR.load(), r = LR.row(id); if (!r || r.e - r.s < 10) return; const mid = Math.round((r.s + r.e) / 2 / 5) * 5, nr = { id: LR.id(), s: mid, e: r.e }; r.e = mid; d.rows.push(nr); LR.save(); LR.bump(); },
+  delRow(id) { const d = LR.load(); if (d.plan.some(p => p.some(x => x.rid === id)) && !confirm(LR.X('এই সারির সব স্লট মুছে যাবে। নিশ্চিত?', 'All slots in this row will be removed. Sure?'))) return; d.rows = d.rows.filter(r => r.id !== id); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => x.rid !== id); LR.save(); LR.bump(); },
+  resync() { const d = LR.load(); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto); LR.save(); LR.sync(); LR.bump(); flash(LR.X('ক্লাস রুটিন আনা হয়েছে', 'Classes imported')); },
+  cell(rid, di) {
+    const r = LR.row(rid), c = LR.cellOf(di, rid), d = LR.load(); if (!r) return; LR.close();
+    const ov = document.createElement('div'); ov.id = 'lrOv'; ov.className = 'lr-ov'; const k = c ? c.k[0] : 'e';
+    ov.innerHTML = '<div class="lr-box"><h3>' + LR.dn(di) + ' · ' + LR.fm(r.s) + ' – ' + LR.fm(r.e) + '</h3>' +
+      '<div class="lr-seg">' + [['w', '📚 ' + LR.kn('work')], ['f', '🕒 ' + LR.kn('free')], ['r', '☕ ' + LR.kn('rest')], ['e', '⬜ ' + LR.X('খালি', 'Empty')]].map(x => '<label><input type="radio" name="lrKk" value="' + x[0] + '"' + (x[0] === k ? ' checked' : '') + '> ' + x[1] + '</label>').join('') + '</div>' +
+      '<input id="lrCL" maxlength="60" value="' + esc(c ? c.l : '') + '" placeholder="' + LR.X('নাম (যেমন: ক্লাস ৫, নামায)', 'Label (e.g. Class 5, Prayer)') + '">' +
+      (d.tasks.length ? '<div class="lr-or">' + LR.X('ব্যাকআপ কাজ থেকে নাম বসান', 'Use a backup task as label') + '</div>' + d.tasks.map(x => '<button class="btn sm ghost lr-ch" onclick="document.getElementById(\'lrCL\').value=this.textContent">' + esc(x) + '</button>').join('') : '') +
+      '<label class="lr-chk"><input type="checkbox" id="lrAll"> ' + LR.X('এই সময়ের সারিতে সব ৭ দিনেই বসান', 'Apply to this row on all 7 days') + '</label>' +
+      '<div class="lr-row"><button class="btn" onclick="LR.setCell(\'' + rid + '\',' + di + ')">' + LR.X('সংরক্ষণ', 'Save') + '</button><button class="btn ghost" onclick="LR.close()">' + LR.X('বাতিল', 'Cancel') + '</button></div></div>';
+    document.body.appendChild(ov);
   },
-  delSlot(di, id) { const p = LR.load().plan; p[di] = p[di].filter(x => x.id !== id); LR.save(); LR.last = ''; render(); },
-  copyDay(di) {
-    if (!confirm(LR.X('অন্য সব দিনের রুটিন বদলে যাবে। নিশ্চিত?', 'This replaces all other days. Sure?'))) return; const d = LR.load();
-    for (let i = 0; i < 7; i++) if (i !== di) d.plan[i] = d.plan[di].map(x => Object.assign({}, x, { id: LR.id() }));
-    LR.save(); LR.last = ''; render();
-  },
-  imp() {
-    const rows = (DATA && DATA.routine) || [], d = LR.load(); let c = 0;
-    rows.forEach(r => { const di = dayIdx(r.Day), pr = parseRange(r.Time); if (di === 99 || !pr || LR.ovl(di, pr.s, pr.e)) return; d.plan[di].push({ id: LR.id(), s: pr.s, e: pr.e, k: 'work', l: String(r.Subject || '') + (r.Class ? ' · ' + r.Class : '') }); c++; });
-    LR.save(); LR.last = ''; flash(LR.X('যোগ হয়েছে: ', 'Added: ') + dg(c)); render();
+  setCell(rid, di) {
+    const d = LR.load(), k = (document.querySelector('input[name=lrKk]:checked') || {}).value || 'e', l = document.getElementById('lrCL').value.trim(), all = document.getElementById('lrAll').checked;
+    (all ? [0, 1, 2, 3, 4, 5, 6] : [di]).forEach(i => {
+      d.plan[i] = d.plan[i].filter(x => x.rid !== rid);
+      if (k !== 'e') d.plan[i].push({ id: LR.id(), rid: rid, k: k === 'w' ? 'work' : k === 'f' ? 'free' : 'rest', l: l });
+    });
+    LR.save(); LR.close(); LR.bump();
   }
 };
 setInterval(() => { try { if (!document.hidden) LR.tick(); } catch (e) {} }, 1000);
