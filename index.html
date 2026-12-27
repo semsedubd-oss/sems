@@ -3271,7 +3271,7 @@ const QG = {
   },
   home() {
     QG.stop(); const o = JZ.shell(), p = LG.p, done = k => p.done['qs-' + (k + 1)] || 0;
-    o.innerHTML = '<div class="lg-top"><button class="x" onclick="QG.close()">✕</button><div class="lg-pb"><i style="width:' + Math.round(QG.SITES.filter((c, i) => done(i)).length / QG.SITES.length * 100) + '%"></i></div></div><div class="lg-body"><div class="lg-q">⛏️ Safar</div><div class="help" style="margin-bottom:10px">ব্লকের জগতে হেঁটে কুরআনে বর্ণিত ' + JZ.bn(QG.SITES.length) + 'টি ঘটনাস্থলে পৌঁছাও (আলোর স্তম্ভ ও তীর দেখে এগোও)। মাঝে মাঝে শয়তান আসবে — <b>"আউযু বিল্লাহি মিনাশ শাইতানির রাজীম"</b> পড়লে সে দূর হয়ে যাবে। <b>আঙুল টেনে</b> হাঁটো (কম্পিউটারে ← ↑ → ↓ বা WASD)।</div><div class="lg-sw"><button class="' + (QG.girl ? '' : 'on') + '" onclick="QG.girl=false;QG.home()">👦 ছেলে</button><button class="' + (QG.girl ? 'on' : '') + '" onclick="QG.girl=true;QG.home()">👧 মেয়ে</button></div><button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.go()">▶ জগতে প্রবেশ</button>' +
+    o.innerHTML = '<div class="lg-top"><button class="x" onclick="QG.close()">✕</button><div class="lg-pb"><i style="width:' + Math.round(QG.SITES.filter((c, i) => done(i)).length / QG.SITES.length * 100) + '%"></i></div></div><div class="lg-body"><div class="lg-q">⛏️ Safar</div><div class="help" style="margin-bottom:10px">ব্লকের জগতে হেঁটে কুরআনে বর্ণিত ' + JZ.bn(QG.SITES.length) + 'টি ঘটনাস্থলে পৌঁছাও (আলোর স্তম্ভ ও তীর দেখে এগোও)। মাঝে মাঝে শয়তান আসবে — <b>"আউযু বিল্লাহি মিনাশ শাইতানির রাজীম"</b> পড়লে সে দূর হয়ে যাবে। <b>আঙুল টেনে</b> হাঁটো (কম্পিউটারে ← ↑ → ↓ বা WASD)।</div><button class="lg-go" style="margin:0 0 10px" onclick="QG.fr()">🌴 ' + (XL.on() ? 'Fruit journey: walk, collect dates and fruits, answer Quran questions for 5× score' : 'ফল সংগ্রহের যাত্রা: হাঁটো, খেজুর ও ফল কুড়াও, কুরআনের প্রশ্নে ৫ গুণ স্কোর') + '</button><div class="lg-sw"><button class="' + (QG.girl ? '' : 'on') + '" onclick="QG.girl=false;QG.home()">👦 ছেলে</button><button class="' + (QG.girl ? 'on' : '') + '" onclick="QG.girl=true;QG.home()">👧 মেয়ে</button></div><button class="pw-go" style="background:linear-gradient(135deg,#15803d,#65a30d);box-shadow:0 5px 0 #14532d" onclick="QG.go()">▶ জগতে প্রবেশ</button>' +
       QG.SITES.map((c, i) => '<div class="jz-su"><b>' + (done(i) ? '✅ ' : '📍 ') + JZ.bn(i + 1) + '. ' + LG.E(c.n) + '</b>' + (done(i) ? ' ' + LG.stars(done(i)) : '') + '<br><small style="color:#5b6078">' + LG.E(c.ref) + '</small></div>').join('') +
       '<div class="help" style="text-align:center;margin:12px 0">নবী-রাসূলদের চেহারা বা মূর্তি দেখানো হয় না — শুধু স্থান ও কাহিনী। ঘটনাগুলো কুরআনের বর্ণনা অনুসারে সংক্ষেপে; বিস্তারিত তাফসীর শিক্ষকের কাছে জেনে নিও।</div></div>';
     const x = o.querySelector('.lg-top .x'); if (x) x.setAttribute('onclick', 'QG.close()');
@@ -3389,6 +3389,129 @@ const QG = {
   }
 };
 try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
+/* ---- 🌴 ফল সংগ্রহের যাত্রা (Safar-এর নতুন মোড) ---- */
+Object.assign(QG, {
+  FK: {
+    date: { pt: 1, w: 62, q: 1, bn: 'খেজুর', en: 'Date', sp: ['..BB....', '.BDDB...', '.BDDDB..', '.BDHDB..', '.BDDDB..', '..BDDB..', '..BDDB..', '...BB...'], pal: { B: '#4a2a10', D: '#9c5b24', H: '#d9a05f' } },
+    melon: { pt: 5, w: 9, q: 0, bn: 'তরমুজ', en: 'Watermelon', sp: ['........', '.GGGGGG.', 'GRRRRRRG', 'GRKRRKRG', 'GRRRKRRG', '.GRRRRG.', '..GRRG..', '........'], pal: { G: '#2f8f3a', R: '#e53e3e', K: '#1a1a1a' } },
+    grape: { pt: 3, w: 9, q: 1, bn: 'আঙ্গুর', en: 'Grapes', sp: ['...SS...', '..PPPP..', '.PPHPPP.', '.PPPPPP.', '..PHPPP.', '..PPPP..', '...PP...', '........'], pal: { S: '#3f7a2a', P: '#6b2fa0', H: '#a56fd6' } },
+    fig: { pt: 3, w: 8, q: 1, bn: 'ডুমুর', en: 'Fig', sp: ['...SS...', '...PP...', '..PPPP..', '.PPHPPP.', '.PPPPPP.', '.PPRRPP.', '..PPPP..', '........'], pal: { S: '#3f7a2a', P: '#6d3a5e', H: '#a0678f', R: '#d65a6e' } },
+    pom: { pt: 4, w: 7, q: 1, bn: 'ডালিম', en: 'Pomegranate', sp: ['..R.R.R.', '..RRRRR.', '.RRRRRRR', '.RRHRRRR', '.RRRRRRR', '.RRRRRRR', '..RRRRR.', '........'], pal: { R: '#c0261f', H: '#ef6a5e' } },
+    olive: { pt: 3, w: 5, q: 1, bn: 'যাইতুন', en: 'Olive', sp: ['....S...', '...GG...', '..GGGG..', '..GHGG..', '..GGGG..', '..GGGG..', '...GG...', '........'], pal: { S: '#6b4a2b', G: '#5b7f2b', H: '#9cc255' } }
+  },
+  /* কুরআন-সংক্রান্ত তথ্য (সংক্ষিপ্ত; আয়াতের পাঠ নয়) ও কুইজ — শিক্ষক/আলিমের যাচাই প্রয়োজন */
+  FI: {
+    date: [
+      { rf: 'সূরা মারইয়াম ১৯:২৩-২৫', tb: 'মারইয়াম (আ.) সন্তান প্রসবের কষ্টে ছিলেন। তখন একটি খেজুর গাছের কাছে তাঁকে গাছের কাণ্ড নাড়া দিতে বলা হয়, যাতে পাকা খেজুর পড়ে এবং তিনি খেতে পারেন।', te: 'Maryam (a.s.) was in the pain of childbirth. She was told, near a date palm, to shake its trunk so that ripe dates would fall for her to eat.', qb: 'মারইয়াম (আ.)-এর খেজুরের কাহিনীটি কুরআনের কোন সূরায় আছে?', qe: 'In which surah is the story of Maryam (a.s.) and the dates?', a: ['সূরা মারইয়াম', 'সূরা ফীল', 'সূরা কাউসার', 'সূরা ইখলাস'], ae: ['Surah Maryam', 'Surah Al-Fil', 'Surah Al-Kawthar', 'Surah Al-Ikhlas'] },
+      { rf: 'সূরা ইয়াসীন ৩৬:৩৪', tb: 'সূরা ইয়াসীনে আল্লাহর নিদর্শনগুলোর মধ্যে খেজুর ও আঙ্গুরের বাগান সৃষ্টির কথা আছে, যেখানে তিনি ঝর্ণা প্রবাহিত করেন।', te: 'Surah Ya-Sin mentions among the signs of Allah the creation of gardens of dates and grapes, in which He makes springs flow.', qb: 'সূরা ইয়াসীনে কোন দুটি ফলের বাগানের কথা আল্লাহর নিদর্শন হিসেবে এসেছে?', qe: 'Which two fruit gardens are mentioned as signs of Allah in Surah Ya-Sin?', a: ['খেজুর ও আঙ্গুর', 'কলা ও আম', 'তরমুজ ও লিচু', 'কাঁঠাল ও পেয়ারা'], ae: ['Dates and grapes', 'Bananas and mangoes', 'Watermelon and lychee', 'Jackfruit and guava'] }
+    ],
+    grape: [
+      { rf: 'সূরা নাহল ১৬:৬৭', tb: 'সূরা নাহলে খেজুর ও আঙ্গুরকে আল্লাহর দেওয়া রিযিক ও নিয়ামত হিসেবে উল্লেখ করা হয়েছে; এতে চিন্তাশীলদের জন্য নিদর্শন আছে।', te: 'Surah An-Nahl mentions dates and grapes as provision and blessings from Allah, with a sign in it for people who think.', qb: 'খেজুর ও আঙ্গুরকে আল্লাহর নিয়ামত হিসেবে উল্লেখ করা হয়েছে কোন সূরায়?', qe: 'In which surah are dates and grapes mentioned as blessings of Allah?', a: ['সূরা নাহল', 'সূরা কাউসার', 'সূরা আসর', 'সূরা নাস'], ae: ['Surah An-Nahl', 'Surah Al-Kawthar', 'Surah Al-Asr', 'Surah An-Nas'] },
+      { rf: 'সূরা কাহফ ১৮:৩২', tb: 'সূরা কাহফে দুই বাগানের মালিকের কাহিনীতে বলা হয়েছে—একজনকে আঙ্গুরের দুটি বাগান দেওয়া হয়েছিল, যা খেজুর গাছে ঘেরা ছিল।', te: 'In Surah Al-Kahf, the story of the owner of two gardens says one man had two gardens of grapes, surrounded by date palms.', qb: 'দুই বাগানের মালিকের কাহিনী কোন সূরায় আছে?', qe: 'In which surah is the story of the owner of two gardens?', a: ['সূরা কাহফ', 'সূরা কুরাইশ', 'সূরা হুমাযাহ', 'সূরা ফালাক'], ae: ['Surah Al-Kahf', 'Surah Quraysh', 'Surah Al-Humazah', 'Surah Al-Falaq'] },
+      { rf: 'সূরা আবাসা ৮০:২৪-৩২', tb: 'সূরা আবাসায় মানুষকে নিজের খাবারের দিকে তাকাতে বলা হয়েছে। সেখানে শস্য, আঙ্গুর, শাকসবজি, যাইতুন ও খেজুরের উল্লেখ আছে।', te: 'Surah Abasa tells people to look at their food. It mentions grain, grapes, vegetables, olives and dates.', qb: 'নিচের কোনটি সূরা আবাসায় উল্লিখিত ফলের একটি?', qe: 'Which of these is among the fruits mentioned in Surah Abasa?', a: ['আঙ্গুর', 'তরমুজ', 'আম', 'কলা'], ae: ['Grapes', 'Watermelon', 'Mango', 'Banana'] }
+    ],
+    fig: [
+      { rf: 'সূরা আত-তীন ৯৫:১', tb: 'কুরআনের একটি সূরার নাম "আত-তীন", যার অর্থ ডুমুর। সূরার শুরুতে আল্লাহ ডুমুর ও যাইতুনের কসম করেছেন।', te: 'One surah of the Quran is named "At-Tin", meaning the fig. At its beginning Allah swears by the fig and the olive.', qb: 'কোন সূরার নাম ডুমুরের নামে?', qe: 'Which surah is named after the fig?', a: ['সূরা আত-তীন', 'সূরা আল-বাকারা', 'সূরা আন-নাস', 'সূরা আল-ফাতিহা'], ae: ['Surah At-Tin', 'Surah Al-Baqarah', 'Surah An-Nas', 'Surah Al-Fatihah'] },
+      { rf: 'সূরা আত-তীন ৯৫:১', tb: 'সূরা আত-তীনের শুরুতে ডুমুরের সাথে আরেকটি ফলের কসম আছে—সেটি যাইতুন (জলপাই)।', te: 'At the start of Surah At-Tin, an oath is taken by the fig and another fruit — the olive.', qb: 'সূরা আত-তীনে ডুমুরের সাথে কোন ফলের কসম করা হয়েছে?', qe: 'In Surah At-Tin, which fruit is sworn by along with the fig?', a: ['যাইতুন (জলপাই)', 'আঙ্গুর', 'ডালিম', 'খেজুর'], ae: ['Olive', 'Grapes', 'Pomegranate', 'Dates'] }
+    ],
+    pom: [
+      { rf: 'সূরা আর-রহমান ৫৫:৬৮', tb: 'সূরা আর-রহমানে জান্নাতের নিয়ামতের মধ্যে ফল, খেজুর ও ডালিমের কথা আছে।', te: 'Surah Ar-Rahman mentions, among the blessings of Paradise, fruits, dates and pomegranates.', qb: 'সূরা আর-রহমানে জান্নাতের নিয়ামতে খেজুরের সাথে কোন ফলের নাম আছে?', qe: 'In Surah Ar-Rahman, which fruit is named with dates among the blessings of Paradise?', a: ['ডালিম', 'তরমুজ', 'আপেল', 'লিচু'], ae: ['Pomegranate', 'Watermelon', 'Apple', 'Lychee'] },
+      { rf: 'সূরা আল-আন‘আম ৬:৯৯', tb: 'সূরা আল-আন‘আমে আল্লাহ বলেন—তিনি আকাশ থেকে বৃষ্টি নামান এবং তা দিয়ে নানা উদ্ভিদ জন্মান; সেখানে আঙ্গুর, যাইতুন ও ডালিমের বাগানের কথা আছে।', te: 'In Surah Al-An\'am, Allah says He sends down rain and brings forth plants with it; it mentions gardens of grapes, olives and pomegranates.', qb: 'বৃষ্টি দিয়ে যে উদ্ভিদ জন্মানোর কথা বলা হয়েছে, সেখানে কোন ফলের নাম আছে?', qe: 'Which fruit is named among the plants grown by rain?', a: ['ডালিম', 'আম', 'কলা', 'কমলা'], ae: ['Pomegranate', 'Mango', 'Banana', 'Orange'] }
+    ],
+    olive: [
+      { rf: 'সূরা আত-তীন ৯৫:১', tb: 'সূরা আত-তীনের শুরুতে আল্লাহ ডুমুর ও যাইতুনের কসম করেছেন। যাইতুনকে বাংলায় জলপাই বলা হয়।', te: 'At the start of Surah At-Tin, Allah swears by the fig and the olive (zaytun).', qb: '"যাইতুন" মানে কোন ফল?', qe: 'What fruit is "zaytun"?', a: ['জলপাই', 'ডালিম', 'আঙ্গুর', 'খেজুর'], ae: ['Olive', 'Pomegranate', 'Grapes', 'Dates'] },
+      { rf: 'সূরা মুমিনূন ২৩:২০', tb: 'সূরা মুমিনূনে সিনাই পর্বতে জন্মানো একটি গাছের কথা আছে, যা তেল ও খাবার দেয়—এটি যাইতুন গাছ বলে তাফসীরে এসেছে।', te: 'Surah Al-Mu\'minun mentions a tree growing on Mount Sinai that gives oil and food; the commentaries say it is the olive tree.', qb: 'সিনাই পর্বতের যে গাছ থেকে তেল পাওয়া যায় বলে সূরা মুমিনূনে আছে, তাফসীরে সেটি কোন গাছ?', qe: 'In the commentaries, which tree of Mount Sinai that gives oil is mentioned in Surah Al-Mu\'minun?', a: ['যাইতুন', 'বাবলা', 'বট', 'তাল'], ae: ['Olive', 'Acacia', 'Banyan', 'Palmyra'] }
+    ]
+  },
+  fx(bn, en) { return XL.on() ? en : bn; },
+  fr() {
+    QG.stop(); const o = JZ.shell(); LG.S = { qs: 1 }; JZ.S = null;
+    o.innerHTML = '<div style="position:relative;flex:1;overflow:hidden;background:#000"><canvas id="qsCv" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div style="position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;justify-content:space-between;color:#fff;font-weight:700;text-shadow:0 1px 3px #000"><button onclick="QG.frEnd()" style="border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:4px 10px;font-size:18px">✕</button><span id="qsT"></span><span id="qsH"></span></div><div id="qsP" style="position:absolute;inset:0;display:none;overflow:auto;background:rgba(10,12,30,.92);color:#fff;padding:18px 16px;box-sizing:border-box"></div></div>';
+    const cv = QG.cv = document.getElementById('qsCv'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(240, Math.round(r.width * dpr)); cv.height = Math.max(320, Math.round(r.height * dpr)); QG.cx = cv.getContext('2d'); QG.cx.imageSmoothingEnabled = false; QG.tex(Math.floor(cv.width / 9));
+    let best = 0; try { best = +localStorage.getItem('sems_qfr_best') || 0; } catch (e) {}
+    QG.S = { fr: 1, x: 10.5, y: 0, fx: 0, fy: -1, dx: 0, dy: 0, t: 0, last: performance.now(), ps: [], pause: 0, flash: 0, walk: 0, hint: 7, key: {}, hearts: 0, nur: 0, score: 0, n: 0, best: best, since: 0, cur: null, pop: [], quiz: 0, qOk: 0, qAll: 0, sh: null, seen: {} };
+    let o0 = null;
+    cv.ontouchstart = e => { const t = e.touches[0]; o0 = [t.clientX, t.clientY]; e.preventDefault(); };
+    cv.ontouchmove = e => { if (!o0) return; const t = e.touches[0], dx = t.clientX - o0[0], m = Math.abs(dx); if (m < 8) QG.S.dx = 0; else QG.S.dx = Math.max(-1, Math.min(1, dx / 40)); e.preventDefault(); };
+    cv.ontouchend = e => { o0 = null; QG.S.dx = 0; e.preventDefault(); };
+    QG.kd = e => { const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r' }[e.key]; if (k && QG.S) { QG.S.key[k] = 1; e.preventDefault(); } };
+    QG.ku = e => { const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r' }[e.key]; if (k && QG.S) QG.S.key[k] = 0; };
+    document.addEventListener('keydown', QG.kd); document.addEventListener('keyup', QG.ku);
+    QG.frSpawn(); QG.frHud(); QG.raf = requestAnimationFrame(QG.frTick);
+  },
+  frHud() { const S = QG.S, h = document.getElementById('qsH'), t = document.getElementById('qsT'); if (h) h.textContent = '✨' + S.score; if (t) t.textContent = '🌴 ' + S.n; },
+  frTree(x, y) { return y < 4 && y > -4 ? false : (QG.hs(x * 3 + 1, y * 5 + 2) < .07 && QG.fband(y) === 0); },
+  fband(y) { return Math.floor(y / 22) % 2 === 0 ? 0 : 1; },
+  frSolid(x, y) { const X = Math.floor(x), Y = Math.floor(y); if (X < 0 || X >= 21) return true; return QG.frTree(X, Y); },
+  frSpawn() {
+    const S = QG.S, ks = Object.keys(QG.FK); let tot = 0; ks.forEach(k => { tot += QG.FK[k].w; }); let r = Math.random() * tot, kind = 'date'; for (const k of ks) { r -= QG.FK[k].w; if (r <= 0) { kind = k; break; } }
+    const info = QG.FK[kind].q && (Math.random() < .26 || S.since >= 6); if (info) S.since = 0; else S.since++;
+    let fx = 10.5, fy = 0; for (let tr = 0; tr < 12; tr++) { fy = Math.floor(S.y - 7 - Math.random() * 2) + .5; fx = Math.floor(Math.max(1, Math.min(19, S.x + (Math.random() - .5) * 7))) + .5; if (!QG.frSolid(fx, fy)) break; }
+    S.cur = { x: fx, y: fy, k: kind, info: !!info };
+  },
+  frTick(now) { const S = QG.S; if (!S || !S.fr) return; const dt = Math.min(.05, (now - S.last) / 1000); S.last = now; if (!S.pause) QG.frUpd(dt); QG.frDraw(); QG.raf = requestAnimationFrame(QG.frTick); },
+  frUpd(dt) {
+    const S = QG.S; S.t += dt; S.hint = Math.max(0, S.hint - dt); S.walk += dt * 9;
+    const sp = Math.min(3.4, 2.1 + (-S.y) / 260), ax = (S.key.r ? 1 : 0) - (S.key.l ? 1 : 0) || S.dx;
+    let nx = S.x + ax * 3.4 * dt; if (!QG.frSolid(nx, S.y)) S.x = nx; S.fx = ax;
+    let ny = S.y - sp * dt;
+    if (!QG.frSolid(S.x, ny - .2)) S.y = ny; else { const dir = (S.x - Math.floor(S.x) < .5) ? -1 : 1, sx = S.x + dir * 2 * dt; if (!QG.frSolid(sx, S.y)) S.x = sx; else if (!QG.frSolid(S.x - dir * 2 * dt, S.y)) S.x -= dir * 2 * dt; }
+    const f = S.cur; if (f) { if (Math.hypot(f.x - S.x, f.y - (S.y - .3)) < .85) QG.frGet(f); else if (f.y > S.y + 3) QG.frSpawn(); }
+    S.pop.forEach(p => { p.t += dt; }); S.pop = S.pop.filter(p => p.t < 1.1);
+  },
+  frGet(f) {
+    const S = QG.S, K = QG.FK[f.k]; S.n++; LG.beep('ok');
+    if (f.info) { S.pause = 1; S.cur = null; QG.frCard(f); return; }
+    S.score += K.pt; S.pop.push({ x: f.x, y: f.y, t: 0, s: '+' + K.pt }); S.cur = null; QG.frHud(); QG.frSpawn();
+  },
+  frCard(f) {
+    const S = QG.S, K = QG.FK[f.k], L = QG.FI[f.k], it = L[(S.qAll) % L.length], X = QG.fx, p = document.getElementById('qsP');
+    S.qi = it; S.qf = f; const spr = QG.frIcon(f.k, 56);
+    p.style.display = 'block'; p.innerHTML = '<div style="max-width:440px;margin:0 auto;text-align:center"><div style="margin-bottom:6px">' + spr + '</div><h2 style="margin:4px 0">' + LG.E(X(K.bn, K.en)) + ' ✨</h2><div style="background:rgba(255,255,255,.1);border-radius:14px;padding:12px;text-align:left;line-height:1.7">' + LG.E(X(it.tb, it.te)) + '<div style="margin-top:6px;font-size:13px;opacity:.8">📖 ' + LG.E(X('সূত্র: ', 'Source: ') + X(it.rf, it.rf.replace('সূরা', 'Surah'))) + '</div></div><div style="font-size:12px;opacity:.75;margin:8px 0">' + X('তথ্যটি সংক্ষেপে দেওয়া হয়েছে; বিস্তারিত শিক্ষকের কাছে জেনে নিও।', 'This is a short summary; ask your teacher for details.') + '</div><button class="lg-go" style="max-width:300px" onclick="QG.frQuiz()">' + X('প্রশ্নে যাই — ঠিক হলে ৫ গুণ স্কোর! ➜', 'Go to the question — 5× score if correct! ➜') + '</button></div>';
+  },
+  frQuiz() {
+    const S = QG.S, it = S.qi, X = QG.fx, p = document.getElementById('qsP'), ord = LG.sh(it.a.map((x, i) => i));
+    p.innerHTML = '<div style="max-width:440px;margin:0 auto"><div style="font-size:18px;font-weight:700;margin-bottom:12px">❓ ' + LG.E(X(it.qb, it.qe)) + '</div>' + ord.map(i => '<button class="lg-go" style="display:block;width:100%;margin:8px 0;background:#334155;color:#fff;box-shadow:0 4px 0 #1e293b" onclick="QG.frAns(this,' + i + ')">' + LG.E(X(it.a[i], it.ae[i])) + '</button>').join('') + '<div id="qsFb"></div></div>';
+  },
+  frAns(btn, i) {
+    const S = QG.S, it = S.qi, f = S.qf, K = QG.FK[f.k], X = QG.fx, ok = i === 0; if (S.qd) return; S.qd = 1; S.qAll++;
+    const gain = ok ? K.pt * 5 : K.pt; if (ok) S.qOk++; S.score += gain; LG.beep(ok ? 'ok' : 'bad'); S.pop.push({ x: S.x, y: S.y - 1, t: 0, s: '+' + gain + (ok ? ' ×5' : '') });
+    document.querySelectorAll('#qsP button').forEach(b => { b.disabled = true; if (b.textContent === LG.E(X(it.a[0], it.ae[0]))) b.style.background = '#16a34a'; }); if (!ok) btn.style.background = '#dc2626';
+    document.getElementById('qsFb').innerHTML = '<div style="text-align:center;margin-top:12px;font-weight:700">' + (ok ? '🌟 ' + X('ঠিক! স্কোর ৫ গুণ: +', 'Correct! 5× score: +') + gain : '🙂 ' + X('সঠিক উত্তরটি সবুজ। সাধারণ স্কোর: +', 'The correct answer is green. Normal score: +') + gain) + '</div><button class="lg-go" style="max-width:280px;margin:12px auto 0" onclick="QG.frGo()">' + X('এগিয়ে চলি ➜', 'Keep walking ➜') + '</button>';
+    QG.frHud();
+  },
+  frGo() { const S = QG.S; if (!S) return; S.qd = 0; document.getElementById('qsP').style.display = 'none'; S.pause = 0; S.last = performance.now(); QG.frSpawn(); QG.frHud(); },
+  frEnd() {
+    const S = QG.S; if (!S || !S.fr) return QG.home(); const p = LG.p; let msg = '';
+    if (S.score > S.best) { try { localStorage.setItem('sems_qfr_best', S.score); } catch (e) {} }
+    const gain = Math.min(20, Math.floor(S.score / 15)); if (gain > 0 && p) { p.xp += gain; p.dayXP += gain; p.weekXP += gain; if (!p.today) { p.streak += 1; p.best = Math.max(p.best, p.streak); p.today = true; } try { LG.cset(); LG.flush(); } catch (e) {} msg = '<div style="margin:6px 0">⚡ +' + gain + ' XP</div>'; }
+    const X = QG.fx, o = document.getElementById('qsP'); S.pause = 1; o.style.display = 'block';
+    o.innerHTML = '<div style="max-width:420px;margin:30px auto;text-align:center"><div style="font-size:44px">🌴</div><h2>' + X('যাত্রা শেষ', 'Journey over') + '</h2><div style="font-size:20px">✨ ' + S.score + ' &nbsp; 🌴 ' + S.n + '</div><div style="margin:4px 0;opacity:.85">' + X('কুইজ ঠিক: ', 'Quiz correct: ') + S.qOk + '/' + S.qAll + ' • ' + X('সেরা: ', 'Best: ') + Math.max(S.best, S.score) + '</div>' + msg + '<button class="lg-go" style="max-width:280px;margin:12px auto 0" onclick="QG.fr()">' + X('আবার চলি ▶', 'Play again ▶') + '</button><button class="lg-skip" style="margin-top:10px" onclick="QG.home()">' + X('Safar-এ ফিরি', 'Back to Safar') + '</button></div>';
+  },
+  /* ---- পিক্সেল ফল আঁকা ---- */
+  frSprite(cx, k, x, y, sz) { const K = QG.FK[k], u = sz / 8; K.sp.forEach((row, j) => { for (let i = 0; i < 8; i++) { const c = row[i]; if (c === '.') continue; cx.fillStyle = K.pal[c]; cx.fillRect(Math.round(x + i * u), Math.round(y + j * u), Math.ceil(u), Math.ceil(u)); } }); },
+  frIcon(k, sz) { const c = document.createElement('canvas'); c.width = c.height = sz; QG.frSprite(c.getContext('2d'), k, 0, 0, sz); return '<img alt="" width="' + sz + '" height="' + sz + '" style="image-rendering:pixelated" src="' + c.toDataURL() + '">'; },
+  frDraw() {
+    const S = QG.S, cx = QG.cx, cv = QG.cv; if (!S || !cx) return; const W = cv.width, H = cv.height, ts = QG.tsz, ox = Math.round(W / 2 - S.x * ts), oy = Math.round(H * .68 - S.y * ts);
+    cx.fillStyle = '#222'; cx.fillRect(0, 0, W, H);
+    const x0 = Math.max(0, Math.floor(-ox / ts)), x1 = Math.min(20, Math.ceil((W - ox) / ts)), y0 = Math.floor(-oy / ts) - 1, y1 = Math.ceil((H - oy) / ts) + 1;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const b = QG.fband(y), v = Math.floor(QG.hs(x, y) * 3) % 3; cx.drawImage(QG.TX[b + '_' + v], ox + x * ts, oy + y * ts); }
+    cx.fillStyle = '#3a6fd8'; if (ox > 0) cx.fillRect(0, 0, ox, H); const rx = ox + 21 * ts; if (rx < W) cx.fillRect(rx, 0, W - rx, H);
+    const dr = []; for (let y = y0; y <= y1 + 1; y++) for (let x = x0; x <= x1; x++) if (x < 21 && QG.frTree(x, y)) dr.push({ y: y, f: 't', x: x });
+    dr.push({ y: S.y, f: 'p' }); dr.sort((a, b) => a.y - b.y);
+    dr.forEach(d => { if (d.f === 't') QG.tree(ox + d.x * ts, oy + d.y * ts, ts); else QG.player(ox + S.x * ts, oy + S.y * ts, ts); });
+    const f = S.cur; if (f) { const bob = Math.sin(S.t * 4) * ts * .08, px = ox + f.x * ts, py = oy + f.y * ts + bob, sz = ts * .9;
+      cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(px - sz * .4, oy + f.y * ts + sz * .45, sz * .8, ts * .1);
+      if (f.info) { const g = cx.createRadialGradient(px, py, 0, px, py, ts * .9); g.addColorStop(0, 'rgba(255,240,150,.85)'); g.addColorStop(1, 'rgba(255,240,150,0)'); cx.fillStyle = g; cx.fillRect(px - ts, py - ts, ts * 2, ts * 2); }
+      QG.frSprite(cx, f.k, px - sz / 2, py - sz / 2, sz);
+      if (f.info) { cx.fillStyle = '#fff'; cx.font = 'bold ' + Math.round(ts * .4) + 'px sans-serif'; cx.textAlign = 'center'; cx.shadowColor = '#000'; cx.shadowBlur = 4; cx.fillText('?', px + sz * .45, py - sz * .45); cx.shadowBlur = 0; }
+      const dy = f.y - S.y; if (dy < -(H * .68 / ts) + .5) { cx.fillStyle = '#facc15'; cx.beginPath(); cx.moveTo(Math.max(ts, Math.min(W - ts, px)), ts * 1.6); cx.lineTo(Math.max(ts, Math.min(W - ts, px)) - ts * .25, ts * 2.1); cx.lineTo(Math.max(ts, Math.min(W - ts, px)) + ts * .25, ts * 2.1); cx.fill(); } }
+    S.pop.forEach(p => { cx.globalAlpha = Math.max(0, 1 - p.t / 1.1); cx.fillStyle = '#fde047'; cx.strokeStyle = '#7c5a00'; cx.lineWidth = 3; cx.font = 'bold ' + Math.round(ts * .5) + 'px sans-serif'; cx.textAlign = 'center'; const py = oy + p.y * ts - p.t * ts * 1.2; cx.strokeText(p.s, ox + p.x * ts, py); cx.fillText(p.s, ox + p.x * ts, py); cx.globalAlpha = 1; });
+    if (S.hint > 0) { cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(W * .06, H * .86, W * .88, ts * 1.1); cx.fillStyle = '#fff'; cx.font = 'bold ' + Math.round(ts * .3) + 'px sans-serif'; cx.textAlign = 'center'; cx.fillText(QG.fx('আঙুল ডানে-বামে টেনে ফল ধরো • ✨? ফলে প্রশ্ন', 'Drag left/right to catch fruit • ✨? fruit has a question'), W / 2, H * .86 + ts * .68); }
+  }
+});
+
 </script>
 
 </head>
