@@ -5610,11 +5610,25 @@ const LR = {
       else { c = 'lr-f'; h = '<span class="lr-i">🕒</span><div class="lr-m"><b>' + LR.X('আপনি এখন ফ্রি আছেন', 'You are free now') + '</b>' + left + '<div>' + LR.X('কোন কাজটি করতে চান?', 'Which task do you want to do?') + '</div></div><button class="btn sm" onclick="LR.pick(\'' + s.id + '\',\'free\')">' + LR.X('কাজ বাছুন', 'Pick a task') + '</button>'; }
     }
     el.className = 'lr-bar ' + c; el.innerHTML = h;
+    if (LR.isLive()) { const m = el.querySelector('.lr-m'), b = m && m.querySelector('b'); if (b) LR.note(b.textContent, m.innerText.replace(b.textContent, '').replace(/\s+/g, ' ').trim(), false); }
+  },
+  isLive() { try { return localStorage.getItem('sems_lr_live_' + LR.key()) === '1'; } catch (e) { return false; } },
+  note(title, body, loud) {
+    try {
+      if (!window.Notification || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+      navigator.serviceWorker.ready.then(r => r.showNotification('SEMS • ' + title, { body: body, tag: 'sems-lr', renotify: !!loud, silent: !loud, requireInteraction: true, icon: 'icon-192.png', badge: 'icon-192.png' })).catch(() => {});
+    } catch (e) {}
+  },
+  noteOff() { try { navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: 'sems-lr' }).then(a => a.forEach(n => n.close()))); } catch (e) {} },
+  toggleLive() {
+    if (LR.isLive()) { try { localStorage.setItem('sems_lr_live_' + LR.key(), '0'); } catch (e) {} LR.noteOff(); flash(LR.X('লাইভ নোটিফিকেশন বন্ধ', 'Live notification off')); render(); return; }
+    if (!window.Notification) { flash(LR.X('এই ব্রাউজারে নোটিফিকেশন নেই', 'Notifications not supported')); return; }
+    Notification.requestPermission().then(p => { if (p !== 'granted') { flash(LR.X('অনুমতি দেওয়া হয়নি — ব্রাউজার সেটিংসে নোটিফিকেশন চালু করুন', 'Permission not given — enable notifications in browser settings')); return; } try { localStorage.setItem('sems_lr_live_' + LR.key(), '1'); } catch (e) {} LR.last = ''; LR.tick(true); flash(LR.X('লাইভ নোটিফিকেশন চালু', 'Live notification on')); render(); });
   },
   /* ---- প্রম্পট / নোটিফিকেশন ---- */
   alert(s) {
     try { const A = window.AudioContext || window.webkitAudioContext; if (A) { const x = new A(), o = x.createOscillator(), g = x.createGain(); o.connect(g); g.connect(x.destination); o.frequency.value = 880; g.gain.value = 0.06; o.start(); setTimeout(() => { o.stop(); x.close(); }, 180); } } catch (e) {}
-    try { if (window.Notification && Notification.permission === 'granted') new Notification('SEMS', { body: LR.X('আপনি এখন ফ্রি আছেন — একটি কাজ বেছে নিন', 'You are free now — pick a task') }); } catch (e) {}
+    LR.note(LR.X('আপনি এখন ফ্রি আছেন', 'You are free now'), LR.X('একটি কাজ বেছে নিন', 'Pick a task'), true);
   },
   notif() { try { if (!window.Notification) { flash(LR.X('এই ব্রাউজারে নোটিফিকেশন নেই', 'Notifications not supported')); return; } Notification.requestPermission().then(p => { flash(p === 'granted' ? LR.X('নোটিফিকেশন চালু', 'Notifications on') : LR.X('অনুমতি দেওয়া হয়নি', 'Permission not given')); }); } catch (e) {} },
   pick(id, mode) {
@@ -5648,7 +5662,7 @@ const LR = {
       '<input type="time" id="lrS" value="09:00"><input type="time" id="lrE" value="10:00">' +
       '<select id="lrK"><option value="work">📚 ' + LR.kn('work') + '</option><option value="free">🕒 ' + LR.kn('free') + '</option><option value="rest">☕ ' + LR.kn('rest') + '</option></select>' +
       '<input id="lrL" maxlength="60" placeholder="' + LR.X('নাম (যেমন: ক্লাস ৫, নামায)', 'Label (e.g. Class 5, Prayer)') + '"><button class="btn" onclick="LR.addSlot()">' + LR.X('যোগ করুন', 'Add') + '</button></div>' +
-      '<div class="lr-row"><button class="btn sm ghost" onclick="LR.imp()">📥 ' + LR.X('পোর্টালের ক্লাস রুটিন থেকে আনুন', 'Import from portal class routine') + '</button><button class="btn sm ghost" onclick="LR.notif()">🔔 ' + LR.X('নোটিফিকেশন চালু করুন', 'Enable notifications') + '</button></div></div>';
+      '<div class="lr-row"><button class="btn sm ghost" onclick="LR.imp()">📥 ' + LR.X('পোর্টালের ক্লাস রুটিন থেকে আনুন', 'Import from portal class routine') + '</button><button class="btn sm' + (LR.isLive() ? '' : ' ghost') + '" onclick="LR.toggleLive()">📌 ' + (LR.isLive() ? LR.X('লাইভ নোটিফিকেশন চালু (বন্ধ করুন)', 'Live notification ON (turn off)') : LR.X('ফোনের নোটিফিকেশনে লাইভ রাখুন', 'Keep live in phone notifications')) + '</button></div></div>';
     for (let i = 0; i < 7; i++) {
       const L = LR.slots(i);
       h += '<div class="card' + (i === LR.di(n) ? ' lr-today' : '') + '"><h3>' + LR.dn(i) + (i === LR.di(n) ? ' <span class="badge">' + LR.X('আজ', 'Today') + '</span>' : '') + '</h3>' +
