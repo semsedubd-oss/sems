@@ -98,6 +98,7 @@ a.btn{text-decoration:none;display:inline-block}
 .lr-g2 th.lr-td{background:#cfd4ff}.lr-g2 td.lr-ke.lr-td{background:#eef0ff}.lr-now{outline:3px solid #ffb300;outline-offset:-3px}
 .lr-leg{display:flex;gap:6px;flex-wrap:wrap}.lr-c{padding:3px 8px;border-radius:8px;color:#fff;font-size:12px}.lr-c.lr-ke{color:#666;border:1px solid var(--line)}
 .lr-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.lr-ch{margin:3px 4px 3px 0}
+.lr-du{font-size:11px;color:var(--mut)}.lr-g2 td small{display:block;font-weight:400;opacity:.85;font-size:10px}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -5568,8 +5569,8 @@ const LR = {
     for (let i = 0; i < 7; i++) d.plan[i].forEach(x => { if (!x.rid) { let r = d.rows.find(q => q.s === x.s && q.e === x.e); if (!r) { r = { id: LR.id(), s: x.s, e: x.e }; d.rows.push(r); } x.rid = r.id; } });
     LR.D = d; return d;
   },
-  save() {
-    const d = LR.D; if (!d) return; const ks = Object.keys(d.log).sort(); while (ks.length > 14) delete d.log[ks.shift()];
+  save(edit) {
+    const d = LR.D; if (!d) return; if (edit === true) { d.ts = Date.now(); LR.push(); } const ks = Object.keys(d.log).sort(); while (ks.length > 14) delete d.log[ks.shift()];
     try { localStorage.setItem(LR.key(), JSON.stringify(d)); } catch (e) {}
   },
   now() { return bdNow(); },
@@ -5591,9 +5592,9 @@ const LR = {
     if (!DATA || DATA.role !== 'teacher' || TBACK) { LR.unmount(); return; }
     let el = document.getElementById('lrBar');
     if (!el) { el = document.createElement('div'); el.id = 'lrBar'; const h = document.getElementById('hello'); h.parentNode.insertBefore(el, h); }
-    LR.last = ''; LR.tick(true);
+    LR.last = ''; LR.tick(true); if (!LR.pulled) { LR.pulled = 1; LR.pull(); }
   },
-  unmount() { const el = document.getElementById('lrBar'); if (el) el.remove(); LR.close(); },
+  unmount() { const el = document.getElementById('lrBar'); if (el) el.remove(); LR.close(); LR.pulled = 0; },
   tick(force) {
     const el = document.getElementById('lrBar'); if (!el || !DATA || DATA.role !== 'teacher') return;
     const n = LR.now(), s = LR.cur(n), nx = LR.next(n), e = s ? LR.ent(n, s) : null, rem = s ? s.e - LR.mins(n) : 0;
@@ -5601,7 +5602,7 @@ const LR = {
     if (s && s.k === 'free' && (!e || !e.asked)) { LR.setEnt(n, s, { asked: 1 }); LR.alert(s); LR.pick(s.id, 'free'); }
     if (!force && sig === LR.last) return; LR.last = sig;
     let c = 'lr-n', h = '';
-    const left = s ? ' <span class="lr-t">· ' + LR.X('বাকি ', 'left ') + dg(rem) + LR.X(' মি.', ' min') + '</span>' : '';
+    const left = s ? ' <span class="lr-t">· ' + LR.X('বাকি ', 'left ') + LR.dur(rem) + ' / ' + LR.X('মোট ', 'of ') + LR.dur(s.e - s.s) + '</span>' : '';
     if (!s) {
       h = '<span class="lr-i">⏳</span><div class="lr-m"><b>' + LR.X('এখন কোনো স্লট নেই', 'No slot right now') + '</b><div>' + (nx ? LR.X('পরবর্তী: ', 'Next: ') + LR.fm(nx.s) + ' · ' + esc(nx.l || LR.kn(nx.k)) : LR.X('আজকের আর কোনো স্লট নেই', 'Nothing more scheduled today')) + '</div></div>';
     } else if (s.k === 'rest') {
@@ -5690,20 +5691,48 @@ const LR = {
       '<div class="lr-row"><button class="btn sm' + (LR.isLive() ? '' : ' ghost') + '" onclick="LR.toggleLive()">📌 ' + (LR.isLive() ? LR.X('লাইভ নোটিফিকেশন চালু (বন্ধ করুন)', 'Live notification ON (turn off)') : LR.X('ফোনের নোটিফিকেশনে লাইভ রাখুন', 'Keep live in phone notifications')) + '</button></div></div>';
     const rows = d.rows.slice().sort((a, b) => a.s - b.s || a.e - b.e);
     h += '<div class="card"><h3>🗓️ ' + LR.X('সাপ্তাহিক রুটিন — ২৪ ঘণ্টা × ৭ দিন', 'Weekly plan — 24 hours × 7 days') + '</h3><div class="help">' + LR.X('সারির সময় বদলাতে পারবেন। ঘরে ট্যাপ করে কাজ/ফ্রি/অবকাশ ঠিক করুন। পোর্টালের ক্লাস নিজে নিজে বসে যায়।', 'Edit row times. Tap a cell to set work / free / break. Portal classes are filled in automatically.') + '</div>' +
-      '<div class="lr-leg"><span class="lr-c lr-kw">📚 ' + LR.kn('work') + '</span><span class="lr-c lr-kf">🕒 ' + LR.kn('free') + '</span><span class="lr-c lr-kr">☕ ' + LR.kn('rest') + '</span><span class="lr-c lr-ke">' + LR.X('খালি', 'Empty') + '</span></div>' +
+      '<div id="lrSy" class="help">' + LR.syTxt() + '</div><div class="lr-leg"><span class="lr-c lr-kw">📚 ' + LR.kn('work') + '</span><span class="lr-c lr-kf">🕒 ' + LR.kn('free') + '</span><span class="lr-c lr-kr">☕ ' + LR.kn('rest') + '</span><span class="lr-c lr-ke">' + LR.X('খালি', 'Empty') + '</span></div>' +
       '<div class="lr-gw"><table class="lr-g2"><tr><th>' + LR.X('সময়', 'Time') + '</th>' + [0, 1, 2, 3, 4, 5, 6].map(i => '<th class="' + (i === td ? 'lr-td' : '') + '">' + LR.ds(i) + '</th>').join('') + '</tr>' +
-      rows.map(r => '<tr><th class="lr-rh"><input type="time" value="' + LR.hhmm(r.s) + '" onchange="LR.rowT(\'' + r.id + '\',\'s\',this.value)"><input type="time" value="' + LR.hhmm(r.e) + '" onchange="LR.rowT(\'' + r.id + '\',\'e\',this.value)"><div><button class="lr-mb" title="split" onclick="LR.split(\'' + r.id + '\')">✂</button><button class="lr-mb" title="delete" onclick="LR.delRow(\'' + r.id + '\')">✕</button></div></th>' +
-        [0, 1, 2, 3, 4, 5, 6].map(i => { const c = LR.cellOf(i, r.id), on = c && cs && cs.id === c.id; return '<td class="lr-k' + (c ? c.k[0] : 'e') + (i === td ? ' lr-td' : '') + (on ? ' lr-now' : '') + '" onclick="LR.cell(\'' + r.id + '\',' + i + ')">' + (c ? esc(c.l || LR.kn(c.k)) : '') + '</td>'; }).join('') + '</tr>').join('') + '</table></div>' +
+      rows.map(r => '<tr><th class="lr-rh"><input type="time" value="' + LR.hhmm(r.s) + '" onchange="LR.rowT(\'' + r.id + '\',\'s\',this.value)"><input type="time" value="' + LR.hhmm(r.e) + '" onchange="LR.rowT(\'' + r.id + '\',\'e\',this.value)"><div class="lr-du">' + LR.dur(r.e - r.s) + '</div><div><button class="lr-mb" title="split" onclick="LR.split(\'' + r.id + '\')">✂</button><button class="lr-mb" title="delete" onclick="LR.delRow(\'' + r.id + '\')">✕</button></div></th>' +
+        [0, 1, 2, 3, 4, 5, 6].map(i => { const c = LR.cellOf(i, r.id), on = c && cs && cs.id === c.id; return '<td class="lr-k' + (c ? c.k[0] : 'e') + (i === td ? ' lr-td' : '') + (on ? ' lr-now' : '') + '" onclick="LR.cell(\'' + r.id + '\',' + i + ')">' + (c ? esc(c.l || LR.kn(c.k)) + '<small>' + LR.dur(r.e - r.s) + '</small>' : '') + '</td>'; }).join('') + '</tr>').join('') + '</table></div>' +
       '<div class="lr-row"><input type="time" id="lrRS" value="09:00"><input type="time" id="lrRE" value="10:00"><button class="btn sm" onclick="LR.addRow()">➕ ' + LR.X('সারি যোগ', 'Add row') + '</button><button class="btn sm ghost" onclick="LR.resync()">🔄 ' + LR.X('ক্লাস রুটিন আবার আনুন', 'Re-import classes') + '</button></div></div>';
     return '<div class="help" style="margin-bottom:8px">🕒 ' + LR.X('সময় বাংলাদেশ সময় (Asia/Dhaka)। রুটিন এই ডিভাইসের ব্রাউজারে সংরক্ষিত হয়।', 'Times are Bangladesh time (Asia/Dhaka). The plan is saved in this device\'s browser.') + '</div>' + h;
   },
+  dur(m) { const h = Math.floor(m / 60), r = m % 60; return (h ? dg(h) + LR.X(' ঘ.', ' h') : '') + (h && r ? ' ' : '') + (r || !h ? dg(r) + LR.X(' মি.', ' min') : ''); },
+  /* ---- ক্লাউড সিঙ্ক (শিট) ---- */
+  sy: '', pend: 0,
+  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0 }); },
+  push() {
+    clearTimeout(LR.pt); LR.pt = setTimeout(async () => {
+      const d = LR.load(); LR.sy = 'wait';
+      try { const r = await call0('teacherPlanSave', TOKEN, LR.pack(), String(d.ts || 0)); LR.sy = r && r.ok ? 'ok' : 'err'; LR.pend = r && r.ok ? 0 : 1; } catch (e) { LR.sy = 'err'; LR.pend = 1; }
+      LR.syUi();
+    }, 1500);
+  },
+  async pull() {
+    if (!DATA || DATA.role !== 'teacher' || TBACK || LR.busy) return; LR.busy = 1;
+    try {
+      const d = LR.load(), r = await call0('teacherPlanGet', TOKEN);
+      if (!r || !r.ok) throw 0;
+      const st = Number(r.ts) || 0, lt = Number(d.ts) || 0;
+      if (r.data && st > lt) {
+        const o = JSON.parse(r.data); d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.ts = st;
+        for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = [];
+        LR.save(); LR.last = ''; LR.sy = 'ok'; LR.tick(true); if (TAB === 'plan' && !document.getElementById('lrOv')) render();
+      } else if (lt > st || (!r.data && (d.rows.length || d.tasks.length))) { if (!d.ts) d.ts = Date.now(); LR.save(); LR.push(); }
+      else LR.sy = 'ok';
+    } catch (e) { LR.sy = 'err'; }
+    LR.busy = 0; LR.syUi();
+  },
+  syUi() { const el = document.getElementById('lrSy'); if (el) el.innerHTML = LR.syTxt(); },
+  syTxt() { return LR.sy === 'ok' ? '☁️ ' + LR.X('সিঙ্ক চালু — সব ডিভাইসে একই রুটিন', 'Synced — same plan on all devices') : LR.sy === 'wait' ? '⏳ ' + LR.X('সিঙ্ক হচ্ছে…', 'Syncing…') : LR.sy === 'err' ? '⚠️ ' + LR.X('সিঙ্ক হচ্ছে না — Code.gs-এ নতুন অংশ যোগ করা হয়েছে কি? (রুটিন এই ডিভাইসে সংরক্ষিত আছে)', 'Not syncing — was the new Code.gs part added? (plan is saved on this device)') : ''; },
   hhmm(m) { const p = x => ('0' + x).slice(-2); return m >= 1440 ? '23:59' : p(Math.floor(m / 60)) + ':' + p(m % 60); },
-  addTask() { const el = document.getElementById('lrNT'), v = el && el.value.trim(), d = LR.load(); if (!v) return; if (d.tasks.length >= LR.MAXT) return; d.tasks.push(v); LR.save(); render(); },
-  delTask(i) { LR.load().tasks.splice(i, 1); LR.save(); render(); },
+  addTask() { const el = document.getElementById('lrNT'), v = el && el.value.trim(), d = LR.load(); if (!v) return; if (d.tasks.length >= LR.MAXT) return; d.tasks.push(v); LR.save(true); render(); },
+  delTask(i) { LR.load().tasks.splice(i, 1); LR.save(true); render(); },
   bump() { LR.last = ''; LR.tick(true); render(); },
-  rowT(id, w, v) { const r = LR.row(id), m = LR.parse(v); if (!r || m < 0) return; const o = { s: r.s, e: r.e }; r[w] = (w === 'e' && v === '23:59') ? 1440 : m; if (r.e <= r.s) { r.s = o.s; r.e = o.e; flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); } LR.save(); LR.bump(); },
-  addRow() { const s = LR.parse(document.getElementById('lrRS').value), e = LR.parse(document.getElementById('lrRE').value); if (s < 0 || e <= s) { flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); return; } LR.rowFor(s, e); LR.save(); LR.bump(); },
-  split(id) { const d = LR.load(), r = LR.row(id); if (!r || r.e - r.s < 10) return; const mid = Math.round((r.s + r.e) / 2 / 5) * 5, nr = { id: LR.id(), s: mid, e: r.e }; r.e = mid; d.rows.push(nr); LR.save(); LR.bump(); },
+  rowT(id, w, v) { const r = LR.row(id), m = LR.parse(v); if (!r || m < 0) return; const o = { s: r.s, e: r.e }; r[w] = (w === 'e' && v === '23:59') ? 1440 : m; if (r.e <= r.s) { r.s = o.s; r.e = o.e; flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); } LR.save(true); LR.bump(); },
+  addRow() { const s = LR.parse(document.getElementById('lrRS').value), e = LR.parse(document.getElementById('lrRE').value); if (s < 0 || e <= s) { flash(LR.X('শেষ সময় শুরুর পরে হতে হবে', 'End time must be after start')); return; } LR.rowFor(s, e); LR.save(true); LR.bump(); },
+  split(id) { const d = LR.load(), r = LR.row(id); if (!r || r.e - r.s < 10) return; const mid = Math.round((r.s + r.e) / 2 / 5) * 5, nr = { id: LR.id(), s: mid, e: r.e }; r.e = mid; d.rows.push(nr); LR.save(true); LR.bump(); },
   delRow(id) {
     const d = LR.load(), r = LR.row(id); if (!r) return;
     if (!d.plan[0].concat(d.plan[1], d.plan[2], d.plan[3], d.plan[4], d.plan[5], d.plan[6]).some(x => x.rid === id)) { LR.doDel(id); return; }
@@ -5711,8 +5740,8 @@ const LR = {
     ov.innerHTML = '<div class="lr-box"><h3>🗑 ' + LR.fm(r.s) + ' – ' + LR.fm(r.e) + '</h3><div class="help">' + LR.X('এই সারি ও এর সব স্লট মুছে যাবে। নিশ্চিত?', 'This row and all its slots will be removed. Sure?') + '</div><div class="lr-row"><button class="btn" onclick="LR.doDel(\'' + id + '\')">' + LR.X('হ্যাঁ, মুছুন', 'Yes, delete') + '</button><button class="btn ghost" onclick="LR.close()">' + LR.X('বাতিল', 'Cancel') + '</button></div></div>';
     document.body.appendChild(ov);
   },
-  doDel(id) { const d = LR.load(), r = LR.row(id); if (!r) return; d.skip = d.skip || {}; d.skip['R' + r.s + '|' + r.e] = 1; d.rows = d.rows.filter(x => x.id !== id); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => x.rid !== id); LR.save(); LR.close(); LR.bump(); },
-  resync() { const d = LR.load(); d.skip = {}; for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto); LR.save(); LR.sync(); LR.bump(); flash(LR.X('ক্লাস রুটিন আনা হয়েছে', 'Classes imported')); },
+  doDel(id) { const d = LR.load(), r = LR.row(id); if (!r) return; d.skip = d.skip || {}; d.skip['R' + r.s + '|' + r.e] = 1; d.rows = d.rows.filter(x => x.id !== id); for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => x.rid !== id); LR.save(true); LR.close(); LR.bump(); },
+  resync() { const d = LR.load(); d.skip = {}; for (let i = 0; i < 7; i++) d.plan[i] = d.plan[i].filter(x => !x.auto); LR.save(true); LR.sync(); LR.bump(); flash(LR.X('ক্লাস রুটিন আনা হয়েছে', 'Classes imported')); },
   cell(rid, di) {
     const r = LR.row(rid), c = LR.cellOf(di, rid), d = LR.load(); if (!r) return; LR.close();
     const ov = document.createElement('div'); ov.id = 'lrOv'; ov.className = 'lr-ov'; const k = c ? c.k[0] : 'e';
@@ -5731,10 +5760,12 @@ const LR = {
       d.plan[i] = d.plan[i].filter(x => x.rid !== rid);
       if (k !== 'e') d.plan[i].push({ id: LR.id(), rid: rid, k: k === 'w' ? 'work' : k === 'f' ? 'free' : 'rest', l: l });
     });
-    LR.save(); LR.close(); LR.bump();
+    LR.save(true); LR.close(); LR.bump();
   }
 };
 setInterval(() => { try { if (!document.hidden) LR.tick(); } catch (e) {} }, 1000);
+document.addEventListener('visibilitychange', () => { try { if (!document.hidden && document.getElementById('lrBar')) LR.pull(); } catch (e) {} });
+setInterval(() => { try { if (!document.hidden && document.getElementById('lrBar') && !document.getElementById('lrOv')) LR.pull(); } catch (e) {} }, 60000);
 
 setInterval(tickCls, 1000);
 init();
