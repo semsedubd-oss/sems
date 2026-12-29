@@ -5835,10 +5835,24 @@ const LR = {
   },
   chatHtml() { return LR.hist.length ? LR.hist.map(m => '<div class="lr-b ' + (m.role === 'user' ? 'u' : 'a') + '">' + esc(m.content).replace(/\n/g, '<br>') + '</div>').join('') + (LR.typing ? '<div class="lr-b a">…</div>' : '') : '<div class="help">' + LR.X('যেকোনো প্রশ্ন করুন — রুটিন, পড়ানোর আইডিয়া, লেখা, অনুবাদ বা সাধারণ জ্ঞান। উদাহরণ: "অমুক দেশের শিক্ষার্থীর জন্য কোন সময় ভালো?"', 'Ask anything — schedule, teaching ideas, writing, translation, general knowledge. Example: "Which time suits a student in another country?"') + '</div>'; },
   chatUp() { const el = document.getElementById('lrChat'); if (el) { el.innerHTML = LR.chatHtml(); el.scrollTop = el.scrollHeight; } },
+  localToday() {
+    const n = LR.now(), nm = LR.mins(n), L = LR.slots(LR.di(n)).filter(s => s.e > nm);
+    return L.length ? LR.X('আজ বাকি আছে:\n', 'Left today:\n') + L.map(s => (s.s <= nm ? '▶ ' : '• ') + LR.fm(s.s) + '–' + LR.fm(s.e) + ' ' + LR.kind(s.k) + ' ' + (s.l || LR.kn(s.k)) + ' (' + LR.dur(s.e - s.s) + ')').join('\n') : LR.X('আজকের আর কোনো স্লট বাকি নেই।', 'Nothing left today.');
+  },
+  quick(q) {
+    const t = q.toLowerCase(); if (t.length > 70) return '';
+    if (/আমেরিকা|ইউকে|যুক্তরাজ্য|কানাডা|অস্ট্রেলিয়া|সৌদি|দুবাই|টাইম ?জোন|সময় ?অঞ্চল|america|usa|\buk\b|canada|australia|time ?zone|student|শিক্ষার্থী|বুক|লিখে দাও|বানিয়ে|অনুবাদ|translate|write/.test(t)) return '';
+    if (/ঘুম|sleep/.test(t)) return LR.localSleep();
+    if (/ফ্রি|ফাঁকা|free time|free slot|available/.test(t)) return LR.localFree();
+    if (/বাকি|আজ|today|left|এখন|next|পরের/.test(t) && /কাজ|স্লট|রুটিন|task|slot|schedule|what/.test(t)) return LR.localToday();
+    return '';
+  },
   sugg(i) { const x = LR.sug[i]; if (!x) return; if (x.f) { LR.hist.push({ role: 'user', content: x.t }); LR.hist.push({ role: 'assistant', content: x.f === 'free' ? LR.localFree() : LR.localSleep() }); LR.chatUp(); } else { document.getElementById('lrQ').value = x.t; LR.send(); } },
   async send() {
     const inp = document.getElementById('lrQ'), q = inp && inp.value.trim(); if (!q || LR.typing) return; inp.value = '';
-    LR.hist.push({ role: 'user', content: q }); LR.typing = 1; LR.chatUp();
+    LR.hist.push({ role: 'user', content: q });
+    const qa = LR.quick(q); if (qa) { LR.hist.push({ role: 'assistant', content: qa }); LR.chatUp(); return; }
+    LR.typing = 1; LR.chatUp();
     let a = '';
     try {
       const r = await call0('teacherPlanAsk', TOKEN, JSON.stringify(LR.hist.slice(-8)), LR.planText(), LR.nowText());
