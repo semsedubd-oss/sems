@@ -5731,12 +5731,12 @@ const LR = {
     for (const k of ks) { const day = {}; let c = 0; Object.keys(d.log[k]).forEach(id => { const e = d.log[k][id]; if (e && (e.c || e.a || e.text)) { const x = {}; if (e.c) x.c = e.c; if (e.a) x.a = e.a; if (e.text) x.t = String(e.text).slice(0, 40); day[id] = x; c++; } }); if (!c) continue; const sz = JSON.stringify(day).length + 16; if (n + sz > 22000) break; n += sz; o[k] = day; }
     return o;
   },
-  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0, tg: d.tg === 0 ? 0 : 1, tgs: d.tgs === 0 ? 0 : 1, log: LR.cl() }); },
+  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0, tg: d.tg === 0 ? 0 : 1, tgs: d.tgs === 0 ? 0 : 1, tg5: d.tg5 === 1 ? 1 : 0, log: LR.cl() }); },
   mergeLog(sl) { const d = LR.load(); Object.keys(sl || {}).forEach(k => { d.log[k] = d.log[k] || {}; Object.keys(sl[k]).forEach(id => { const x = sl[k][id] || {}, cur = d.log[k][id] || {}; d.log[k][id] = Object.assign({}, x.t ? { text: x.t } : {}, x.c ? { c: x.c } : {}, x.a ? { a: x.a } : {}, cur); }); }); },
   apply(r) {
     const d = LR.load(); if (!r || !r.data) return false; let o; try { o = JSON.parse(r.data); } catch (e) { return false; }
     LR.mergeLog(o.log); const st = Number(r.ts) || 0, lt = Number(d.ts) || 0;
-    if (st > lt) { d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.tg = o.tg === 0 ? 0 : 1; d.tgs = o.tgs === 0 ? 0 : 1; d.ts = st; for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = []; LR.save(); return true; }
+    if (st > lt) { d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.tg = o.tg === 0 ? 0 : 1; d.tgs = o.tgs === 0 ? 0 : 1; d.tg5 = o.tg5 === 1 ? 1 : 0; d.ts = st; for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = []; LR.save(); return true; }
     LR.save(); return false;
   },
   async getPlan() { try { return await call0('getTeacherPlan', TOKEN); } catch (e) { return await call0('teacherPlanGet', TOKEN); } },
@@ -5951,6 +5951,7 @@ const LR = {
     let h = '<div class="card"><h3>📨 ' + LR.X('Telegram স্লট-নোটিশ', 'Telegram slot alerts') + '</h3><div class="help">' + LR.X('প্রতিটি স্লট শুরু হলে Telegram-এ বার্তা আসবে: "এখন আপনার … কাজের সময়" বা "এখন অবসর সময় — কী করতে চান?"। পোর্টাল বন্ধ থাকলেও আসবে। (পোর্টালের ক্লাসের জন্য আগের রিমাইন্ডারই যায়, তাই দ্বিগুণ হয় না।)', 'A Telegram message arrives when each slot starts: "Now it is time for …" or "Free time now — what do you want to do?". Works even when the portal is closed. (Portal classes already get the usual reminder, so there are no duplicates.)') + '</div>';
     h += '<label class="lr-sw"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="LR.setTg(\'tg\',this.checked)"> ' + LR.X('স্লট শুরুতে Telegram নোটিশ চালু', 'Telegram alert at slot start') + '</label>';
     h += '<label class="lr-sw"><input type="checkbox" ' + (!sl ? 'checked' : '') + ' onchange="LR.setTg(\'tgs\',!this.checked)"> ' + LR.X('ঘুমের স্লটেও পাঠাও (সাধারণত বন্ধ রাখাই ভালো)', 'Also send for sleep slots (usually keep off)') + '</label>';
+    h += '<label class="lr-sw"><input type="checkbox" ' + (d.tg5 === 1 ? 'checked' : '') + ' onchange="LR.setTg(\'tg5\',this.checked)"> ' + LR.X('৫ মিনিট আগে জানাও (স্লট শুরুর ৫ মিনিট আগে আলাদা বার্তা)', 'Notify me 5 minutes before (extra heads-up message)') + '</label>';
     if (typeof tgCard === 'function') h += tgCard();
     return h + '</div>';
   },
