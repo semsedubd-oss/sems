@@ -115,6 +115,11 @@ a.btn{text-decoration:none;display:inline-block}
 .lr-chat{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}.lr-b{padding:8px 12px;border-radius:14px;max-width:88%;font-size:14px;line-height:1.5}.lr-b.u{align-self:flex-end;background:#0000a8;color:#fff}.lr-b.a{align-self:flex-start;background:#f3f4fb}
 .lr-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.lr-chips .btn{text-align:left;font-size:12px}.lr-nd{background:#fff7e0;border:1px solid #f0c27a;border-radius:10px;padding:6px 10px;font-size:13px;margin:6px 0}.lr-q{margin:8px 0 4px;font-weight:600}
 .lr-row input#lrQ{flex:1;min-width:0}
+.lr-mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.lr-stk{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#eee;margin:8px 0}.lr-stk i{display:block;height:100%}
+.lr-rr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.lr-dot{width:12px;height:12px;border-radius:50%;flex:none}.lr-rn{flex:1;font-size:14px}.lr-rv{text-align:right;display:flex;flex-direction:column}.lr-rv span{font-size:11px;color:var(--mut)}
+.lr-cl{background:#f6f7fd;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+#lrPrint{display:none}@media print{body.lr-printing>*:not(#lrPrint){display:none!important}body.lr-printing #lrPrint{display:block!important;padding:16px}}
+.lr-pie{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px 0}.lr-pls{flex:1;min-width:170px}.lr-pl{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 0}.lr-pl b{margin-left:auto;font-weight:600}.lr-dp{background:#f6f7fd;border-radius:12px;padding:8px 10px;margin:8px 0}.lr-sw{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}.lr-sw input{width:20px;height:20px;flex:none;margin:0}.lr-sw{justify-content:flex-start;text-align:left}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -4781,7 +4786,7 @@ let REML = null;
 function tgEnsure() {
   if (TGS.loaded || TGS.busy) return;
   TGS.busy = true;
-  call('tgStatus', TOKEN).then(r => { TGS.busy = false; if (r && r.ok) { TGS.loaded = true; TGS.linked = r.linked; TGS.ready = r.ready; if (TAB === 'home' || TAB === 'rem') render(); } }, () => { TGS.busy = false; });
+  call('tgStatus', TOKEN).then(r => { TGS.busy = false; if (r && r.ok) { TGS.loaded = true; TGS.linked = r.linked; TGS.ready = r.ready; if (TAB === 'home' || TAB === 'rem' || (TAB === 'plan' && !document.getElementById('lrOv'))) render(); } }, () => { TGS.busy = false; });
 }
 function tgCard() {
   tgEnsure();
@@ -5586,7 +5591,7 @@ const LR = {
     LR.D = d; return d;
   },
   save(edit) {
-    const d = LR.D; if (!d) return; if (edit === true) { d.ts = Date.now(); LR.push(); } const ks = Object.keys(d.log).sort(); while (ks.length > 14) delete d.log[ks.shift()];
+    const d = LR.D; if (!d) return; if (edit === true) { d.ts = Date.now(); LR.push(); } else if (edit === 'log') LR.push(); const ks = Object.keys(d.log).sort(); while (ks.length > 70) delete d.log[ks.shift()];
     try { localStorage.setItem(LR.key(), JSON.stringify(d)); } catch (e) {}
   },
   now() { return bdNow(); },
@@ -5602,7 +5607,7 @@ const LR = {
   cur(n) { const m = LR.mins(n); return LR.slots(LR.di(n)).find(s => m >= s.s && m < s.e) || null; },
   next(n) { const m = LR.mins(n); return LR.slots(LR.di(n)).find(s => s.s > m) || null; },
   ent(n, s) { const l = LR.load().log, k = LR.dkey(n); return (l[k] && l[k][s.id]) || null; },
-  setEnt(n, s, v) { const d = LR.load(), k = LR.dkey(n); d.log[k] = d.log[k] || {}; d.log[k][s.id] = Object.assign(d.log[k][s.id] || {}, v); LR.save(); },
+  setEnt(n, s, v) { const d = LR.load(), k = LR.dkey(n); d.log[k] = d.log[k] || {}; d.log[k][s.id] = Object.assign(d.log[k][s.id] || {}, v); LR.save(v && v.asked && Object.keys(v).length === 1 ? undefined : 'log'); },
   /* ---- লাইভ বার ---- */
   mount() {
     if (!DATA || DATA.role !== 'teacher' || TBACK) { LR.unmount(); return; }
@@ -5707,7 +5712,9 @@ const LR = {
       (d.tasks.length < LR.MAXT ? '<div class="lr-row"><input id="lrNT" maxlength="80" placeholder="' + LR.X('নতুন কাজ লিখুন', 'New task') + '"><button class="btn sm" onclick="LR.addTask()">' + LR.X('যোগ', 'Add') + '</button></div>' : '') +
       '<div class="lr-row"><button class="btn sm' + (LR.isLive() ? '' : ' ghost') + '" onclick="LR.toggleLive()">📌 ' + (LR.isLive() ? LR.X('লাইভ নোটিফিকেশন চালু (বন্ধ করুন)', 'Live notification ON (turn off)') : LR.X('ফোনের নোটিফিকেশনে লাইভ রাখুন', 'Keep live in phone notifications')) + '</button><button class="btn sm' + (LR.alarmOn() ? '' : ' ghost') + '" onclick="LR.toggleAlarm()">⏰ ' + (LR.alarmOn() ? LR.X('অ্যালার্ম চালু (বন্ধ করুন)', 'Alarm ON (turn off)') : LR.X('অ্যালার্ম বন্ধ (চালু করুন)', 'Alarm OFF (turn on)')) + '</button><button class="btn sm ghost" onclick="LR.ics()">📅 ' + LR.X('ফোনের ক্যালেন্ডারে অ্যালার্ম নিন', 'Add alarms to phone calendar') + '</button></div><div class="help">' + LR.X('অ্যালার্ম ও চেক-ইন পোর্টাল খোলা থাকলে বাজে। পোর্টাল বন্ধ থাকলেও বাজাতে ক্যালেন্ডারে নিন।', 'Alarm and check-in work while the portal is open. Use the calendar option to ring even when it is closed.') + '</div></div>';
     const rows = d.rows.slice().sort((a, b) => a.s - b.s || a.e - b.e);
+    h += LR.tgCard();
     h += LR.chatCard();
+    h += '<div class="card"><h3>📊 ' + LR.X('মাসিক রিপোর্ট — সময় কোথায় যাচ্ছে', 'Monthly report — where your time goes') + '</h3><div id="lrRep">' + LR.repHtml() + '</div></div>';
     h += '<div class="card"><h3>🗓️ ' + LR.X('সাপ্তাহিক রুটিন — ২৪ ঘণ্টা × ৭ দিন', 'Weekly plan — 24 hours × 7 days') + '</h3><div class="help">' + LR.X('সারির সময় বদলাতে পারবেন। ঘরে ট্যাপ করে কাজ/ফ্রি/অবকাশ ঠিক করুন। পোর্টালের ক্লাস নিজে নিজে বসে যায়।', 'Edit row times. Tap a cell to set work / free / break. Portal classes are filled in automatically.') + '</div>' +
       '<div id="lrSy" class="help">' + LR.syTxt() + '</div><div class="lr-leg"><span class="lr-c lr-kw">📚 ' + LR.kn('work') + '</span><span class="lr-c lr-kf">🕒 ' + LR.kn('free') + '</span><span class="lr-c lr-kr">☕ ' + LR.kn('rest') + '</span><span class="lr-c lr-ke">' + LR.X('খালি', 'Empty') + '</span></div>' +
       '<div class="lr-gw"><table class="lr-g2"><tr><th>' + LR.X('সময়', 'Time') + '</th>' + [0, 1, 2, 3, 4, 5, 6].map(i => '<th class="' + (i === td ? 'lr-td' : '') + '">' + LR.ds(i) + '</th>').join('') + '</tr>' +
@@ -5719,26 +5726,38 @@ const LR = {
   dur(m) { const h = Math.floor(m / 60), r = m % 60; return (h ? dg(h) + LR.X(' ঘ.', ' h') : '') + (h && r ? ' ' : '') + (r || !h ? dg(r) + LR.X(' মি.', ' min') : ''); },
   /* ---- ক্লাউড সিঙ্ক (শিট) ---- */
   sy: '', pend: 0,
-  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0 }); },
+  cl() {
+    const d = LR.load(), ks = Object.keys(d.log).sort().reverse(), o = {}; let n = 0;
+    for (const k of ks) { const day = {}; let c = 0; Object.keys(d.log[k]).forEach(id => { const e = d.log[k][id]; if (e && (e.c || e.a || e.text)) { const x = {}; if (e.c) x.c = e.c; if (e.a) x.a = e.a; if (e.text) x.t = String(e.text).slice(0, 40); day[id] = x; c++; } }); if (!c) continue; const sz = JSON.stringify(day).length + 16; if (n + sz > 22000) break; n += sz; o[k] = day; }
+    return o;
+  },
+  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0, tg: d.tg === 0 ? 0 : 1, tgs: d.tgs === 0 ? 0 : 1, log: LR.cl() }); },
+  mergeLog(sl) { const d = LR.load(); Object.keys(sl || {}).forEach(k => { d.log[k] = d.log[k] || {}; Object.keys(sl[k]).forEach(id => { const x = sl[k][id] || {}, cur = d.log[k][id] || {}; d.log[k][id] = Object.assign({}, x.t ? { text: x.t } : {}, x.c ? { c: x.c } : {}, x.a ? { a: x.a } : {}, cur); }); }); },
+  apply(r) {
+    const d = LR.load(); if (!r || !r.data) return false; let o; try { o = JSON.parse(r.data); } catch (e) { return false; }
+    LR.mergeLog(o.log); const st = Number(r.ts) || 0, lt = Number(d.ts) || 0;
+    if (st > lt) { d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.tg = o.tg === 0 ? 0 : 1; d.tgs = o.tgs === 0 ? 0 : 1; d.ts = st; for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = []; LR.save(); return true; }
+    LR.save(); return false;
+  },
+  async getPlan() { try { return await call0('getTeacherPlan', TOKEN); } catch (e) { return await call0('teacherPlanGet', TOKEN); } },
   push() {
     clearTimeout(LR.pt); LR.pt = setTimeout(async () => {
-      const d = LR.load(); LR.sy = 'wait';
-      try { const r = await call0('teacherPlanSave', TOKEN, LR.pack(), String(d.ts || 0)); LR.sy = r && r.ok ? 'ok' : 'err'; LR.pend = r && r.ok ? 0 : 1; } catch (e) { LR.sy = 'err'; LR.pend = 1; }
+      LR.sy = 'wait';
+      try {
+        const g = await LR.getPlan(); if (g && g.ok && LR.apply(g)) { LR.last = ''; LR.tick(true); if (TAB === 'plan' && !document.getElementById('lrOv')) render(); }
+        const d = LR.load(), r = await call0('teacherPlanSave', TOKEN, LR.pack(), String(d.ts || Date.now())); LR.sy = r && r.ok ? 'ok' : 'err'; LR.pend = r && r.ok ? 0 : 1;
+      } catch (e) { LR.sy = 'err'; LR.pend = 1; }
       LR.syUi();
     }, 1500);
   },
   async pull() {
     if (!DATA || DATA.role !== 'teacher' || TBACK || LR.busy) return; LR.busy = 1;
     try {
-      const d = LR.load(); let r; try { r = await call0('getTeacherPlan', TOKEN); } catch (e0) { r = await call0('teacherPlanGet', TOKEN); }
-      if (!r || !r.ok) throw 0;
-      const st = Number(r.ts) || 0, lt = Number(d.ts) || 0;
-      if (r.data && st > lt) {
-        const o = JSON.parse(r.data); d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.ts = st;
-        for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = [];
-        LR.save(); LR.last = ''; LR.sy = 'ok'; LR.tick(true); if (TAB === 'plan' && !document.getElementById('lrOv')) render();
-      } else if (lt > st || (!r.data && (d.rows.length || d.tasks.length))) { if (!d.ts) d.ts = Date.now(); LR.save(); LR.push(); }
-      else LR.sy = 'ok';
+      const d = LR.load(), r = await LR.getPlan(); if (!r || !r.ok) throw 0;
+      const st = Number(r.ts) || 0, lt = Number(d.ts) || 0, rep = LR.apply(r);
+      if (rep) { LR.last = ''; LR.sy = 'ok'; LR.tick(true); if (TAB === 'plan' && !document.getElementById('lrOv')) render(); }
+      else if (lt > st || (!r.data && (d.rows.length || d.tasks.length))) { if (!d.ts) { d.ts = Date.now(); LR.save(); } LR.push(); }
+      else { LR.sy = 'ok'; if (TAB === 'plan' && document.getElementById('lrRep') && !document.getElementById('lrOv')) LR.repUp(); }
     } catch (e) { LR.sy = 'err'; }
     LR.busy = 0; LR.syUi();
   },
@@ -5768,13 +5787,14 @@ const LR = {
     document.body.appendChild(ov);
   },
   chk(id) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (s) LR.chkModal(s, null, LR.dkey(n)); },
-  setChk(id, c, key) { const d = LR.load(); d.log[key] = d.log[key] || {}; d.log[key][id] = Object.assign(d.log[key][id] || {}, { c: c }); LR.save(); LR.close(); LR.last = ''; LR.tick(true); },
+  setChk(id, c, key) { const d = LR.load(); d.log[key] = d.log[key] || {}; d.log[key][id] = Object.assign(d.log[key][id] || {}, { c: c }); LR.save('log'); LR.close(); LR.last = ''; LR.tick(true); },
   setDay(i) { LR.vd = i; LR.refreshDay(); },
   refreshDay() { const el = document.getElementById('lrDay'); if (el) el.innerHTML = LR.dayHtml(); },
   dayHtml() {
     const n = LR.now(), td = LR.di(n), di = LR.vd == null ? td : LR.vd, isT = di === td, nm = LR.mins(n), L = LR.slots(di), sum = { work: 0, free: 0, rest: 0 };
     L.forEach(s => { sum[s.k] += s.e - s.s; });
     let h = '<div class="lr-dchips">' + [0, 1, 2, 3, 4, 5, 6].map(i => '<button class="lr-dc' + (i === di ? ' on' : '') + (i === td ? ' td' : '') + '" onclick="LR.setDay(' + i + ')">' + LR.ds(i) + '</button>').join('') + '</div>';
+    if (isT) { const S1 = LR.stats(n.getFullYear(), n.getMonth(), n.getDate()); if (S1.tot) h += '<div class="lr-dp"><b>' + LR.X('আজ এখন পর্যন্ত সময় কোথায় গেছে', 'Where today\'s time went so far') + '</b>' + LR.pie(S1, LR.dur(S1.tot)) + '</div>'; }
     h += '<div class="lr-sum"><span>📚 ' + LR.dur(sum.work) + '</span><span>🕒 ' + LR.dur(sum.free) + '</span><span>☕ ' + LR.dur(sum.rest) + '</span></div>';
     if (!L.length) return h + '<div class="empty">' + LR.X('এই দিনে কোনো স্লট নেই — নিচের গ্রিডে ঘরে ট্যাপ করে যোগ করুন', 'No slots this day — tap cells in the grid below to add') + '</div>';
     let done = 0, tot = 0;
@@ -5865,6 +5885,76 @@ const LR = {
     if (s) { const c = document.querySelector('.lr-g2 td[data-sid="' + s.id + '"]'); if (c) { c.classList.add('lr-now'); c.style.setProperty('--p', Math.round((nm - s.s) / (s.e - s.s) * 100) + '%'); } }
     LR.refreshDay();
   },
+  /* ---- মাসিক রিপোর্ট ---- */
+  rm: null,
+  mn(m) { return LR.X(['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'][m], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m]); },
+  stats(y, m, only) {
+    const d = LR.load(), now = LR.now(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), nd = new Date(y, m + 1, 0).getDate();
+    const c = { sleep: 0, work: 0, other: 0, free: 0, rest: 0, empty: 0 }, ck = { done: 0, part: 0, no: 0, un: 0 }, oth = {}; let days = 0, tot = 0;
+    for (let day = only || 1; day <= (only || nd); day++) {
+      const dt = new Date(y, m, day); if (dt > today) break; const isT = dt.getTime() === today.getTime(), end = isT ? LR.mins(now) : 1440, di = LR.di(dt), lg = d.log[LR.dkey(dt)] || {};
+      if (end <= 0) continue; days++; let cov = 0;
+      LR.slots(di).forEach(s => {
+        const a = s.s, b = Math.min(s.e, end); if (b <= a) return; const mm = b - a, e = lg[s.id] || {}; cov += mm; tot += mm;
+        if (/ঘুম|sleep/i.test(s.l || '')) { c.sleep += mm; return; }
+        if (s.k === 'work') {
+          if (e.a === 'skip') { if (e.text) { c.other += mm; oth[e.text] = (oth[e.text] || 0) + mm; } else ck.no += mm; if (!e.text) c.work += mm; else ck.no += mm; return; }
+          c.work += mm; if (e.c === 'done') ck.done += mm; else if (e.c === 'part') ck.part += mm; else if (e.c === 'no') ck.no += mm; else if (s.e <= end) ck.un += mm;
+        } else if (s.k === 'free') { if (e.a === 'pick' && e.text) { c.other += mm; oth[e.text] = (oth[e.text] || 0) + mm; if (e.c === 'no') ck.no += 0; } else c.free += mm; }
+        else c.rest += mm;
+      });
+      const em = Math.max(0, end - cov); c.empty += em; tot += em;
+    }
+    return { c: c, ck: ck, oth: oth, days: days, tot: tot, nd: nd };
+  },
+  repHtml() {
+    const now = LR.now(); if (!LR.rm) LR.rm = { y: now.getFullYear(), m: now.getMonth() };
+    const y = LR.rm.y, m = LR.rm.m, S = LR.stats(y, m), c = S.c, T = S.tot || 1;
+    const cat = LR.CATS();
+    const hr = mm => LR.dur(Math.round(mm)), pc = mm => dg(Math.round(mm / T * 100)) + '%', avg = mm => S.days ? LR.dur(Math.round(mm / S.days)) : '—';
+    let h = '<div class="lr-mnav"><button class="btn sm ghost" onclick="LR.repGo(-1)">◀</button><b>' + LR.mn(m) + ' ' + dg(y) + '</b><button class="btn sm ghost" onclick="LR.repGo(1)">▶</button></div>';
+    if (!S.days) return h + '<div class="empty">' + LR.X('এই মাসের কোনো তথ্য নেই।', 'No data for this month.') + '</div>';
+    h += '<div class="help">' + LR.X('হিসাবের দিন: ', 'Days counted: ') + dg(S.days) + LR.X(' · মোট সময়: ', ' · Total: ') + LR.dur(S.tot) + '</div>';
+    h += LR.pie(S, dg(Math.round(S.tot / 60)) + LR.X(' ঘ.', ' h'));
+    h += '<div class="lr-stk">' + cat.map(x => c[x[0]] > 0 ? '<i style="width:' + (c[x[0]] / T * 100) + '%;background:' + x[3] + '" title="' + x[2] + '"></i>' : '').join('') + '</div>';
+    h += '<div class="lr-rep">' + cat.map(x => '<div class="lr-rr"><span class="lr-dot" style="background:' + x[3] + '"></span><div class="lr-rn">' + x[1] + ' ' + x[2] + '</div><div class="lr-rv"><b>' + hr(c[x[0]]) + '</b><span>' + pc(c[x[0]]) + ' · ' + LR.X('দিনে ', 'per day ') + avg(c[x[0]]) + '</span></div></div>').join('') + '</div>';
+    const cw = S.ck.done + S.ck.part + S.ck.no + S.ck.un;
+    if (cw) h += '<div class="lr-cl"><b>📚 ' + LR.X('ক্লাস/কাজের নিশ্চয়তা', 'Work check-ins') + '</b><div>✅ ' + hr(S.ck.done) + ' · ⏳ ' + hr(S.ck.part) + ' · ❌ ' + hr(S.ck.no) + ' · ❔ ' + hr(S.ck.un) + '</div><div class="help">' + LR.X('নিশ্চিত হয়েছে: ', 'Confirmed done: ') + dg(Math.round(S.ck.done / cw * 100)) + '%</div></div>';
+    const ot = Object.keys(S.oth).sort((a, b) => S.oth[b] - S.oth[a]).slice(0, 6);
+    if (ot.length) h += '<div class="lr-cl"><b>🛠 ' + LR.X('অন্যান্য কাজ (বেশি সময় আগে)', 'Other tasks (most time first)') + '</b>' + ot.map(k => '<div>• ' + esc(k) + ' — ' + hr(S.oth[k]) + '</div>').join('') + '</div>';
+    const tips = [], sl = S.days ? c.sleep / S.days : 0;
+    if (c.sleep > 0 && sl < 420) tips.push('😴 ' + LR.X('ঘুম গড়ে দিনে ', 'Sleep averages ') + LR.dur(Math.round(sl)) + LR.X(' — সাধারণ পরামর্শ ৭–৯ ঘণ্টা।', ' per day — general guidance is 7–9 hours.'));
+    if (!c.sleep) tips.push('😴 ' + LR.X('রুটিনে "ঘুম" নামের স্লট নেই, তাই ঘুমের হিসাব আসেনি।', 'No slot named "sleep", so sleep is not counted.'));
+    if (c.empty / T > 0.25) tips.push('⬜ ' + LR.X('সময়ের ', '') + pc(c.empty) + LR.X(' অনির্ধারিত — রুটিনে বসালে হিসাব আরও পরিষ্কার হবে।', ' of time is unscheduled — fill it in for a clearer picture.'));
+    if (c.free / T > 0.15) tips.push('🕒 ' + LR.X('ফ্রি সময় ', 'Free time ') + pc(c.free) + LR.X(' কাজে লাগেনি — ফ্রি স্লটে ব্যাকআপ কাজ বেছে নিন।', ' went unused — pick backup tasks in free slots.'));
+    if (cw && S.ck.un / cw > 0.4) tips.push('❔ ' + LR.X('অনেক কাজে "হয়েছে কি?" উত্তর দেওয়া হয়নি — চেক-ইন করলে রিপোর্ট নিখুঁত হবে।', 'Many tasks have no check-in — answering them makes the report accurate.'));
+    if (tips.length) h += '<div class="lr-nd">' + tips.map(x => '<div>' + x + '</div>').join('') + '</div>';
+    h += '<div class="lr-row"><button class="btn sm" onclick="LR.repAI()">🤖 ' + LR.X('AI-কে বিশ্লেষণ করতে বলুন', 'Ask AI to analyse') + '</button><button class="btn sm ghost" onclick="LR.repCsv()">📥 CSV</button><button class="btn sm ghost" onclick="LR.repPrint()">🖨 ' + LR.X('প্রিন্ট / PDF', 'Print / PDF') + '</button></div>';
+    h += '<div class="help">' + LR.X('হিসাব আপনার বর্তমান সাপ্তাহিক রুটিন ও চেক-ইন থেকে। রুটিন বদলালে পুরোনো দিনও নতুন রুটিনে ধরা হয়।', 'Based on your current weekly plan and check-ins. If you change the plan, past days are counted with the new plan.') + '</div>';
+    return h;
+  },
+  repUp() { const el = document.getElementById('lrRep'); if (el) el.innerHTML = LR.repHtml(); },
+  repGo(k) { LR.repHtml(); const r = LR.rm, d = new Date(r.y, r.m + k, 1), now = LR.now(); if (d > new Date(now.getFullYear(), now.getMonth(), 1)) return; if (d < new Date(now.getFullYear(), now.getMonth() - 11, 1)) return; LR.rm = { y: d.getFullYear(), m: d.getMonth() }; LR.repUp(); },
+  repText() { const r = LR.rm, S = LR.stats(r.y, r.m), c = S.c, N = { sleep: 'Sleep', work: 'Classes/scheduled work', other: 'Other tasks', free: 'Free time unused', rest: 'Breaks', empty: 'Empty/unscheduled' }; return 'Month ' + (r.m + 1) + '/' + r.y + ', days counted ' + S.days + '. ' + Object.keys(N).map(k => N[k] + ': ' + (c[k] / 60).toFixed(1) + ' h (' + Math.round(c[k] / (S.tot || 1) * 100) + '%)').join('; ') + '. Work check-ins (h): done ' + (S.ck.done / 60).toFixed(1) + ', partly ' + (S.ck.part / 60).toFixed(1) + ', not done ' + (S.ck.no / 60).toFixed(1) + ', unchecked ' + (S.ck.un / 60).toFixed(1) + '. Other tasks: ' + (Object.keys(S.oth).map(k => k + ' ' + (S.oth[k] / 60).toFixed(1) + 'h').join(', ') || 'none'); },
+  repAI() { const q = LR.X('আমার এই মাসের সময় ব্যবহারের রিপোর্টটি বিশ্লেষণ করো এবং উন্নতির ৩টি পরামর্শ দাও: ', 'Analyse my time-use report for this month and give 3 improvement tips: ') + LR.repText(); const el = document.getElementById('lrQ'); if (!el) return; el.value = q; document.getElementById('lrChat').scrollIntoView({ behavior: 'smooth', block: 'center' }); LR.send(); },
+  repCsv() { const r = LR.rm, S = LR.stats(r.y, r.m), c = S.c, rows = [['category', 'minutes', 'hours', 'percent']]; [['Sleep', 'sleep'], ['Classes/scheduled work', 'work'], ['Other tasks', 'other'], ['Free time unused', 'free'], ['Breaks', 'rest'], ['Empty/unscheduled', 'empty']].forEach(x => rows.push([x[0], Math.round(c[x[1]]), (c[x[1]] / 60).toFixed(1), Math.round(c[x[1]] / (S.tot || 1) * 100)])); Object.keys(S.oth).forEach(k => rows.push(['Task: ' + k.replace(/[",\n]/g, ' '), Math.round(S.oth[k]), (S.oth[k] / 60).toFixed(1), ''])); const txt = '\ufeff' + rows.map(x => x.join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'sems-report-' + r.y + '-' + ('0' + (r.m + 1)).slice(-2) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
+  repPrint() { const r = document.createElement('div'); r.id = 'lrPrint'; r.innerHTML = '<h2>SEMS Academy — ' + esc((DATA.teacher && DATA.teacher.name) || '') + '</h2>' + document.getElementById('lrRep').innerHTML.replace(/<button[^>]*>.*?<\/button>/g, ''); document.body.appendChild(r); document.body.classList.add('lr-printing'); try { window.print(); } catch (e) {} setTimeout(() => { document.body.classList.remove('lr-printing'); r.remove(); }, 800); },
+  CATS() { return [['sleep', '😴', LR.X('ঘুম', 'Sleep'), '#3b5bdb'], ['work', '📚', LR.X('ক্লাস / নির্ধারিত কাজ', 'Classes / scheduled work'), '#17406b'], ['other', '🛠', LR.X('অন্যান্য কাজ', 'Other tasks'), '#2e9e5b'], ['free', '🕒', LR.X('ফ্রি সময় (ব্যবহার হয়নি)', 'Free time (unused)'), '#d32f2f'], ['rest', '☕', LR.X('অবকাশ', 'Breaks'), '#6b4e16'], ['empty', '⬜', LR.X('খালি / অনির্ধারিত', 'Empty / unscheduled'), '#9aa0b5']]; },
+  pie(S, centre) {
+    const T = S.tot || 1; let off = 0, seg = '';
+    LR.CATS().forEach(x => { const v = S.c[x[0]] / T * 100; if (v <= 0) return; seg += '<circle r="15.9155" cx="21" cy="21" fill="none" stroke="' + x[3] + '" stroke-width="7" stroke-dasharray="' + v.toFixed(3) + ' ' + (100 - v).toFixed(3) + '" stroke-dashoffset="' + (25 - off).toFixed(3) + '"></circle>'; off += v; });
+    const lg = LR.CATS().filter(x => S.c[x[0]] > 0).map(x => '<div class="lr-pl"><span class="lr-dot" style="background:' + x[3] + '"></span><span>' + x[1] + ' ' + x[2] + '</span><b>' + LR.dur(Math.round(S.c[x[0]])) + ' · ' + dg(Math.round(S.c[x[0]] / T * 100)) + '%</b></div>').join('');
+    return '<div class="lr-pie"><svg viewBox="0 0 42 42" width="150" height="150"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="#eceef7" stroke-width="7"></circle>' + seg + '<text x="21" y="20" text-anchor="middle" font-size="4.2" font-weight="700" fill="currentColor">' + centre + '</text><text x="21" y="25.5" text-anchor="middle" font-size="2.8" fill="#888">' + LR.X('এ পর্যন্ত', 'so far') + '</text></svg><div class="lr-pls">' + lg + '</div></div>';
+  },
+  tgCard() {
+    const d = LR.load(), on = d.tg !== 0, sl = d.tgs === 0;
+    let h = '<div class="card"><h3>📨 ' + LR.X('Telegram স্লট-নোটিশ', 'Telegram slot alerts') + '</h3><div class="help">' + LR.X('প্রতিটি স্লট শুরু হলে Telegram-এ বার্তা আসবে: "এখন আপনার … কাজের সময়" বা "এখন অবসর সময় — কী করতে চান?"। পোর্টাল বন্ধ থাকলেও আসবে। (পোর্টালের ক্লাসের জন্য আগের রিমাইন্ডারই যায়, তাই দ্বিগুণ হয় না।)', 'A Telegram message arrives when each slot starts: "Now it is time for …" or "Free time now — what do you want to do?". Works even when the portal is closed. (Portal classes already get the usual reminder, so there are no duplicates.)') + '</div>';
+    h += '<label class="lr-sw"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="LR.setTg(\'tg\',this.checked)"> ' + LR.X('স্লট শুরুতে Telegram নোটিশ চালু', 'Telegram alert at slot start') + '</label>';
+    h += '<label class="lr-sw"><input type="checkbox" ' + (!sl ? 'checked' : '') + ' onchange="LR.setTg(\'tgs\',!this.checked)"> ' + LR.X('ঘুমের স্লটেও পাঠাও (সাধারণত বন্ধ রাখাই ভালো)', 'Also send for sleep slots (usually keep off)') + '</label>';
+    if (typeof tgCard === 'function') h += tgCard();
+    return h + '</div>';
+  },
+  setTg(k, v) { const d = LR.load(); d[k] = v ? 1 : 0; LR.save(true); flash(LR.X('সংরক্ষণ হয়েছে', 'Saved')); },
   hhmm(m) { const p = x => ('0' + x).slice(-2); return m >= 1440 ? '23:59' : p(Math.floor(m / 60)) + ':' + p(m % 60); },
   addTask() { const el = document.getElementById('lrNT'), v = el && el.value.trim(), d = LR.load(); if (!v) return; if (d.tasks.length >= LR.MAXT) return; d.tasks.push(v); LR.save(true); render(); },
   delTask(i) { LR.load().tasks.splice(i, 1); LR.save(true); render(); },
