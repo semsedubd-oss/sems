@@ -5583,7 +5583,7 @@ function learn() {
 /* ---------- শিক্ষকের Live Routine & Smart Idle-Task Bar ---------- */
 /* ===== শিক্ষকের "✅ করণীয়" — সব কাজ টাস্কের মতো: কী, কতটুকু, কখন, কীভাবে ===== */
 const TD = {
-  att: null, busy: 0, t: 0, open: {},
+  att: null, hw: null, busy: 0, t: 0, open: {},
   X(a, b) { return LR.X(a, b); },
   mount() {
     const need = !TD.att || Date.now() - TD.t > 45000;
@@ -5594,6 +5594,7 @@ const TD = {
   async load() {
     if (TD.busy) return; TD.busy = 1;
     try { const r = await call('teacherAttLoad', TOKEN, isoToday()); TD.att = r && r.ok ? r : { slots: [], err: (r && r.error) || 'ERR' }; } catch (e) { TD.att = { slots: [], err: 'NET' }; }
+    try { const r2 = await call('teacherHwList', TOKEN); if (r2 && r2.ok) { TD.hw = r2.homework || []; DATA.homework = TD.hw; } } catch (e) {}
     TD.t = Date.now(); TD.busy = 0; if (TAB === 'todo') TD.draw();
   },
   refresh() { TD.t = 0; PL.reload(); TD.load(); },
@@ -5618,6 +5619,15 @@ const TD = {
         what: done ? TD.X('সবার হাজিরা নেওয়া হয়েছে ✔' + (logged ? '' : ' — এবার "কী পড়ালেন" ও হোমওয়ার্ক লিখে রাখুন (ঐচ্ছিক)।'), 'Attendance done ✔' + (logged ? '' : ' — now note what you taught and homework (optional).')) : TD.X(dg(n) + ' জনের মধ্যে ' + dg(n - unm) + ' জনের হাজিরা নেওয়া হয়েছে, বাকি ' + dg(unm) + ' জন।', dg(n - unm) + ' of ' + dg(n) + ' marked, ' + dg(unm) + ' left.'),
         when, how: [TD.X('নিচের বাটনে চাপ দিন — হাজিরা পাতা খুলবে।', 'Tap the button — the attendance page opens.'), TD.X('প্রতিজনের পাশে ✔ উপস্থিত / ✖ অনুপস্থিত / ছুটি বাছুন (সবাই এলে "সবাই উপস্থিত")।', 'Pick Present / Absent / Leave for each student (or "All present").'), TD.X('আজ কী পড়ালেন ও হোমওয়ার্ক লিখে "সংরক্ষণ" চাপুন।', 'Write what you taught and homework, then press Save.')],
         btn: [['📋 ' + TD.X('হাজিরা নিন', 'Take attendance'), "TD.go('att')"]] });
+    });
+    // হোমওয়ার্ক: জমা পড়েছে কিন্তু দেখা হয়নি
+    (TD.hw || []).forEach((h, i) => {
+      const left = (h.submitted || 0) - (h.reviewed || 0); if (left <= 0) return;
+      out.push({ g: 'today', k: 'h' + i, ic: '📝', title: TD.X('হোমওয়ার্ক দেখুন — ' + h.Title, 'Review homework — ' + h.Title),
+        what: TD.X(dg(h.submitted) + ' জন জমা দিয়েছে, এর মধ্যে ' + dg(left) + ' জনেরটি এখনও দেখা হয়নি।', dg(h.submitted) + ' submitted, ' + dg(left) + ' not reviewed yet.'),
+        when: (h.Target ? h.Target + ' · ' : '') + (h.DueDate ? TD.X('জমার শেষ তারিখ: ', 'Due: ') + TD.dateStr(String(h.DueDate).slice(0, 10)) : ''),
+        how: [TD.X('নিচের বাটন চাপুন — জমা-পড়া কাজের তালিকা খুলবে।', 'Tap the button — the list of submissions opens.'), TD.X('প্রতিজনের কাজ দেখে ✔ দেখা হয়েছে (নম্বর/মন্তব্য দিতে পারেন) অথবা "আবার করতে বলুন" চাপুন।', 'Open each one, then mark Reviewed (add marks/feedback) or Ask redo.')],
+        btn: [['📝 ' + TD.X('জমা দেখুন', 'Open submissions'), "TD.openHw('" + String(h.HWID).replace(/'/g, '') + "')"]] });
     });
     // ২) লক্ষ্য (কুইজ/এসাইনমেন্ট/সেমিস্টার ফাইনাল)
     const d = PL.d;
@@ -5647,6 +5657,7 @@ const TD = {
     });
     return out;
   },
+  openHw(id) { setTab('hw'); tSubs(id); },
   go(w) { if (w === 'att') { ATTD = isoToday(); setTab('att'); attLoad(); } else if (w === 'hw') setTab('hw'); else setTab('quiz'); window.scrollTo(0, 0); },
   card(t, big) {
     const e = esc, open = !!TD.open[t.k], done = t.g === 'done';
@@ -5831,12 +5842,12 @@ const LR = {
     for (const k of ks) { const day = {}; let c = 0; Object.keys(d.log[k]).forEach(id => { const e = d.log[k][id]; if (e && (e.c || e.a || e.text)) { const x = {}; if (e.c) x.c = e.c; if (e.a) x.a = e.a; if (e.text) x.t = String(e.text).slice(0, 40); day[id] = x; c++; } }); if (!c) continue; const sz = JSON.stringify(day).length + 16; if (n + sz > 22000) break; n += sz; o[k] = day; }
     return o;
   },
-  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0, tg: d.tg === 0 ? 0 : 1, tgs: d.tgs === 0 ? 0 : 1, tg5: d.tg5 === 1 ? 1 : 0, log: LR.cl() }); },
+  pack() { const d = LR.load(); return JSON.stringify({ rows: d.rows, plan: d.plan, tasks: d.tasks, skip: d.skip || {}, seeded: d.seeded || 0, tg: d.tg === 0 ? 0 : 1, tgs: d.tgs === 0 ? 0 : 1, tg5: d.tg5 === 1 ? 1 : 0, tgd: d.tgd === 0 ? 0 : 1, log: LR.cl() }); },
   mergeLog(sl) { const d = LR.load(); Object.keys(sl || {}).forEach(k => { d.log[k] = d.log[k] || {}; Object.keys(sl[k]).forEach(id => { const x = sl[k][id] || {}, cur = d.log[k][id] || {}; d.log[k][id] = Object.assign({}, x.t ? { text: x.t } : {}, x.c ? { c: x.c } : {}, x.a ? { a: x.a } : {}, cur); }); }); },
   apply(r) {
     const d = LR.load(); if (!r || !r.data) return false; let o; try { o = JSON.parse(r.data); } catch (e) { return false; }
     LR.mergeLog(o.log); const st = Number(r.ts) || 0, lt = Number(d.ts) || 0;
-    if (st > lt) { d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.tg = o.tg === 0 ? 0 : 1; d.tgs = o.tgs === 0 ? 0 : 1; d.tg5 = o.tg5 === 1 ? 1 : 0; d.ts = st; for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = []; LR.save(); return true; }
+    if (st > lt) { d.rows = o.rows || []; d.plan = o.plan || {}; d.tasks = o.tasks || []; d.skip = o.skip || {}; d.seeded = o.seeded || 0; d.tg = o.tg === 0 ? 0 : 1; d.tgs = o.tgs === 0 ? 0 : 1; d.tg5 = o.tg5 === 1 ? 1 : 0; d.tgd = o.tgd === 0 ? 0 : 1; d.ts = st; for (let i = 0; i < 7; i++) if (!Array.isArray(d.plan[i])) d.plan[i] = []; LR.save(); return true; }
     LR.save(); return false;
   },
   async getPlan() { try { return await call0('getTeacherPlan', TOKEN); } catch (e) { return await call0('teacherPlanGet', TOKEN); } },
@@ -6052,6 +6063,7 @@ const LR = {
     h += '<label class="lr-sw"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="LR.setTg(\'tg\',this.checked)"> ' + LR.X('স্লট শুরুতে Telegram নোটিশ চালু', 'Telegram alert at slot start') + '</label>';
     h += '<label class="lr-sw"><input type="checkbox" ' + (!sl ? 'checked' : '') + ' onchange="LR.setTg(\'tgs\',!this.checked)"> ' + LR.X('ঘুমের স্লটেও পাঠাও (সাধারণত বন্ধ রাখাই ভালো)', 'Also send for sleep slots (usually keep off)') + '</label>';
     h += '<label class="lr-sw"><input type="checkbox" ' + (d.tg5 === 1 ? 'checked' : '') + ' onchange="LR.setTg(\'tg5\',this.checked)"> ' + LR.X('৫ মিনিট আগে জানাও (স্লট শুরুর ৫ মিনিট আগে আলাদা বার্তা)', 'Notify me 5 minutes before (extra heads-up message)') + '</label>';
+    h += '<label class="lr-sw"><input type="checkbox" ' + (d.tgd !== 0 ? 'checked' : '') + ' onchange="LR.setTg(\'tgd\',this.checked)"> ' + LR.X('প্রতিদিন সকালে "আজকের করণীয়" সারাংশ পাঠাও (ক্লাস, লক্ষ্য, হোমওয়ার্ক)', 'Send a morning "today\'s to-do" summary (classes, goals, homework)') + '</label>';
     if (typeof tgCard === 'function') h += tgCard();
     return h + '</div>';
   },
