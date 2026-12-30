@@ -120,6 +120,8 @@ a.btn{text-decoration:none;display:inline-block}
 .lr-cl{background:#f6f7fd;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 #lrPrint{display:none}@media print{body.lr-printing>*:not(#lrPrint){display:none!important}body.lr-printing #lrPrint{display:block!important;padding:16px}}
 .lr-pie{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px 0}.lr-pls{flex:1;min-width:170px}.lr-pl{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 0}.lr-pl b{margin-left:auto;font-weight:600}.lr-dp{background:#f6f7fd;border-radius:12px;padding:8px 10px;margin:8px 0}.lr-sw{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}.lr-sw input{width:20px;height:20px;flex:none;margin:0}.lr-sw{justify-content:flex-start;text-align:left}
+.td-top{text-align:center}.td-hi{font-size:13px;color:#6b7686}.td-big{font-size:22px;font-weight:800;margin:4px 0;color:#17406b}.td-bar{height:10px;border-radius:6px;background:#e6e9f5;overflow:hidden;margin:6px 0}.td-bar i{display:block;height:100%;background:#1a8f4a}
+.td-sec{margin:14px 0}.td-sec>h3{margin:0 0 6px;font-size:16px}.td-c{background:#fff;border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}.td-done{opacity:.75}.td-h{display:flex;gap:10px;align-items:flex-start}.td-ic{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px}.td-b{flex:1;min-width:0}.td-t{font-weight:700;font-size:15px}.td-w{font-size:13.5px;margin-top:3px}.td-wh{font-size:13px;font-weight:600;margin-top:3px}.td-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.td-how{margin:8px 0 0;padding-left:22px;font-size:13px;background:#f6f8ff;border-radius:10px;padding-top:8px;padding-bottom:8px;padding-right:10px}.td-how li{margin:3px 0}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -1211,6 +1213,7 @@ var PL = {
   card: function () { // শিক্ষকের হাজিরা পাতার উপরের সারাংশ
     PL.ensure(); var d = PL.d; if (!d) return '';
     var note = function (bg, txt) { return '<div class="card" style="background:' + bg + '"><div class="help">' + txt + ' <button class="btn sm ghost" type="button" onclick="PL.reload()">⟳</button></div></div>'; };
+    if (d.err === 'SESSION') return note('#fdeaea', '⚠️ 🎯 আপনার লগইনের মেয়াদ শেষ হয়েছে — ওপরের "লগআউট" চেপে আবার লগইন করুন।');
     if (d.err) return note('#fdeaea', '⚠️ 🎯 লক্ষ্য লোড হয়নি (' + AX.e(String(d.err)) + ')। আপডেটে Apps Script-এ <b>New version</b> দিয়ে Deploy করা হয়েছে কি না দেখুন, তারপর ⟳ চাপুন।');
     if (!d.enabled) return note('#f6f8ff', '🎯 লক্ষ্য/টার্গেট এখনো চালু হয়নি — এডমিন পাতায় <b>"🎯 লক্ষ্য ও ধরন"</b> ট্যাবে <b>স্টাডি মাস</b> ঠিক করে সংরক্ষণ করলে এখানে কুইজ, এসাইনমেন্ট ও সেমিস্টার পরীক্ষার টাইমলাইন দেখাবে।');
     if (!d.units.length) return note('#f6f8ff', '🎯 কোনো লক্ষ্য পাওয়া যায়নি — রুটিন শিটে আপনার নামে (Teacher ঘরে আপনার নাম বা ID) ক্লাস আছে কি না এবং এই মাসে ক্লাসের দিন আছে কি না দেখুন।');
@@ -4972,10 +4975,12 @@ function tStudents() {
 function renderTeacher() {
   const d = DATA, tc = d.teacher;
   $('hello').innerHTML = '<h2>' + t('welcome') + ', ' + esc(tc.name) + '</h2><div class="meta">' + t('tTeach') + ' &nbsp;•&nbsp; ' + t('id_') + ': ' + esc(tc.id) + (tc.subjects ? ' &nbsp;•&nbsp; ' + esc(tc.subjects) : '') + '</div>';
-  if (['home', 'plan', 'students', 'att', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'msg', 'feed'].indexOf(TAB) < 0) TAB = 'home';
-  $('tabs').innerHTML = ['home', 'plan', 'att', 'msg', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'feed', 'students'].map(k => '<button class="tab ' + (k === TAB ? 'on' : '') + '" onclick="setTab(' + "'" + k + "'" + ')">' + (k === 'home' ? t('routine') : k === 'plan' ? '🗓️ ' + LR.X('আমার রুটিন', 'My Plan') : k === 'att' ? t('att') : k === 'hw' ? t('homework') : k === 'rem' ? t('rem') : k === 'quiz' ? '🧠 ' + t('quiz') : k === 'bdg' ? '🏅 ' + t('bbTab') : k === 'rec' ? '🎬 ' + t('rec') : k === 'msg' ? '📲 ' + t('msgTab') : k === 'feed' ? t('feed') : t('students')) + '</button>').join('');
-  $('content').innerHTML = TAB === 'quiz' ? '<div id="qeRoot"></div>' : TAB === 'bdg' ? '<div id="bb_root"></div>' : TAB === 'rec' ? '<div id="rc_root"></div>' : TAB === 'msg' ? '<div id="mg_root"></div>' : TAB === 'feed' ? '<div id="fd_root"></div>' : TAB === 'plan' ? LR.view() : TAB === 'students' ? tStudents() : TAB === 'att' ? tAtt() : TAB === 'hw' ? tHw() : TAB === 'rem' ? tRem() : tHome();
+  if (!TD.seen) { TD.seen = 1; if (TAB === 'home') TAB = 'todo'; }
+  if (['todo', 'home', 'plan', 'students', 'att', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'msg', 'feed'].indexOf(TAB) < 0) TAB = 'todo';
+  $('tabs').innerHTML = ['todo', 'home', 'plan', 'att', 'msg', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'feed', 'students'].map(k => '<button class="tab ' + (k === TAB ? 'on' : '') + '" onclick="setTab(' + "'" + k + "'" + ')">' + (k === 'todo' ? '✅ ' + LR.X('করণীয়', 'To-do') : k === 'home' ? t('routine') : k === 'plan' ? '🗓️ ' + LR.X('আমার রুটিন', 'My Plan') : k === 'att' ? t('att') : k === 'hw' ? t('homework') : k === 'rem' ? t('rem') : k === 'quiz' ? '🧠 ' + t('quiz') : k === 'bdg' ? '🏅 ' + t('bbTab') : k === 'rec' ? '🎬 ' + t('rec') : k === 'msg' ? '📲 ' + t('msgTab') : k === 'feed' ? t('feed') : t('students')) + '</button>').join('');
+  $('content').innerHTML = TAB === 'quiz' ? '<div id="qeRoot"></div>' : TAB === 'bdg' ? '<div id="bb_root"></div>' : TAB === 'rec' ? '<div id="rc_root"></div>' : TAB === 'msg' ? '<div id="mg_root"></div>' : TAB === 'feed' ? '<div id="fd_root"></div>' : TAB === 'todo' ? '<div id="tdRoot">' + TD.html() + '</div>' : TAB === 'plan' ? LR.view() : TAB === 'students' ? tStudents() : TAB === 'att' ? tAtt() : TAB === 'hw' ? tHw() : TAB === 'rem' ? tRem() : tHome();
   if (TAB === 'quiz') QE.mount('qeRoot', { admin: false });
+  if (TAB === 'todo') TD.mount();
   LR.mount();
   if (TAB === 'bdg') { if (BB.d) bbDraw(); else bbMount('bb_root'); }
   if (TAB === 'rec') rcMount('rc_root');
@@ -5576,6 +5581,101 @@ function learn() {
 }
 
 /* ---------- শিক্ষকের Live Routine & Smart Idle-Task Bar ---------- */
+/* ===== শিক্ষকের "✅ করণীয়" — সব কাজ টাস্কের মতো: কী, কতটুকু, কখন, কীভাবে ===== */
+const TD = {
+  att: null, busy: 0, t: 0, open: {},
+  X(a, b) { return LR.X(a, b); },
+  mount() {
+    const need = !TD.att || Date.now() - TD.t > 45000;
+    PL.onLoad = () => { if (TAB === 'todo') TD.draw(); };
+    PL.ensure();
+    if (need) TD.load();
+  },
+  async load() {
+    if (TD.busy) return; TD.busy = 1;
+    try { const r = await call('teacherAttLoad', TOKEN, isoToday()); TD.att = r && r.ok ? r : { slots: [], err: (r && r.error) || 'ERR' }; } catch (e) { TD.att = { slots: [], err: 'NET' }; }
+    TD.t = Date.now(); TD.busy = 0; if (TAB === 'todo') TD.draw();
+  },
+  refresh() { TD.t = 0; PL.reload(); TD.load(); },
+  tog(k) { TD.open[k] = !TD.open[k]; TD.draw(); },
+  draw() { const el = document.getElementById('tdRoot'); if (el) el.innerHTML = TD.html(); },
+  dn(m) { return Math.round(m); },
+  dayWord(n) { return n < 0 ? TD.X(dg(-n) + ' দিন দেরি', dg(-n) + ' day(s) late') : n === 0 ? TD.X('আজই শেষ দিন', 'last day is today') : n === 1 ? TD.X('কাল শেষ দিন', 'due tomorrow') : TD.X(dg(n) + ' দিন বাকি', dg(n) + ' days left'); },
+  dateStr(iso) { const m = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'], e = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], k = +iso.slice(5, 7) - 1; return dg(+iso.slice(8, 10)) + ' ' + TD.X(m[k], e[k]); },
+  tasks() {
+    const out = [], now = bdNow(), nm = now.getHours() * 60 + now.getMinutes(), today = isoToday();
+    // ১) আজকের ক্লাসের হাজিরা
+    if (TD.att && !TD.att.err) (TD.att.slots || []).forEach((sl, i) => {
+      const rg = parseRange(sl.Time), st = rg ? rg.s : null, en = rg ? rg.e : null, n = (sl.students || []).length;
+      const c = attCnt(sl), unm = c.n, who = sl.Class || '';
+      if (sl.off) { out.push({ g: 'done', k: 'c' + i, ic: '⏸', title: TD.X('ক্লাস স্থগিত — ' + (sl.Subject || ''), 'Class suspended — ' + (sl.Subject || '')), what: TD.X('আজ এই ক্লাসে কিছু করতে হবে না।', 'Nothing to do for this class today.'), when: sl.Time || '' }); return; }
+      if (!n) return;
+      const done = unm === 0;
+      let g = done ? 'done' : (en !== null && nm >= en) ? 'now' : (st !== null && nm >= st - 10) ? 'now' : 'today';
+      const when = sl.Time + (st !== null ? (nm < st ? ' · ' + TD.X(LR.dur(st - nm) + ' পরে শুরু', 'starts in ' + LR.dur(st - nm)) : nm < en ? ' · ' + TD.X('এখন চলছে', 'running now') : ' · ' + TD.X('ক্লাস শেষ হয়েছে', 'class has ended')) : '');
+      const logged = !!(String(sl.topic || '').trim());
+      out.push({ g, k: 'c' + i, ic: '📋', title: TD.X('হাজিরা নিন — ' + (sl.Subject || 'ক্লাস') + (who ? ' (' + who + ')' : ''), 'Take attendance — ' + (sl.Subject || 'Class') + (who ? ' (' + who + ')' : '')),
+        what: done ? TD.X('সবার হাজিরা নেওয়া হয়েছে ✔' + (logged ? '' : ' — এবার "কী পড়ালেন" ও হোমওয়ার্ক লিখে রাখুন (ঐচ্ছিক)।'), 'Attendance done ✔' + (logged ? '' : ' — now note what you taught and homework (optional).')) : TD.X(dg(n) + ' জনের মধ্যে ' + dg(n - unm) + ' জনের হাজিরা নেওয়া হয়েছে, বাকি ' + dg(unm) + ' জন।', dg(n - unm) + ' of ' + dg(n) + ' marked, ' + dg(unm) + ' left.'),
+        when, how: [TD.X('নিচের বাটনে চাপ দিন — হাজিরা পাতা খুলবে।', 'Tap the button — the attendance page opens.'), TD.X('প্রতিজনের পাশে ✔ উপস্থিত / ✖ অনুপস্থিত / ছুটি বাছুন (সবাই এলে "সবাই উপস্থিত")।', 'Pick Present / Absent / Leave for each student (or "All present").'), TD.X('আজ কী পড়ালেন ও হোমওয়ার্ক লিখে "সংরক্ষণ" চাপুন।', 'Write what you taught and homework, then press Save.')],
+        btn: [['📋 ' + TD.X('হাজিরা নিন', 'Take attendance'), "TD.go('att')"]] });
+    });
+    // ২) লক্ষ্য (কুইজ/এসাইনমেন্ট/সেমিস্টার ফাইনাল)
+    const d = PL.d;
+    if (d && d.enabled) (d.units || []).forEach((u, ui) => {
+      let pend = [], tot = 0, dn = 0, ym = '';
+      u.months.forEach((m, mi) => { m.tasks.forEach(t => { tot++; if (t.st === 'done') dn++; else pend.push(Object.assign({ ym: m.ym }, t)); }); });
+      if (pend.length) {
+        pend.sort((a, b) => a.due < b.due ? -1 : 1);
+        const f = pend[0], left = Math.round((Date.parse(f.due + 'T00:00:00Z') - Date.parse(d.today + 'T00:00:00Z')) / 86400000);
+        const late = pend.filter(x => x.st === 'late').length, g = f.st === 'late' ? 'now' : f.st === 'soon' ? 'today' : 'later';
+        const cm = u.months[u.months.length - 1], cmDone = cm ? cm.tasks.filter(t => t.st === 'done').length : 0, cmN = cm ? cm.tasks.length : 0;
+        out.push({ g, k: 'g' + ui, ic: '🎯', title: TD.X(dg(pend.length) + 'টি কুইজ/এসাইনমেন্ট দিন — ' + u.label, 'Give ' + dg(pend.length) + ' quiz/assignment(s) — ' + u.label),
+          what: TD.X('প্রতি মাসে ' + dg(d.cfg ? d.cfg.per : 3) + 'টি কুইজ বা এসাইনমেন্ট দিতে হয়। এখন ' + dg(pend.length) + 'টি বাকি' + (late ? ' (' + dg(late) + 'টি দেরি হয়ে গেছে)' : '') + '। এই মাসে ' + dg(cmDone) + '/' + dg(cmN) + 'টি হয়েছে।', 'Each month needs ' + dg(d.cfg ? d.cfg.per : 3) + ' quizzes/assignments. ' + dg(pend.length) + ' left' + (late ? ' (' + dg(late) + ' late)' : '') + '. This month: ' + dg(cmDone) + '/' + dg(cmN) + '.'),
+          when: TD.X('সবচেয়ে আগের শেষ তারিখ: ', 'Earliest deadline: ') + TD.dateStr(f.due) + ' — ' + TD.dayWord(left),
+          how: [TD.X('নিচের "➕ কুইজ" বা "➕ এসাইনমেন্ট" বাটন চাপুন।', 'Tap "➕ Quiz" or "➕ Assignment" below.'), TD.X('শিরোনাম লিখুন ও ' + (u.kind === 'person' ? 'ছাত্রটিকে' : 'ব্যাচকে') + ' বাছুন, প্রশ্ন/নির্দেশ দিন, সংরক্ষণ করুন।', 'Write a title, pick ' + (u.kind === 'person' ? 'the student' : 'the batch') + ', add questions/instructions and save.'), TD.X('একটি দিলেই সবচেয়ে পুরোনো বাকিটি নিজে থেকে পূরণ হয়ে যাবে — আলাদা করে কিছু চিহ্নিত করতে হবে না।', 'One item fills the oldest pending one automatically — nothing to tick.')],
+          btn: [['🧠 ' + TD.X('কুইজ / MCQ', 'Quiz / MCQ'), "TD.go('quiz')"], ['📝 ' + TD.X('এসাইনমেন্ট', 'Assignment'), "TD.go('hw')"]] });
+      } else if (tot) out.push({ g: 'done', k: 'g' + ui, ic: '🎯', title: TD.X('কুইজ/এসাইনমেন্ট — ' + u.label, 'Quiz/assignment — ' + u.label), what: TD.X('এই মাসের সব ' + dg(tot) + 'টি সম্পন্ন ✔', 'All ' + dg(tot) + ' done ✔'), when: '' });
+      const sm = u.sem;
+      if (sm) {
+        const left = Math.round((Date.parse(sm.due + 'T00:00:00Z') - Date.parse(d.today + 'T00:00:00Z')) / 86400000);
+        if (sm.st === 'done') out.push({ g: 'done', k: 's' + ui, ic: '🎓', title: TD.X('সেমিস্টার ফাইনাল — ' + u.label, 'Semester final — ' + u.label), what: TD.X('নেওয়া হয়েছে ✔ (' + sm.t + ')', 'Done ✔ (' + sm.t + ')'), when: '' });
+        else out.push({ g: sm.st === 'late' ? 'now' : sm.st === 'soon' ? 'today' : 'later', k: 's' + ui, ic: '🎓', title: TD.X('সেমিস্টার ফাইনাল পরীক্ষা নিন — ' + u.label, 'Hold semester final exam — ' + u.label),
+          what: TD.X('প্রতি ' + dg(d.cfg ? d.cfg.sem : 4) + ' মাসে একটি ফাইনাল পরীক্ষা। এই সেমিস্টার: ' + TD.dateStr(sm.from + '-01') + ' থেকে ' + TD.dateStr(sm.due) + ' পর্যন্ত।', 'One final exam every ' + dg(d.cfg ? d.cfg.sem : 4) + ' months.'), when: TD.X('শেষ তারিখ: ', 'Deadline: ') + TD.dateStr(sm.due) + ' — ' + TD.dayWord(left),
+          how: [TD.X('"➕ কুইজ / MCQ / পরীক্ষা" চেপে ধরন হিসেবে "পরীক্ষা" বাছুন।', 'Tap "Quiz / MCQ / Exam" and choose type "Exam".'), TD.X('শিরোনামে অবশ্যই "সেমিস্টার ফাইনাল" লিখুন — না লিখলে এখানে গণনা হবে না।', 'The title must contain "Semester Final", otherwise it is not counted.'), TD.X('সংরক্ষণ করুন।', 'Save.')],
+          btn: [['🎓 ' + TD.X('পরীক্ষা বানান', 'Create exam'), "TD.go('quiz')"]] });
+      }
+    });
+    return out;
+  },
+  go(w) { if (w === 'att') { ATTD = isoToday(); setTab('att'); attLoad(); } else if (w === 'hw') setTab('hw'); else setTab('quiz'); window.scrollTo(0, 0); },
+  card(t, big) {
+    const e = esc, open = !!TD.open[t.k], done = t.g === 'done';
+    const col = t.g === 'now' ? ['#fdeaea', '#c0392b'] : t.g === 'today' ? ['#fff4dc', '#a86500'] : t.g === 'done' ? ['#e8f7ee', '#1a8f4a'] : ['#eef1f8', '#5a6577'];
+    let h = '<div class="td-c' + (done ? ' td-done' : '') + '" style="border-left:5px solid ' + col[1] + '"><div class="td-h"><span class="td-ic" style="background:' + col[0] + '">' + (done ? '✅' : t.ic) + '</span><div class="td-b"><div class="td-t">' + e(t.title) + '</div>' + (t.what ? '<div class="td-w">' + e(t.what) + '</div>' : '') + (t.when ? '<div class="td-wh" style="color:' + col[1] + '">🕒 ' + e(t.when) + '</div>' : '') + '</div></div>';
+    if (!done && t.btn) h += '<div class="td-a">' + t.btn.map((b, i) => '<button class="btn' + (i ? ' ghost' : '') + '" onclick="' + b[1] + '">' + e(b[0]) + '</button>').join('') + (t.how ? '<button class="btn ghost sm" onclick="TD.tog(\'' + t.k + '\')">' + (open ? '▲ ' : '❓ ') + TD.X('কীভাবে করব?', 'How?') + '</button>' : '') + '</div>';
+    if (!done && open && t.how) h += '<ol class="td-how">' + t.how.map(x => '<li>' + e(x) + '</li>').join('') + '</ol>';
+    return h + '</div>';
+  },
+  html() {
+    const T = TD.tasks(), G = { now: [], today: [], later: [], done: [] }; T.forEach(t => G[t.g].push(t));
+    const total = T.length, dn = G.done.length, left = total - dn, now = bdNow();
+    const wd = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'], we = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    let h = '<div class="card td-top"><div class="td-hi">' + TD.X('আজ ' + wd[now.getDay()] + ', ' + TD.dateStr(isoToday()), 'Today ' + we[now.getDay()] + ', ' + TD.dateStr(isoToday())) + '</div>' +
+      (TD.att || PL.d ? (left ? '<div class="td-big">' + TD.X(dg(left) + 'টি কাজ বাকি', dg(left) + ' task(s) left') + '</div>' : '<div class="td-big" style="color:#1a8f4a">🎉 ' + TD.X('সব কাজ শেষ — ধন্যবাদ!', 'All done — thank you!') + '</div>') : '<div class="td-big">' + TD.X('লোড হচ্ছে…', 'Loading…') + '</div>') +
+      (total ? '<div class="td-bar"><i style="width:' + Math.round(dn / total * 100) + '%"></i></div><div class="help">' + TD.X(dg(dn) + '/' + dg(total) + ' সম্পন্ন', dg(dn) + '/' + dg(total) + ' done') + '</div>' : '') +
+      '<button class="btn sm ghost" onclick="TD.refresh()">⟳ ' + TD.X('নতুন করে দেখুন', 'Refresh') + '</button></div>';
+    if (TD.att && TD.att.err) h += '<div class="card"><div class="help" style="color:#b91c1c">⚠️ ' + TD.X('আজকের ক্লাসের তালিকা আনা যায়নি। ', 'Could not load today\'s classes. ') + (TD.att.err === 'SESSION' ? TD.X('আপনার লগইনের মেয়াদ শেষ — লগআউট করে আবার লগইন করুন।', 'Your login expired — log out and log in again.') : TD.X('ইন্টারনেট দেখে ⟳ চাপুন।', 'Check internet and tap ⟳.')) + '</div></div>';
+    if (PL.d && PL.d.err) h += '<div class="card"><div class="help" style="color:#b91c1c">⚠️ ' + TD.X('লক্ষ্য আনা যায়নি। ', 'Goals could not load. ') + (PL.d.err === 'SESSION' ? TD.X('আপনার লগইনের মেয়াদ শেষ — লগআউট করে আবার লগইন করুন।', 'Your login expired — log out and log in again.') : esc(String(PL.d.err))) + '</div></div>';
+    const sec = (ti, sub, L) => L.length ? '<div class="td-sec"><h3>' + ti + ' <span class="badge">' + dg(L.length) + '</span></h3>' + (sub ? '<div class="help">' + sub + '</div>' : '') + L.map(x => TD.card(x)).join('') + '</div>' : '';
+    h += sec('🔴 ' + TD.X('এখনই করুন', 'Do now'), TD.X('দেরি হয়ে গেছে বা এখনই করার সময়।', 'Late, or time to do it now.'), G.now);
+    h += sec('🟠 ' + TD.X('আজ ও শীঘ্রই', 'Today & soon'), '', G.today);
+    h += sec('⚪ ' + TD.X('সামনে আসছে', 'Coming up'), '', G.later);
+    if (G.done.length) h += '<div class="td-sec"><h3 onclick="TD.tog(\'_d\')" style="cursor:pointer">✅ ' + TD.X('সম্পন্ন', 'Done') + ' <span class="badge">' + dg(G.done.length) + '</span> <span class="help">' + (TD.open._d ? '▲' : '▼') + '</span></h3>' + (TD.open._d ? G.done.map(x => TD.card(x)).join('') : '') + '</div>';
+    if (TD.att && PL.d && !total) h += '<div class="card"><div class="empty">' + TD.X('আজ আপনার নামে কোনো ক্লাস বা লক্ষ্য নেই।', 'No classes or goals for you today.') + '</div></div>';
+    if (PL.d && !PL.d.enabled && !PL.d.err) h += '<div class="card"><div class="help">' + TD.X('🎯 লক্ষ্য (কুইজ/এসাইনমেন্ট) এখনো চালু নেই — এডমিন "লক্ষ্য ও ধরন" ট্যাবে স্টাডি মাস ঠিক করলে এখানে আসবে।', '🎯 Goals are not on yet — they appear once admin sets the study month.') + '</div></div>';
+    return h;
+  }
+};
 const LR = {
   D: null, tm: 0, last: '', ask: null, MAXT: 6,
   X(b, e) { return XL.on() ? e : b; },
