@@ -3036,7 +3036,7 @@ function atRender() {
     return '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-i="' + si + '" data-d="' + esc(AT.date) + '"><h3>' + esc(sl.Subject || 'ক্লাস') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.Teacher ? ' <span class="badge">' + esc(sl.Teacher) + '</span>' : '') + (sl.extra ? ' <span class="badge" style="background:#fff3cd;color:#8a5a00">মেকআপ</span> <button class="btn ghost sm" onclick="atExtraDel(' + si + ')">× সরান</button>' : '') + '</h3>' +
       AX.offBlock(sl, si) + PL.forSlot(sl) + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="atAllP(' + si + ')">সবাই উপস্থিত</button><span class="help">উপস্থিত ' + c.Present + ' • অনুপস্থিত ' + c.Absent + ' • ছুটি ' + c.Leave + ' • বাকি ' + c.none + '</span></div>' +
       '<div class="scroll"><table class="tbl">' + sl.students.map((s, j) => '<tr><td><b>' + esc(s.name) + '</b>' + PL.modeTag(s) + '<div class="help">' + esc(s.id) + '</div>' + atHw(s) + PL.stuChip(s.id, sl) + ntBox(si, j, s, sl, AT.date, 'at') + SH.select(s.id) + '</td><td style="white-space:nowrap"><input type="number" min="0" max="999" inputmode="numeric" value="' + esc(s.ayat || '') + '" placeholder="আয়াত" title="আজ মুখস্থ আয়াত সংখ্যা (ঐচ্ছিক)" onchange="atAyat(' + si + ',' + j + ',this.value)" style="width:74px;margin-right:6px;padding:5px 6px"> ' +
-        AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + '</td></tr>' + (SH.sel[s.id] ? '<tr><td colspan="2" style="padding-top:0">' + SH.panel(s.id) + '</td></tr>' : '')).join('') + '</table></div>' +
+        AT_ST.map(x => '<button class="btn sm ' + (s.status === x[0] ? '' : 'ghost') + '" style="margin-right:4px;' + (s.status === x[0] ? 'background:' + x[2] + ';border-color:' + x[2] + ';color:#fff' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + x[0] + '" onclick="atSet(this)">' + x[1] + '</button>').join('') + (s.status ? '<button class="btn sm ghost" title="এই ছাত্রের এই দিনের হাজিরা মুছে ফেলুন" style="color:#c0392b" onclick="atClear(' + si + ',' + j + ')">🗑 মুছুন</button>' : '') + '</td></tr>' + (SH.sel[s.id] ? '<tr><td colspan="2" style="padding-top:0">' + SH.panel(s.id) + '</td></tr>' : '')).join('') + '</table></div>' +
       (sl.prev ? '<div class="help" style="background:#f2f5ff;border-radius:10px;padding:8px 10px;margin-top:10px">🕘 আগের ক্লাসে (' + esc(sl.prev.date) + '): ' + (sl.prev.topic ? '<b>' + esc(sl.prev.topic) + '</b>' : '—') + (sl.prev.hw ? '<br>📝 হোমওয়ার্ক: ' + esc(sl.prev.hw) : '') + '</div>' : '') + '<div style="margin-top:10px"><label>📖 আজ কী পড়ানো হয়েছে</label><input value="' + esc(sl.topic || '') + '" maxlength="300" placeholder="যেমন: সূরা ফাতিহা, তাজবিদ — মাদ্দের নিয়ম" oninput="AT.slots[' + si + '].topic=this.value">' +
       '<label>📝 হোমওয়ার্ক</label><input value="' + esc(sl.hw || '') + '" maxlength="300" placeholder="যেমন: ১০ বার পড়া, পৃষ্ঠা ৫ লেখা" oninput="AT.slots[' + si + '].hw=this.value">' + AX.block(sl, 'AT.slots[' + si + ']') + '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="atSave(' + si + ')">সংরক্ষণ</button></div></div>';
@@ -3086,6 +3086,15 @@ function atHw(s) {
 }
 function atAyat(si, j, v) { const s = AT.slots[si].students[j]; s.ayat = v; if (v && !s.status) s.status = 'Present'; setTimeout(atRender, 0); }
 function atSet(el) { AT.slots[+el.dataset.s].students[+el.dataset.j].status = el.dataset.v; atRender(); }
+async function atClear(si, j) {
+  const sl = AT.slots[si], s = sl.students[j];
+  if (!confirm(s.name + '-এর ' + AT.date.split('-').reverse().join('/') + ' তারিখের "' + sl.Subject + '" হাজিরা মুছে ফেলবেন? এতে সে দিনটি তার মোট ক্লাস থেকেও বাদ যাবে।')) return;
+  try {
+    const r = await call('adminAttClear', TOKEN, AT.date, sl.Subject, s.id);
+    if (!r.ok) { if (r.error === 'SESSION') return expired(); return alert(r.error || 'মোছা যায়নি'); }
+    s.status = ''; s.late = ''; s.early = ''; s.ayat = ''; atRender(); $('at_msg').textContent = '🗑 মুছে ফেলা হয়েছে (' + s.name + ')'; atMonth();
+  } catch (e) { alert('মোছা যায়নি। আবার চেষ্টা করুন।'); }
+}
 function atAllP(si) { AT.slots[si].students.forEach(s => { if (!s.status) s.status = 'Present'; }); atRender(); }
 async function atSave(si) {
   if (AT.slots[si].off) return alert('⏸ এই ক্লাস স্থগিত — আগে "স্থগিত তুলুন" চাপুন।');
