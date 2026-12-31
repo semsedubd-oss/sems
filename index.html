@@ -3115,6 +3115,8 @@ const HJE = (function (root) {
     return { ok: true, day: S.day, newlyMissed: newly };
   }
 
+  function can(S, id) { var C = {}; for (var k in S) C[k] = S[k]; C.done = Object.assign({}, S.done); C.doneDay = Object.assign({}, S.doneDay); C.log = []; C.mode = 'learn'; return attempt(C, id); }
+
   function summary(S) {
     var seq = S.rules.types[S.type].seq, res = { invalid: [], dam: [], review: [], free: [], done: [], pending: [] };
     seq.forEach(function (e) {
@@ -3130,7 +3132,7 @@ const HJE = (function (root) {
     return res;
   }
 
-  var API = { DAYS: DAYS, create: create, move: move, attempt: attempt, advance: advance, summary: summary, levelOf: levelOf, entry: entry, label: label, dayName: dayName };
+  var API = { can: can, DAYS: DAYS, create: create, move: move, attempt: attempt, advance: advance, summary: summary, levelOf: levelOf, entry: entry, label: label, dayName: dayName };
   return API;
 })(window);
 
@@ -3150,7 +3152,7 @@ const HJ = {
       '<div class="hz-fm"><label>হজের ধরন</label><select onchange="HJ.set(\'t\',this.value);HJ.home()">' + HJ.opts(HJ.TY, c.t) + '</select><div class="help">' + E(HJ.TY[c.t][3]) + '</div>' +
       '<label>মাযহাব</label><select onchange="HJ.set(\'m\',this.value)">' + HJ.opts(HJ.MD, c.m) + '</select>' +
       '<label>মোড</label><select onchange="HJ.set(\'o\',this.value)">' + HJ.opts(HJ.MO, c.o) + '</select>' +
-      '<div class="hz-md"><button class="g" onclick="HJ.start()">🎮 শুরু করি</button></div></div>' +
+      '<div class="hz-md"><button class="g" onclick="HJ.start()">🎮 শুরু করি</button></div><div class="hz-md" style="margin-top:8px"><button class="t" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;width:100%" onclick="HJ3.start()">🌍 ৩ডি মোড — ঘুরে ঘুরে খেলি (পরীক্ষামূলক)</button><div class="help">মানুষ/মূর্তি/ছবি নেই; আনুমানিক লো-পলি পরিবেশ। মোবাইলে জয়স্টিক, কম্পিউটারে W A S D ও মাউস।</div></div></div>' +
       '<div class="help" style="text-align:center;margin:10px 0">সম্পন্ন: ' + Object.keys(HJ.TY).map(k => HJ.TY[k][2] + ' ' + (p.done['hj-' + k] ? LG.stars(p.done['hj-' + k]) : '—')).join(' · ') + '</div>' +
       '<div class="help" style="text-align:center;margin:10px 0">কোনো ছবি বা সুর নেই। মানচিত্র-ছক আনুমানিক, প্রকৃত দূরত্ব নয়।</div>', '', 0, 'HZ.close()');
   },
@@ -3191,6 +3193,358 @@ const HJ = {
       '<button class="lg-go" onclick="HJ.start()">আবার খেলি</button><button class="lg-skip" onclick="HJ.home()">শুরুর পাতা</button>', 1, 'HJ.home()');
   }
 };
+
+/* ===== 🌍 Hajj ৩ডি মোড (পরীক্ষামূলক): WebGL, নিজস্ব ছোট ৩ডি ইঞ্জিন — আনুমানিক লো-পলি মডেল, মানুষ/মূর্তি/ছবি নেই ===== */
+const HJ3 = (function () {
+  'use strict';
+  const TAU = Math.PI * 2;
+  let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const J = (c, a) => { const k = 1 + (rnd() - .5) * a; return [c[0] * k, c[1] * k, c[2] * k]; };
+  const EM = c => [-(c[0] + .001), -(c[1] + .001), -(c[2] + .001)];
+  function MB() { this.a = []; }
+  MB.prototype.tri = function (p, q, r, c) {
+    const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    const a = this.a; a.push(p[0], p[1], p[2], nx, ny, nz, c[0], c[1], c[2], q[0], q[1], q[2], nx, ny, nz, c[0], c[1], c[2], r[0], r[1], r[2], nx, ny, nz, c[0], c[1], c[2]);
+  };
+  MB.prototype.quad = function (p, q, r, s, c) { this.tri(p, q, r, c); this.tri(p, r, s, c); };
+  MB.prototype.box = function (cx, y0, cz, sx, sy, sz, c, j) {
+    const x0 = cx - sx / 2, x1 = cx + sx / 2, z0 = cz - sz / 2, z1 = cz + sz / 2, y1 = y0 + sy, k = () => j ? J(c, j) : c;
+    this.quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], k()); this.quad([x1, y0, z1], [x0, y0, z1], [x0, y1, z1], [x1, y1, z1], k());
+    this.quad([x0, y0, z1], [x0, y0, z0], [x0, y1, z0], [x0, y1, z1], k()); this.quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], k());
+    this.quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], k());
+  };
+  MB.prototype.cyl = function (cx, y0, cz, r, h, seg, c, rt, j) {
+    rt = rt == null ? r : rt; const y1 = y0 + h;
+    for (let i = 0; i < seg; i++) {
+      const a0 = i / seg * TAU, a1 = (i + 1) / seg * TAU, col = j ? J(c, j) : c;
+      const p0 = [cx + Math.cos(a0) * r, y0, cz + Math.sin(a0) * r], p1 = [cx + Math.cos(a1) * r, y0, cz + Math.sin(a1) * r];
+      const q0 = [cx + Math.cos(a0) * rt, y1, cz + Math.sin(a0) * rt], q1 = [cx + Math.cos(a1) * rt, y1, cz + Math.sin(a1) * rt];
+      this.quad(p0, p1, q1, q0, col); if (rt > 0) this.tri([cx, y1, cz], q1, q0, col);
+    }
+  };
+  MB.prototype.pyr = function (cx, y0, cz, sx, sz, h, c) { const x0 = cx - sx / 2, x1 = cx + sx / 2, z0 = cz - sz / 2, z1 = cz + sz / 2, t = [cx, y0 + h, cz], b = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]]; for (let i = 0; i < 4; i++) this.tri(b[i], b[(i + 1) % 4], t, J(c, .08)); };
+  MB.prototype.dome = function (cx, y0, cz, r, c, sy) {
+    sy = sy || 1; const LA = 6, LO = 14;
+    for (let i = 0; i < LA; i++) for (let k = 0; k < LO; k++) {
+      const t0 = i / LA * Math.PI / 2, t1 = (i + 1) / LA * Math.PI / 2, a0 = k / LO * TAU, a1 = (k + 1) / LO * TAU;
+      const P = (t, a) => [cx + Math.cos(t) * Math.cos(a) * r, y0 + Math.sin(t) * r * sy, cz + Math.cos(t) * Math.sin(a) * r];
+      this.quad(P(t0, a0), P(t0, a1), P(t1, a1), P(t1, a0), c);
+    }
+  };
+  MB.prototype.floor = function (x0, z0, x1, z1, y, t, c1, c2) { let k = 0; for (let x = x0; x < x1; x += t, k++) { let m = 0; for (let z = z0; z < z1; z += t, m++) { const c = ((k + m) & 1) ? c1 : c2; this.quad([x, y, z], [Math.min(x + t, x1), y, z], [Math.min(x + t, x1), y, Math.min(z + t, z1)], [x, y, Math.min(z + t, z1)], J(c, .04)); } } };
+  MB.prototype.mountains = function (R, n, c, hmin, hmax) { for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd() * .2, d = R * (.9 + rnd() * .3), r = 60 + rnd() * 120; this.cyl(Math.cos(a) * d, -2, Math.sin(a) * d, r, hmin + rnd() * (hmax - hmin), 7, c, r * .15, .2); } };
+
+  const SC = {};
+  function base() { const m = new MB(); m.marks = {}; return { mb: m, obst: [], mini: [] }; }
+  // ---------- মক্কা: হারাম, কাবা, সাঈর গ্যালারি (আনুমানিক, দূরত্ব ছোট করা)
+  SC.makkah = function () {
+    seed = 11; const s = base(), m = s.mb, mar = [.86, .85, .8], mar2 = [.78, .77, .72];
+    m.floor(-72, -72, 72, 72, 0, 4, mar, mar2);
+    m.floor(72, -14, 206, 14, 0, 4, [.82, .8, .74], [.74, .72, .66]);
+    for (let z = -13.5; z < 14; z += 27) m.box(139, 0, z, 134, 10, 1, [.9, .87, .8]);
+    m.box(139, 10, 0, 134, .8, 29, [.93, .92, .88]);
+    for (let x = 80; x < 205; x += 12) { m.cyl(x, 0, -12.5, .6, 10, 8, [.92, .9, .84]); m.cyl(x, 0, 12.5, .6, 10, 8, [.92, .9, .84]); }
+    // সবুজ চিহ্ন (পুরুষদের জন্য দ্রুত চলার অংশ — আনুমানিক অবস্থান)
+    [118, 156].forEach(x => { [-13, 13].forEach(z => m.cyl(x, 0, z, .45, 9, 8, EM([.1, .9, .25]))); m.quad([x - .3, 9.3, -13], [x + .3, 9.3, -13], [x + .3, 9.3, 13], [x - .3, 9.3, 13], EM([.1, .9, .25])); });
+    m.cyl(70, 0, 0, 11, 6, 9, [.5, .47, .42], 3, .25); m.cyl(206, 0, 0, 11, 6, 9, [.5, .47, .42], 3, .25);
+    // কাবা (কালো আবরণ, সোনালি বেল্ট; কোনো লেখা নেই)
+    m.box(0, 0, 0, 12, 13, 10.5, [.06, .06, .07]); m.box(0, 9, 0, 12.15, .8, 10.65, [.78, .6, .15]);
+    m.box(6.05, 1.6, -1, .25, 3.6, 2.4, [.8, .62, .15]);
+    m.box(6.1, 1.5, -5.4, .5, .6, .5, [.7, .7, .72]); // কালো পাথরের কোণ (আনুমানিক চিহ্ন)
+    m.box(15, 0, 0, 2.6, 3, 2.6, [.78, .62, .2]); // মাকামে ইবরাহীমের আনুমানিক চিহ্ন
+    m.quad([6.2, .03, -5.4], [6.9, .03, -5.4], [6.9, .03, -34], [6.2, .03, -34], EM([.1, .8, .3]));
+    s.obst.push({ t: 'b', x: 0, z: 0, hw: 6.6, hd: 5.9 }, { t: 'c', x: 15, z: 0, r: 2.2 });
+    for (let i = 0; i < 56; i++) { const a = i / 56 * TAU, x = Math.cos(a) * 50, z = Math.sin(a) * 50; if (x > 56 && Math.abs(z) < 16) continue; m.cyl(x, 0, z, .8, 12, 8, [.9, .88, .82]); s.obst.push({ t: 'c', x, z, r: .9 }); }
+    for (let i = 0; i < 56; i++) { const a0 = i / 56 * TAU, a1 = (i + 1) / 56 * TAU; if (Math.cos(a0) * 50 > 56 && Math.abs(Math.sin(a0) * 50) < 16) continue; m.quad([Math.cos(a0) * 46, 12, Math.sin(a0) * 46], [Math.cos(a0) * 58, 12, Math.sin(a0) * 58], [Math.cos(a1) * 58, 12, Math.sin(a1) * 58], [Math.cos(a1) * 46, 12, Math.sin(a1) * 46], [.92, .9, .84]); }
+    [[-64, -64], [-64, 64], [64, -64], [64, 64]].forEach(p => { m.cyl(p[0], 0, p[1], 2, 48, 10, [.93, .91, .85]); m.cyl(p[0], 48, p[1], 2.4, 1.2, 10, [.8, .65, .2]); m.cyl(p[0], 49.2, p[1], 2, 7, 10, [.9, .88, .8], 0); s.obst.push({ t: 'c', x: p[0], z: p[1], r: 2.4 }); });
+    m.mountains(700, 14, [.52, .46, .38], 60, 160);
+    m.marks.ihram_hajj = [-40, 40, 4]; m.marks.halq_umrah = [30, -45, 4];
+    m.marks.safa = [74, 0, 7]; m.marks.marwa = [199, 0, 7];
+    s.mi = { ring: [0, 0, 14, 42], kaaba: [0, 0] };
+    s.inside = (x, z) => (Math.abs(x) <= 70 && Math.abs(z) <= 70) || (x > 70 && x <= 205 && Math.abs(z) <= 13);
+    s.spawn = [-30, 30, .785]; s.sky = [[.35, .55, .85], [.86, .9, .96]]; s.fog = .0055; s.sun = [.4, .8, .3];
+    s.mini = [{ t: 'b', x: 0, z: 0, w: 12, d: 10.5, col: '#111' }, { t: 'b', x: 139, z: 0, w: 134, d: 26, col: '#c9c3a8' }, { t: 'r', x: 0, z: 0, r: 52, col: '#8a8' }, { t: 'c', x: 74, z: 0, r: 7, col: '#887' }, { t: 'c', x: 199, z: 0, r: 7, col: '#887' }];
+    s.bd = [-75, -75, 207, 75]; s.title = 'মক্কা — মসজিদুল হারাম ও সাঈর পথ (আনুমানিক, দূরত্ব ছোট করা)';
+    return s;
+  };
+  // ---------- মীকাত
+  SC.miqat = function () {
+    seed = 3; const s = base(), m = s.mb;
+    m.floor(-150, -150, 150, 150, 0, 12, [.78, .66, .46], [.74, .62, .43]); m.box(0, .02, 0, 300, 0.05, 9, [.22, .22, .23]);
+    m.box(30, 0, -30, 22, 9, 16, [.93, .92, .88]); m.dome(30, 9, -30, 7, [.35, .55, .5], .8); m.cyl(44, 0, -30, 1.2, 24, 8, [.94, .93, .88]); m.cyl(44, 24, -30, 1.4, 1, 8, [.7, .6, .25]);
+    m.box(-20, 0, -5, 2, 9, 2, [.85, .84, .8]); m.box(-20, 0, 5, 2, 9, 2, [.85, .84, .8]); m.box(-20, 9, 0, 2.2, 1.4, 12, [.85, .84, .8]);
+    for (let i = 0; i < 25; i++) { const x = -140 + rnd() * 280, z = 15 + rnd() * 120; m.cyl(x, 0, z, .3, 3, 6, [.4, .28, .15]); m.dome(x, 3, z, 2, [.2, .45, .2]); }
+    m.mountains(500, 12, [.5, .42, .33], 40, 110);
+    s.obst.push({ t: 'b', x: 30, z: -30, hw: 11.3, hd: 8.3 });
+    m.marks.ihram = [30, -19, 4];
+    s.inside = (x, z) => Math.abs(x) <= 140 && Math.abs(z) <= 140; s.spawn = [-60, 3, 1.57];
+    s.sky = [[.4, .62, .9], [.9, .88, .8]]; s.fog = .004; s.sun = [.3, .8, .4];
+    s.mini = [{ t: 'b', x: 30, z: -30, w: 22, d: 16, col: '#ddd' }, { t: 'b', x: 0, z: 0, w: 300, d: 9, col: '#444' }]; s.bd = [-145, -145, 145, 145]; s.title = 'মীকাত — ইহরামের স্থান (কাল্পনিক সাধারণ নকশা)';
+    return s;
+  };
+  // ---------- মিনা: তাঁবুর শহর
+  SC.mina = function () {
+    seed = 5; const s = base(), m = s.mb;
+    m.floor(-190, -190, 190, 190, 0, 20, [.78, .7, .56], [.75, .67, .53]);
+    for (let i = -9; i <= 9; i++) for (let j = -6; j <= 6; j++) {
+      if (j === 0 || i === 0 || (i === 5 || i === -5)) continue; const x = i * 14, z = j * 16;
+      m.box(x, 0, z, 9, 3.4, 11, J([.95, .94, .9], .05)); m.pyr(x, 3.4, z, 10, 12, 2.2, [.92, .9, .85]); s.obst.push({ t: 'b', x, z, hw: 4.8, hd: 5.8 });
+    }
+    [[-70, 8, 14, 10, [.82, .8, .75]], [60, 8, 14, 10, [.8, .84, .8]], [-20, 8, 12, 10, [.84, .8, .8]]].forEach(b => { m.box(b[0], 0, -b[1] - 10, b[2], 7, b[3], b[4]); s.obst.push({ t: 'b', x: b[0], z: -b[1] - 10, hw: b[2] / 2 + .3, hd: b[3] / 2 + .3 }); });
+    for (let i = 0; i < 30; i++) { const x = -180 + rnd() * 360, z = 100 + rnd() * 80; m.cyl(x, 0, z, .3, 3, 6, [.4, .28, .15]); m.dome(x, 3, z, 2.2, [.22, .45, .22]); }
+    m.mountains(420, 14, [.55, .48, .4], 70, 160);
+    m.marks.mina_8 = [-20, -18, 5]; m.marks.hady = [60, -18, 5]; m.marks.halq = [-70, -18, 5];
+    [[-20, -18], [60, -18], [-70, -18]].forEach(p => m.cyl(p[0], 0, p[1], .5, 6, 8, [.8, .6, .2]));
+    s.inside = (x, z) => Math.abs(x) <= 180 && Math.abs(z) <= 180; s.spawn = [0, 40, 0];
+    s.sky = [[.4, .6, .88], [.9, .88, .8]]; s.fog = .005; s.sun = [.5, .7, .2];
+    s.mini = [{ t: 'b', x: 0, z: 0, w: 252, d: 192, col: '#d8d3c0' }]; s.bd = [-185, -185, 185, 185]; s.title = 'মিনা — তাঁবুর এলাকা (আনুমানিক নকশা)';
+    return s;
+  };
+  // ---------- আরাফাহ
+  SC.arafah = function () {
+    seed = 9; const s = base(), m = s.mb;
+    m.floor(-260, -260, 260, 260, 0, 40, [.82, .74, .58], [.8, .72, .56]);
+    m.cyl(0, 0, -170, 55, 14, 10, [.5, .46, .4], 32, .25); m.cyl(0, 14, -170, 32, 14, 10, [.52, .48, .42], 12, .25); m.cyl(0, 28, -170, 12, 8, 9, [.54, .5, .44], 3, .25); m.box(0, 34, -170, 3, 14, 3, [.95, .95, .95]);
+    s.obst.push({ t: 'c', x: 0, z: -170, r: 40 });
+    m.box(0, 0, 175, 60, 14, 28, [.96, .95, .92]); m.dome(0, 14, 175, 8, [.35, .55, .5], .7); [[-30, 161], [30, 161], [-30, 189], [30, 189]].forEach(p => m.cyl(p[0], 0, p[1], 1.4, 34, 8, [.95, .94, .9])); s.obst.push({ t: 'b', x: 0, z: 175, hw: 30.5, hd: 14.5 });
+    for (let i = 0; i < 70; i++) { const x = -240 + rnd() * 480, z = -80 + rnd() * 250; if (Math.abs(x) < 40 && z > 140) continue; m.cyl(x, 0, z, .35, 3.5, 6, [.4, .28, .15]); m.dome(x, 3.5, z, 2.6, J([.25, .5, .22], .3)); s.obst.push({ t: 'c', x, z, r: .5 }); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = Math.cos(a) * 245, z = Math.sin(a) * 245; m.cyl(x, 0, z, .25, 9, 6, [.7, .7, .7]); m.box(x, 6.5, z, 3.4, 2.4, .25, [.95, .95, .95]); }
+    m.mountains(520, 14, [.55, .49, .42], 60, 130);
+    s.mi = { zone: [0, 0, 245] }; s.zone = { x: 0, z: 0, r: 245 };
+    s.inside = (x, z) => Math.hypot(x, z) <= 248; s.spawn = [0, 100, 0];
+    s.sky = [[.38, .6, .9], [.92, .88, .78]]; s.fog = .0035; s.sun = [.3, .85, .2];
+    s.mini = [{ t: 'c', x: 0, z: 0, r: 245, col: '#ddd0b0' }, { t: 'c', x: 0, z: -170, r: 55, col: '#999' }, { t: 'b', x: 0, z: 175, w: 60, d: 28, col: '#fff' }]; s.bd = [-255, -255, 255, 255]; s.title = 'আরাফাহ — সীমানার ভেতরের ময়দান (আনুমানিক)';
+    return s;
+  };
+  // ---------- মুযদালিফা (সন্ধ্যা)
+  SC.muzdalifah = function () {
+    seed = 13; const s = base(), m = s.mb;
+    m.floor(-230, -190, 230, 190, 0, 40, [.62, .58, .5], [.6, .56, .48]);
+    for (let i = 0; i < 260; i++) { const x = -220 + rnd() * 440, z = -180 + rnd() * 360; m.box(x, 0, z, .3 + rnd() * .3, .22, .3 + rnd() * .3, J([.7, .68, .64], .3)); }
+    for (let x = -200; x <= 200; x += 50) for (let z = -150; z <= 150; z += 50) { m.cyl(x, 0, z, .25, 14, 6, [.35, .35, .38]); m.dome(x, 14, z, .8, EM([1, .85, .5])); }
+    m.box(0, 0, -130, 26, 8, 16, [.9, .88, .82]); m.dome(0, 8, -130, 6, [.4, .55, .5], .8); m.cyl(16, 0, -130, 1, 26, 8, [.9, .88, .82]); s.obst.push({ t: 'b', x: 0, z: -130, hw: 13.3, hd: 8.3 });
+    m.mountains(480, 12, [.35, .31, .3], 50, 110);
+    s.zone = { x: 0, z: 0, r: 190 };
+    s.inside = (x, z) => Math.abs(x) <= 225 && Math.abs(z) <= 185; s.spawn = [0, 120, 0];
+    s.sky = [[.12, .15, .35], [.8, .45, .3]]; s.fog = .004; s.sun = [-.5, .35, .2]; s.dusk = 1;
+    s.mini = [{ t: 'b', x: 0, z: 0, w: 450, d: 370, col: '#9b9484' }, { t: 'b', x: 0, z: -130, w: 26, d: 16, col: '#fff' }]; s.bd = [-235, -195, 235, 195]; s.title = 'মুযদালিফা — খোলা প্রান্তর, সন্ধ্যা (আনুমানিক)';
+    return s;
+  };
+  // ---------- জামারাত
+  SC.jamarat = function () {
+    seed = 17; const s = base(), m = s.mb;
+    m.floor(-100, -50, 100, 50, 0, 10, [.8, .79, .76], [.76, .75, .72]); m.box(0, 14, 0, 200, 1, 100, [.85, .84, .8]);
+    for (let x = -90; x <= 90; x += 20) for (let z = -40; z <= 40; z += 20) { m.box(x, 0, z, 2, 14, 2, [.82, .81, .78]); s.obst.push({ t: 'b', x, z, hw: 1.3, hd: 1.3 }); }
+    s.T = [[-60, 0], [0, 0], [60, 0]];
+    s.T.forEach(p => { m.box(p[0], 0, p[1], 20, .25, 34, [.6, .6, .58]); m.box(p[0], 0, p[1], 2, 12, 24, [.88, .86, .8]); s.obst.push({ t: 'b', x: p[0], z: p[1], hw: 1.4, hd: 12.4 }); [-17, 17].forEach(dz => m.box(p[0], 0, p[1] + dz, 20, 1.1, .5, [.85, .84, .8])); [-10, 10].forEach(dx => m.box(p[0] + dx, 0, p[1], .5, 1.1, 34, [.85, .84, .8])); });
+    s.inside = (x, z) => Math.abs(x) <= 96 && Math.abs(z) <= 46; s.spawn = [-88, 0, 1.57];
+    s.sky = [[.45, .65, .9], [.9, .9, .88]]; s.fog = .004; s.sun = [.3, .8, .3]; s.zone = null;
+    s.mini = [{ t: 'b', x: 0, z: 0, w: 200, d: 100, col: '#ccc' }, { t: 'b', x: -60, z: 0, w: 2, d: 24, col: '#fff' }, { t: 'b', x: 0, z: 0, w: 2, d: 24, col: '#fff' }, { t: 'b', x: 60, z: 0, w: 2, d: 24, col: '#fff' }]; s.bd = [-102, -52, 102, 52]; s.title = 'জামারাত কমপ্লেক্স — তিন স্তম্ভ (আনুমানিক নকশা)';
+    return s;
+  };
+
+  // ---------- WebGL
+  const VS = 'attribute vec3 aP,aN,aC;uniform mat4 uM;uniform vec3 uOff;uniform float uSc;varying vec3 vP,vN,vC;void main(){vec3 p=aP*uSc+uOff;vP=p;vN=aN;vC=aC;gl_Position=uM*vec4(p,1.);}';
+  const FS = 'precision mediump float;varying vec3 vP,vN,vC;uniform vec3 uCam,uSun,uFogC,uTint;uniform float uFog,uMode,uAl,uDusk;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){if(uMode>.5){gl_FragColor=vec4(uTint,uAl);return;}vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;vec3 col;if(vC.r<0.){col=-vC;}else{float n=h(floor(vP.xz*3.)+floor(vP.y*3.))*.12+h(floor(vP.xz*.7))*.1;vec3 al=vC*(.9+n);float d=max(dot(N,normalize(uSun)),0.);float hemi=N.y*.5+.5;vec3 amb=mix(vec3(.44,.41,.38),vec3(.58,.62,.7),hemi);if(uDusk>.5){amb=mix(vec3(.22,.18,.2),vec3(.3,.3,.45),hemi);d*=.35;}col=al*(amb+vec3(1.,.96,.88)*d*.5);}float dist=length(uCam-vP);float f=1.-exp(-pow(dist*uFog,2.));gl_FragColor=vec4(mix(col,uFogC,clamp(f,0.,1.)),1.);}';
+  const G = { gl: null, pr: null, U: {}, A: {}, buf: null, n: 0, ucyl: null, ucube: null };
+  function sh(gl, t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+  function initGL(cv) {
+    const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) || cv.getContext('experimental-webgl'); if (!gl) return false;
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl, gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl, gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
+    gl.useProgram(pr); G.gl = gl; G.pr = pr; ['uM', 'uOff', 'uSc', 'uCam', 'uSun', 'uFogC', 'uTint', 'uFog', 'uMode', 'uAl', 'uDusk'].forEach(k => G.U[k] = gl.getUniformLocation(pr, k)); ['aP', 'aN', 'aC'].forEach(k => G.A[k] = gl.getAttribLocation(pr, k));
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const u1 = new MB(); u1.cyl(0, 0, 0, 1, 1.6, 16, [1, 1, 1]); G.ucyl = up(gl, u1.a); const u2 = new MB(); u2.box(0, 0, 0, 1, 1, 1, [1, 1, 1]); G.ucube = up(gl, u2.a); return true;
+  }
+  function up(gl, a) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return { b: b, n: a.length / 9 }; }
+  function bindMesh(o) { const gl = G.gl; gl.bindBuffer(gl.ARRAY_BUFFER, o.b); [['aP', 0], ['aN', 3], ['aC', 6]].forEach(a => { gl.enableVertexAttribArray(G.A[a[0]]); gl.vertexAttribPointer(G.A[a[0]], 3, gl.FLOAT, false, 36, a[1] * 4); }); }
+  function persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), r = 1 / (n - fa); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (n + fa) * r, -1, 0, 0, 2 * n * fa * r, 0]; }
+  function mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function view(x, y, z, yaw, pitch) { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const R = [cy, -sy * sp, -sy * cp, 0, 0, cp, -sp, 0, sy, cy * sp, cy * cp, 0, 0, 0, 0, 1]; // yaw: 0 → -z দেখে
+    const T = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -y, -z, 1]; return mul(R, T); }
+
+  // ---------- গেম অবস্থা
+  const V = { on: 0, sc: null, key: '', P: { x: 0, z: 0, yaw: 0, pit: 0 }, keys: {}, joy: { x: 0, y: 0 }, run: 0, task: {}, cd: {}, toastT: 0, last: 0, big: 0, fade: 0 };
+  const BN = n => (typeof JZ !== 'undefined' && JZ.bn) ? JZ.bn(n) : String(n);
+  const $ = id => document.getElementById(id);
+  function S() { return HJ.S; }
+  function steps() { return HJR.types[S().type].seq; }
+  function lab(e) { return HJE.label(S(), e); }
+
+  function css() { if ($('hj3css')) return; const s = document.createElement('style'); s.id = 'hj3css'; s.textContent = '#hj3{position:fixed;inset:0;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}#hj3 canvas#hj3c{position:absolute;inset:0;width:100%;height:100%}#hj3 .b{position:absolute;color:#fff;text-shadow:0 1px 3px #000;font-weight:700;font-size:14px}#hj3 button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:9px 12px;color:#fff;background:rgba(15,23,42,.72);cursor:pointer}#hj3 .pn{position:absolute;background:rgba(255,255,255,.96);color:#111;border-radius:16px;padding:12px;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)}#hj3 .pn button{color:#111;background:#e2e8f0}#hj3 .pn .on{background:#0f766e;color:#fff}#hj3 .st{display:block;width:100%;text-align:left;margin:4px 0;font-size:13px}#hj3 .st.d{background:#bbf7d0}#hj3 .st.x{background:#fecaca}';
+    document.head.appendChild(s); }
+  function mkDom() {
+    css(); const d = document.createElement('div'); d.id = 'hj3';
+    d.innerHTML = '<canvas id="hj3c"></canvas><div class="b" id="hj3h" style="left:10px;top:8px;max-width:62%;line-height:1.5"></div><button id="hj3x" style="position:absolute;right:8px;top:8px">✕</button>' +
+      '<canvas id="hj3m" width="120" height="120" style="position:absolute;right:8px;top:54px;border-radius:12px;background:rgba(15,23,42,.6);border:2px solid #fff6"></canvas>' +
+      '<div class="b" id="hj3t" style="left:8px;right:8px;top:100px;text-align:center;display:none"><span style="display:inline-block;background:rgba(15,23,42,.82);border-radius:14px;padding:8px 12px;max-width:560px"></span></div>' +
+      '<div class="b" id="hj3p" style="left:10px;bottom:150px;display:none"></div>' +
+      '<div id="hj3j" style="position:absolute;left:14px;bottom:14px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.18);border:2px solid #fff6"><div id="hj3k" style="position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.55)"></div></div>' +
+      '<div style="position:absolute;right:8px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button id="hj3th" style="display:none;background:#b45309">🪨 কঙ্কর ছুড়ি</button><button id="hj3r">🏃 দৌড়: বন্ধ</button><button id="hj3s">📋 ধাপ</button><button id="hj3g">🗺 ম্যাপ</button><button id="hj3n" style="background:#0f766e">পরের দিন ➜</button></div>';
+    document.body.appendChild(d); return d;
+  }
+  function toast(t, ms) { const e = $('hj3t'); if (!e) return; e.firstChild.textContent = t; e.style.display = 'block'; V.toastT = performance.now() + (ms || 6000); }
+  function hud() {
+    const s = S(), e = $('hj3h'); if (!e) return;
+    const seq = steps(), nx = seq.find(x => !s.done[x.id] && !s.missed[x.id]);
+    let hint = ''; if (s.mode === 'learn' && nx) hint = '<br>🎯 ' + lab(nx) + ' — ' + HJR.places[nx.place].split(' ')[0] + ', ' + HJE.dayName(nx.days[0]);
+    e.innerHTML = '🕋 ' + HJ.TY[s.type][2] + ' · ' + HJ.MD[s.madhhab] + '<br>📅 ' + HJE.dayName(s.day) + ' · 📍 ' + HJR.places[s.place].split(' ')[0] + ' · ⭐ ' + s.score + hint;
+    $('hj3n').textContent = s.day >= 13 ? '🏁 হজ শেষ' : 'পরের দিন ➜';
+  }
+  function say(r) { if (!r) return; toast((r.ok ? '✔ ' : '✖ ') + r.msg + (r.penalty ? ' (−' + r.penalty + ')' : '') + (r.ok && r.review ? ' — যাচাই বাকি' : ''), r.ok ? 7000 : 5500); hud(); LG.beep(r.ok ? 'ok' : 'bad'); }
+  function cool(k, ms) { const n = performance.now(); if ((V.cd[k] || 0) > n) return false; V.cd[k] = n + (ms || 7000); return true; }
+
+  // ---------- দৃশ্য লোড
+  function load(key) {
+    const gl = G.gl, sc = SC[key](); V.sc = sc; V.key = key; V.task = {}; V.cd = {};
+    if (G.buf) gl.deleteBuffer(G.buf.b); G.buf = up(gl, sc.mb.a);
+    const P = V.P; P.x = sc.spawn[0]; P.z = sc.spawn[1]; P.yaw = sc.spawn[2] || 0; P.pit = 0; V.fade = 1;
+    const c = sc.sky, cv = $('hj3c'); cv.style.background = 'linear-gradient(rgb(' + c[0].map(v => v * 255 | 0) + ') 0%,rgb(' + c[1].map(v => v * 255 | 0) + ') 50%,rgb(' + c[1].map(v => v * 255 | 0) + ') 100%)';
+    $('hj3p').style.display = 'none'; hud(); toast('📍 ' + sc.title, 5000);
+  }
+  function blocked(sc, x, z) {
+    if (!sc.inside(x, z)) return true; const r = .45;
+    for (const o of sc.obst) { if (o.t === 'c') { if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true; } else if (Math.abs(x - o.x) < o.hw + r && Math.abs(z - o.z) < o.hd + r) return true; }
+    return false;
+  }
+  // মার্কার: ধাপ → অবস্থান
+  function markFor(e) { const m = V.sc.mb.marks; return m[e.id] || m[e.base || e.id] || null; }
+  function kind(e) { const i = e.id; if (/^tawaf_/.test(i)) return 'laps'; if (/^sai_/.test(i)) return 'trips'; if (i === 'wuquf_arafah' || i === 'muzdalifah_night') return 'stay'; if (/^ramy_/.test(i)) return 'throw'; return 'enter'; }
+  function cand(prefixOrFn) { const s = S(); return steps().filter(e => e.place === s.place && !s.done[e.id] && !s.missed[e.id] && prefixOrFn(e)); }
+
+  function update(dt) {
+    const s = S(), sc = V.sc, P = V.P, K = V.keys; if (!s || !sc) return;
+    let fw = (K.w || K.ArrowUp ? 1 : 0) - (K.s || K.ArrowDown ? 1 : 0) - V.joy.y, st = (K.d ? 1 : 0) - (K.a ? 1 : 0) + V.joy.x;
+    if (K.ArrowLeft) P.yaw -= 1.8 * dt; if (K.ArrowRight) P.yaw += 1.8 * dt;
+    const L = Math.hypot(fw, st); if (L > 1) { fw /= L; st /= L; }
+    const sp = (V.run || K.Shift ? 14 : 5) * dt, dx = (Math.sin(P.yaw) * fw + Math.cos(P.yaw) * st) * sp, dz = (-Math.cos(P.yaw) * fw + Math.sin(P.yaw) * st) * sp;
+    if (!blocked(sc, P.x + dx, P.z + dz)) { P.x += dx; P.z += dz; } else if (!blocked(sc, P.x + dx, P.z)) P.x += dx; else if (!blocked(sc, P.x, P.z + dz)) P.z += dz;
+    const now = performance.now(), T = V.task; let prog = '';
+    // ১) সরাসরি মার্কারে প্রবেশ
+    steps().forEach(e => { if (e.place !== s.place || s.done[e.id] || s.missed[e.id] || kind(e) !== 'enter') return; const m = markFor(e); if (m && Math.hypot(P.x - m[0], P.z - m[1]) < m[2] && cool('e' + e.id, 20000)) say(HJE.attempt(s, e.id)); });
+    // ২) তাওয়াফ: কাবাকে বামে রেখে ৭ চক্কর
+    const lp = cand(e => kind(e) === 'laps');
+    if (sc.mi && sc.mi.ring && lp.length) {
+      const k = sc.mi.kaaba, d = Math.hypot(P.x - k[0], P.z - k[1]), inR = d > sc.mi.ring[2] && d < sc.mi.ring[3], ok = lp.find(e => HJE.can(s, e.id).ok);
+      if (inR && !T.inRing) { T.inRing = 1; if (!ok && cool('lapfail', 30000)) say(HJE.attempt(s, lp[0].id)); }
+      if (!inR && T.inRing) { T.inRing = 0; }
+      const th = Math.atan2(P.z - k[1], P.x - k[0]);
+      if (ok && inR) { if (!T.lap || T.lap.id !== ok.id) T.lap = { id: ok.id, cum: 0, th: th }; let dth = th - T.lap.th; if (dth > Math.PI) dth -= TAU; if (dth < -Math.PI) dth += TAU; T.lap.th = th; T.lap.cum = Math.max(0, T.lap.cum - dth); prog = '🔄 চক্কর ' + BN(Math.min(7, Math.floor(T.lap.cum / TAU))) + '/৭ — কাবা বামে রেখে চলুন';
+        if (T.lap.cum >= 7 * TAU) { const id = T.lap.id; T.lap = null; say(HJE.attempt(s, id)); } } else T.lap = null;
+    } else T.lap = null;
+    // ৩) সাঈ: সাফা থেকে মারওয়া, মোট ৭ বার যাতায়াত
+    const sa = cand(e => kind(e) === 'trips');
+    if (sa.length && sc.mb.marks.safa) {
+      const sf = sc.mb.marks.safa, mw = sc.mb.marks.marwa, atS = Math.hypot(P.x - sf[0], P.z - sf[1]) < sf[2], atM = Math.hypot(P.x - mw[0], P.z - mw[1]) < mw[2], ok = sa.find(e => HJE.can(s, e.id).ok);
+      if (!ok) { if ((atS || atM) && cool('saifail', 30000)) say(HJE.attempt(s, sa[0].id)); T.sai = null; }
+      else {
+        if (!T.sai || T.sai.id !== ok.id) T.sai = { id: ok.id, n: 0, at: null };
+        const a = T.sai; if (atS && a.at !== 'S') { if (a.at === 'M') a.n++; a.at = 'S'; } if (atM && a.at === 'S') { a.n++; a.at = 'M'; }
+        if (a.at === null) prog = '🚶 সাঈ: সাফায় গিয়ে শুরু করুন'; else prog = '🚶 সাঈ: ' + BN(a.n) + '/৭ যাতায়াত (সাফা→মারওয়া = ১)';
+        if (a.n >= 7) { const id = a.id; T.sai = null; say(HJE.attempt(s, id)); }
+      }
+    } else T.sai = null;
+    // ৪) অবস্থান (উকুফ / মুযদালিফার রাত)
+    const sy = cand(e => kind(e) === 'stay');
+    if (sy.length && sc.zone) {
+      const z = sc.zone, inZ = Math.hypot(P.x - z.x, P.z - z.z) <= z.r, e = sy[0], need = e.id === 'wuquf_arafah' ? 25 : 20;
+      if (inZ) { if (HJE.can(s, e.id).ok) { T.stay = (T.stay || 0) + dt; prog = '🧍 অবস্থান ' + BN(Math.floor(T.stay)) + '/' + BN(need) + ' সেকেন্ড (এই খেলায় সময় ছোট করা)'; if (T.stay >= need) { T.stay = 0; say(HJE.attempt(s, e.id)); } } else if (cool('stayfail', 30000)) say(HJE.attempt(s, e.id)); } else T.stay = 0;
+    }
+    // ৫) কঙ্কর
+    const th = cand(e => kind(e) === 'throw'), btn = $('hj3th'); let show = false;
+    if (th.length && sc.T) {
+      const ok = th.find(e => HJE.can(s, e.id).ok), e = ok || th[0], tg = e.id === 'ramy_aqaba' ? [2] : [0, 1, 2];
+      if (!T.th || T.th.id !== e.id) T.th = { id: e.id, i: 0, n: 0 };
+      const tp = sc.T[tg[T.th.i]]; T.tp = tp; const d = Math.hypot(P.x - tp[0], P.z - tp[1]);
+      if (d < 30) { show = true; btn.disabled = !ok; btn.textContent = '🪨 কঙ্কর ছুড়ি (' + BN(T.th.n) + '/৭)'; if (!ok && cool('thfail', 30000)) say(HJE.attempt(s, e.id)); }
+      prog = prog || ('🪨 লক্ষ্য: ' + ['ছোট', 'মধ্যম', 'বড়'][tg[T.th.i]] + ' জামারা (কাছে গিয়ে ছুড়ুন)');
+    } else T.th = null;
+    btn.style.display = show ? 'block' : 'none';
+    if (T.peb) { T.peb.t += dt; if (T.peb.t > .7) T.peb = null; }
+    const pe = $('hj3p'); if (prog) { pe.style.display = 'block'; pe.textContent = prog; } else pe.style.display = 'none';
+    if (V.toastT && now > V.toastT) { $('hj3t').style.display = 'none'; V.toastT = 0; }
+    if (V.fade > 0) V.fade = Math.max(0, V.fade - dt * 1.2);
+  }
+  function throwPebble() {
+    const s = S(), T = V.task; if (!T.th || !T.tp || T.peb) return; const e = steps().find(x => x.id === T.th.id); if (!HJE.can(s, e.id).ok) return;
+    T.peb = { t: 0, from: [V.P.x, 1.5, V.P.z], to: [T.tp[0], 4, T.tp[1]] }; T.th.n++; LG.beep('ok');
+    if (T.th.n >= 7) { T.th.n = 0; T.th.i++; const tg = e.id === 'ramy_aqaba' ? [2] : [0, 1, 2]; if (T.th.i >= tg.length) { T.th = null; say(HJE.attempt(s, e.id)); } else toast('✔ ৭টি কঙ্কর হয়েছে — এবার পরের জামারা', 4000); }
+  }
+
+  // ---------- রেন্ডার
+  function marks3d() {
+    const s = S(), sc = V.sc, out = [], T = V.task;
+    steps().forEach(e => { if (e.place !== s.place || s.done[e.id] || s.missed[e.id] || kind(e) !== 'enter') return; const m = markFor(e); if (m) out.push([m[0], m[1], Math.min(m[2], 3), HJE.can(s, e.id).ok ? [.2, 1, .4] : [.7, .7, .7]]); });
+    ['safa', 'marwa'].forEach(k => { const m = sc.mb.marks[k]; if (m && cand(e => kind(e) === 'trips').length) out.push([m[0], m[1], 3, [1, .85, .2]]); });
+    if (T.tp && T.th) out.push([T.tp[0], T.tp[1], 5, [1, .85, .2]]);
+    return out;
+  }
+  function draw() {
+    const gl = G.gl, cv = $('hj3c'), dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = Math.max(2, cv.clientWidth * dpr | 0), h = Math.max(2, cv.clientHeight * dpr | 0);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const sc = V.sc, P = V.P, M = mul(persp(1.15, w / h, .3, 1500), view(P.x, 1.7, P.z, P.yaw, P.pit)), U = G.U, fc = sc.sky[1];
+    gl.uniformMatrix4fv(U.uM, false, new Float32Array(M)); gl.uniform3f(U.uCam, P.x, 1.7, P.z); gl.uniform3fv(U.uSun, sc.sun); gl.uniform3fv(U.uFogC, fc); gl.uniform1f(U.uFog, sc.fog); gl.uniform1f(U.uDusk, sc.dusk ? 1 : 0);
+    gl.uniform1f(U.uMode, 0); gl.uniform3f(U.uOff, 0, 0, 0); gl.uniform1f(U.uSc, 1); bindMesh(G.buf); gl.drawArrays(gl.TRIANGLES, 0, G.buf.n);
+    gl.uniform1f(U.uMode, 1); gl.depthMask(false); const t = performance.now() / 1000, pulse = .35 + .15 * Math.sin(t * 3);
+    bindMesh(G.ucyl); marks3d().forEach(m => { gl.uniform3f(U.uTint, m[3][0], m[3][1], m[3][2]); gl.uniform1f(U.uAl, pulse); gl.uniform3f(U.uOff, m[0], 0, m[1]); gl.uniform1f(U.uSc, m[2]); gl.drawArrays(gl.TRIANGLES, 0, G.ucyl.n); });
+    gl.depthMask(true); if (V.task.peb) { const p = V.task.peb, k = Math.min(1, p.t / .7), x = p.from[0] + (p.to[0] - p.from[0]) * k, z = p.from[2] + (p.to[2] - p.from[2]) * k, y = p.from[1] + (p.to[1] - p.from[1]) * k + Math.sin(k * Math.PI) * 4; bindMesh(G.ucube); gl.uniform3f(U.uTint, .5, .45, .4); gl.uniform1f(U.uAl, 1); gl.uniform3f(U.uOff, x, y, z); gl.uniform1f(U.uSc, .25); gl.drawArrays(gl.TRIANGLES, 0, G.ucube.n); }
+  }
+  function mini(cv, big) {
+    const sc = V.sc, P = V.P, c = cv.getContext('2d'), W = cv.width, H = cv.height, b = sc.bd, bw = b[2] - b[0], bh = b[3] - b[1]; c.clearRect(0, 0, W, H);
+    let sc2, ox, oz; if (big) { sc2 = Math.min(W / bw, H / bh) * .94; ox = W / 2 - (b[0] + bw / 2) * sc2; oz = H / 2 - (b[1] + bh / 2) * sc2; } else { sc2 = 120 / Math.min(bw, 150); ox = W / 2 - P.x * sc2; oz = H / 2 - P.z * sc2; if (sc2 * bw < W) sc2 = W / Math.max(bw, bh) * 1; }
+    const X = x => x * sc2 + ox, Z = z => z * sc2 + oz;
+    c.fillStyle = '#2d3b2f'; c.fillRect(0, 0, W, H);
+    sc.mini.forEach(o => { c.fillStyle = o.col; c.strokeStyle = o.col; if (o.t === 'b') c.fillRect(X(o.x - o.w / 2), Z(o.z - o.d / 2), o.w * sc2, o.d * sc2); else if (o.t === 'c') { c.beginPath(); c.arc(X(o.x), Z(o.z), o.r * sc2, 0, TAU); c.fill(); } else { c.lineWidth = 2; c.beginPath(); c.arc(X(o.x), Z(o.z), o.r * sc2, 0, TAU); c.stroke(); } });
+    marks3d().forEach(m => { c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(X(m[0]), Z(m[1]), big ? 6 : 3.5, 0, TAU); c.fill(); });
+    c.fillStyle = '#ef4444'; c.save(); c.translate(X(P.x), Z(P.z)); c.rotate(P.yaw); c.beginPath(); c.moveTo(0, big ? -10 : -7); c.lineTo(big ? 6 : 4.5, big ? 7 : 5); c.lineTo(big ? -6 : -4.5, big ? 7 : 5); c.fill(); c.restore();
+  }
+  function loop(t) {
+    if (!V.on) return; const dt = Math.min(.05, (t - (V.last || t)) / 1000); V.last = t;
+    try { update(dt); draw(); if ((V.fr = (V.fr || 0) + 1) % 4 === 0) { mini($('hj3m'), 0); if (V.big && $('hj3bm')) mini($('hj3bm'), 1); } } catch (e) { console.error(e); }
+    $('hj3').style.boxShadow = V.fade > 0 ? 'inset 0 0 0 2000px rgba(0,0,0,' + V.fade + ')' : 'none'; V.raf = requestAnimationFrame(loop);
+  }
+  // ---------- প্যানেল
+  function panel(html, id) { closeP(); const p = document.createElement('div'); p.className = 'pn'; p.id = 'hj3pn'; p.style.cssText = 'left:8px;right:8px;top:60px;bottom:100px;max-width:640px;margin:auto'; p.innerHTML = html; $('hj3').appendChild(p); }
+  function closeP() { const p = $('hj3pn'); if (p) p.remove(); V.big = 0; }
+  function stepsPanel() {
+    const s = S(); panel('<div style="display:flex;justify-content:space-between"><b>📋 ধাপসমূহ</b><button onclick="HJ3.cp()">বন্ধ</button></div><div style="font-size:12px;color:#555;margin:4px 0">যাচাই বাকি চিহ্নিত বিধান চূড়ান্ত নয়। আলিমকে জিজ্ঞাসা করো।</div>' + steps().map(e => {
+      const lv = HJE.levelOf(HJR, e, s.madhhab), d = s.done[e.id], x = s.missed[e.id]; return '<button class="st ' + (d ? 'd' : x ? 'x' : '') + '" disabled style="color:#111">' + (d ? '✅ ' : x ? '❌ ' : '⬜ ') + lab(e) + ' <small>(' + HJ.LV[lv] + ' · ' + HJR.places[e.place].split(' ')[0] + ' · ' + HJE.dayName(e.days[0]) + (e.days.length > 1 ? '…' : '') + ')</small></button>'; }).join(''));
+  }
+  function mapPanel() {
+    V.big = 1; panel('<div style="display:flex;justify-content:space-between;align-items:center"><b>🗺 ম্যাপ — ' + V.sc.title + '</b><button onclick="HJ3.cp()">বন্ধ</button></div><canvas id="hj3bm" width="560" height="320" style="width:100%;background:#2d3b2f;border-radius:10px;margin:6px 0"></canvas><div style="font-size:12px;color:#555">🔺 আপনি · 🟡 লক্ষ্য। ছক আনুমানিক, প্রকৃত দূরত্ব/দিক নয়।</div><b>🚌 যাত্রা করুন:</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + Object.keys(HJR.places).filter(k => SC[k]).map(k => '<button class="' + (S().place === k ? 'on' : '') + '" onclick="HJ3.go(\'' + k + '\')">' + HJR.places[k].split(' ')[0] + '</button>').join('') + '</div>');
+  }
+
+  const API = {
+    cp: closeP, go(k) { closeP(); HJE.move(S(), k); load(k); },
+    ok() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } },
+    start() {
+      if (!API.ok()) { LG.toast('📵 এই ডিভাইসে ৩ডি (WebGL) চালু নেই — সাধারণ মোড চালু হচ্ছে', 3500); return HJ.start(); }
+      HJ.start(); API.stop(true); const d = mkDom(); document.body.style.overflow = 'hidden'; V.on = 1; V.last = 0; V.keys = {}; V.joy = { x: 0, y: 0 }; V.run = 0; V.fr = 0;
+      try { if (!initGL($('hj3c'))) throw 0; } catch (e) { d.remove(); V.on = 0; LG.toast('৩ডি চালু করা যায়নি — সাধারণ মোড', 3000); return HJ.start(); }
+      bind(); load(S().place); V.raf = requestAnimationFrame(loop);
+    },
+    stop(quiet) { V.on = 0; cancelAnimationFrame(V.raf); const d = $('hj3'); if (d) d.remove(); document.body.style.overflow = ''; if (this.kd) { document.removeEventListener('keydown', this.kd); document.removeEventListener('keyup', this.ku); this.kd = null; } G.gl = null; G.buf = null; },
+    exit() { API.stop(); HJ.home(); }, V: V, SC: SC, HJ3: 1
+  };
+  function bind() {
+    const root = $('hj3'), cv = $('hj3c'); let look = null;
+    API.kd = e => { V.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 1; }; API.ku = e => { V.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0; };
+    document.addEventListener('keydown', API.kd); document.addEventListener('keyup', API.ku);
+    cv.addEventListener('pointerdown', e => { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; V.P.yaw += (e.clientX - look.x) * .006; V.P.pit = Math.max(-1.1, Math.min(1.1, V.P.pit - (e.clientY - look.y) * .005)); look.x = e.clientX; look.y = e.clientY; });
+    cv.addEventListener('pointerup', () => look = null); cv.addEventListener('pointercancel', () => look = null);
+    const j = $('hj3j'), k = $('hj3k'); let jid = null;
+    const jm = e => { const r = j.getBoundingClientRect(), cx = r.left + 60, cy = r.top + 60; let dx = (e.clientX - cx) / 50, dy = (e.clientY - cy) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } V.joy.x = dx; V.joy.y = -dy; k.style.left = 40 + dx * 40 + 'px'; k.style.top = 40 + dy * 40 + 'px'; };
+    j.addEventListener('pointerdown', e => { jid = e.pointerId; j.setPointerCapture(jid); jm(e); }); j.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
+    const je = e => { if (e.pointerId === jid) { jid = null; V.joy = { x: 0, y: 0 }; k.style.left = '40px'; k.style.top = '40px'; } }; j.addEventListener('pointerup', je); j.addEventListener('pointercancel', je);
+    $('hj3x').onclick = () => { if (confirm('৩ডি থেকে বের হবেন? এই রাউন্ডের অগ্রগতি হারাবে।')) API.exit(); };
+    $('hj3r').onclick = () => { V.run = V.run ? 0 : 1; $('hj3r').textContent = '🏃 দৌড়: ' + (V.run ? 'চালু' : 'বন্ধ'); };
+    $('hj3s').onclick = stepsPanel; $('hj3g').onclick = mapPanel; $('hj3th').onclick = throwPebble;
+    $('hj3n').onclick = () => { const r = HJE.advance(S()); if (S().day === 14) { API.stop(); return HJ.fin(); } hud(); toast(r.newlyMissed && r.newlyMissed.length ? '⏳ সময় পার হয়েছে: ' + r.newlyMissed.map(i => lab(HJE.entry(S(), i))).join('، ') : '📅 নতুন দিন: ' + HJE.dayName(S().day), 6000); };
+  }
+  return API;
+})();
 
 /* ===== 🏃 সীরাত রান: দৌড়াতে দৌড়াতে নবী ﷺ-এর জীবনী জানো (ছবি/কণ্ঠ: নবী ও সাহাবীদের চেহারা দেখানো হয় না) ===== */
 const SR = {
