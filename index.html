@@ -1939,7 +1939,7 @@ const LG = {
   course: 'ar', view: 'hub', p: null, custom: [], CS: null, root: '', S: null, goal: 30, loaded: false,
   E: s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])),
   sh(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
-  key() { try { return 'sems_lg_' + ((typeof DATA !== 'undefined' && DATA && DATA.student && DATA.student.id) || 'x'); } catch (e) { return 'sems_lg_x'; } },
+  key() { try { return 'sems_lg_' + ((typeof DATA !== 'undefined' && DATA && ((DATA.student && DATA.student.id) || (DATA.teacher && ('t' + DATA.teacher.id)))) || 'x'); } catch (e) { return 'sems_lg_x'; } },
   cget() { try { return JSON.parse(localStorage.getItem(LG.key()) || 'null'); } catch (e) { return null; } },
   cset() { try { localStorage.setItem(LG.key(), JSON.stringify({ p: LG.p, custom: LG.custom, course: LG.course, q: LG.q || [] })); } catch (e) {} },
   hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h).toString(36); },
@@ -3197,7 +3197,7 @@ const HJ = {
 /* ===== 🌍 Hajj ৩ডি মোড (পরীক্ষামূলক): WebGL, নিজস্ব ছোট ৩ডি ইঞ্জিন — আনুমানিক লো-পলি মডেল, মানুষ/মূর্তি/ছবি নেই ===== */
 const HJ3 = (function () {
   'use strict';
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2; let NOMT = false;
   let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const J = (c, a) => { const k = 1 + (rnd() - .5) * a; return [c[0] * k, c[1] * k, c[2] * k]; };
   const EM = c => [-(c[0] + .001), -(c[1] + .001), -(c[2] + .001)];
@@ -3233,10 +3233,10 @@ const HJ3 = (function () {
     }
   };
   MB.prototype.floor = function (x0, z0, x1, z1, y, t, c1, c2) { let k = 0; for (let x = x0; x < x1; x += t, k++) { let m = 0; for (let z = z0; z < z1; z += t, m++) { const c = ((k + m) & 1) ? c1 : c2; this.quad([x, y, z], [Math.min(x + t, x1), y, z], [Math.min(x + t, x1), y, Math.min(z + t, z1)], [x, y, Math.min(z + t, z1)], J(c, .04)); } } };
-  MB.prototype.mountains = function (R, n, c, hmin, hmax) { for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd() * .2, d = R * (.9 + rnd() * .3), r = 60 + rnd() * 120; this.cyl(Math.cos(a) * d, -2, Math.sin(a) * d, r, hmin + rnd() * (hmax - hmin), 7, c, r * .15, .2); } };
+  MB.prototype.mountains = function (R, n, c, hmin, hmax) { if (NOMT) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd() * .2, d = R * (.9 + rnd() * .3), r = 60 + rnd() * 120; this.cyl(Math.cos(a) * d, -2, Math.sin(a) * d, r, hmin + rnd() * (hmax - hmin), 7, c, r * .15, .2); } };
 
   const SC = {};
-  function base() { const m = new MB(); m.marks = {}; return { mb: m, obst: [], mini: [] }; }
+  function base() { const m = new MB(); m.marks = {}; return { mb: m, obst: [], mini: [], hot: [] }; }
   // ---------- মক্কা: হারাম, কাবা, সাঈর গ্যালারি (আনুমানিক, দূরত্ব ছোট করা)
   SC.makkah = function () {
     seed = 11; const s = base(), m = s.mb, mar = [.86, .85, .8], mar2 = [.78, .77, .72];
@@ -3344,204 +3344,336 @@ const HJ3 = (function () {
     return s;
   };
 
+  // ---------- স্থানের পরিচিতি ও স্পর্শযোগ্য বিবরণ (সংক্ষিপ্ত; আলিমের যাচাই বাকি)
+  const NOTE = ' (আনুমানিক মডেল/প্রচলিত তথ্য — আলিমের যাচাই বাকি)';
+  const INTRO = {
+    miqat: ['মীকাত', 'হজ বা উমরার নিয়ত করলে যে সীমা থেকে ইহরাম ছাড়া সামনে যেতে নেই। দেশ/দিক ভেদে মীকাত আলাদা; এখানে একটি কাল্পনিক সাধারণ নকশা। এখানে ইহরামের নিয়ত ও তালবিয়া।'],
+    makkah: ['মক্কা — মসজিদুল হারাম', 'মাঝখানে কাবা। তাওয়াফ কাবাকে বামে রেখে ৭ চক্কর। এরপর সাফা–মারওয়ায় সাঈ। ভূমি-নকশা ও দূরত্ব ছোট করে আনুমানিক দেখানো হয়েছে।'],
+    mina: ['মিনা — তাঁবুর শহর', '৮ যিলহজ এখানে যাওয়া হয়। ১০ তারিখে হাদি/কুরবানি ও মুণ্ডন, ১১–১২ তারিখে কঙ্কর। রাত কাটানোর বিধান মাযহাবভেদে — যাচাই বাকি।'],
+    arafah: ['আরাফাহর ময়দান', '৯ যিলহজের প্রধান স্থান; হজের বড় রুকন উকুফ এখানে। সীমানার ভেতরে থাকতে হয়। উকুফের সময় মাযহাবভেদে ভিন্ন (হাম্বলী: ফজর থেকে; অন্যরা: যোহর থেকে)।'],
+    muzdalifah: ['মুযদালিফা', '৯ তারিখ সূর্যাস্তের পর আরাফাহ থেকে এসে এখানে রাত কাটানো (হানাফী/শাফিঈ/হাম্বলীতে ওয়াজিব; মালিকী মত যাচাই বাকি)।'],
+    jamarat: ['জামারাত কমপ্লেক্স', 'তিন স্তম্ভে কঙ্কর। ১০ তারিখে শুধু বড় জামারায় ৭টি। ১১ ও ১২ তারিখে ছোট → মধ্যম → বড় ক্রমে প্রতিটিতে ৭টি করে।'],
+    atlas: ['সব স্থান একসাথে', 'আকাশ থেকে হজের স্থানগুলোর ছোট করা নকশা। বাস্তব দূরত্ব ও দিক এখানে আনুমানিক ও ছোট করে দেখানো। স্থানের নামে ট্যাপ করলে পরিচিতি দেখা যাবে।']
+  };
+  const DEC = {};
+  function gate(s, x, z) { const m = s.mb, c = EM([.15, .85, .35]); m.cyl(x, 0, z - 5, .5, 8, 8, c); m.cyl(x, 0, z + 5, .5, 8, 8, c); m.box(x, 8, z, .8, .8, 11, c); s.gate = [x, z]; s.hot.push({ n: 'যাত্রাপথ', gate: 1, x: x, y: 9.5, z: z, d: 'এই তোরণ দিয়ে হেঁটে গেলে পরের স্থানে যাওয়া হবে। (এখানে দূরত্ব ছোট করা)' }); }
+  const H = (s, n, x, y, z, d) => s.hot.push({ n: n, x: x, y: y, z: z, d: d });
+  DEC.makkah = s => { gate(s, -66, 0); s.mi.start = [6.5, -26];
+    H(s, 'কাবা', 0, 14.5, 0, 'কাবা — মসজিদুল হারামের মাঝখানে চৌকোনা ঘর; এর চারদিকে তাওয়াফ করা হয়। কালো আবরণ ও সোনালি বেল্ট দিয়ে আনুমানিক দেখানো হয়েছে।' + NOTE);
+    H(s, 'কালো পাথরের কোণ', 6.1, 2.6, -5.4, 'কাবার একটি কোণে কালো পাথর (হাজরে আসওয়াদ) বসানো; তাওয়াফের চক্কর এখান থেকে গণনা শুরু হয়। মাটির সবুজ রেখা শুরুর আনুমানিক চিহ্ন।' + NOTE);
+    H(s, 'মাকামে ইবরাহীম', 15, 4.4, 0, 'ইবরাহীম (আ.)-এর দাঁড়ানোর পাথর রাখা স্থান, কাবার কাছে। তাওয়াফের পর এর কাছে দুই রাকাত নামাজ পড়ার কথা প্রচলিত।' + NOTE);
+    H(s, 'মিনার', -64, 52, -64, 'মসজিদুল হারামের মিনার। সংখ্যা ও উচ্চতা এখানে আনুমানিক।');
+    H(s, 'সাফা', 74, 8, 0, 'সাফা — সাঈ শুরুর ছোট পাহাড়। সাফা থেকে মারওয়া পর্যন্ত গেলে ১ বার গণনা হয়।');
+    H(s, 'মারওয়া', 199, 8, 0, 'মারওয়া — সাঈ-র অপর প্রান্ত। সাত বার যাতায়াত শেষ হয় এখানে (সাফা→মারওয়া = ১, মারওয়া→সাফা = ২ …)।');
+    H(s, 'সবুজ চিহ্ন', 118, 10.5, 13, 'দুই সবুজ চিহ্নের মাঝের অংশে পুরুষেরা কিছুটা দ্রুত চলেন — প্রচলিত তথ্য; এখানে অবস্থান আনুমানিক।');
+    H(s, 'সাঈর পথ', 139, 12, 0, 'সাফা–মারওয়ার ঢাকা পথ। বাস্তব দূরত্ব এখানে ছোট করে দেখানো (প্রায় সাড়ে চারশ মিটারের কাছাকাছি — প্রচলিত তথ্য)।');
+    H(s, 'ইহরাম-স্থান (৮ তারিখ)', -40, 6, 40, 'তামাত্তুতে ৮ যিলহজ মক্কায় থেকেই হজের ইহরাম বাঁধা হয়।');
+    H(s, 'মুণ্ডন কেন্দ্র', 30, 6, -45, 'উমরার তাওয়াফ ও সাঈর পর মাথা মুণ্ডন বা চুল ছোট করে হালাল হওয়া হয়। কেন্দ্রটি আনুমানিক চিহ্ন।'); };
+  DEC.miqat = s => { gate(s, 130, 0); H(s, 'মীকাত মসজিদ', 30, 12, -30, 'কাল্পনিক সাধারণ মসজিদ। এখানে গোসল/ওজু করে ইহরামের কাপড় পরে নিয়ত ও তালবিয়া পড়ার কথা বলা হয়।'); H(s, 'মীকাত-তোরণ', -20, 11, 0, 'মীকাতের সীমানা বোঝানোর কাল্পনিক তোরণ। ইহরাম ছাড়া এটি পার হওয়া যায় না।'); H(s, 'ইহরামের স্থান', 30, 5, -19, 'এখানে ইহরামের নিয়ত করে তালবিয়া পড়া হয়।'); };
+  DEC.mina = s => { gate(s, 175, 0); H(s, 'মিনার তাঁবু', 14, 6, 16, 'হাজীদের থাকার তাঁবু। ৮ তারিখ এখানে যাওয়া ও ১১–১২ রাতে থাকার কথা প্রচলিত (রাতের বিধান মাযহাবভেদে যাচাই বাকি)।'); H(s, '৮ তারিখের অবস্থান', -20, 7, -18, '৮ যিলহজ এখানে এসে নামাজ ও অবস্থান — প্রচলিত পদ্ধতি (সুন্নত)।'); H(s, 'হাদি/কুরবানি কেন্দ্র', 60, 7, -18, 'তামাত্তু ও কিরানে হাদি ওয়াজিব। সামর্থ্য না থাকলে ৩ + ৭ রোজা। কেন্দ্রটি আনুমানিক চিহ্ন।'); H(s, 'মুণ্ডন কেন্দ্র', -70, 7, -18, 'হজের মুণ্ডন/ছাঁটা। শাফিঈ মাযহাবে রুকন, অন্য তিন মাযহাবে ওয়াজিব।'); };
+  DEC.arafah = s => { gate(s, 235, 0); H(s, 'জাবালে রহমত', 0, 50, -170, 'আরাফাহর ময়দানের ছোট পাহাড়। এতে ওঠা শর্ত নয়; সীমানার ভেতরে যেকোনো স্থানে উকুফ হয় (প্রচলিত তথ্য).'); H(s, 'মসজিদে নামিরাহ', 0, 20, 175, '৯ তারিখ যোহর-আসর একসাথে পড়ার প্রচলিত স্থান। এর কিছু অংশ সীমার বাইরে — এ বিষয়ে আলিমদের মত যাচাই বাকি।'); H(s, 'সীমানা ফলক', 245, 12, 0, 'আরাফাহর সীমানা-ফলক। সীমানার বাইরে উকুফ হয় না।'); H(s, 'উকুফের এলাকা', 0, 8, 60, 'সীমানার ভেতরে নির্দিষ্ট সময় অবস্থান করাই উকুফ — হজের বড় রুকন। এই খেলায় সময় ছোট করা।'); };
+  DEC.muzdalifah = s => { gate(s, 215, 0); H(s, 'মুযদালিফার প্রান্তর', 0, 8, 30, '৯ তারিখ সূর্যাস্তের পর আরাফাহ থেকে এসে খোলা আকাশের নিচে রাত কাটানো। ফজরের পর এখান থেকে মিনায় ফেরা হয়।'); H(s, 'মাশআরুল হারাম (আনুমানিক)', 0, 16, -130, 'মুযদালিফার মসজিদ। এখানে অবস্থান আনুমানিক।'); H(s, 'কঙ্কর', 30, 2, 60, 'মুযদালিফায় ছোট কঙ্কর সংগ্রহের প্রচলন আছে (প্রচলিত তথ্য)।'); };
+  DEC.jamarat = s => { gate(s, 90, 0); H(s, 'ছোট জামারা', -60, 13, 0, 'ছোট জামারা (জামরাতুস সুগরা) — ১১ ও ১২ তারিখে প্রথমে এখানে ৭টি কঙ্কর।'); H(s, 'মধ্যম জামারা', 0, 13, 0, 'মধ্যম জামারা (জামরাতুল উসতা) — ১১ ও ১২ তারিখে দ্বিতীয় ধাপ।'); H(s, 'বড় জামারা', 60, 13, 0, 'বড় জামারা (জামরাতুল আকাবা) — ১০ তারিখে শুধু এখানে ৭টি কঙ্কর; ১১–১২ তারিখে শেষ ধাপ।'); };
+  SC.atlas = function () {
+    NOMT = true; const s = { mb: new MB(), obst: [], mini: [], hot: [] }, m = s.mb; m.marks = {}; seed = 21;
+    m.quad([-1500, -.15, -1500], [1500, -.15, -1500], [1500, -.15, 1500], [-1500, -.15, 1500], [.78, .7, .54]);
+    const put = (k, sc, ox, oz) => { const t = SC[k](); const a = t.mb.a; for (let i = 0; i < a.length; i += 9) m.a.push(a[i] * sc + ox, a[i + 1] * sc, a[i + 2] * sc + oz, a[i + 3], a[i + 4], a[i + 5], a[i + 6], a[i + 7], a[i + 8]); };
+    put('makkah', .3, -350, 0); put('jamarat', .4, -215, 0); put('mina', .25, -120, 0); put('muzdalifah', .22, 20, 0); put('arafah', .25, 190, 0); NOMT = false;
+    [[-290, -255], [-175, -165], [-73, -30], [70, 126]].forEach(r => m.box((r[0] + r[1]) / 2, 0, 0, r[1] - r[0], .2, 4, [.2, .2, .22]));
+    [['মক্কা', -330, 0, 'makkah'], ['জামারাত', -215, 0, 'jamarat'], ['মিনা', -120, 0, 'mina'], ['মুযদালিফা', 20, 0, 'muzdalifah'], ['আরাফাহ', 190, 0, 'arafah']].forEach(p => s.hot.push({ n: p[0], x: p[1], y: 30, z: p[2] - 10, d: INTRO[p[3]][1] + ' (ছোট করা নকশা; বাস্তব দূরত্ব অনেক বেশি)' }));
+    s.inside = () => true; s.spawn = [-300, 260, .74]; s.bd = [-420, -150, 300, 150]; s.fog = .0009; s.atlas = 1; s.title = 'সব স্থান একসাথে (ছোট করা আনুমানিক নকশা)';
+    s.mini = [{ t: 'b', x: -330, z: 0, w: 90, d: 40, col: '#ddd' }, { t: 'b', x: -215, z: 0, w: 70, d: 40, col: '#ccc' }, { t: 'b', x: -120, z: 0, w: 90, d: 90, col: '#dcd' }, { t: 'b', x: 20, z: 0, w: 100, d: 90, col: '#bbb' }, { t: 'c', x: 190, z: 0, r: 60, col: '#dcb' }];
+    return s;
+  };
+
   // ---------- WebGL
   const VS = 'attribute vec3 aP,aN,aC;uniform mat4 uM;uniform vec3 uOff;uniform float uSc;varying vec3 vP,vN,vC;void main(){vec3 p=aP*uSc+uOff;vP=p;vN=aN;vC=aC;gl_Position=uM*vec4(p,1.);}';
-  const FS = 'precision mediump float;varying vec3 vP,vN,vC;uniform vec3 uCam,uSun,uFogC,uTint;uniform float uFog,uMode,uAl,uDusk;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){if(uMode>.5){gl_FragColor=vec4(uTint,uAl);return;}vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;vec3 col;if(vC.r<0.){col=-vC;}else{float n=h(floor(vP.xz*3.)+floor(vP.y*3.))*.12+h(floor(vP.xz*.7))*.1;vec3 al=vC*(.9+n);float d=max(dot(N,normalize(uSun)),0.);float hemi=N.y*.5+.5;vec3 amb=mix(vec3(.44,.41,.38),vec3(.58,.62,.7),hemi);if(uDusk>.5){amb=mix(vec3(.22,.18,.2),vec3(.3,.3,.45),hemi);d*=.35;}col=al*(amb+vec3(1.,.96,.88)*d*.5);}float dist=length(uCam-vP);float f=1.-exp(-pow(dist*uFog,2.));gl_FragColor=vec4(mix(col,uFogC,clamp(f,0.,1.)),1.);}';
-  const G = { gl: null, pr: null, U: {}, A: {}, buf: null, n: 0, ucyl: null, ucube: null };
+  const FS = 'precision mediump float;varying vec3 vP,vN,vC;uniform vec3 uCam,uSun,uFogC,uTint;uniform float uFog,uMode,uAl,uNight;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){if(uMode>.5){gl_FragColor=vec4(uTint,uAl);return;}vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;vec3 col;if(vC.r<0.){col=-vC;}else{float n=h(floor(vP.xz*3.)+floor(vP.y*3.))*.12+h(floor(vP.xz*.7))*.1;vec3 al=vC*(.9+n);float d=max(dot(N,normalize(uSun)),0.);float hemi=N.y*.5+.5;vec3 amb=mix(vec3(.44,.41,.38),vec3(.58,.62,.7),hemi);amb=amb*(1.-.6*uNight)+vec3(.02,.03,.07)*uNight;d*=(1.-.92*uNight);col=al*(amb+vec3(1.,.96,.88)*d*.5);}float dist=length(uCam-vP);float f=1.-exp(-pow(dist*uFog,2.));gl_FragColor=vec4(mix(col,uFogC,clamp(f,0.,1.)),1.);}';
+  const G = { gl: null, pr: null, U: {}, A: {}, buf: null, ucyl: null, ucube: null };
   function sh(gl, t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
   function initGL(cv) {
     const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) || cv.getContext('experimental-webgl'); if (!gl) return false;
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl, gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl, gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
-    gl.useProgram(pr); G.gl = gl; G.pr = pr; ['uM', 'uOff', 'uSc', 'uCam', 'uSun', 'uFogC', 'uTint', 'uFog', 'uMode', 'uAl', 'uDusk'].forEach(k => G.U[k] = gl.getUniformLocation(pr, k)); ['aP', 'aN', 'aC'].forEach(k => G.A[k] = gl.getAttribLocation(pr, k));
+    gl.useProgram(pr); G.gl = gl; G.pr = pr; ['uM', 'uOff', 'uSc', 'uCam', 'uSun', 'uFogC', 'uTint', 'uFog', 'uMode', 'uAl', 'uNight'].forEach(k => G.U[k] = gl.getUniformLocation(pr, k)); ['aP', 'aN', 'aC'].forEach(k => G.A[k] = gl.getAttribLocation(pr, k));
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    const u1 = new MB(); u1.cyl(0, 0, 0, 1, 1.6, 16, [1, 1, 1]); G.ucyl = up(gl, u1.a); const u2 = new MB(); u2.box(0, 0, 0, 1, 1, 1, [1, 1, 1]); G.ucube = up(gl, u2.a); return true;
+    const u1 = new MB(); u1.cyl(0, 0, 0, 1, 1.6, 16, [1, 1, 1]); G.ucyl = up(gl, u1.a); const u2 = new MB(); u2.box(0, 0, 0, 1, 1, 1, [1, 1, 1]); G.ucube = up(gl, u2.a); const u3 = new MB(); u3.cyl(0, 0, 0, 1, 1.6, 4, [1, 1, 1], 0); G.ucone = up(gl, u3.a); return true;
   }
   function up(gl, a) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return { b: b, n: a.length / 9 }; }
   function bindMesh(o) { const gl = G.gl; gl.bindBuffer(gl.ARRAY_BUFFER, o.b); [['aP', 0], ['aN', 3], ['aC', 6]].forEach(a => { gl.enableVertexAttribArray(G.A[a[0]]); gl.vertexAttribPointer(G.A[a[0]], 3, gl.FLOAT, false, 36, a[1] * 4); }); }
+  const FOV = 1.15, TF = 1 / Math.tan(FOV / 2);
   function persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), r = 1 / (n - fa); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (n + fa) * r, -1, 0, 0, 2 * n * fa * r, 0]; }
   function mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
   function view(x, y, z, yaw, pitch) { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const R = [cy, -sy * sp, -sy * cp, 0, 0, cp, -sp, 0, sy, cy * sp, cy * cp, 0, 0, 0, 0, 1]; // yaw: 0 → -z দেখে
-    const T = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -y, -z, 1]; return mul(R, T); }
+    const R = [cy, -sy * sp, -sy * cp, 0, 0, cp, -sp, 0, sy, cy * sp, cy * cp, 0, 0, 0, 0, 1]; const T = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -y, -z, 1]; return mul(R, T); }
+  // দিকের ভেক্টরকে পর্দায় আনা: [x,y,z] অবস্থান থেকে (cx,cy,cz) ক্যামেরা
+  function proj(x, y, z, W, Hh) { const P = V.P, cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), cp = Math.cos(P.pit), sp = Math.sin(P.pit); const dx = x - P.x, dy = y - P.y, dz = z - P.z;
+    const xc = dx * cy + dz * sy, yc = -dx * sy * sp + dy * cp + dz * cy * sp, zc = dx * sy * cp + dy * sp - dz * cy * cp; if (zc < .3) return null; const a = W / Hh; return [(TF * xc / (a * zc) + 1) / 2 * W, (1 - TF * yc / zc) / 2 * Hh, zc]; }
+  function dirProj(dx, dy, dz, W, Hh) { const P = V.P, cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), cp = Math.cos(P.pit), sp = Math.sin(P.pit);
+    const xc = dx * cy + dz * sy, yc = -dx * sy * sp + dy * cp + dz * cy * sp, zc = dx * sy * cp + dy * sp - dz * cy * cp; if (zc < .05) return null; const a = W / Hh; return [(TF * xc / (a * zc) + 1) / 2 * W, (1 - TF * yc / zc) / 2 * Hh]; }
 
   // ---------- গেম অবস্থা
-  const V = { on: 0, sc: null, key: '', P: { x: 0, z: 0, yaw: 0, pit: 0 }, keys: {}, joy: { x: 0, y: 0 }, run: 0, task: {}, cd: {}, toastT: 0, last: 0, big: 0, fade: 0 };
+  const V = { on: 0, sc: null, key: '', P: { x: 0, y: 1.7, z: 0, yaw: 0, pit: 0 }, keys: {}, joy: { x: 0, y: 0 }, run: 0, fly: 0, vy: 0, task: {}, cd: {}, toastT: 0, last: 0, big: 0, fade: 0, modal: 0, seen: {} };
   const BN = n => (typeof JZ !== 'undefined' && JZ.bn) ? JZ.bn(n) : String(n);
   const $ = id => document.getElementById(id);
   function S() { return HJ.S; }
   function steps() { return HJR.types[S().type].seq; }
   function lab(e) { return HJE.label(S(), e); }
+  function lvl(e) { return HJE.levelOf(HJR, e, S().madhhab); }
+  function pend() { const s = S(); return steps().filter(e => !s.done[e.id] && !s.missed[e.id]); }
+  function nextStep() { const p = pend(), r = p.filter(e => !e.levelOverride); return r[0] || null; }
+  function kind(e) { const i = e.id; if (/^tawaf_/.test(i)) return 'laps'; if (/^sai_/.test(i)) return 'trips'; if (i === 'wuquf_arafah' || i === 'muzdalifah_night') return 'stay'; if (/^ramy_/.test(i)) return 'throw'; return 'enter'; }
+  const HOW = { enter: 'সবুজ আলোর বৃত্তে গিয়ে দাঁড়ান।', laps: 'সবুজ রেখার শুরু থেকে কাবাকে বামে রেখে ৭ চক্কর হাঁটুন।', trips: 'সাফা থেকে শুরু করে মারওয়ায় গেলে ১ বার; এভাবে ৭ বার।', stay: 'চিহ্নিত এলাকার ভেতরে নির্দিষ্ট সময় থাকুন।', throw: 'জামারার কাছে গিয়ে "🪨 কঙ্কর ছুড়ি" চাপুন — ৭ বার।' };
 
-  function css() { if ($('hj3css')) return; const s = document.createElement('style'); s.id = 'hj3css'; s.textContent = '#hj3{position:fixed;inset:0;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}#hj3 canvas#hj3c{position:absolute;inset:0;width:100%;height:100%}#hj3 .b{position:absolute;color:#fff;text-shadow:0 1px 3px #000;font-weight:700;font-size:14px}#hj3 button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:9px 12px;color:#fff;background:rgba(15,23,42,.72);cursor:pointer}#hj3 .pn{position:absolute;background:rgba(255,255,255,.96);color:#111;border-radius:16px;padding:12px;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)}#hj3 .pn button{color:#111;background:#e2e8f0}#hj3 .pn .on{background:#0f766e;color:#fff}#hj3 .st{display:block;width:100%;text-align:left;margin:4px 0;font-size:13px}#hj3 .st.d{background:#bbf7d0}#hj3 .st.x{background:#fecaca}';
+  function css() { if ($('hj3css')) return; const s = document.createElement('style'); s.id = 'hj3css'; s.textContent = '#hj3{position:fixed;inset:0;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit;background:#000}#hj3 canvas.f{position:absolute;inset:0;width:100%;height:100%}#hj3 .b{position:absolute;color:#fff;text-shadow:0 1px 3px #000;font-weight:700;font-size:14px}#hj3 button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:9px 12px;color:#fff;background:rgba(15,23,42,.72);cursor:pointer}#hj3 .pn{position:absolute;background:rgba(255,255,255,.97);color:#111;border-radius:16px;padding:12px;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4);line-height:1.6}#hj3 .pn button{color:#111;background:#e2e8f0}#hj3 .pn .on,#hj3 .pn .go{background:#0f766e;color:#fff}#hj3 .st{display:block;width:100%;text-align:left;margin:4px 0;font-size:13px}#hj3 .st.d{background:#bbf7d0}#hj3 .st.x{background:#fecaca}#hj3 .lb{position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,.78);color:#fff;border:1px solid #fff5;border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer}#hj3 .lb.g{background:rgba(22,163,74,.9)}#hj3 .ab{position:absolute;left:8px;right:118px;bottom:142px;background:rgba(15,23,42,.82);border-radius:16px;padding:8px 10px;color:#fff;font-size:13px;display:none;align-items:center;gap:10px}#hj3 .ab i{font-style:normal;font-size:30px;line-height:1;color:#fbbf24;display:inline-block;width:34px;text-align:center}';
     document.head.appendChild(s); }
   function mkDom() {
     css(); const d = document.createElement('div'); d.id = 'hj3';
-    d.innerHTML = '<canvas id="hj3c"></canvas><div class="b" id="hj3h" style="left:10px;top:8px;max-width:62%;line-height:1.5"></div><button id="hj3x" style="position:absolute;right:8px;top:8px">✕</button>' +
+    d.innerHTML = '<canvas class="f" id="hj3s"></canvas><canvas class="f" id="hj3c"></canvas><div id="hj3l"></div><div class="b" id="hj3h" style="left:10px;top:8px;max-width:62%;line-height:1.5"></div><button id="hj3x" style="position:absolute;right:8px;top:8px">✕</button>' +
       '<canvas id="hj3m" width="120" height="120" style="position:absolute;right:8px;top:54px;border-radius:12px;background:rgba(15,23,42,.6);border:2px solid #fff6"></canvas>' +
       '<div class="b" id="hj3t" style="left:8px;right:8px;top:100px;text-align:center;display:none"><span style="display:inline-block;background:rgba(15,23,42,.82);border-radius:14px;padding:8px 12px;max-width:560px"></span></div>' +
-      '<div class="b" id="hj3p" style="left:10px;bottom:150px;display:none"></div>' +
+      '<div class="ab" id="hj3a"><i id="hj3ar">▲</i><div id="hj3at" style="flex:1"></div></div>' +
       '<div id="hj3j" style="position:absolute;left:14px;bottom:14px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.18);border:2px solid #fff6"><div id="hj3k" style="position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.55)"></div></div>' +
-      '<div style="position:absolute;right:8px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button id="hj3th" style="display:none;background:#b45309">🪨 কঙ্কর ছুড়ি</button><button id="hj3r">🏃 দৌড়: বন্ধ</button><button id="hj3s">📋 ধাপ</button><button id="hj3g">🗺 ম্যাপ</button><button id="hj3n" style="background:#0f766e">পরের দিন ➜</button></div>';
+      '<div id="hj3ud" style="position:absolute;left:150px;bottom:14px;display:none;flex-direction:column;gap:6px"><button id="hj3up">▲</button><button id="hj3dn">▼</button></div>' +
+      '<div style="position:absolute;right:8px;bottom:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-end"><button id="hj3th" style="display:none;background:#b45309">🪨 কঙ্কর ছুড়ি</button><button id="hj3f">🕊 ফ্লাই: বন্ধ</button><button id="hj3at2">🛰 সব স্থান</button><button id="hj3r">🏃 দৌড়: বন্ধ</button><button id="hj3s2">📋 ধাপ</button><button id="hj3g">🗺 ম্যাপ</button><button id="hj3n" style="background:#0f766e">পরের দিন ➜</button></div>';
     document.body.appendChild(d); return d;
   }
   function toast(t, ms) { const e = $('hj3t'); if (!e) return; e.firstChild.textContent = t; e.style.display = 'block'; V.toastT = performance.now() + (ms || 6000); }
+  const TL = t => t < .22 ? 'রাত' : t < .3 ? 'ভোর' : t < .45 ? 'সকাল' : t < .55 ? 'দুপুর' : t < .7 ? 'বিকাল' : t < .8 ? 'সন্ধ্যা' : 'রাত';
+  function moonAge(s) { return (s.day === 0 ? 7 : s.day) - .5; }
+  function moonEmoji(a) { const k = a / 29.53; return k < .03 ? '🌑' : k < .22 ? '🌒' : k < .28 ? '🌓' : k < .47 ? '🌔' : k < .53 ? '🌕' : k < .72 ? '🌖' : k < .78 ? '🌗' : '🌘'; }
   function hud() {
-    const s = S(), e = $('hj3h'); if (!e) return;
-    const seq = steps(), nx = seq.find(x => !s.done[x.id] && !s.missed[x.id]);
-    let hint = ''; if (s.mode === 'learn' && nx) hint = '<br>🎯 ' + lab(nx) + ' — ' + HJR.places[nx.place].split(' ')[0] + ', ' + HJE.dayName(nx.days[0]);
-    e.innerHTML = '🕋 ' + HJ.TY[s.type][2] + ' · ' + HJ.MD[s.madhhab] + '<br>📅 ' + HJE.dayName(s.day) + ' · 📍 ' + HJR.places[s.place].split(' ')[0] + ' · ⭐ ' + s.score + hint;
+    const s = S(), e = $('hj3h'); if (!e) return; const nx = nextStep(), age = moonAge(s);
+    e.innerHTML = '🕋 ' + HJ.TY[s.type][2] + ' · ' + HJ.MD[s.madhhab] + '<br>📅 ' + (s.day === 0 ? 'প্রস্তুতি' : HJE.dayName(s.day)) + ' · ' + TL(V.t || .4) + ' ' + moonEmoji(age) + ' · ⭐ ' + s.score + '<br>📍 ' + (V.sc && V.sc.atlas ? 'আকাশ থেকে দেখা' : HJR.places[s.place].split(' ')[0]) + ' · স্টেজ ' + BN(Math.min(Object.keys(s.done).length + 1, steps().length)) + '/' + BN(steps().length);
     $('hj3n').textContent = s.day >= 13 ? '🏁 হজ শেষ' : 'পরের দিন ➜';
   }
-  function say(r) { if (!r) return; toast((r.ok ? '✔ ' : '✖ ') + r.msg + (r.penalty ? ' (−' + r.penalty + ')' : '') + (r.ok && r.review ? ' — যাচাই বাকি' : ''), r.ok ? 7000 : 5500); hud(); LG.beep(r.ok ? 'ok' : 'bad'); }
   function cool(k, ms) { const n = performance.now(); if ((V.cd[k] || 0) > n) return false; V.cd[k] = n + (ms || 7000); return true; }
+  function modal(html, btn, fn) {
+    closeP(); V.modal = 1; const p = document.createElement('div'); p.className = 'pn'; p.id = 'hj3pn'; p.style.cssText = 'left:10px;right:10px;top:50%;transform:translateY(-50%);max-width:520px;margin:auto;max-height:76%'; p.innerHTML = html + '<div style="text-align:center;margin-top:10px"><button class="go" id="hj3mb" style="padding:10px 22px">' + btn + '</button></div>'; $('hj3').appendChild(p);
+    $('hj3mb').onclick = () => { closeP(); V.modal = 0; if (fn) fn(); };
+  }
+  function say(r) {
+    if (!r) return; hud();
+    if (!r.ok) { toast('✖ ' + r.msg + (r.penalty ? ' (−' + r.penalty + ')' : ''), 5500); LG.beep('bad'); return; }
+    LG.beep('fin'); const s = S(), n = Object.keys(s.done).length, tot = steps().length, e = steps().find(x => x.id === r.id), left = nextStep();
+    modal('<div style="text-align:center;font-size:34px">🏆</div><h3 style="margin:4px 0;text-align:center">স্টেজ ' + BN(n) + '/' + BN(tot) + ' সম্পন্ন!</h3><div style="text-align:center;font-weight:800">' + (e ? lab(e) : '') + '</div><div style="background:#e2e8f0;border-radius:10px;height:10px;margin:8px 0"><i style="display:block;height:10px;border-radius:10px;background:#16a34a;width:' + Math.round(n / tot * 100) + '%"></i></div><div>' + r.msg + '</div><div style="font-size:12px;color:#555;margin-top:4px">মান: ' + HJ.LV[r.level] + (r.review ? ' · যাচাই বাকি' : '') + ' · +১০ পয়েন্ট' + (r.orderNote ? '<br>' + r.orderNote : '') + '</div>', left ? 'এগিয়ে যাই ➜' : '🏁 হজ সম্পন্ন — ফলাফল দেখি', () => { afterStep(); });
+  }
+  function afterStep() {
+    const s = S(); hud();
+    if (!nextStep()) { while (s.day < 14) HJE.advance(s); API.stop(); return HJ.fin(); }
+    autoDay();
+  }
+  function autoDay() {
+    const s = S(); let moved = 0;
+    while (s.day < 13) { const p = pend().filter(e => !e.levelOverride); if (!p.length || p.some(e => Math.min.apply(null, e.days) <= s.day)) break; HJE.advance(s); moved = 1; }
+    if (moved) { toast('📅 নতুন দিন: ' + HJE.dayName(s.day) + ' — আকাশ ও সময় বদলেছে', 6000); hud(); }
+  }
 
   // ---------- দৃশ্য লোড
-  function load(key) {
-    const gl = G.gl, sc = SC[key](); V.sc = sc; V.key = key; V.task = {}; V.cd = {};
+  function load(key, arrive) {
+    const gl = G.gl, sc = SC[key](); if (DEC[key]) DEC[key](sc); if (!sc.hot) sc.hot = []; V.sc = sc; V.key = key; V.task = {}; V.cd = {};
     if (G.buf) gl.deleteBuffer(G.buf.b); G.buf = up(gl, sc.mb.a);
-    const P = V.P; P.x = sc.spawn[0]; P.z = sc.spawn[1]; P.yaw = sc.spawn[2] || 0; P.pit = 0; V.fade = 1;
-    const c = sc.sky, cv = $('hj3c'); cv.style.background = 'linear-gradient(rgb(' + c[0].map(v => v * 255 | 0) + ') 0%,rgb(' + c[1].map(v => v * 255 | 0) + ') 50%,rgb(' + c[1].map(v => v * 255 | 0) + ') 100%)';
-    $('hj3p').style.display = 'none'; hud(); toast('📍 ' + sc.title, 5000);
+    const P = V.P; P.x = sc.spawn[0]; P.z = sc.spawn[1]; P.yaw = sc.spawn[2] || 0; P.pit = sc.atlas ? -.56 : 0; P.y = sc.atlas ? 220 : (V.fly ? 25 : 1.7); V.fade = 1; V.vy = 0;
+    if (sc.atlas) { V.fly = 1; } $('hj3ud').style.display = V.fly ? 'flex' : 'none'; $('hj3f').textContent = '🕊 ফ্লাই: ' + (V.fly ? 'চালু' : 'বন্ধ');
+    hud(); const st = S();
+    if (key !== 'atlas') { const first = !V.seen[key]; V.seen[key] = 1; if (first || arrive) intro(key); } else intro('atlas');
+  }
+  function intro(key) {
+    const s = S(), mine = steps().filter(e => e.place === key && !e.levelOverride);
+    modal('<h3 style="margin:0 0 4px">📍 ' + INTRO[key][0] + '</h3><div>' + INTRO[key][1] + '</div>' + (mine.length && key !== 'atlas' ? '<div style="margin-top:8px"><b>এখানকার কাজ:</b><ul style="margin:4px 0 0 18px">' + mine.map(e => '<li>' + (s.done[e.id] ? '✅ ' : '') + lab(e) + '</li>').join('') + '</ul></div>' : '') + (key !== 'atlas' ? '<div style="font-size:12px;color:#555;margin-top:6px">🎯 সবুজ তীর অনুসরণ করুন। নামের ওপর ট্যাপ করলে বিবরণ দেখা যাবে।</div>' : '<div style="font-size:12px;color:#555;margin-top:6px">▲▼ দিয়ে উঠুন-নামুন, জয়স্টিক দিয়ে উড়ুন। নামে ট্যাপ করলে পরিচিতি।</div>'), 'ঠিক আছে');
   }
   function blocked(sc, x, z) {
-    if (!sc.inside(x, z)) return true; const r = .45;
+    if (!sc.inside(x, z)) return true; if (V.P.y > 16) return false; const r = .45;
     for (const o of sc.obst) { if (o.t === 'c') { if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true; } else if (Math.abs(x - o.x) < o.hw + r && Math.abs(z - o.z) < o.hd + r) return true; }
     return false;
   }
-  // মার্কার: ধাপ → অবস্থান
   function markFor(e) { const m = V.sc.mb.marks; return m[e.id] || m[e.base || e.id] || null; }
-  function kind(e) { const i = e.id; if (/^tawaf_/.test(i)) return 'laps'; if (/^sai_/.test(i)) return 'trips'; if (i === 'wuquf_arafah' || i === 'muzdalifah_night') return 'stay'; if (/^ramy_/.test(i)) return 'throw'; return 'enter'; }
-  function cand(prefixOrFn) { const s = S(); return steps().filter(e => e.place === s.place && !s.done[e.id] && !s.missed[e.id] && prefixOrFn(e)); }
+  function cand(fn) { const s = S(); return steps().filter(e => e.place === s.place && !s.done[e.id] && !s.missed[e.id] && fn(e)); }
+  function travel(place) { HJE.move(S(), place); toast('🚌 পথ চলছে… ' + HJR.places[place].split(' ')[0] + '-এর দিকে', 3000); load(place, true); autoDay(); }
+  // তীরের লক্ষ্য ও নির্দেশনা
+  function guide() {
+    const s = S(), sc = V.sc, T = V.task, nx = nextStep(); if (!nx || sc.atlas) return null;
+    if (nx.place !== s.place) { const g = sc.gate; return { x: g ? g[0] : 0, z: g ? g[1] : 0, t: '➡ ' + HJR.places[nx.place].split(' ')[0] + '-এ যেতে সবুজ তোরণ দিয়ে হাঁটুন', how: 'পরের কাজ: ' + lab(nx) }; }
+    const k = kind(nx), base = { how: HOW[k], t: '🎯 ' + lab(nx) };
+    if (k === 'enter') { const m = markFor(nx); return m ? Object.assign(base, { x: m[0], z: m[1] }) : base; }
+    if (k === 'laps') { if (T.lap) return Object.assign(base, { x: null }); const st = sc.mi && sc.mi.start; return st ? Object.assign(base, { x: st[0], z: st[1] }) : base; }
+    if (k === 'trips') { const sf = sc.mb.marks.safa, mw = sc.mb.marks.marwa, a = T.sai && T.sai.at; const tg = a === 'S' ? mw : (a === 'M' ? sf : sf); return Object.assign(base, { x: tg[0], z: tg[1] }); }
+    if (k === 'stay') { const z = sc.zone; if (z && Math.hypot(V.P.x - z.x, V.P.z - z.z) <= z.r) return Object.assign(base, { x: null }); return z ? Object.assign(base, { x: z.x, z: z.z }) : base; }
+    if (k === 'throw') { const tg = nx.id === 'ramy_aqaba' ? [2] : [0, 1, 2], i = T.th ? T.th.i : 0, p = sc.T[tg[i]]; return Object.assign(base, { x: p[0], z: p[1] }); }
+    return base;
+  }
 
   function update(dt) {
-    const s = S(), sc = V.sc, P = V.P, K = V.keys; if (!s || !sc) return;
+    const s = S(), sc = V.sc, P = V.P, K = V.keys; if (!s || !sc || V.modal) return;
     let fw = (K.w || K.ArrowUp ? 1 : 0) - (K.s || K.ArrowDown ? 1 : 0) - V.joy.y, st = (K.d ? 1 : 0) - (K.a ? 1 : 0) + V.joy.x;
     if (K.ArrowLeft) P.yaw -= 1.8 * dt; if (K.ArrowRight) P.yaw += 1.8 * dt;
     const L = Math.hypot(fw, st); if (L > 1) { fw /= L; st /= L; }
-    const sp = (V.run || K.Shift ? 14 : 5) * dt, dx = (Math.sin(P.yaw) * fw + Math.cos(P.yaw) * st) * sp, dz = (-Math.cos(P.yaw) * fw + Math.sin(P.yaw) * st) * sp;
+    const sp = (V.run || K.Shift ? 14 : 5) * (sc.atlas ? 8 : 1) * dt, cp = V.fly ? Math.cos(P.pit) : 1, dx = (Math.sin(P.yaw) * fw * cp + Math.cos(P.yaw) * st) * sp, dz = (-Math.cos(P.yaw) * fw * cp + Math.sin(P.yaw) * st) * sp;
     if (!blocked(sc, P.x + dx, P.z + dz)) { P.x += dx; P.z += dz; } else if (!blocked(sc, P.x + dx, P.z)) P.x += dx; else if (!blocked(sc, P.x, P.z + dz)) P.z += dz;
+    if (V.fly) { const vv = (K.e ? 1 : 0) - (K.q ? 1 : 0) + V.vy; P.y += vv * 18 * (sc.atlas ? 4 : 1) * dt + Math.sin(P.pit) * fw * sp; P.y = Math.max(1.7, Math.min(sc.atlas ? 520 : 150, P.y)); } else P.y = 1.7;
     const now = performance.now(), T = V.task; let prog = '';
-    // ১) সরাসরি মার্কারে প্রবেশ
-    steps().forEach(e => { if (e.place !== s.place || s.done[e.id] || s.missed[e.id] || kind(e) !== 'enter') return; const m = markFor(e); if (m && Math.hypot(P.x - m[0], P.z - m[1]) < m[2] && cool('e' + e.id, 20000)) say(HJE.attempt(s, e.id)); });
-    // ২) তাওয়াফ: কাবাকে বামে রেখে ৭ চক্কর
+    // যাত্রা-তোরণ
+    if (sc.gate && Math.hypot(P.x - sc.gate[0], P.z - sc.gate[1]) < 5 && P.y < 12) { const nx = nextStep(); if (nx && nx.place !== s.place) { return travel(nx.place); } else if (cool('gatehint', 15000)) toast('এখানকার কাজ আগে শেষ করুন — 🎯 তীর অনুসরণ করুন', 4000); }
+    steps().forEach(e => { if (e.place !== s.place || s.done[e.id] || s.missed[e.id] || kind(e) !== 'enter') return; const m = markFor(e); if (m && P.y < 10 && Math.hypot(P.x - m[0], P.z - m[1]) < m[2] && cool('e' + e.id, 20000)) say(HJE.attempt(s, e.id)); });
     const lp = cand(e => kind(e) === 'laps');
     if (sc.mi && sc.mi.ring && lp.length) {
       const k = sc.mi.kaaba, d = Math.hypot(P.x - k[0], P.z - k[1]), inR = d > sc.mi.ring[2] && d < sc.mi.ring[3], ok = lp.find(e => HJE.can(s, e.id).ok);
-      if (inR && !T.inRing) { T.inRing = 1; if (!ok && cool('lapfail', 30000)) say(HJE.attempt(s, lp[0].id)); }
-      if (!inR && T.inRing) { T.inRing = 0; }
+      if (inR && !T.inRing) { T.inRing = 1; if (!ok && cool('lapfail', 30000)) say(HJE.attempt(s, lp[0].id)); } if (!inR) T.inRing = 0;
       const th = Math.atan2(P.z - k[1], P.x - k[0]);
-      if (ok && inR) { if (!T.lap || T.lap.id !== ok.id) T.lap = { id: ok.id, cum: 0, th: th }; let dth = th - T.lap.th; if (dth > Math.PI) dth -= TAU; if (dth < -Math.PI) dth += TAU; T.lap.th = th; T.lap.cum = Math.max(0, T.lap.cum - dth); prog = '🔄 চক্কর ' + BN(Math.min(7, Math.floor(T.lap.cum / TAU))) + '/৭ — কাবা বামে রেখে চলুন';
+      if (ok && inR && P.y < 10) { if (!T.lap || T.lap.id !== ok.id) T.lap = { id: ok.id, cum: 0, th: th }; let dth = th - T.lap.th; if (dth > Math.PI) dth -= TAU; if (dth < -Math.PI) dth += TAU; T.lap.th = th; T.lap.cum = Math.max(0, T.lap.cum - dth); prog = '🔄 চক্কর ' + BN(Math.min(7, Math.floor(T.lap.cum / TAU))) + '/৭ — কাবা বামে রেখে চলুন';
         if (T.lap.cum >= 7 * TAU) { const id = T.lap.id; T.lap = null; say(HJE.attempt(s, id)); } } else T.lap = null;
     } else T.lap = null;
-    // ৩) সাঈ: সাফা থেকে মারওয়া, মোট ৭ বার যাতায়াত
     const sa = cand(e => kind(e) === 'trips');
     if (sa.length && sc.mb.marks.safa) {
       const sf = sc.mb.marks.safa, mw = sc.mb.marks.marwa, atS = Math.hypot(P.x - sf[0], P.z - sf[1]) < sf[2], atM = Math.hypot(P.x - mw[0], P.z - mw[1]) < mw[2], ok = sa.find(e => HJE.can(s, e.id).ok);
       if (!ok) { if ((atS || atM) && cool('saifail', 30000)) say(HJE.attempt(s, sa[0].id)); T.sai = null; }
-      else {
-        if (!T.sai || T.sai.id !== ok.id) T.sai = { id: ok.id, n: 0, at: null };
-        const a = T.sai; if (atS && a.at !== 'S') { if (a.at === 'M') a.n++; a.at = 'S'; } if (atM && a.at === 'S') { a.n++; a.at = 'M'; }
-        if (a.at === null) prog = '🚶 সাঈ: সাফায় গিয়ে শুরু করুন'; else prog = '🚶 সাঈ: ' + BN(a.n) + '/৭ যাতায়াত (সাফা→মারওয়া = ১)';
-        if (a.n >= 7) { const id = a.id; T.sai = null; say(HJE.attempt(s, id)); }
-      }
+      else { if (!T.sai || T.sai.id !== ok.id) T.sai = { id: ok.id, n: 0, at: null }; const a = T.sai; if (atS && a.at !== 'S') { if (a.at === 'M') a.n++; a.at = 'S'; } if (atM && a.at === 'S') { a.n++; a.at = 'M'; }
+        prog = a.at === null ? '🚶 সাঈ: সাফায় গিয়ে শুরু করুন' : '🚶 সাঈ: ' + BN(a.n) + '/৭ যাতায়াত (সাফা→মারওয়া = ১)'; if (a.n >= 7) { const id = a.id; T.sai = null; say(HJE.attempt(s, id)); } }
     } else T.sai = null;
-    // ৪) অবস্থান (উকুফ / মুযদালিফার রাত)
     const sy = cand(e => kind(e) === 'stay');
-    if (sy.length && sc.zone) {
-      const z = sc.zone, inZ = Math.hypot(P.x - z.x, P.z - z.z) <= z.r, e = sy[0], need = e.id === 'wuquf_arafah' ? 25 : 20;
-      if (inZ) { if (HJE.can(s, e.id).ok) { T.stay = (T.stay || 0) + dt; prog = '🧍 অবস্থান ' + BN(Math.floor(T.stay)) + '/' + BN(need) + ' সেকেন্ড (এই খেলায় সময় ছোট করা)'; if (T.stay >= need) { T.stay = 0; say(HJE.attempt(s, e.id)); } } else if (cool('stayfail', 30000)) say(HJE.attempt(s, e.id)); } else T.stay = 0;
-    }
-    // ৫) কঙ্কর
+    if (sy.length && sc.zone) { const z = sc.zone, inZ = Math.hypot(P.x - z.x, P.z - z.z) <= z.r, e = sy[0], need = e.id === 'wuquf_arafah' ? 25 : 20;
+      if (inZ) { if (HJE.can(s, e.id).ok) { T.stay = (T.stay || 0) + dt; prog = '🧍 অবস্থান ' + BN(Math.floor(T.stay)) + '/' + BN(need) + ' সেকেন্ড (খেলায় সময় ছোট করা)'; if (T.stay >= need) { T.stay = 0; say(HJE.attempt(s, e.id)); } } else if (cool('stayfail', 30000)) say(HJE.attempt(s, e.id)); } else T.stay = 0; }
     const th = cand(e => kind(e) === 'throw'), btn = $('hj3th'); let show = false;
-    if (th.length && sc.T) {
-      const ok = th.find(e => HJE.can(s, e.id).ok), e = ok || th[0], tg = e.id === 'ramy_aqaba' ? [2] : [0, 1, 2];
-      if (!T.th || T.th.id !== e.id) T.th = { id: e.id, i: 0, n: 0 };
-      const tp = sc.T[tg[T.th.i]]; T.tp = tp; const d = Math.hypot(P.x - tp[0], P.z - tp[1]);
-      if (d < 30) { show = true; btn.disabled = !ok; btn.textContent = '🪨 কঙ্কর ছুড়ি (' + BN(T.th.n) + '/৭)'; if (!ok && cool('thfail', 30000)) say(HJE.attempt(s, e.id)); }
-      prog = prog || ('🪨 লক্ষ্য: ' + ['ছোট', 'মধ্যম', 'বড়'][tg[T.th.i]] + ' জামারা (কাছে গিয়ে ছুড়ুন)');
-    } else T.th = null;
+    if (th.length && sc.T) { const ok = th.find(e => HJE.can(s, e.id).ok), e = ok || th[0], tg = e.id === 'ramy_aqaba' ? [2] : [0, 1, 2];
+      if (!T.th || T.th.id !== e.id) T.th = { id: e.id, i: 0, n: 0 }; const tp = sc.T[tg[T.th.i]]; T.tp = tp; const d = Math.hypot(P.x - tp[0], P.z - tp[1]);
+      if (d < 30 && P.y < 12) { show = true; btn.disabled = !ok; btn.textContent = '🪨 কঙ্কর ছুড়ি (' + BN(T.th.n) + '/৭)'; if (!ok && cool('thfail', 30000)) say(HJE.attempt(s, e.id)); }
+      prog = prog || ('🪨 লক্ষ্য: ' + ['ছোট', 'মধ্যম', 'বড়'][tg[T.th.i]] + ' জামারা — ' + BN(T.th.n) + '/৭'); } else { T.th = null; T.tp = null; }
     btn.style.display = show ? 'block' : 'none';
     if (T.peb) { T.peb.t += dt; if (T.peb.t > .7) T.peb = null; }
-    const pe = $('hj3p'); if (prog) { pe.style.display = 'block'; pe.textContent = prog; } else pe.style.display = 'none';
+    // তীর-বার
+    const ab = $('hj3a'), g = guide(), mode = s.mode; let txt = '', ang = null, dist = 0;
+    if (g && mode !== 'exam') { if (g.x != null) { dist = Math.hypot(g.x - P.x, g.z - P.z); ang = Math.atan2(g.x - P.x, -(g.z - P.z)) - P.yaw; } txt = '<b>' + g.t + '</b>' + (mode === 'learn' ? '<br>' + g.how : '') + (dist ? '<br>📏 প্রায় ' + BN(Math.round(dist)) + ' মিটার' : ''); }
+    if (prog) txt = (txt ? txt + '<br>' : '') + '<b>' + prog + '</b>'; else if (!g && mode === 'exam') txt = '';
+    ab.style.display = txt ? 'flex' : 'none'; if (txt !== V.atxt) { $('hj3at').innerHTML = txt; V.atxt = txt; }
+    const ar = $('hj3ar'); ar.style.visibility = ang == null ? 'hidden' : 'visible'; if (ang != null) ar.style.transform = 'rotate(' + ang + 'rad)';
+    V.guide = (mode !== 'exam') ? g : null;
     if (V.toastT && now > V.toastT) { $('hj3t').style.display = 'none'; V.toastT = 0; }
     if (V.fade > 0) V.fade = Math.max(0, V.fade - dt * 1.2);
   }
   function throwPebble() {
-    const s = S(), T = V.task; if (!T.th || !T.tp || T.peb) return; const e = steps().find(x => x.id === T.th.id); if (!HJE.can(s, e.id).ok) return;
+    const s = S(), T = V.task; if (!T.th || !T.tp || T.peb || V.modal) return; const e = steps().find(x => x.id === T.th.id); if (!HJE.can(s, e.id).ok) return;
     T.peb = { t: 0, from: [V.P.x, 1.5, V.P.z], to: [T.tp[0], 4, T.tp[1]] }; T.th.n++; LG.beep('ok');
     if (T.th.n >= 7) { T.th.n = 0; T.th.i++; const tg = e.id === 'ramy_aqaba' ? [2] : [0, 1, 2]; if (T.th.i >= tg.length) { T.th = null; say(HJE.attempt(s, e.id)); } else toast('✔ ৭টি কঙ্কর হয়েছে — এবার পরের জামারা', 4000); }
   }
 
+  // ---------- পরিবেশ: দিনের সময়, সূর্য, চাঁদ, মেঘ
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], cl = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function env() {
+    const s = S(), d = s.day, k = V.key; let t = .45;
+    if (k === 'miqat') t = .3; else if (k === 'makkah') t = d === 0 ? .42 : .45; else if (k === 'mina') t = d <= 8 ? .4 : .33; else if (k === 'arafah') t = .6; else if (k === 'muzdalifah') t = .93; else if (k === 'jamarat') t = d === 10 ? .32 : .58; else if (k === 'atlas') t = .46;
+    const ph = (t - .25) * TAU, el = Math.sin(ph), sun = [Math.cos(ph) * .9, el, .35], night = sm(.08, -.18, el);
+    let top = mix(mix([.28, .45, .8], [.3, .56, .93], sm(.05, .4, el)), [.015, .025, .09], night), hor = mix(mix([.98, .72, .45], [.84, .9, .97], sm(.05, .4, el)), [.08, .1, .2], night);
+    const g = cl(1 - Math.abs(el) / .22, 0, 1) * .5; hor = mix(hor, [.98, .62, .35], g);
+    return { t: t, el: el, sun: sun, night: night, top: top, hor: hor, cover: [.25, .5, .2, .6, .35, .45, .3, .55, .22, .4, .5, .3, .6, .25][d % 14] };
+  }
+  const STARS = (() => { const a = []; let sd = 99; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; for (let i = 0; i < 160; i++) { const az = r() * TAU, e = Math.asin(r() * .96 + .02); a.push([Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e), .4 + r() * .6]); } return a; })();
+  const CLOUDS = (() => { const a = []; let sd = 5; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; for (let i = 0; i < 16; i++) a.push({ az: r() * TAU, el: .12 + r() * .5, w: 70 + r() * 90, sp: .01 + r() * .02, th: r() }); return a; })();
+  function skyDraw(E, tm) {
+    const cv = $('hj3s'), w = cv.clientWidth | 0, h = cv.clientHeight | 0; if (!w) return; if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; const c = cv.getContext('2d'), P = V.P, hy = cl((1 + TF * Math.tan(P.pit)) / 2 * h, -10, h + 10), rg = a => 'rgb(' + (a[0] * 255 | 0) + ',' + (a[1] * 255 | 0) + ',' + (a[2] * 255 | 0) + ')';
+    const gr = c.createLinearGradient(0, 0, 0, Math.max(hy, 1)); gr.addColorStop(0, rg(E.top)); gr.addColorStop(1, rg(E.hor)); c.fillStyle = gr; c.fillRect(0, 0, w, Math.max(hy, 0)); c.fillStyle = rg(E.hor); c.fillRect(0, Math.max(hy, 0), w, h);
+    if (E.night > .05) STARS.forEach(s => { const p = dirProj(s[0], s[1], s[2], w, h); if (p) { c.fillStyle = 'rgba(255,255,240,' + (E.night * s[3] * .9) + ')'; c.fillRect(p[0], p[1], 1.8, 1.8); } });
+    const sd = E.sun, sl = Math.hypot(sd[0], sd[1], sd[2]), sp = dirProj(sd[0] / sl, sd[1] / sl, sd[2] / sl, w, h);
+    if (sp && E.el > -.12) { const rr = c.createRadialGradient(sp[0], sp[1], 2, sp[0], sp[1], 90); rr.addColorStop(0, 'rgba(255,240,200,.9)'); rr.addColorStop(.25, 'rgba(255,200,120,.35)'); rr.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = rr; c.fillRect(sp[0] - 90, sp[1] - 90, 180, 180); c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(sp[0], sp[1], 17, 0, TAU); c.fill(); }
+    const age = moonAge(S()), mph = (E.t - .25 - age / 29.53) * TAU, mel = Math.sin(mph), md = [Math.cos(mph) * .9, mel, -.3], ml = Math.hypot(md[0], md[1], md[2]), mp = dirProj(md[0] / ml, md[1] / ml, md[2] / ml, w, h);
+    if (mp && mel > -.05) { const R = 20, k = (1 - Math.cos(TAU * age / 29.53)) / 2, wax = age < 14.77; c.save(); c.globalAlpha = cl(.35 + E.night * .65, 0, 1); c.translate(mp[0], mp[1]); if (!wax) c.scale(-1, 1); c.fillStyle = 'rgba(40,45,70,.55)'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.fillStyle = '#f4f1dc'; c.beginPath(); c.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, false); const rx = R * Math.abs(1 - 2 * k); c.ellipse(0, 0, rx, R, 0, Math.PI / 2, -Math.PI / 2, k < .5); c.fill(); c.restore(); }
+    const lite = cl(E.el + .35, .22, 1);
+    CLOUDS.forEach(cd => { if (cd.th > E.cover + .25) return; const az = cd.az + tm * cd.sp, p = dirProj(Math.sin(az), cd.el * 1.6, -Math.cos(az), w, h); if (!p) return; const col = Math.round(255 * lite), a = (.55 + cd.th * .25) * (E.night > .5 ? .35 : 1); c.fillStyle = 'rgba(' + col + ',' + col + ',' + Math.round(col * .97) + ',' + a + ')'; for (let j = 0; j < 5; j++) { c.beginPath(); c.ellipse(p[0] + (j - 2) * cd.w * .22, p[1] + (j % 2 ? -4 : 3), cd.w * .26, cd.w * .12, 0, 0, TAU); c.fill(); } });
+  }
+
   // ---------- রেন্ডার
   function marks3d() {
-    const s = S(), sc = V.sc, out = [], T = V.task;
+    const s = S(), sc = V.sc, out = [], T = V.task; if (sc.atlas) return out;
     steps().forEach(e => { if (e.place !== s.place || s.done[e.id] || s.missed[e.id] || kind(e) !== 'enter') return; const m = markFor(e); if (m) out.push([m[0], m[1], Math.min(m[2], 3), HJE.can(s, e.id).ok ? [.2, 1, .4] : [.7, .7, .7]]); });
     ['safa', 'marwa'].forEach(k => { const m = sc.mb.marks[k]; if (m && cand(e => kind(e) === 'trips').length) out.push([m[0], m[1], 3, [1, .85, .2]]); });
-    if (T.tp && T.th) out.push([T.tp[0], T.tp[1], 5, [1, .85, .2]]);
+    if (T.tp && T.th) out.push([T.tp[0], T.tp[1], 5, [1, .85, .2]]); if (sc.gate) out.push([sc.gate[0], sc.gate[1], 4, [.2, .9, .4]]);
     return out;
   }
-  function draw() {
+  function draw(E, tm) {
     const gl = G.gl, cv = $('hj3c'), dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = Math.max(2, cv.clientWidth * dpr | 0), h = Math.max(2, cv.clientHeight * dpr | 0);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const sc = V.sc, P = V.P, M = mul(persp(1.15, w / h, .3, 1500), view(P.x, 1.7, P.z, P.yaw, P.pit)), U = G.U, fc = sc.sky[1];
-    gl.uniformMatrix4fv(U.uM, false, new Float32Array(M)); gl.uniform3f(U.uCam, P.x, 1.7, P.z); gl.uniform3fv(U.uSun, sc.sun); gl.uniform3fv(U.uFogC, fc); gl.uniform1f(U.uFog, sc.fog); gl.uniform1f(U.uDusk, sc.dusk ? 1 : 0);
+    const sc = V.sc, P = V.P, M = mul(persp(FOV, w / h, .3, 2500), view(P.x, P.y, P.z, P.yaw, P.pit)), U = G.U;
+    gl.uniformMatrix4fv(U.uM, false, new Float32Array(M)); gl.uniform3f(U.uCam, P.x, P.y, P.z); gl.uniform3fv(U.uSun, E.sun); gl.uniform3fv(U.uFogC, E.hor); gl.uniform1f(U.uFog, sc.fog); gl.uniform1f(U.uNight, E.night);
     gl.uniform1f(U.uMode, 0); gl.uniform3f(U.uOff, 0, 0, 0); gl.uniform1f(U.uSc, 1); bindMesh(G.buf); gl.drawArrays(gl.TRIANGLES, 0, G.buf.n);
-    gl.uniform1f(U.uMode, 1); gl.depthMask(false); const t = performance.now() / 1000, pulse = .35 + .15 * Math.sin(t * 3);
+    gl.uniform1f(U.uMode, 1); gl.depthMask(false); const t = tm, pulse = .35 + .15 * Math.sin(t * 3);
     bindMesh(G.ucyl); marks3d().forEach(m => { gl.uniform3f(U.uTint, m[3][0], m[3][1], m[3][2]); gl.uniform1f(U.uAl, pulse); gl.uniform3f(U.uOff, m[0], 0, m[1]); gl.uniform1f(U.uSc, m[2]); gl.drawArrays(gl.TRIANGLES, 0, G.ucyl.n); });
-    gl.depthMask(true); if (V.task.peb) { const p = V.task.peb, k = Math.min(1, p.t / .7), x = p.from[0] + (p.to[0] - p.from[0]) * k, z = p.from[2] + (p.to[2] - p.from[2]) * k, y = p.from[1] + (p.to[1] - p.from[1]) * k + Math.sin(k * Math.PI) * 4; bindMesh(G.ucube); gl.uniform3f(U.uTint, .5, .45, .4); gl.uniform1f(U.uAl, 1); gl.uniform3f(U.uOff, x, y, z); gl.uniform1f(U.uSc, .25); gl.drawArrays(gl.TRIANGLES, 0, G.ucube.n); }
+    gl.depthMask(true); const g = V.guide;
+    if (g && g.x != null && !sc.atlas) { bindMesh(G.ucone); gl.uniform3f(U.uTint, 1, .8, .1); gl.uniform1f(U.uAl, .95); gl.uniform3f(U.uOff, g.x, 12 + Math.sin(t * 3) * 1.2, g.z); gl.uniform1f(U.uSc, -2.2); gl.drawArrays(gl.TRIANGLES, 0, G.ucone.n); }
+    if (V.task.peb) { const p = V.task.peb, k = Math.min(1, p.t / .7), x = p.from[0] + (p.to[0] - p.from[0]) * k, z = p.from[2] + (p.to[2] - p.from[2]) * k, y = p.from[1] + (p.to[1] - p.from[1]) * k + Math.sin(k * Math.PI) * 4; bindMesh(G.ucube); gl.uniform3f(U.uTint, .5, .45, .4); gl.uniform1f(U.uAl, 1); gl.uniform3f(U.uOff, x, y, z); gl.uniform1f(U.uSc, .25); gl.drawArrays(gl.TRIANGLES, 0, G.ucube.n); }
+  }
+  // নাম-লেবেল (স্থাপনার ওপর), ট্যাপ করলে বিবরণ
+  const LBN = 16;
+  function labels() {
+    const root = $('hj3l'), sc = V.sc, cv = $('hj3c'), w = cv.clientWidth, h = cv.clientHeight; if (!root) return; while (root.children.length < LBN) { const d = document.createElement('div'); d.className = 'lb'; d.style.display = 'none'; d.onclick = () => { const i = +d.dataset.i; if (V.sc.hot[i]) info(V.sc.hot[i]); }; root.appendChild(d); }
+    const lim = sc.atlas ? 1e9 : 150, L = [];
+    sc.hot.forEach((o, i) => { const p = proj(o.x, o.y, o.z, w, h); if (!p) return; const d = Math.hypot(o.x - V.P.x, o.z - V.P.z, (o.y - V.P.y) * .3); if (d > lim) return; if (p[0] < -40 || p[0] > w + 40 || p[1] < 40 || p[1] > h) return; L.push([d, i, p]); });
+    L.sort((a, b) => a[0] - b[0]); const nx = S().done; for (let i = 0; i < LBN; i++) { const d = root.children[i], e = L[i]; if (!e) { d.style.display = 'none'; continue; } const o = sc.hot[e[1]]; d.style.display = 'block'; d.dataset.i = e[1]; d.className = 'lb' + (o.gate ? ' g' : ''); d.style.left = e[2][0] + 'px'; d.style.top = e[2][1] + 'px'; const nm = o.gate ? ('🚪 ' + (nextStep() && nextStep().place !== S().place ? HJR.places[nextStep().place].split(' ')[0] + '-এর পথ' : 'যাত্রাপথ')) : o.n; if (d.textContent !== nm) d.textContent = nm; }
+  }
+  function info(o) {
+    if (V.modal) return; closeP(); V.modal = 1; const p = document.createElement('div'); p.className = 'pn'; p.id = 'hj3pn'; p.style.cssText = 'left:10px;right:10px;bottom:150px;max-width:560px;margin:auto;max-height:50%';
+    p.innerHTML = '<b style="font-size:16px">ℹ️ ' + (o.gate ? 'যাত্রাপথ' : o.n) + '</b><div style="margin-top:4px">' + o.d + '</div><div style="font-size:11px;color:#777;margin-top:4px">এটি সংক্ষিপ্ত পরিচিতি; ধর্মীয় বিধানের জন্য আলিমকে জিজ্ঞাসা করুন।</div><div style="text-align:right;margin-top:6px"><button class="go" id="hj3mb">বন্ধ</button></div>'; $('hj3').appendChild(p); $('hj3mb').onclick = () => { closeP(); V.modal = 0; };
   }
   function mini(cv, big) {
     const sc = V.sc, P = V.P, c = cv.getContext('2d'), W = cv.width, H = cv.height, b = sc.bd, bw = b[2] - b[0], bh = b[3] - b[1]; c.clearRect(0, 0, W, H);
-    let sc2, ox, oz; if (big) { sc2 = Math.min(W / bw, H / bh) * .94; ox = W / 2 - (b[0] + bw / 2) * sc2; oz = H / 2 - (b[1] + bh / 2) * sc2; } else { sc2 = 120 / Math.min(bw, 150); ox = W / 2 - P.x * sc2; oz = H / 2 - P.z * sc2; if (sc2 * bw < W) sc2 = W / Math.max(bw, bh) * 1; }
-    const X = x => x * sc2 + ox, Z = z => z * sc2 + oz;
-    c.fillStyle = '#2d3b2f'; c.fillRect(0, 0, W, H);
+    let sc2, ox, oz; if (big) { sc2 = Math.min(W / bw, H / bh) * .94; ox = W / 2 - (b[0] + bw / 2) * sc2; oz = H / 2 - (b[1] + bh / 2) * sc2; } else { sc2 = 120 / Math.min(bw, 150); if (sc2 * bw < W) sc2 = W / Math.max(bw, bh); ox = W / 2 - P.x * sc2; oz = H / 2 - P.z * sc2; }
+    const X = x => x * sc2 + ox, Z = z => z * sc2 + oz; c.fillStyle = '#2d3b2f'; c.fillRect(0, 0, W, H);
     sc.mini.forEach(o => { c.fillStyle = o.col; c.strokeStyle = o.col; if (o.t === 'b') c.fillRect(X(o.x - o.w / 2), Z(o.z - o.d / 2), o.w * sc2, o.d * sc2); else if (o.t === 'c') { c.beginPath(); c.arc(X(o.x), Z(o.z), o.r * sc2, 0, TAU); c.fill(); } else { c.lineWidth = 2; c.beginPath(); c.arc(X(o.x), Z(o.z), o.r * sc2, 0, TAU); c.stroke(); } });
     marks3d().forEach(m => { c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(X(m[0]), Z(m[1]), big ? 6 : 3.5, 0, TAU); c.fill(); });
+    if (big) { c.fillStyle = '#fff'; c.font = '11px sans-serif'; sc.hot.forEach(o => { if (!o.gate) c.fillText(o.n, X(o.x) + 4, Z(o.z)); }); }
     c.fillStyle = '#ef4444'; c.save(); c.translate(X(P.x), Z(P.z)); c.rotate(P.yaw); c.beginPath(); c.moveTo(0, big ? -10 : -7); c.lineTo(big ? 6 : 4.5, big ? 7 : 5); c.lineTo(big ? -6 : -4.5, big ? 7 : 5); c.fill(); c.restore();
   }
   function loop(t) {
     if (!V.on) return; const dt = Math.min(.05, (t - (V.last || t)) / 1000); V.last = t;
-    try { update(dt); draw(); if ((V.fr = (V.fr || 0) + 1) % 4 === 0) { mini($('hj3m'), 0); if (V.big && $('hj3bm')) mini($('hj3bm'), 1); } } catch (e) { console.error(e); }
+    try { update(dt); const E = env(); V.t = E.t; skyDraw(E, t / 1000); draw(E, t / 1000); labels(); if ((V.fr = (V.fr || 0) + 1) % 4 === 0) { mini($('hj3m'), 0); if (V.big && $('hj3bm')) mini($('hj3bm'), 1); } if (V.fr % 60 === 0) hud(); } catch (e) { console.error(e); }
     $('hj3').style.boxShadow = V.fade > 0 ? 'inset 0 0 0 2000px rgba(0,0,0,' + V.fade + ')' : 'none'; V.raf = requestAnimationFrame(loop);
   }
   // ---------- প্যানেল
-  function panel(html, id) { closeP(); const p = document.createElement('div'); p.className = 'pn'; p.id = 'hj3pn'; p.style.cssText = 'left:8px;right:8px;top:60px;bottom:100px;max-width:640px;margin:auto'; p.innerHTML = html; $('hj3').appendChild(p); }
-  function closeP() { const p = $('hj3pn'); if (p) p.remove(); V.big = 0; }
+  function panel(html) { closeP(); const p = document.createElement('div'); p.className = 'pn'; p.id = 'hj3pn'; p.style.cssText = 'left:8px;right:8px;top:60px;bottom:100px;max-width:640px;margin:auto'; p.innerHTML = html; $('hj3').appendChild(p); }
+  function closeP() { const p = $('hj3pn'); if (p) p.remove(); V.big = 0; V.modal = 0; }
   function stepsPanel() {
     const s = S(); panel('<div style="display:flex;justify-content:space-between"><b>📋 ধাপসমূহ</b><button onclick="HJ3.cp()">বন্ধ</button></div><div style="font-size:12px;color:#555;margin:4px 0">যাচাই বাকি চিহ্নিত বিধান চূড়ান্ত নয়। আলিমকে জিজ্ঞাসা করো।</div>' + steps().map(e => {
-      const lv = HJE.levelOf(HJR, e, s.madhhab), d = s.done[e.id], x = s.missed[e.id]; return '<button class="st ' + (d ? 'd' : x ? 'x' : '') + '" disabled style="color:#111">' + (d ? '✅ ' : x ? '❌ ' : '⬜ ') + lab(e) + ' <small>(' + HJ.LV[lv] + ' · ' + HJR.places[e.place].split(' ')[0] + ' · ' + HJE.dayName(e.days[0]) + (e.days.length > 1 ? '…' : '') + ')</small></button>'; }).join(''));
+      const lv = lvl(e), d = s.done[e.id], x = s.missed[e.id]; return '<button class="st ' + (d ? 'd' : x ? 'x' : '') + '" disabled style="color:#111">' + (d ? '✅ ' : x ? '❌ ' : '⬜ ') + lab(e) + ' <small>(' + HJ.LV[lv] + ' · ' + HJR.places[e.place].split(' ')[0] + ' · ' + HJE.dayName(e.days[0]) + (e.days.length > 1 ? '…' : '') + ')</small></button>'; }).join(''));
   }
   function mapPanel() {
-    V.big = 1; panel('<div style="display:flex;justify-content:space-between;align-items:center"><b>🗺 ম্যাপ — ' + V.sc.title + '</b><button onclick="HJ3.cp()">বন্ধ</button></div><canvas id="hj3bm" width="560" height="320" style="width:100%;background:#2d3b2f;border-radius:10px;margin:6px 0"></canvas><div style="font-size:12px;color:#555">🔺 আপনি · 🟡 লক্ষ্য। ছক আনুমানিক, প্রকৃত দূরত্ব/দিক নয়।</div><b>🚌 যাত্রা করুন:</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + Object.keys(HJR.places).filter(k => SC[k]).map(k => '<button class="' + (S().place === k ? 'on' : '') + '" onclick="HJ3.go(\'' + k + '\')">' + HJR.places[k].split(' ')[0] + '</button>').join('') + '</div>');
+    panel('<div style="display:flex;justify-content:space-between;align-items:center"><b>🗺 ম্যাপ — ' + V.sc.title + '</b><button onclick="HJ3.cp()">বন্ধ</button></div><canvas id="hj3bm" width="560" height="320" style="width:100%;background:#2d3b2f;border-radius:10px;margin:6px 0"></canvas><div style="font-size:12px;color:#555">🔺 আপনি · 🟡 লক্ষ্য। ছক আনুমানিক, প্রকৃত দূরত্ব/দিক নয়। সাধারণত তীর অনুসরণ করলেই পরের স্থানে পৌঁছানো যায়; ইচ্ছে হলে নিচ থেকে যে কোনো স্থান ঘুরে দেখতে পারেন।</div><b>🚌 ঘুরে দেখুন:</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' + Object.keys(HJR.places).filter(k => SC[k]).map(k => '<button class="' + (S().place === k && !V.sc.atlas ? 'on' : '') + '" onclick="HJ3.go(\'' + k + '\')">' + HJR.places[k].split(' ')[0] + '</button>').join('') + '</div>');
+    V.big = 1;
   }
+  function setFly(on) { V.fly = on ? 1 : 0; $('hj3f').textContent = '🕊 ফ্লাই: ' + (V.fly ? 'চালু' : 'বন্ধ'); $('hj3ud').style.display = V.fly ? 'flex' : 'none'; if (!V.fly) V.P.y = 1.7; else if (V.P.y < 20) V.P.y = 25; }
 
   const API = {
-    cp: closeP, go(k) { closeP(); HJE.move(S(), k); load(k); },
+    cp: closeP, go(k) { closeP(); if (V.sc && V.sc.atlas) { V.fly = 0; } HJE.move(S(), k); load(k, 1); },
     ok() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } },
     start() {
       if (!API.ok()) { LG.toast('📵 এই ডিভাইসে ৩ডি (WebGL) চালু নেই — সাধারণ মোড চালু হচ্ছে', 3500); return HJ.start(); }
-      HJ.start(); API.stop(true); const d = mkDom(); document.body.style.overflow = 'hidden'; V.on = 1; V.last = 0; V.keys = {}; V.joy = { x: 0, y: 0 }; V.run = 0; V.fr = 0;
+      HJ.start(); API.stop(true); const d = mkDom(); document.body.style.overflow = 'hidden'; V.on = 1; V.last = 0; V.keys = {}; V.joy = { x: 0, y: 0 }; V.run = 0; V.fly = 0; V.vy = 0; V.fr = 0; V.seen = {}; V.modal = 0; V.atxt = '';
       try { if (!initGL($('hj3c'))) throw 0; } catch (e) { d.remove(); V.on = 0; LG.toast('৩ডি চালু করা যায়নি — সাধারণ মোড', 3000); return HJ.start(); }
-      bind(); load(S().place); V.raf = requestAnimationFrame(loop);
+      bind(); load(S().place); autoDay(); V.raf = requestAnimationFrame(loop);
     },
-    stop(quiet) { V.on = 0; cancelAnimationFrame(V.raf); const d = $('hj3'); if (d) d.remove(); document.body.style.overflow = ''; if (this.kd) { document.removeEventListener('keydown', this.kd); document.removeEventListener('keyup', this.ku); this.kd = null; } G.gl = null; G.buf = null; },
+    stop(quiet) { V.on = 0; cancelAnimationFrame(V.raf); const d = $('hj3'); if (d) d.remove(); document.body.style.overflow = ''; if (API.kd) { document.removeEventListener('keydown', API.kd); document.removeEventListener('keyup', API.ku); API.kd = null; } G.gl = null; G.buf = null; },
     exit() { API.stop(); HJ.home(); }, V: V, SC: SC, HJ3: 1
   };
   function bind() {
-    const root = $('hj3'), cv = $('hj3c'); let look = null;
+    const cv = $('hj3c'); let look = null;
     API.kd = e => { V.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 1; }; API.ku = e => { V.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0; };
     document.addEventListener('keydown', API.kd); document.addEventListener('keyup', API.ku);
-    cv.addEventListener('pointerdown', e => { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; V.P.yaw += (e.clientX - look.x) * .006; V.P.pit = Math.max(-1.1, Math.min(1.1, V.P.pit - (e.clientY - look.y) * .005)); look.x = e.clientX; look.y = e.clientY; });
-    cv.addEventListener('pointerup', () => look = null); cv.addEventListener('pointercancel', () => look = null);
+    const root = $('hj3');
+    root.addEventListener('pointerdown', e => { if (e.target !== cv && e.target.id !== 'hj3s') return; look = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; });
+    root.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; V.P.yaw += (e.clientX - look.x) * .006; V.P.pit = Math.max(-1.3, Math.min(1.3, V.P.pit - (e.clientY - look.y) * .005)); look.x = e.clientX; look.y = e.clientY; });
+    const pu = e => { if (!look || look.id !== e.pointerId) return; const moved = Math.hypot(e.clientX - look.x0, e.clientY - look.y0); if (moved < 8 && performance.now() - look.t < 450 && !V.modal) tap(e.clientX, e.clientY); look = null; };
+    root.addEventListener('pointerup', pu); root.addEventListener('pointercancel', () => look = null);
     const j = $('hj3j'), k = $('hj3k'); let jid = null;
     const jm = e => { const r = j.getBoundingClientRect(), cx = r.left + 60, cy = r.top + 60; let dx = (e.clientX - cx) / 50, dy = (e.clientY - cy) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } V.joy.x = dx; V.joy.y = -dy; k.style.left = 40 + dx * 40 + 'px'; k.style.top = 40 + dy * 40 + 'px'; };
-    j.addEventListener('pointerdown', e => { jid = e.pointerId; j.setPointerCapture(jid); jm(e); }); j.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
+    j.addEventListener('pointerdown', e => { jid = e.pointerId; j.setPointerCapture(jid); jm(e); e.stopPropagation(); }); j.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
     const je = e => { if (e.pointerId === jid) { jid = null; V.joy = { x: 0, y: 0 }; k.style.left = '40px'; k.style.top = '40px'; } }; j.addEventListener('pointerup', je); j.addEventListener('pointercancel', je);
+    const hold = (id, v) => { const b = $(id); b.addEventListener('pointerdown', e => { V.vy = v; e.stopPropagation(); }); const r = () => { V.vy = 0; }; b.addEventListener('pointerup', r); b.addEventListener('pointerleave', r); b.addEventListener('pointercancel', r); }; hold('hj3up', 1); hold('hj3dn', -1);
     $('hj3x').onclick = () => { if (confirm('৩ডি থেকে বের হবেন? এই রাউন্ডের অগ্রগতি হারাবে।')) API.exit(); };
     $('hj3r').onclick = () => { V.run = V.run ? 0 : 1; $('hj3r').textContent = '🏃 দৌড়: ' + (V.run ? 'চালু' : 'বন্ধ'); };
-    $('hj3s').onclick = stepsPanel; $('hj3g').onclick = mapPanel; $('hj3th').onclick = throwPebble;
-    $('hj3n').onclick = () => { const r = HJE.advance(S()); if (S().day === 14) { API.stop(); return HJ.fin(); } hud(); toast(r.newlyMissed && r.newlyMissed.length ? '⏳ সময় পার হয়েছে: ' + r.newlyMissed.map(i => lab(HJE.entry(S(), i))).join('، ') : '📅 নতুন দিন: ' + HJE.dayName(S().day), 6000); };
+    $('hj3f').onclick = () => setFly(!V.fly);
+    $('hj3at2').onclick = () => { if (V.modal) return; if (V.sc.atlas) { V.fly = 0; load(S().place, 0); } else load('atlas'); };
+    $('hj3s2').onclick = stepsPanel; $('hj3g').onclick = mapPanel; $('hj3th').onclick = throwPebble;
+    $('hj3n').onclick = () => { if (V.modal) return; const r = HJE.advance(S()); if (S().day === 14) { API.stop(); return HJ.fin(); } hud(); toast(r.newlyMissed && r.newlyMissed.length ? '⏳ সময় পার হয়েছে: ' + r.newlyMissed.map(i => lab(HJE.entry(S(), i))).join('، ') : '📅 নতুন দিন: ' + HJE.dayName(S().day), 6000); };
+  }
+  function tap(x, y) {
+    const cv = $('hj3c'), sc = V.sc, w = cv.clientWidth, h = cv.clientHeight; let best = null, bd = 1e9;
+    sc.hot.forEach(o => { const p = proj(o.x, o.y, o.z, w, h); if (!p) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < 70 && d < bd) { bd = d; best = o; } }); if (best) info(best);
   }
   return API;
 })();
@@ -4564,7 +4696,7 @@ function render() {
   const tabs1 = (d.role === 'student' || d.role === 'parent') ? tabs0.slice(0, 8).concat(['quiz'], tabs0.slice(8)) : tabs0;
   const tabs = [].concat.apply([], tabs1.map(k => k === 'learn' ? ['learn', 'rec'] : [k]));
   if (d.role === 'student' || d.role === 'parent') tabs.splice(1, 0, 'feed');
-  if (d.role === 'student') tabs.splice(2, 0, 'lg');
+  if (d.role === 'student' || d.role === 'parent') tabs.splice(2, 0, 'lg');
   $('tabs').innerHTML = tabs.map(k => `<button class="tab ${k === TAB ? 'on' : ''}" onclick="setTab('${k}')">${t(k)}${k === 'notices' && nbUnseen() > 0 ? ' <span class="cnt">' + dg(nbUnseen()) + '</span>' : ''}${k === 'homework' && hwPendCount() > 0 ? ' <span class="cnt">' + dg(hwPendCount()) + '</span>' : ''}${nwBadge(k)}</button>`).join('');
   $('content').innerHTML = roBar() + ({home, quiz, notices: noticesTab, homework: hwTab, progress, payments, results, reports, routine, learn, rec, media, library, ask, feed: () => '<div id="fd_root"></div>', lg: () => '<div id="lg_root"></div>'})[TAB]();
   if (TAB === 'feed') FD.mount('fd_root');
@@ -5509,15 +5641,16 @@ function renderTeacher() {
   const d = DATA, tc = d.teacher;
   $('hello').innerHTML = '<h2>' + t('welcome') + ', ' + esc(tc.name) + '</h2><div class="meta">' + t('tTeach') + ' &nbsp;•&nbsp; ' + t('id_') + ': ' + esc(tc.id) + (tc.subjects ? ' &nbsp;•&nbsp; ' + esc(tc.subjects) : '') + '</div>';
   if (!TD.seen) { TD.seen = 1; if (TAB === 'home') TAB = 'todo'; }
-  if (['todo', 'home', 'plan', 'students', 'att', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'msg', 'feed'].indexOf(TAB) < 0) TAB = 'todo';
-  $('tabs').innerHTML = ['todo', 'home', 'plan', 'att', 'msg', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'feed', 'students'].map(k => '<button class="tab ' + (k === TAB ? 'on' : '') + '" onclick="setTab(' + "'" + k + "'" + ')">' + (k === 'todo' ? '✅ ' + LR.X('করণীয়', 'To-do') : k === 'home' ? t('routine') : k === 'plan' ? '🗓️ ' + LR.X('আমার রুটিন', 'My Plan') : k === 'att' ? t('att') : k === 'hw' ? t('homework') : k === 'rem' ? t('rem') : k === 'quiz' ? '🧠 ' + t('quiz') : k === 'bdg' ? '🏅 ' + t('bbTab') : k === 'rec' ? '🎬 ' + t('rec') : k === 'msg' ? '📲 ' + t('msgTab') : k === 'feed' ? t('feed') : t('students')) + '</button>').join('');
-  $('content').innerHTML = TAB === 'quiz' ? '<div id="qeRoot"></div>' : TAB === 'bdg' ? '<div id="bb_root"></div>' : TAB === 'rec' ? '<div id="rc_root"></div>' : TAB === 'msg' ? '<div id="mg_root"></div>' : TAB === 'feed' ? '<div id="fd_root"></div>' : TAB === 'todo' ? '<div id="tdRoot">' + TD.html() + '</div>' : TAB === 'plan' ? LR.view() : TAB === 'students' ? tStudents() : TAB === 'att' ? tAtt() : TAB === 'hw' ? tHw() : TAB === 'rem' ? tRem() : tHome();
+  if (['todo', 'home', 'plan', 'students', 'att', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'msg', 'feed', 'lg'].indexOf(TAB) < 0) TAB = 'todo';
+  $('tabs').innerHTML = ['todo', 'home', 'plan', 'att', 'msg', 'hw', 'rem', 'quiz', 'bdg', 'rec', 'feed', 'lg', 'students'].map(k => '<button class="tab ' + (k === TAB ? 'on' : '') + '" onclick="setTab(' + "'" + k + "'" + ')">' + (k === 'todo' ? '✅ ' + LR.X('করণীয়', 'To-do') : k === 'home' ? t('routine') : k === 'plan' ? '🗓️ ' + LR.X('আমার রুটিন', 'My Plan') : k === 'att' ? t('att') : k === 'hw' ? t('homework') : k === 'rem' ? t('rem') : k === 'quiz' ? '🧠 ' + t('quiz') : k === 'bdg' ? '🏅 ' + t('bbTab') : k === 'rec' ? '🎬 ' + t('rec') : k === 'msg' ? '📲 ' + t('msgTab') : k === 'feed' ? t('feed') : k === 'lg' ? t('lg') : t('students')) + '</button>').join('');
+  $('content').innerHTML = TAB === 'quiz' ? '<div id="qeRoot"></div>' : TAB === 'bdg' ? '<div id="bb_root"></div>' : TAB === 'rec' ? '<div id="rc_root"></div>' : TAB === 'msg' ? '<div id="mg_root"></div>' : TAB === 'feed' ? '<div id="fd_root"></div>' : TAB === 'lg' ? '<div id="lg_root"></div>' : TAB === 'todo' ? '<div id="tdRoot">' + TD.html() + '</div>' : TAB === 'plan' ? LR.view() : TAB === 'students' ? tStudents() : TAB === 'att' ? tAtt() : TAB === 'hw' ? tHw() : TAB === 'rem' ? tRem() : tHome();
   if (TAB === 'quiz') QE.mount('qeRoot', { admin: false });
   if (TAB === 'todo') TD.mount();
   LR.mount();
   if (TAB === 'bdg') { if (BB.d) bbDraw(); else bbMount('bb_root'); }
   if (TAB === 'rec') rcMount('rc_root');
   if (TAB === 'feed') FD.mount('fd_root');
+  if (TAB === 'lg') LG.mount('lg_root');
   if (TAB === 'msg') { if (MG.d) mgDraw(); else mgMount('mg_root'); }
   lvMark();
 }
