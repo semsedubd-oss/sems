@@ -3816,7 +3816,7 @@ const HJ3 = (function () {
   }
   function update(dt) {
     const s = S(), sc = V.sc, P = V.P, K = V.keys; if (!s || !sc || V.modal) return;
-    let fw = (K.w || K.ArrowUp ? 1 : 0) - (K.s || K.ArrowDown ? 1 : 0) - V.joy.y, st = (K.d ? 1 : 0) - (K.a ? 1 : 0) + V.joy.x;
+    let fw = (K.w || K.ArrowUp ? 1 : 0) - (K.s || K.ArrowDown ? 1 : 0) + V.joy.y, st = (K.d ? 1 : 0) - (K.a ? 1 : 0) + V.joy.x;
     if (!V.task.auto) { if (K.ArrowLeft) P.yaw -= 1.8 * dt; if (K.ArrowRight) P.yaw += 1.8 * dt; }
     const L = Math.hypot(fw, st); if (L > 1) { fw /= L; st /= L; }
     const sp = (V.run || K.Shift ? 14 : 5) * (sc.atlas ? 8 : 1) * dt * (V.task.auto ? 0 : 1), cp = V.fly ? Math.cos(P.pit) : 1, dx = (Math.sin(P.yaw) * fw * cp + Math.cos(P.yaw) * st) * sp, dz = (-Math.cos(P.yaw) * fw * cp + Math.sin(P.yaw) * st) * sp;
