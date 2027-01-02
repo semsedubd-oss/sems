@@ -119,6 +119,7 @@ a.btn{text-decoration:none;display:inline-block}
 .cr-w.ctr .btn.ghost{background:#fff;color:#17406b;border-color:#fff}.cr-w.ctr .lr-st{color:#fff}
 .lr-crn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap}.lr-crn .nv{width:44px;height:44px;border-radius:50%;font-size:22px;padding:0;line-height:1}.lr-crc{font-weight:700;min-width:58px;text-align:center}.lr-crl{background:#d32f2f;color:#fff;animation:lrp 1.6s infinite}
 .lr-acc{padding:0}details.lr-ac{display:block!important;width:100%}.lr-ac>summary{box-sizing:border-box;width:100%}.lr-ac>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:8px}.lr-ac>summary::-webkit-details-marker{display:none}.lr-ac>summary::after{content:'▾';margin-left:auto;font-size:18px;color:var(--mut);transition:transform .2s}.lr-ac[open]>summary::after{transform:rotate(180deg)}.lr-ac>summary{font-weight:700;color:var(--pri,#0000b8);font-size:17px}.lr-acb{padding:0 16px 16px}
+.atc .lr-crs{height:176px}.atc .cr-w{height:150px;padding:12px 14px}.atc .cr-ic{font-size:22px}.atc .cr-tt{font-size:16px;margin-top:4px;max-height:2.6em}.atc .cr-cd{font-size:15px;margin-top:4px}.atc .cr-w:not(.ctr) .cr-ex{display:none}.atc .cr-w.ctr .cr-ex{display:block;margin-top:auto;font-size:12px}
 .lr-lst{margin-top:10px}.lr-lst summary{cursor:pointer;font-size:13px;color:var(--mut)}
 .lr-it{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;background:#fff;border:1.5px solid var(--line);border-left:6px solid #17406b}
 .lr-it.kf{border-left-color:#d32f2f}.lr-it.kr{border-left-color:#6b4e16}.lr-it.ps{opacity:.62}.lr-it.lv{opacity:1;border-color:#ffb300;border-left-color:#ffb300;background:#fffaf0;box-shadow:0 0 0 3px #ffd36b66;animation:lrp 1.8s infinite}
@@ -5869,7 +5870,9 @@ function tAtt() {
   if ((ATT.scopes || []).length) h += '<details class="card"><summary><b>➕ ' + t('mkTitle') + '</b></summary><label>' + t('mkWho') + '</label><select id="mk_sc">' + ATT.scopes.map(x => '<option value="' + esc(x.v) + '">' + esc(x.label) + '</option>').join('') + '</select><label>' + t('mkSub') + '</label><input id="mk_sub"><label>' + t('mkTime') + '</label><input id="mk_time" placeholder="06:00 PM - 06:40 PM"><div class="row" style="margin-top:10px"><button class="btn" onclick="mkAdd()">' + t('mkAdd') + '</button></div></details>';
   if (!ATT.slots.length) return h + '<div class="card"><div class="empty">' + t('attNone') + '</div></div>';
   const B = (si, j, v, cls, label, on) => '<button class="abtn ' + cls + (on ? ' on' : '') + '" data-s="' + si + '" data-j="' + j + '" data-v="' + v + '" onclick="attSet(this)">' + label + '</button>';
+  h += atcHtml();
   ATT.slots.forEach((sl, si) => {
+    if (si !== ATC.i) return;
     const c = attCnt(sl);
     h += '<div class="card slotcard" data-t="' + esc(sl.Time) + '" data-i="' + si + '" data-d="' + esc(ATT.date) + '"><h3>' + esc(sl.Subject || '') + ' <span class="badge">' + esc(sl.Time) + '</span> <span class="badge">' + esc(sl.Class) + '</span>' + (sl.extra ? ' <span class="badge">' + t('mkTag') + '</span> <button class="btn ghost sm" onclick="mkDel(' + si + ')">× ' + t('mkDel') + '</button>' : '') + '</h3>' +
       AX.offBlock(sl, si) + PL.forSlot(sl) + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm ghost" onclick="attAllP(' + si + ')">' + t('attAll') + '</button><span class="s" style="color:var(--mut)">' + t('attP2') + ' ' + dg(c.p) + ' • ' + t('attA2') + ' ' + dg(c.a) + ' • ' + t('attL2') + ' ' + dg(c.l) + ' • ' + t('attLeft') + ' ' + dg(c.n) + '</span></div>' +
@@ -5881,6 +5884,61 @@ function tAtt() {
   });
   return h;
 }
+/* ===== হাজিরা: ঘুরন্ত ক্যারাউসেল টাইমলাইন ===== */
+const ATC = { i: 0, key: '', follow: true, drag: 0, live: -1, tgt: 0 };
+function atcR(sl) { // ক্লাসের সময়সীমা (মিনিট) — আজকের দিন হলে
+  const ts = String(sl.Time || '').match(/\d{1,2}:\d{2}\s*(?:AM|PM)?/gi) || []; if (ts.length < 2) return null;
+  const ap = (ts[1].match(/AM|PM/i) || [''])[0]; let a = lvMin(ts[0], ap), b = lvMin(ts[1]); if (a === null || b === null) return null;
+  if (a > b && !/AM|PM/i.test(ts[0])) a -= 720; if (b <= a) b += 1440; return { a: a, b: b };
+}
+function atcNow() { const n = new Date(); return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; }
+function atcScan() { // লাইভ ও লক্ষ্য ক্লাস নির্ণয়
+  const sl = ATT.slots, isT = ATT.date === isoToday(), nm = atcNow(); let live = -1, nxt = -1, last = -1;
+  if (isT) sl.forEach((x, i) => { const r = atcR(x); if (!r) return; if (nm >= r.a && nm < r.b) { if (live < 0) live = i; } else if (r.a > nm) { if (nxt < 0 || r.a < atcR(sl[nxt]).a) nxt = i; } else last = i; });
+  ATC.isT = isT; ATC.live = live; ATC.tgt = live >= 0 ? live : nxt >= 0 ? nxt : last >= 0 ? last : 0;
+}
+function atcT(off) { return LR.crT(off); }
+function atcCard(sl, k) {
+  const r = ATC.isT ? atcR(sl) : null, nm = atcNow(), lv = k === ATC.live, past = r && nm >= r.b, c = attCnt(sl);
+  const bd = lv ? '🔴 LIVE' : past ? '✔ শেষ' : r ? 'আসছে' : '';
+  return '<div class="cr-w kw' + (lv ? ' lv' : '') + '" data-k="' + k + '"><div class="cr-top"><span class="cr-ic">📚</span>' + (bd ? '<span class="cr-bdg">' + bd + '</span>' : '') + '</div>' +
+    '<div class="cr-tt">' + esc(sl.Subject || '') + '</div><div class="cr-tm">' + esc(sl.Time || '') + ' · ' + esc(sl.Class || '') + '</div>' +
+    (lv && r ? '<div class="cr-cd" data-b="' + r.b + '">⏱ ' + atcLeft(r.b) + '</div>' : '') +
+    '<div class="cr-ex">' + t('attP2') + ' ' + dg(c.p) + ' • ' + t('attA2') + ' ' + dg(c.a) + ' • ' + t('attL2') + ' ' + dg(c.l) + ' • ' + t('attLeft') + ' ' + dg(c.n) + '</div></div>';
+}
+function atcLeft(b) { let s = Math.max(0, Math.round((b - atcNow()) * 60)); const m = Math.floor(s / 60); s %= 60; return 'বাকি ' + dg(m) + ' মি. ' + dg(s) + ' সে.'; }
+function atcHtml() {
+  const n = ATT.slots.length, key = ATT.date + '|' + n; atcScan();
+  if (ATC.key !== key) { ATC.key = key; ATC.follow = true; ATC.i = ATC.tgt; }
+  else if (ATC.follow) ATC.i = ATC.tgt;
+  if (ATC.i >= n) ATC.i = n - 1; if (ATC.i < 0) ATC.i = 0;
+  return '<div class="lr-cr atc"><div id="atcS" class="lr-crs" tabindex="0">' + ATT.slots.map((x, k) => atcCard(x, k)).join('') + '</div>' +
+    '<div class="lr-crn"><button class="btn ghost nv" onclick="atcGo(-1)" aria-label="prev">‹</button><span class="lr-crc" id="atcN">' + dg(ATC.i + 1) + ' / ' + dg(n) + '</span><button class="btn ghost nv" onclick="atcGo(1)" aria-label="next">›</button>' +
+    '<button class="btn sm lr-crl" id="atcL" onclick="atcLive()" style="display:' + (ATC.isT && ATC.i !== ATC.tgt ? '' : 'none') + '">🔴 ' + (ATC.live >= 0 ? 'বর্তমান ক্লাসে ফিরুন' : 'পরবর্তী ক্লাসে ফিরুন') + '</button></div></div>' +
+    '';
+}
+function atcPos() {
+  const st = document.getElementById('atcS'); if (!st) return;
+  st.querySelectorAll('.cr-w').forEach(el => { const k = +el.dataset.k, T = atcT(k - ATC.i + (ATC.drag || 0)); el.style.transform = T.t; el.style.opacity = T.o; el.style.zIndex = T.z; el.style.pointerEvents = T.p; el.classList.toggle('ctr', k === ATC.i); });
+  const a = document.getElementById('atcN'), b = document.getElementById('atcL'); if (a) a.textContent = dg(ATC.i + 1) + ' / ' + dg(ATT.slots.length); if (b) b.style.display = ATC.isT && ATC.i !== ATC.tgt ? '' : 'none';
+}
+function atcShow() { atcPos(); clearTimeout(ATC.rt); ATC.rt = setTimeout(() => { if (TAB === 'att') render(); }, 330); }
+function atcGo(d) { if (!ATT || !ATT.slots) return; const n = ATT.slots.length; ATC.i = Math.max(0, Math.min(n - 1, ATC.i + d)); ATC.follow = !!(ATC.isT && ATC.i === ATC.tgt); ATC.drag = 0; atcShow(); }
+function atcLive() { ATC.follow = true; ATC.i = ATC.tgt; ATC.drag = 0; atcShow(); }
+(function () {
+  let dr = null;
+  document.addEventListener('pointerdown', e => { const st = e.target.closest && e.target.closest('#atcS'); if (!st || e.target.closest('button,a,input')) return; dr = { x: e.clientX, m: 0, st }; });
+  window.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x; if (!dr.m && Math.abs(dx) > 6) { dr.m = 1; dr.st.classList.add('dg'); } if (dr.m) { const w = dr.st.querySelector('.cr-w.ctr'); ATC.drag = dx / ((w ? w.offsetWidth : 260) * .68); atcPos(); } });
+  window.addEventListener('pointerup', e => { if (!dr) return; const d = dr; dr = null; d.st.classList.remove('dg'); if (d.m) { const n = -Math.round(ATC.drag * 1.5); ATC.drag = 0; atcGo(Math.max(-3, Math.min(3, n))); } else { const w = e.target.closest && e.target.closest('.cr-w'); if (w && !w.classList.contains('ctr')) atcGo(+w.dataset.k - ATC.i); } });
+  window.addEventListener('pointercancel', () => { if (!dr) return; dr.st.classList.remove('dg'); dr = null; ATC.drag = 0; atcPos(); });
+  document.addEventListener('wheel', e => { const st = e.target.closest && e.target.closest('#atcS'); if (!st) return; e.preventDefault(); const t = Date.now(); if (t - (ATC._wt || 0) < 260) return; ATC._wt = t; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (d) atcGo(d > 0 ? 1 : -1); }, { passive: false });
+  document.addEventListener('keydown', e => { const a = document.activeElement; if (!a || a.id !== 'atcS') return; if (e.key === 'ArrowRight') atcGo(1); else if (e.key === 'ArrowLeft') atcGo(-1); else if (e.key === 'Home' || e.key === 'Enter') atcLive(); });
+  setInterval(() => { try {
+    if (TAB !== 'att' || !ATT || !ATT.slots || !document.getElementById('atcS')) return;
+    document.querySelectorAll('#atcS .cr-cd').forEach(el => { el.textContent = '⏱ ' + atcLeft(+el.dataset.b); });
+    const o = ATC.live, tg = ATC.tgt; atcScan(); if (o !== ATC.live || tg !== ATC.tgt) { if (ATC.follow) ATC.i = ATC.tgt; atcPos(); clearTimeout(ATC.rt); ATC.rt = setTimeout(() => { if (TAB === 'att') render(); }, 700); }
+  } catch (x) { } }, 1000);
+})();
 async function mkAdd() {
   try { const r = await call('teacherExtraAdd', TOKEN, ATT.date, $('mk_sc').value, $('mk_sub').value, $('mk_time').value); if (!r.ok) return flash(r.error || t('errNet')); attLoad(); } catch (e) { flash(t('errNet')); }
 }
