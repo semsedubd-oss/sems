@@ -3557,21 +3557,40 @@ async function rcMount(root) {
 function rcDraw() {
   const el = document.getElementById(RCM.root), L = rcL(); if (!el || !RCM.d) return;
   const d = RCM.d, e = d.rows.filter(r => r.RecID === RCM.edit)[0] || {};
-  const sc = String(e.StudentID || '');
-  const opts = (d.canAll ? '<option value="ALL"' + (sc === 'ALL' ? ' selected' : '') + '>' + L.all + '</option>' : '') + d.classes.map(c => '<option value="CLASS:' + esc(c) + '"' + (sc === 'CLASS:' + c ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  const sc0 = String(e.StudentID || ''), sc = (sc0 && sc0 !== 'ALL' && sc0.indexOf('CLASS:') !== 0) ? 'STU' : sc0; if (sc === 'STU' && RCM.edit) RCM.sel = { [sc0]: 1 };
+  const stu = d.students || [];
+  const opts = (d.canAll ? '<option value="ALL"' + (sc === 'ALL' ? ' selected' : '') + '>' + L.all + '</option>' : '') + d.classes.map(c => '<option value="CLASS:' + esc(c) + '"' + (sc === 'CLASS:' + c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + (stu.length ? '<option value="STU"' + (sc === 'STU' ? ' selected' : '') + '>👤 নির্দিষ্ট শিক্ষার্থী (এক বা একাধিক জন)</option>' : '');
   const grp = {}; d.rows.forEach(r => { (grp[r.Subject || '—'] = grp[r.Subject || '—'] || []).push(r); });
   el.innerHTML = '<div class="card"><h3>🎬 ' + L.t + '</h3><div class="help">' + L.sub + '</div>' +
-    '<div style="display:grid;gap:8px;margin-top:8px"><select id="rc_sc">' + opts + '</select><input id="rc_su" maxlength="60" placeholder="' + L.subj + '" value="' + esc(e.Subject || '') + '"><input id="rc_ti" maxlength="150" placeholder="' + L.title + '" value="' + esc(e.Title || '') + '"><input id="rc_li" placeholder="' + L.link + '" value="' + esc(e.Link || '') + '"><input id="rc_da" type="date" value="' + esc(e.Date || d.today) + '"><input id="rc_no" maxlength="300" placeholder="' + L.note + '" value="' + esc(e.Note || '') + '">' +
+    '<div style="display:grid;gap:8px;margin-top:8px"><select id="rc_sc" onchange="rcScope()">' + opts + '</select>' + rcStuBox(stu, sc) + '<input id="rc_su" maxlength="60" placeholder="' + L.subj + '" value="' + esc(e.Subject || '') + '"><input id="rc_ti" maxlength="150" placeholder="' + L.title + '" value="' + esc(e.Title || '') + '"><input id="rc_li" placeholder="' + L.link + '" value="' + esc(e.Link || '') + '"><input id="rc_da" type="date" value="' + esc(e.Date || d.today) + '"><input id="rc_no" maxlength="300" placeholder="' + L.note + '" value="' + esc(e.Note || '') + '">' +
     '<div><button class="btn" onclick="rcSave()">' + (RCM.edit ? L.upd : L.save) + '</button> ' + (RCM.edit ? '<button class="btn ghost" onclick="RCM.edit=\'\';rcDraw()">' + L.cancel + '</button>' : '') + ' <span id="rc_msg" class="help">' + esc(RCM.msg) + '</span></div></div><div class="help" style="margin-top:8px">' + L.tip + '</div></div>' +
-    '<div class="card"><h3>' + L.my + '</h3>' + (d.rows.length ? Object.keys(grp).map(k => '<div style="font-weight:700;margin:8px 0 4px">' + esc(k) + '</div>' + grp[k].map(r => '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef0f5"><div style="flex:1;min-width:0"><div><b>' + esc(r.Title) + '</b></div><div style="font-size:12px;color:#6b7686">' + esc(String(r.StudentID).replace('CLASS:', '').replace('ALL', L.all)) + ' · ' + esc(r.Date) + ' · ' + esc(r.Kind) + '</div></div><button class="btn sm ghost" onclick="RCM.edit=\'' + esc(r.RecID) + '\';rcDraw();window.scrollTo(0,0)">' + L.ed + '</button><button class="btn sm ghost" onclick="rcDel(\'' + esc(r.RecID) + '\')">' + L.dl + '</button></div>').join('')).join('') : '<div class="help">' + L.none + '</div>') + '</div>';
+    '<div class="card"><h3>' + L.my + '</h3>' + (d.rows.length ? Object.keys(grp).map(k => '<div style="font-weight:700;margin:8px 0 4px">' + esc(k) + '</div>' + grp[k].map(r => '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef0f5"><div style="flex:1;min-width:0"><div><b>' + esc(r.Title) + '</b></div><div style="font-size:12px;color:#6b7686">' + esc(rcTarget(r)) + ' · ' + esc(r.Date) + ' · ' + esc(r.Kind) + '</div></div><button class="btn sm ghost" onclick="RCM.edit=\'' + esc(r.RecID) + '\';rcDraw();window.scrollTo(0,0)">' + L.ed + '</button><button class="btn sm ghost" onclick="rcDel(\'' + esc(r.RecID) + '\')">' + L.dl + '</button></div>').join('')).join('') : '<div class="help">' + L.none + '</div>') + '</div>';
 }
+RCM.sel = {}; RCM.q = '';
+function rcStuBox(stu, sc) {
+  if (!stu.length) return '';
+  const q = RCM.q.trim().toLowerCase(), cls = [...new Set(stu.map(s => s.cls).filter(Boolean))];
+  const n = Object.keys(RCM.sel).length;
+  return '<div id="rc_stu" style="display:' + (sc === 'STU' ? 'block' : 'none') + ';border:1px solid #dfe4ee;border-radius:12px;padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><input id="rc_q" placeholder="🔎 নাম/আইডি খুঁজুন" style="flex:1;min-width:140px" value="' + esc(RCM.q) + '" oninput="RCM.q=this.value;rcFilter()"><select id="rc_cf" onchange="rcFilter()"><option value="">সব ক্লাস</option>' + cls.map(c => '<option>' + esc(c) + '</option>').join('') + '</select></div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="btn sm ghost" onclick="rcPickAll(1)">✔ দেখানো সবাইকে</button><button type="button" class="btn sm ghost" onclick="rcPickAll(0)">✖ বাদ দিন</button><span id="rc_n" class="help" style="align-self:center">বাছাই: ' + n + ' জন</span></div>' +
+    '<div id="rc_list" style="max-height:230px;overflow:auto">' + stu.map(s => '<label class="rc_row" data-c="' + esc(s.cls) + '" data-t="' + esc((s.name + ' ' + s.id).toLowerCase()) + '" style="display:flex;gap:8px;align-items:center;padding:5px 2px;border-top:1px solid #f0f2f7"><input type="checkbox" class="rc_cb" style="width:auto" value="' + esc(s.id) + '"' + (RCM.sel[s.id] ? ' checked' : '') + ' onchange="rcPick(this)"><span><b>' + esc(s.name) + '</b> <span style="font-size:12px;color:#6b7686">' + esc(s.cls) + ' · ' + esc(s.id) + '</span></span></label>').join('') + '</div></div>';
+}
+function rcScope() { const s = document.getElementById('rc_sc'), b = document.getElementById('rc_stu'); if (b) b.style.display = s.value === 'STU' ? 'block' : 'none'; }
+function rcPick(cb) { if (cb.checked) RCM.sel[cb.value] = 1; else delete RCM.sel[cb.value]; rcCnt(); }
+function rcCnt() { const n = document.getElementById('rc_n'); if (n) n.textContent = 'বাছাই: ' + Object.keys(RCM.sel).length + ' জন'; }
+function rcFilter() {
+  const q = (document.getElementById('rc_q').value || '').trim().toLowerCase(), c = document.getElementById('rc_cf').value;
+  document.querySelectorAll('#rc_list .rc_row').forEach(r => { r.style.display = ((!q || r.dataset.t.indexOf(q) >= 0) && (!c || r.dataset.c === c)) ? 'flex' : 'none'; });
+}
+function rcPickAll(on) { document.querySelectorAll('#rc_list .rc_row').forEach(r => { if (r.style.display === 'none') return; const cb = r.querySelector('.rc_cb'); cb.checked = !!on; rcPick(cb); }); }
+function rcTarget(r) { const v = String(r.StudentID || ''); if (v === 'ALL') return rcL().all; if (v.indexOf('CLASS:') === 0) return v.slice(6); const s = ((RCM.d && RCM.d.students) || []).filter(x => String(x.id) === v)[0]; return '👤 ' + (s ? s.name + ' (' + v + ')' : v); }
 async function rcSave() {
   const g = i => document.getElementById(i).value, L = rcL();
   const m = document.getElementById('rc_msg'); m.textContent = '…';
   try {
-    const r = await call('recSave', TOKEN, { id: RCM.edit, scope: g('rc_sc'), subject: g('rc_su'), title: g('rc_ti'), link: g('rc_li'), date: g('rc_da'), note: g('rc_no') });
+    const r = await call('recSave', TOKEN, { id: RCM.edit, scope: g('rc_sc'), ids: Object.keys(RCM.sel), subject: g('rc_su'), title: g('rc_ti'), link: g('rc_li'), date: g('rc_da'), note: g('rc_no') });
     if (!r.ok) { if (r.error === 'SESSION' && typeof expired === 'function') return expired(); m.textContent = r.error; m.style.color = '#c0392b'; return; }
-    RCM.edit = ''; RCM.msg = L.ok; await rcMount();
+    RCM.edit = ''; RCM.sel = {}; RCM.msg = L.ok + (r.count > 1 ? ' (' + r.count + ' জন)' : ''); await rcMount();
   } catch (e) { m.textContent = 'network'; }
 }
 async function rcDel(id) {
