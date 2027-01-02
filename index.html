@@ -4828,11 +4828,15 @@ const call0 = (fn, ...a) => (typeof google !== 'undefined' && google.script && g
 const call1 = (...a) => { if (window.ldBar) ldBar(1); const ae = document.activeElement, bt = ae && ae.tagName === 'BUTTON' && ae.classList.contains('btn') && !ae.disabled ? ae : null; if (bt) bt.classList.add('busy'); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); if (bt) bt.classList.remove('busy'); }; q.then(done, done); return q; };
 
 /* সেশনের মেয়াদ (৬ ঘণ্টা) শেষ হলে "মনে রাখো" টোকেন দিয়ে নিজে নতুন সেশন নিয়ে কাজটা আবার চালায় — বারবার লগইন লাগে না */
+/* লগইন টোকেন: ট্যাব/ব্রাউজার বন্ধ করলেও থাকে (সার্ভারের স্থায়ী টোকেন) */
+function tkSet(t) { try { sessionStorage.setItem('sems_tk', t); } catch (e) { } try { localStorage.setItem('sems_tk', t); } catch (e) { } }
+function tkGet() { let t = ''; try { t = sessionStorage.getItem('sems_tk') || ''; } catch (e) { } if (!t) try { t = localStorage.getItem('sems_tk') || ''; } catch (e) { } return t; }
+function tkDel() { try { sessionStorage.removeItem('sems_tk'); } catch (e) { } try { localStorage.removeItem('sems_tk'); } catch (e) { } }
 let SESS_P = null;
 function sessRenew() {
   if (AS_TOK || (typeof TBACK !== 'undefined' && TBACK)) return Promise.resolve(false);
   const rt = rtGet(); if (!rt) return Promise.resolve(false);
-  if (!SESS_P) SESS_P = call0('resumeSession', rt).then(r => { if (r && r.ok && r.token) { TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {} return true; } if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); } catch (e) {} } return false; }, () => false).then(v => { setTimeout(() => { SESS_P = null; }, 2000); return v; });
+  if (!SESS_P) SESS_P = call0('resumeSession', rt).then(r => { if (r && r.ok && r.token) { TOKEN = r.token; try { tkSet(TOKEN); } catch (e) {} return true; } if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); } catch (e) {} } return false; }, () => false).then(v => { setTimeout(() => { SESS_P = null; }, 2000); return v; });
   return SESS_P;
 }
 const call = async (...a) => {
@@ -4869,7 +4873,7 @@ async function init() {
   applyLang();
   try { S = await call('getPublicSettings'); setLogo(S.LogoURL); } catch (e) {}
   applyLang();
-  let tk = ''; try { tk = sessionStorage.getItem('sems_tk') || ''; } catch (e) {}
+  let tk = ''; try { tk = tkGet(); } catch (e) {}
   if (AS_TOK) { TOKEN = AS_TOK; await loadData(true); return; }
   let snap = null; try { snap = JSON.parse(localStorage.getItem('sems_snap') || 'null'); } catch (e) {}
   if (snap && snap.role && (tk || rtGet())) {
@@ -4917,7 +4921,7 @@ async function resumeRt(bg) {
   if (RT_TRIED || AS_TOK) return false; const rt = rtGet(); if (!rt) return false; RT_TRIED = true;
   try {
     const r = await call('resumeSession', rt);
-    if (r && r.ok) { TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {} await loadData(true, bg); return true; }
+    if (r && r.ok) { TOKEN = r.token; try { tkSet(TOKEN); } catch (e) {} await loadData(true, bg); return true; }
     if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); localStorage.removeItem('sems_snap'); } catch (e) {} if (bg) toLogin(); }
   } catch (e) {}
   return false;
@@ -4934,7 +4938,7 @@ async function login() {
     const r = await call('studentLogin', id, pin, !!($('rem') && $('rem').checked));
     if (!r.ok) { showErr(r.error === 'LOCKED' ? t('errLocked') : r.error === 'EMPTY' ? t('errEmpty') : t('errInvalid')); }
     else {
-      TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {}
+      TOKEN = r.token; try { tkSet(TOKEN); } catch (e) {}
       try { if (r.rt) localStorage.setItem('sems_rt', r.rt); else localStorage.removeItem('sems_rt'); } catch (e) {}
       RT_TRIED = false; $('pin').value = '';
       await loadData();
@@ -4991,7 +4995,7 @@ async function admSubmit() {
   $('admBtn').disabled = false;
 }
 function toLogin() {
-  DATA = null; TOKEN = ''; QS = null; try { LG.p = null; LG.custom = []; LG.loaded = false; LG.q = []; } catch (e) {} clearInterval(QTIMER); try { sessionStorage.removeItem('sems_tk'); } catch (e) {}
+  DATA = null; TOKEN = ''; QS = null; try { LG.p = null; LG.custom = []; LG.loaded = false; LG.q = []; } catch (e) {} clearInterval(QTIMER); try { tkDel(); } catch (e) {}
   $('dashView').style.display = 'none'; $('loginView').style.display = ''; $('logoutBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; $('profBtn').style.display = 'none';
 }
 function openPin() {
