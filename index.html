@@ -3029,6 +3029,83 @@ const AK = {
       (S.i < AK.LV.length - 1 ? '<button class="lg-go" onclick="AK.learn(' + (S.i + 1) + ')">' + T('পরের লেভেল ➜', 'Next level ➜') + '</button>' : '') + '<button class="lg-skip" onclick="AK.home()">' + T('লেভেলের তালিকা', 'Level list') + '</button>', 1, 'AK.home()'); HZ.conf();
   }
 };
+/* ===== 🔊 হজ গেমের শব্দ (ফ্রি, ইন্টারনেট ছাড়া — ব্রাউজারেই তৈরি; কোনো মিউজিক/গান নেই, শুধু পরিবেশের আওয়াজ) ===== */
+const SFX = (function () {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, nb = null, on = true, loops = {}, amb = null, tal = null, talBad = 0;
+  try { on = localStorage.getItem('sems_hjsnd') !== '0'; } catch (e) { }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function init() {
+    if (ctx) return ctx; if (!AC) return null;
+    try {
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
+      nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+  function unlock() { if (!on) return; if (init() && ctx.state === 'suspended') try { ctx.resume(); } catch (e) { } }
+  function ok() { return on && ctx && ctx.state !== 'closed'; }
+  // এক ঝলক আওয়াজ: ফিল্টার করা নয়েজ
+  function burst(f, type, q, vol, dur, f2, delay) {
+    if (!ok()) return; const t = ctx.currentTime + (delay || 0), s = ctx.createBufferSource(); s.buffer = nb; s.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q; if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.02, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(t, rnd(0, 1.5)); s.stop(t + dur + .05);
+  }
+  function tone(f, f2, vol, dur, delay, type) {
+    if (!ok()) return; const t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .03);
+  }
+  const FX = {
+    step(sf) { if (sf === 'sand') burst(380, 'lowpass', .7, .2, .16); else burst(rnd(650, 900), 'lowpass', .8, .26, .085); },
+    run(sf) { if (sf === 'sand') burst(480, 'lowpass', .7, .28, .12); else burst(rnd(800, 1100), 'lowpass', .8, .34, .07); },
+    snip() { burst(5200, 'bandpass', 9, .32, .035); burst(4300, 'bandpass', 9, .28, .04, 0, .07); },
+    razor() { burst(2300, 'bandpass', 1.2, .14, .14); },
+    cloth() { burst(1100, 'bandpass', .8, .2, .4, 2800); burst(1800, 'highpass', .5, .08, .25, 0, .12); },
+    rub() { burst(1500, 'bandpass', .9, .17, .32); burst(1900, 'bandpass', .9, .15, .3, 0, .2); },
+    water() { burst(3200, 'bandpass', .5, .22, 1.0); },
+    pour() { burst(900, 'lowpass', .6, .2, .8); for (let i = 0; i < 5; i++) tone(rnd(300, 500), rnd(600, 900), .05, .09, i * .13 + rnd(0, .05)); },
+    ok() { tone(660, 880, .08, .12); },
+    splash() { burst(2500, 'bandpass', .4, .3, .5, 900); }
+  };
+  function loop(name, f, type, q, vol) { // চলমান আওয়াজ (শাওয়ার ইত্যাদি)
+    if (!ok() || loops[name]) return; const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = ctx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(vol, ctx.currentTime + .3); s.connect(fl); fl.connect(g); g.connect(master); s.start(); loops[name] = { s, g };
+  }
+  function unloop(name) { const l = loops[name]; if (!l) return; delete loops[name]; try { l.g.gain.linearRampToValueAtTime(0, ctx.currentTime + .25); l.s.stop(ctx.currentTime + .3); } catch (e) { } }
+  let stepAcc = 0;
+  const API = {
+    get on() { return on; },
+    unlock,
+    toggle() { on = !on; try { localStorage.setItem('sems_hjsnd', on ? '1' : '0'); } catch (e) { } if (on) unlock(); else API.stop(); return on; },
+    fx(n, a) { if (!on) return; unlock(); if (FX[n]) FX[n](a); },
+    // হাঁটা/দৌড়ের পায়ের শব্দ: প্রতি ফ্রেমে ডাকা হয়
+    walk(dt, run, sf) { if (!ok()) return; stepAcc += dt; const iv = run ? .27 : .5; if (stepAcc >= iv) { stepAcc = 0; FX[run ? 'run' : 'step'](sf); } },
+    loopOn(n) { if (!on) return; unlock(); if (n === 'shower') loop('shower', 4200, 'bandpass', .4, .13); },
+    loopOff(n) { unloop(n); },
+    // পরিবেশ: দিনে বাতাস + পাখি, রাতে ঝিঁঝিঁ + মৃদু বাতাস
+    tick(night, dt) {
+      if (!ok()) return;
+      if (!amb) { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 420; const g = ctx.createGain(); g.gain.value = .0001; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .13; lg.gain.value = .02; lfo.connect(lg); lg.connect(g.gain); lfo.start(); s.connect(fl); fl.connect(g); g.connect(master); s.start(); amb = { g, bird: 2, cric: 1 }; }
+      amb.g.gain.setTargetAtTime(.05 + .02 * (1 - night), ctx.currentTime, .8);
+      if (night < .5) { amb.bird -= dt; if (amb.bird <= 0) { amb.bird = rnd(2, 6); const f = rnd(2600, 4200), n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) tone(f * rnd(.9, 1.1), f * rnd(1.1, 1.4), .035, .07, i * .11); } }
+      else { amb.cric -= dt; if (amb.cric <= 0) { amb.cric = rnd(.8, 1.6); for (let i = 0; i < 6; i++) tone(4300, 0, .012, .03, i * .055, 'square'); } }
+    },
+    stop() { Object.keys(loops).forEach(unloop); if (amb) { try { amb.g.gain.setTargetAtTime(.0001, ctx.currentTime, .1); } catch (e) { } } API.talStop(); },
+    // তালবিয়া: আপনার দেওয়া অডিও ফাইল চলবে (audio/talbiyah.mp3) — তালবিয়ার শব্দ কোডে লেখা নেই
+    talPlay(cb) {
+      if (!on) return false; if (talBad) { if (cb) cb(false); return false; }
+      try {
+        if (!tal) { tal = new Audio('audio/talbiyah.mp3'); tal.loop = true; tal.preload = 'auto'; tal.onerror = () => { talBad = 1; tal = null; if (cb) cb(false); }; }
+        const p = tal.play(); if (p && p.catch) p.catch(() => { talBad = 1; tal = null; if (cb) cb(false); }); return true;
+      } catch (e) { talBad = 1; if (cb) cb(false); return false; }
+    },
+    talStop() { try { if (tal) tal.pause(); } catch (e) { } },
+    get talOn() { return !!(tal && !tal.paused); }
+  };
+  return API;
+})();
+
 /* ===== 🕋 Hajj: হজের ধাপ-শিক্ষা গেম (খসড়া — আলিম যাচাই বাকি; নিয়ম ডেটা HJR-এ, কোডে নয়) ===== */
 const HJR = {"meta":{"status":"DRAFT_NOT_REVIEWED","note":"এটি খসড়া। আলিম যাচাই না করা পর্যন্ত চূড়ান্ত বিধান নয়। REVIEW_NEEDED = এই মাযহাবে বিধান যাচাই হয়নি।","sources":{"dar":"https://www.dar-alifta.org","schools":"https://al-islam.org","qa1":"https://islamqa.info/bn/answers/31822","qa2":"https://islamqa.info/bn/answers/223333"}},"madhhabs":["hanafi","maliki","shafii","hanbali"],"places":{"miqat":"মীকাত","makkah":"মক্কা (মসজিদুল হারাম)","mina":"মিনা","arafah":"আরাফাহ","muzdalifah":"মুযদালিফা","jamarat":"জামারাত","home":"বাড়ি (নিজ দেশে ফেরা)"},"levelsOrder":["rukn","wajib","sunnah"],"steps":{"ihram":{"label":"ইহরাম বাঁধা (নিয়ত ও তালবিয়া)","level":{"hanafi":"REVIEW_NEEDED","maliki":"rukn","shafii":"rukn","hanbali":"rukn"},"confidence":"sourced","src":"qa2","text":"ইহরাম ছাড়া হজ শুরু হয় না। হানাফী মাযহাবে এটি রুকন নাকি শর্ত — সূত্রে মতভেদ, যাচাই বাকি।","missed":"ইহরাম না হলে হজ শুরুই হয়নি।"},"tawaf_umrah":{"label":"উমরার তাওয়াফ","level":{"all":"rukn"},"confidence":"common","text":"উমরার তাওয়াফ কাবা ঘিরে সাত চক্কর।","missed":"তাওয়াফ ছাড়া উমরা সম্পূর্ণ নয়।"},"sai_umrah":{"label":"উমরার সাঈ (সাফা–মারওয়া)","level":{"hanafi":"wajib","maliki":"rukn","shafii":"rukn","hanbali":"rukn"},"confidence":"sourced","src":"qa2","text":"সাঈ সাফা থেকে শুরু হয়ে মারওয়ায় শেষ, মোট সাত বার যাতায়াত।","missed":"সাঈ ছুটলে মাযহাব অনুযায়ী উমরা অসম্পূর্ণ বা দম প্রযোজ্য।"},"halq_umrah":{"label":"উমরার পর মাথা মুণ্ডন/ছাঁটা (ইহরাম মুক্তি)","level":{"all":"REVIEW_NEEDED"},"confidence":"review","text":"তামাত্তুতে উমরার পর হালাল হতে হয়। বিস্তারিত বিধান যাচাই বাকি।","missed":"হালাল না হয়ে হজের ইহরাম বাঁধলে ইহরাম-সংক্রান্ত বিধান যাচাই বাকি।"},"tawaf_qudum":{"label":"তাওয়াফে কুদূম (আগমনী তাওয়াফ)","level":{"all":"REVIEW_NEEDED"},"confidence":"review","text":"ইফরাদ/কিরানে মক্কায় পৌঁছে করা তাওয়াফ। মাযহাবে মতভেদ আছে, যাচাই বাকি।","missed":"মান যাচাই বাকি।"},"mina_8":{"label":"৮ যিলহজ মিনায় অবস্থান","level":{"all":"sunnah"},"confidence":"common","text":"৮ তারিখ মিনায় গিয়ে নামাজ ও রাত যাপন প্রচলিত পদ্ধতি।","missed":"সুন্নত ছুটলে সাধারণত কিছু লাগে না (প্রচলিত তথ্য)।"},"wuquf_arafah":{"label":"আরাফাহর উকুফ","level":{"all":"rukn"},"confidence":"sourced","src":"dar","text":"হজের সবচেয়ে বড় রুকন। সময়: হানাফী/শাফিঈ/মালিকী – ৯ তারিখ দুপুর থেকে ১০ তারিখ ফজর; হাম্বলী – ৯ তারিখ ফজর থেকে ১০ তারিখ ফজর।","missed":"উকুফ ছুটলে হজ হয় না।","windowByMadhhab":{"hanafi":"যোহর(৯)–ফজর(১০)","shafii":"যোহর(৯)–ফজর(১০)","maliki":"যোহর(৯)–ফজর(১০)","hanbali":"ফজর(৯)–ফজর(১০)"}},"muzdalifah_night":{"label":"মুযদালিফায় রাত কাটানো","level":{"hanafi":"wajib","shafii":"wajib","hanbali":"wajib","maliki":"REVIEW_NEEDED"},"confidence":"sourced","src":"schools","text":"৯ তারিখ সূর্যাস্তের পর আরাফাহ থেকে মুযদালিফায় যেয়ে রাত যাপন।","missed":"ছুটলে দম প্রযোজ্য কি না আলিমকে জিজ্ঞাসা করুন।"},"ramy_aqaba":{"label":"১০ তারিখ বড় জামারায় কঙ্কর নিক্ষেপ","level":{"all":"wajib"},"confidence":"common","text":"১০ তারিখ শুধু বড় জামারায় সাতটি কঙ্কর।","missed":"ছুটলে দম প্রযোজ্য — আলিমের মত যাচাই বাকি।"},"hady":{"label":"কুরবানি/হাদি","level":{"all":"wajib"},"confidence":"common","text":"তামাত্তু ও কিরানে হাদি দেওয়া ওয়াজিব। সামর্থ্য না থাকলে ৩ + ৭ রোজা। ইফরাদে ঐচ্ছিক।","missed":"হাদি না দিলে বিকল্প রোজা প্রযোজ্য।"},"halq":{"label":"হজের মুণ্ডন/ছাঁটা (হালাল হওয়া)","level":{"hanafi":"wajib","maliki":"wajib","hanbali":"wajib","shafii":"rukn"},"confidence":"sourced","src":"schools","text":"পুরুষের জন্য মাথা মুণ্ডন বা ছোট করা। শাফিঈ মাযহাবে রুকন, বাকি তিন মাযহাবে ওয়াজিব।","missed":"রুকন হলে হজ অসম্পূর্ণ, ওয়াজিব হলে দম।"},"tawaf_ifadah":{"label":"তাওয়াফে ইফাদা (জিয়ারাহ)","level":{"all":"rukn"},"confidence":"sourced","src":"qa2","text":"হজের রুকন। শুরুর সময় ১০ তারিখ; শেষ সময় মাযহাবভেদে — যাচাই বাকি।","missed":"তাওয়াফে ইফাদা ছাড়া হজ সম্পূর্ণ হয় না।"},"sai_hajj":{"label":"হজের সাঈ","level":{"hanafi":"wajib","maliki":"rukn","shafii":"rukn","hanbali":"rukn"},"confidence":"sourced","src":"qa2","text":"তামাত্তুতে হজের সাঈ আলাদা। ইফরাদ/কিরানে তাওয়াফে কুদূমের পর বা ইফাদার পর।","missed":"রুকন হলে হজ অসম্পূর্ণ; ওয়াজিব হলে দম।"},"ramy_11":{"label":"১১ তারিখ তিন জামারায় কঙ্কর","level":{"all":"wajib"},"confidence":"common","text":"ছোট, মধ্যম, বড় — ক্রমানুসারে প্রতিটিতে সাতটি।","missed":"ছুটলে দম — আলিমের মত যাচাই বাকি।"},"ramy_12":{"label":"১২ তারিখ তিন জামারায় কঙ্কর","level":{"all":"wajib"},"confidence":"common","text":"১২ তারিখ কঙ্কর নিক্ষেপের পর (সময় মাযহাবভেদে) মিনা ত্যাগ করা যায়।","missed":"ছুটলে দম — আলিমের মত যাচাই বাকি।"},"tawaf_wada":{"label":"বিদায়ী তাওয়াফ","level":{"hanafi":"wajib","hanbali":"wajib","maliki":"sunnah","shafii":"REVIEW_NEEDED"},"confidence":"sourced","src":"schools","text":"মক্কা ছাড়ার আগে শেষ তাওয়াফ। হানাফী/হাম্বলীতে ওয়াজিব, মালিকীতে মুস্তাহাব; শাফিঈ সূত্রে মতভেদ।","missed":"ওয়াজিব হলে দম প্রযোজ্য।"},"ghusl":{"label":"ইহরামের আগে গোসল","level":{"all":"sunnah"},"confidence":"common","text":"ইহরামের আগে গোসল করা সুন্নত/মুস্তাহাব বলে প্রচলিত; গোসল সম্ভব না হলে ওযু — যাচাই বাকি।","missed":"সুন্নত ছুটলে সাধারণত কিছু লাগে না।"},"ihram_dress":{"label":"ইহরামের পোশাক পরা","level":{"all":"REVIEW_NEEDED"},"confidence":"review","text":"পুরুষ: সেলাইবিহীন দুই টুকরা সাদা কাপড়, মাথা খোলা; নারী: সাধারণ শালীন পোশাক (প্রচলিত তথ্য) — খুঁটিনাটি আলিমের কাছে যাচাই বাকি।","missed":"ইহরামের পোশাকের বিধান আলিমের কাছে জেনে নাও।"},"nafl_ihram":{"label":"ইহরামের দুই রাকাত নফল নামাজ","level":{"all":"sunnah"},"confidence":"common","text":"ইহরামের নিয়তের আগে দুই রাকাত নামাজ পড়া সুন্নত/মুস্তাহাব বলে প্রচলিত (মাকরূহ সময় বাদে) — যাচাই বাকি।","missed":"সুন্নত ছুটলে সাধারণত কিছু লাগে না।"},"rakat_tawaf":{"label":"তাওয়াফের পর দুই রাকাত নামাজ","level":{"all":"REVIEW_NEEDED"},"confidence":"review","text":"তাওয়াফ শেষে দুই রাকাত নামাজ; মাযহাবভেদে ওয়াজিব বা সুন্নত — যাচাই বাকি। মাকামে ইবরাহীমের কাছে (ভিড়ে যেকোনো স্থানে) পড়ার কথা প্রচলিত।","missed":"মাযহাবভেদে ওয়াজিব হলে দম প্রযোজ্য — আলিমকে জিজ্ঞাসা করো।"},"zamzam":{"label":"যমযমের পানি পান","level":{"all":"sunnah"},"confidence":"common","text":"তাওয়াফের পর যমযমের পানি পান করা মুস্তাহাব বলে প্রচলিত; আদব ও দোয়া নির্ভরযোগ্য বই থেকে শেখো।","missed":"মুস্তাহাব ছুটলে কিছু লাগে না।"},"return_home":{"label":"বাড়িতে ফিরে আসা","level":{"all":"sunnah"},"confidence":"common","text":"হজ শেষে নিরাপদে বাড়ি ফেরা; পরিবারকে সালাম দেওয়া ও শুকরিয়া আদায় করা। ফেরার আদব/দোয়া নির্ভরযোগ্য বই থেকে শিখো।","missed":"এটি ধারাবাহিকতার ধাপ; কিছু লাগে না।"}},"types":{"tamattu":{"label":"হজ্জে তামাত্তু","seq":[{"id":"ghusl","place":"miqat","days":[0],"req":[]},{"id":"ihram_dress","place":"miqat","days":[0],"req":["ghusl"]},{"id":"nafl_ihram","place":"miqat","days":[0],"req":["ihram_dress"]},{"id":"ihram","place":"miqat","days":[0],"variant":"umrah","req":["nafl_ihram"]},{"id":"tawaf_umrah","place":"makkah","days":[0],"req":["ihram"]},{"id":"rakat_umrah","base":"rakat_tawaf","label":"উমরার তাওয়াফের দুই রাকাত","place":"makkah","days":[0],"req":["tawaf_umrah"]},{"id":"sai_umrah","place":"makkah","days":[0],"req":["rakat_umrah"]},{"id":"halq_umrah","place":"makkah","days":[0],"req":["sai_umrah"]},{"id":"ghusl_hajj","place":"makkah","days":[8],"req":["halq_umrah"],"base":"ghusl","label":"হজের ইহরামের গোসল (৮ যিলহজ)"},{"id":"ihram_dress_hajj","place":"makkah","days":[8],"req":["ghusl_hajj"],"base":"ihram_dress","label":"হজের ইহরামের পোশাক (৮ যিলহজ)"},{"id":"nafl_hajj","place":"makkah","days":[8],"req":["ihram_dress_hajj"],"base":"nafl_ihram","label":"হজের ইহরামের দুই রাকাত নফল"},{"id":"ihram_hajj","base":"ihram","label":"হজের ইহরাম (৮ যিলহজ)","place":"makkah","days":[8],"req":["nafl_hajj"]},{"id":"mina_8","place":"mina","days":[8],"req":["ihram_hajj"]},{"id":"wuquf_arafah","place":"arafah","days":[9],"req":["ihram_hajj"]},{"id":"muzdalifah_night","place":"muzdalifah","days":[9,10],"req":["wuquf_arafah"]},{"id":"ramy_aqaba","place":"jamarat","days":[10],"req":["muzdalifah_night"],"orderGroup":"d10"},{"id":"hady","place":"mina","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"halq","place":"mina","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"tawaf_ifadah","place":"makkah","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"rakat_ifadah","base":"rakat_tawaf","label":"তাওয়াফে ইফাদার দুই রাকাত","place":"makkah","days":[10,11,12],"req":["tawaf_ifadah"]},{"id":"sai_hajj","place":"makkah","days":[10,11,12],"req":["rakat_ifadah"]},{"id":"ramy_11","place":"jamarat","days":[11],"req":["ramy_aqaba"]},{"id":"ramy_12","place":"jamarat","days":[12],"req":["ramy_11"]},{"id":"tawaf_wada","place":"makkah","days":[12,13],"req":["tawaf_ifadah","ramy_12"]},{"id":"rakat_wada","base":"rakat_tawaf","label":"বিদায়ী তাওয়াফের দুই রাকাত","place":"makkah","days":[12,13],"req":["tawaf_wada"]},{"id":"zamzam","place":"makkah","days":[12,13],"req":["rakat_wada"]},{"id":"return_home","place":"home","days":[12,13],"req":["zamzam"]}]},"ifrad":{"label":"হজ্জে ইফরাদ","seq":[{"id":"ghusl","place":"miqat","days":[0],"req":[]},{"id":"ihram_dress","place":"miqat","days":[0],"req":["ghusl"]},{"id":"nafl_ihram","place":"miqat","days":[0],"req":["ihram_dress"]},{"id":"ihram","place":"miqat","days":[0],"variant":"hajj","req":["nafl_ihram"]},{"id":"tawaf_qudum","place":"makkah","days":[0,8],"req":["ihram"]},{"id":"rakat_qudum","base":"rakat_tawaf","label":"কুদূমের তাওয়াফের দুই রাকাত","place":"makkah","days":[0,8],"req":["tawaf_qudum"]},{"id":"sai_hajj","place":"makkah","days":[0,8,10,11,12],"req":["rakat_qudum|rakat_ifadah"]},{"id":"mina_8","place":"mina","days":[8],"req":["ihram"]},{"id":"wuquf_arafah","place":"arafah","days":[9],"req":["ihram"]},{"id":"muzdalifah_night","place":"muzdalifah","days":[9,10],"req":["wuquf_arafah"]},{"id":"ramy_aqaba","place":"jamarat","days":[10],"req":["muzdalifah_night"],"orderGroup":"d10"},{"id":"hady","place":"mina","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10","levelOverride":{"all":"sunnah"},"textOverride":"ইফরাদে হাদি ঐচ্ছিক (প্রচলিত তথ্য)।"},{"id":"halq","place":"mina","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"tawaf_ifadah","place":"makkah","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"rakat_ifadah","base":"rakat_tawaf","label":"তাওয়াফে ইফাদার দুই রাকাত","place":"makkah","days":[10,11,12],"req":["tawaf_ifadah"]},{"id":"ramy_11","place":"jamarat","days":[11],"req":["ramy_aqaba"]},{"id":"ramy_12","place":"jamarat","days":[12],"req":["ramy_11"]},{"id":"tawaf_wada","place":"makkah","days":[12,13],"req":["tawaf_ifadah","ramy_12"]},{"id":"rakat_wada","base":"rakat_tawaf","label":"বিদায়ী তাওয়াফের দুই রাকাত","place":"makkah","days":[12,13],"req":["tawaf_wada"]},{"id":"zamzam","place":"makkah","days":[12,13],"req":["rakat_wada"]},{"id":"return_home","place":"home","days":[12,13],"req":["zamzam"]}]},"qiran":{"label":"হজ্জে কিরান","seq":[{"id":"ghusl","place":"miqat","days":[0],"req":[]},{"id":"ihram_dress","place":"miqat","days":[0],"req":["ghusl"]},{"id":"nafl_ihram","place":"miqat","days":[0],"req":["ihram_dress"]},{"id":"ihram","place":"miqat","days":[0],"variant":"both","req":["nafl_ihram"]},{"id":"tawaf_umrah","place":"makkah","days":[0],"req":["ihram"]},{"id":"rakat_umrah","base":"rakat_tawaf","label":"উমরার তাওয়াফের দুই রাকাত","place":"makkah","days":[0],"req":["tawaf_umrah"]},{"id":"sai_umrah","place":"makkah","days":[0],"req":["rakat_umrah"]},{"id":"mina_8","place":"mina","days":[8],"req":["sai_umrah"]},{"id":"wuquf_arafah","place":"arafah","days":[9],"req":["sai_umrah"]},{"id":"muzdalifah_night","place":"muzdalifah","days":[9,10],"req":["wuquf_arafah"]},{"id":"ramy_aqaba","place":"jamarat","days":[10],"req":["muzdalifah_night"],"orderGroup":"d10"},{"id":"hady","place":"mina","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"halq","place":"mina","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"tawaf_ifadah","place":"makkah","days":[10,11,12],"req":["wuquf_arafah"],"orderGroup":"d10"},{"id":"rakat_ifadah","base":"rakat_tawaf","label":"তাওয়াফে ইফাদার দুই রাকাত","place":"makkah","days":[10,11,12],"req":["tawaf_ifadah"]},{"id":"ramy_11","place":"jamarat","days":[11],"req":["ramy_aqaba"]},{"id":"ramy_12","place":"jamarat","days":[12],"req":["ramy_11"]},{"id":"tawaf_wada","place":"makkah","days":[12,13],"req":["tawaf_ifadah","ramy_12"]},{"id":"rakat_wada","base":"rakat_tawaf","label":"বিদায়ী তাওয়াফের দুই রাকাত","place":"makkah","days":[12,13],"req":["tawaf_wada"]},{"id":"zamzam","place":"makkah","days":[12,13],"req":["rakat_wada"]},{"id":"return_home","place":"home","days":[12,13],"req":["zamzam"]}],"note":"কিরানে হজের আলাদা সাঈ ও মাযহাবভিত্তিক পার্থক্য এই খসড়ায় নেই — যাচাই বাকি।"}},"d10OrderNote":"১০ তারিখের কাজের ক্রম (কঙ্কর → হাদি → মুণ্ডন → তাওয়াফ) প্রচলিত ক্রম। ক্রম উল্টালে মাযহাবভেদে দম লাগে কি না যাচাই বাকি।","d10Order":["ramy_aqaba","hady","halq","tawaf_ifadah"]};
 /* হজ নিয়ম-ইঞ্জিন (খসড়া) — শুধু rules.json পড়ে; কোনো বিধান কোডে হার্ডকোড করা নেই। */
@@ -3286,7 +3363,7 @@ const RT = (function () {
       scis: '<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="11" cy="30" r="5" fill="none" stroke="#e08a3a" stroke-width="3"/><circle cx="29" cy="30" r="5" fill="none" stroke="#e08a3a" stroke-width="3"/><path d="M14 26 L28 6 M26 26 L12 6" stroke="#8a93a8" stroke-width="3" stroke-linecap="round"/></svg>'
     })[n] || '';
   }
-  function close(ok) { tm.forEach(t => { clearInterval(t); clearTimeout(t); }); tm = []; if (host) { host.remove(); host = null; } }
+  function close(ok) { try { SFX.talStop(); SFX.loopOff('shower'); } catch (e) { } tm.forEach(t => { clearInterval(t); clearTimeout(t); }); tm = []; if (host) { host.remove(); host = null; } }
   function tmr(f, ms, once) { const t = once ? setTimeout(f, ms) : setInterval(f, ms); tm.push(t); return t; }
   function mount(o, bg) {
     close(); css(); host = document.createElement('div'); host.id = 'rt';
@@ -3317,10 +3394,10 @@ const RT = (function () {
     let sp = 0, rn = 0, tw = 0; const NS = 'http://www.w3.org/2000/svg', foam = $('rbf'), wat = $('rbw'); const B = [$('b1'), $('b2'), $('b3')];
     const ref = () => { B[0].className = sp < 3 ? 'on' : ''; B[1].className = sp >= 3 && rn < 3 ? 'on' : ''; B[2].className = rn >= 3 && !tw ? 'on' : ''; u.prog((sp + rn + tw) / 7, 'ধাপ ' + (sp + rn + tw) + '/৭'); };
     ref();
-    B[0].onclick = () => { if (sp >= 3) return u.shake(B[0]); sp++; u.beep('ok'); for (let i = 0; i < 16; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', rnd(95, 265)); c.setAttribute('cy', rnd(95, 330)); c.setAttribute('r', rnd(12, 26)); c.setAttribute('fill', '#fff'); c.setAttribute('opacity', '.93'); c.setAttribute('stroke', '#d7e6f2'); foam.appendChild(c); } ref(); };
-    B[1].onclick = () => { if (sp < 3) { u.shake(B[1]); return u.note('আগে 🧼 দিয়ে ভালোভাবে ঘষে নাও।'); } if (rn >= 3) return u.shake(B[1]); rn++; u.beep('ok'); for (let i = 0; i < 26; i++) { const l = document.createElementNS(NS, 'line'), x = rnd(150, 210); l.setAttribute('x1', x); l.setAttribute('x2', x - 4); l.setAttribute('y1', 60); l.setAttribute('y2', 84); l.setAttribute('stroke', '#38bdf8'); l.setAttribute('stroke-width', 3); l.style.animation = 'rtfall ' + rnd(.8, 1.4) + 's linear ' + rnd(0, .5) + 's both'; wat.appendChild(l); }
+    B[0].onclick = () => { if (sp >= 3) return u.shake(B[0]); sp++; u.beep('ok'); SFX.fx('rub'); for (let i = 0; i < 16; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', rnd(95, 265)); c.setAttribute('cy', rnd(95, 330)); c.setAttribute('r', rnd(12, 26)); c.setAttribute('fill', '#fff'); c.setAttribute('opacity', '.93'); c.setAttribute('stroke', '#d7e6f2'); foam.appendChild(c); } ref(); };
+    B[1].onclick = () => { if (sp < 3) { u.shake(B[1]); return u.note('আগে 🧼 দিয়ে ভালোভাবে ঘষে নাও।'); } if (rn >= 3) return u.shake(B[1]); rn++; u.beep('ok'); SFX.fx('water'); for (let i = 0; i < 26; i++) { const l = document.createElementNS(NS, 'line'), x = rnd(150, 210); l.setAttribute('x1', x); l.setAttribute('x2', x - 4); l.setAttribute('y1', 60); l.setAttribute('y2', 84); l.setAttribute('stroke', '#38bdf8'); l.setAttribute('stroke-width', 3); l.style.animation = 'rtfall ' + rnd(.8, 1.4) + 's linear ' + rnd(0, .5) + 's both'; wat.appendChild(l); }
       tmr(() => { wat.innerHTML = ''; }, 1900, 1); const kids = Array.from(foam.children), n = Math.ceil(kids.length / (4 - rn)); for (let i = 0; i < n && kids[i]; i++) foam.removeChild(kids[i]); ref(); };
-    B[2].onclick = () => { if (rn < 3) { u.shake(B[2]); return u.note('আগে 🚿 দিয়ে সাবান ধুয়ে নাও।'); } if (tw) return; tw = 1; u.beep('ok'); ref(); u.fin('গোসল সম্পন্ন'); };
+    B[2].onclick = () => { if (rn < 3) { u.shake(B[2]); return u.note('আগে 🚿 দিয়ে সাবান ধুয়ে নাও।'); } if (tw) return; tw = 1; u.beep('ok'); SFX.fx('cloth'); ref(); u.fin('গোসল সম্পন্ন'); };
   };
   // ---------- ২) ইহরামের পোশাক: কার্ড বেছে পরানো
   GAME.dress = (o, u) => {
@@ -3348,7 +3425,7 @@ const RT = (function () {
     $('rdc').onclick = e => {
       const c = e.target.closest('.cd'); if (!c) return; const x = items[+c.dataset.i];
       if (!x.ok) { u.beep('bad'); u.shake(c); u.note('✖ <b>' + esc(x.t) + '</b> — ' + esc(x.why)); return; }
-      u.beep('ok'); c.classList.add('dn'); got++; if (x.id === 'izar') st.izar = 1; if (x.id === 'rida') st.rida = 1; if (x.id === 'gown') st.robe = '#7c3aed'; if (x.id === 'scarf') st.scarf = 1; draw();
+      u.beep('ok'); SFX.fx('cloth'); c.classList.add('dn'); got++; if (x.id === 'izar') st.izar = 1; if (x.id === 'rida') st.rida = 1; if (x.id === 'gown') st.robe = '#7c3aed'; if (x.id === 'scarf') st.scarf = 1; draw();
       u.note('✔ <b>' + esc(x.t) + '</b> — ' + esc(x.say)); u.prog(got / need, got + '/' + need + ' পরানো হয়েছে'); if (got >= need) u.fin('ইহরামের পোশাক পরা সম্পন্ন');
     };
     u.prog(0, '০/২ পরানো হয়েছে');
@@ -3381,8 +3458,8 @@ const RT = (function () {
     u.st.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;bottom:90px">' + FIG(st) + '</div><div id="rnb" style="position:absolute;left:52%;top:6%;display:flex;gap:5px;align-items:flex-end;height:60px"></div><div style="position:absolute;left:0;right:0;bottom:14px"><button class="hold" id="rnh">🤲 ধরে রাখুন — ' + v + ' নিয়ত</button></div>';
     $('rnb').innerHTML = [0, 1, 2, 3, 4].map(i => '<i style="display:block;width:9px;height:40px;border-radius:5px;background:#a16207;transform-origin:bottom;transform:scaleY(.2);animation:rteq ' + (.5 + i * .13) + 's ease-in-out infinite;animation-play-state:paused"></i>').join('');
     let p = 0, down = 0; const h = $('rnh'), bars = Array.from($('rnb').children);
-    h.onpointerdown = e => { down = 1; try { h.setPointerCapture(e.pointerId); } catch (x) { } bars.forEach(b => b.style.animationPlayState = 'running'); };
-    const up = () => { down = 0; bars.forEach(b => b.style.animationPlayState = 'paused'); }; h.onpointerup = up; h.onpointercancel = up; h.onpointerleave = up;
+    h.onpointerdown = e => { down = 1; SFX.unlock(); SFX.talPlay(k => { if (!k) u.note('🔇 তালবিয়ার অডিও ফাইল এখনো যোগ করা হয়নি — শিক্ষকের দেওয়া ফাইল <b>audio/talbiyah.mp3</b> নামে যোগ করলে এখানে বাজবে।'); }); try { h.setPointerCapture(e.pointerId); } catch (x) { } bars.forEach(b => b.style.animationPlayState = 'running'); };
+    const up = () => { down = 0; SFX.talStop(); bars.forEach(b => b.style.animationPlayState = 'paused'); }; h.onpointerup = up; h.onpointercancel = up; h.onpointerleave = up;
     tmr(() => { if (p >= 1) return; p = Math.max(0, Math.min(1, p + (down ? .04 : -.02))); u.prog(p, 'নিয়ত ' + Math.round(p * 100) + '%'); if (p >= 1) { up(); u.fin(o.title + ' সম্পন্ন'); } }, 100);
     u.prog(0, 'ধরে রাখুন');
   };
@@ -3407,7 +3484,7 @@ const RT = (function () {
       const L = $('rhl'), xs = [130, 200, 270]; let n = 0; const len = [105, 105, 105];
       const dr = () => { L.querySelectorAll('.lk').forEach(e => e.remove()); xs.forEach((x, i) => { L.insertAdjacentHTML('beforeend', '<rect class="lk" x="' + (x - 9) + '" y="304" width="18" height="' + len[i] + '" rx="9" fill="#35241c"/><line class="lk" x1="' + (x - 24) + '" x2="' + (x + 24) + '" y1="374" y2="374" stroke="#ef4444" stroke-dasharray="4 3" stroke-width="2"/>'); if (len[i] > 70) L.insertAdjacentHTML('beforeend', '<g class="lk" data-i="' + i + '" style="cursor:pointer"><circle cx="' + x + '" cy="' + (304 + len[i] + 12) + '" r="15" fill="#fde68a" stroke="#f59e0b" stroke-width="2"><animate attributeName="r" values="13;17;13" dur="1s" repeatCount="indefinite"/></circle><text x="' + x + '" y="' + (304 + len[i] + 19) + '" text-anchor="middle" font-size="18">✂</text></g>'); }); };
       dr(); u.prog(0, '০/৩ গোছা');
-      L.addEventListener('click', e => { const g = e.target.closest('g.lk'); if (!g) return; const i = +g.dataset.i; if (len[i] <= 70) return; len[i] = 70; n++; u.beep('ok'); bit(xs[i], 380); dr(); u.prog(n / 3, n + '/৩ গোছা'); if (n >= 3) u.fin('চুল ছাঁটা সম্পন্ন'); });
+      L.addEventListener('click', e => { const g = e.target.closest('g.lk'); if (!g) return; const i = +g.dataset.i; if (len[i] <= 70) return; len[i] = 70; n++; u.beep('ok'); SFX.fx('snip'); bit(xs[i], 380); dr(); u.prog(n / 3, n + '/৩ গোছা'); if (n >= 3) u.fin('চুল ছাঁটা সম্পন্ন'); });
       return;
     }
     // পুরুষ
@@ -3429,12 +3506,12 @@ const RT = (function () {
     svg.addEventListener('pointermove', e => { if (tool === 'r') { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q2 = p.matrixTransform(svg.getScreenCTM().inverse()); RZ.style.display = 'block'; RZ.setAttribute('transform', 'translate(' + q2.x + ',' + q2.y + ')'); } if (drag) mv(e); });
     const upd = () => { drag = 0; lastp = null; }; svg.addEventListener('pointerup', upd); svg.addEventListener('pointercancel', upd);
     function mv(e) {
-      const p = svgPt(svg, e); if (lastp && Math.hypot(p.x - lastp.x, p.y - lastp.y) < 7) return; lastp = p;
+      const p = svgPt(svg, e); if (lastp && Math.hypot(p.x - lastp.x, p.y - lastp.y) < 7) return; lastp = p; SFX.fx('razor');
       const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 22); c.setAttribute('fill', sk); $('rhf').parentNode.insertBefore(c, $('rhf')); c.setAttribute('clip-path', 'url(#hc)');
       cells.forEach(k => { if (Math.hypot(k.x - p.x, k.y - p.y) < 24) k.t = 1; }); if (Math.random() < .5) bit(p.x, p.y);
       const t = prog(); if (t >= .85) { H.innerHTML = ''; Array.from(svg.querySelectorAll('circle[clip-path]')).forEach(x => x.remove()); drag = 0; RZ.style.display = 'none'; u.beep('ok'); u.fin('মুণ্ডন সম্পন্ন'); }
     }
-    Z.addEventListener('click', e => { const g = e.target.closest('g[data-z]'); if (!g) return; const i = +g.dataset.z; ok[i] = 1; u.beep('ok'); for (let k = 0; k < 6; k++) bit(zp[i][0] + rnd(-20, 20), zp[i][1] + rnd(-10, 10)); drawH(); refZ(); const n = prog(); if (n >= 4) u.fin('চুল ছোট করা সম্পন্ন'); });
+    Z.addEventListener('click', e => { const g = e.target.closest('g[data-z]'); if (!g) return; const i = +g.dataset.z; ok[i] = 1; u.beep('ok'); SFX.fx('snip'); for (let k = 0; k < 6; k++) bit(zp[i][0] + rnd(-20, 20), zp[i][1] + rnd(-10, 10)); drawH(); refZ(); const n = prog(); if (n >= 4) u.fin('চুল ছোট করা সম্পন্ন'); });
   };
   // ---------- ৬) যমযম
   GAME.zamzam = (o, u) => {
@@ -3445,7 +3522,7 @@ const RT = (function () {
     const set = v => { lv = Math.max(0, Math.min(1, v)); const h = lv * 190; w.setAttribute('y', 215 - h); w.setAttribute('height', h + 10); };
     P.onpointerdown = e => { if (lv >= 1) return; down = 1; try { P.setPointerCapture(e.pointerId); } catch (x) { } }; const up = () => { down = 0; }; P.onpointerup = up; P.onpointercancel = up; P.onpointerleave = up;
     tmr(() => { if (down && lv < 1 && sips === 0) { set(lv + .05); if (lv >= 1) { D.disabled = false; D.className = 'on'; P.disabled = true; u.beep('ok'); } u.prog(lv * .5, 'ঢালা ' + Math.round(lv * 100) + '%'); } }, 100);
-    D.onclick = () => { if (lv < .3 && sips < 3) return; sips++; set(lv - .34); u.beep('ok'); u.prog(.5 + sips / 6, 'পান ' + sips + '/৩'); if (sips >= 3) { set(0); u.fin('যমযম পান সম্পন্ন'); } };
+    D.onclick = () => { if (lv < .3 && sips < 3) return; sips++; set(lv - .34); u.beep('ok'); SFX.fx('pour'); u.prog(.5 + sips / 6, 'পান ' + sips + '/৩'); if (sips >= 3) { set(0); u.fin('যমযম পান সম্পন্ন'); } };
     u.prog(0, 'ধরে রেখে পানি ঢালো');
   };
   // ---------- ৭) বাড়ি ফেরা: পরিবারকে সালাম
@@ -3539,6 +3616,8 @@ const HJ3 = (function () {
     m.marks.ghusl_hajj = [-32.9, 19, 4]; m.marks.ihram_dress_hajj = [-37.4, 6.6, 4]; m.marks.nafl_hajj = [-37.4, -6.6, 4]; m.marks.ihram_hajj = [-32.9, -19, 4];
     [['ghusl_hajj', 'bath'], ['ihram_dress_hajj', 'dress'], ['nafl_hajj', 'salah'], ['ihram_hajj', 'niyyah'], ['rakat_tawaf', 'salah'], ['zamzam', 'zamzam'], ['halq_umrah', 'hair']].forEach(p => post(m, m.marks[p[0]][0], m.marks[p[0]][1], RCOL[p[1]]));
     m.marks.safa = [74, 0, 7]; m.marks.marwa = [199, 0, 7];
+    // সাফা ও মারওয়া পাহাড়ের আনুমানিক ৩ডি চিহ্ন (ছোট ও সরল পাথুরে টিলা)
+    [[60, 1], [217, -1]].forEach(p => { const x = p[0], d = p[1]; m.pyr(x, 0, 0, 24, 34, 10, [.5, .43, .33]); m.pyr(x + d * 2, 0, -7, 15, 17, 13, [.46, .4, .3]); m.pyr(x + d * 1, 0, 8, 14, 16, 8, [.55, .47, .36]); });
     s.mi = { R: R0, ring: [0, 0, R0 - 2.6, R0 + 2.6], kaaba: [0, 0], a0: A0, start: [Math.cos(A0) * R0, Math.sin(A0) * R0] };
     s.inside = (x, z) => (Math.abs(x) <= 70 && Math.abs(z) <= 70) || (x > 70 && x <= 205 && Math.abs(z) <= 13);
     s.spawn = [-30, 30, .785]; s.sky = [[.35, .55, .85], [.86, .9, .96]]; s.fog = .0055; s.sun = [.4, .8, .3];
@@ -3647,7 +3726,7 @@ const HJ3 = (function () {
     H(s, 'মারওয়া', 199, 8, 0, 'মারওয়া — সাঈ-র অপর প্রান্ত। সাত বার যাতায়াত শেষ হয় এখানে (সাফা→মারওয়া = ১, মারওয়া→সাফা = ২ …)।');
     H(s, 'সবুজ চিহ্ন', 118, 10.5, 13, 'দুই সবুজ চিহ্নের মাঝের অংশে পুরুষেরা কিছুটা দ্রুত চলেন — প্রচলিত তথ্য; এখানে অবস্থান আনুমানিক।');
     H(s, 'সাঈর পথ', 139, 12, 0, 'সাফা–মারওয়ার ঢাকা পথ। বাস্তব দূরত্ব এখানে ছোট করে দেখানো (প্রায় সাড়ে চারশ মিটারের কাছাকাছি — প্রচলিত তথ্য)।');
-    H(s, 'তাওয়াফের দাগ', 22, 3, 0, 'কাবার চারপাশে মাতাফে আলো-রঙের গোল দাগ। দাগের ওপর দাঁড়িয়ে "তাওয়াফ শুরু" চাপলে কাবা বামে রেখে দাগ বরাবর ৭ চক্কর হবে (খেলায় সময় ২০ সেকেন্ডে ছোট করা)।' + NOTE);
+    H(s, 'তাওয়াফের দাগ', 22, 3, 0, 'কাবার চারপাশে মাতাফে আলো-রঙের গোল দাগ। দাগের ওপর দাঁড়িয়ে "তাওয়াফ শুরু" চাপলে কাবা সামনে রেখে দাগ বরাবর ৭ চক্কর হবে (খেলায় সময় ২০ সেকেন্ডে ছোট করা)।' + NOTE);
     H(s, '🚿 গোসল (৮ তারিখ)', -32.9, 7.5, 19, 'তামাত্তুতে ৮ যিলহজ মক্কায় থেকেই হজের ইহরামের প্রস্তুতি: গোসল।');
     H(s, '👕 ইহরামের পোশাক', -37.4, 7.5, 6.6, 'ইহরামের পোশাক পরার স্থান (আনুমানিক)।');
     H(s, '🕌 নফল নামাজ', -37.4, 7.5, -6.6, 'ইহরামের আগে দুই রাকাত নফল নামাজের স্থান (আনুমানিক)।');
@@ -3726,7 +3805,7 @@ const HJ3 = (function () {
   const RTL = { bath: '🚿 গোসল শুরু', dress: '👕 পোশাক পরি', salah: '🕌 নামাজ পড়ি', niyyah: '🤲 নিয়ত করি', hair: '✂️ চুলের কাজ', zamzam: '💧 যমযম পান', home: '🏠 ঘরে ঢুকি' };
   const rk = e => RK[e.base || e.id];
   function kind(e) { const i = e.id; if (rk(e)) return 'ritual'; if (/^tawaf_/.test(i)) return 'laps'; if (/^sai_/.test(i)) return 'trips'; if (i === 'wuquf_arafah' || i === 'muzdalifah_night') return 'stay'; if (/^ramy_/.test(i)) return 'throw'; return 'enter'; }
-  const HOW = { enter: 'সবুজ আলোর বৃত্তে গিয়ে দাঁড়ান।', laps: 'আলো-রঙের গোল দাগের ওপর দাঁড়িয়ে "▶ তাওয়াফ শুরু" চাপুন — কাবা বামে রেখে দাগ বরাবর ২০ সেকেন্ডে ৭ চক্কর (খেলায় সময় ছোট করা)।', ritual: 'রঙিন বৃত্তে দাঁড়ান — চরিত্র-মিনিগেম খুলবে; সেখানে নির্দেশ মতো কাজটি করুন।', trips: 'সাফা থেকে শুরু করে মারওয়ায় গেলে ১ বার; এভাবে ৭ বার।', stay: 'চিহ্নিত এলাকার ভেতরে নির্দিষ্ট সময় থাকুন।', throw: 'জামারার কাছে গিয়ে "🪨 কঙ্কর ছুড়ি" চাপুন — ৭ বার।' };
+  const HOW = { enter: 'সবুজ আলোর বৃত্তে গিয়ে দাঁড়ান।', laps: 'আলো-রঙের গোল দাগের ওপর দাঁড়িয়ে "▶ তাওয়াফ শুরু" চাপুন — কাবা সামনে রেখে দাগ বরাবর ২০ সেকেন্ডে ৭ চক্কর (খেলায় সময় ছোট করা)।', ritual: 'রঙিন বৃত্তে দাঁড়ান — চরিত্র-মিনিগেম খুলবে; সেখানে নির্দেশ মতো কাজটি করুন।', trips: 'সাফা থেকে শুরু করে মারওয়ায় গেলে ১ বার; এভাবে ৭ বার।', stay: 'চিহ্নিত এলাকার ভেতরে নির্দিষ্ট সময় থাকুন।', throw: 'জামারার কাছে গিয়ে "🪨 কঙ্কর ছুড়ি" চাপুন — ৭ বার।' };
 
   function css() { if ($('hj3css')) return; const s = document.createElement('style'); s.id = 'hj3css'; s.textContent = '#hj3{position:fixed;inset:0;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit;background:#000}#hj3 canvas.f{position:absolute;inset:0;width:100%;height:100%}#hj3 .b{position:absolute;color:#fff;text-shadow:0 1px 3px #000;font-weight:700;font-size:14px}#hj3 button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:9px 12px;color:#fff;background:rgba(15,23,42,.72);cursor:pointer}#hj3 .pn{position:absolute;background:rgba(255,255,255,.97);color:#111;border-radius:16px;padding:12px;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4);line-height:1.6}#hj3 .pn button{color:#111;background:#e2e8f0}#hj3 .pn .on,#hj3 .pn .go{background:#0f766e;color:#fff}#hj3 .st{display:block;width:100%;text-align:left;margin:4px 0;font-size:13px}#hj3 .st.d{background:#bbf7d0}#hj3 .st.x{background:#fecaca}#hj3 .lb{position:absolute;transform:translate(-50%,-100%);background:rgba(15,23,42,.78);color:#fff;border:1px solid #fff5;border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer}#hj3 .lb.g{background:rgba(22,163,74,.9)}#hj3 .ab{position:absolute;left:8px;right:118px;bottom:142px;background:rgba(15,23,42,.82);border-radius:16px;padding:8px 10px;color:#fff;font-size:13px;display:none;align-items:center;gap:10px}#hj3 .ab i{font-style:normal;font-size:30px;line-height:1;color:#fbbf24;display:inline-block;width:34px;text-align:center}';
     document.head.appendChild(s); }
@@ -3738,7 +3817,7 @@ const HJ3 = (function () {
       '<div class="ab" id="hj3a"><i id="hj3ar">▲</i><div id="hj3at" style="flex:1"></div></div>' +
       '<div id="hj3j" style="position:absolute;left:14px;bottom:14px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.18);border:2px solid #fff6"><div id="hj3k" style="position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.55)"></div></div>' +
       '<div id="hj3ud" style="position:absolute;left:150px;bottom:14px;display:none;flex-direction:column;gap:6px"><button id="hj3up">▲</button><button id="hj3dn">▼</button></div>' +
-      '<div style="position:absolute;right:8px;bottom:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-end"><button id="hj3tw" style="display:none;background:#0f766e;font-size:15px"></button><button id="hj3th" style="display:none;background:#b45309">🪨 কঙ্কর ছুড়ি</button><button id="hj3f">🕊 ফ্লাই: বন্ধ</button><button id="hj3at2">🛰 সব স্থান</button><button id="hj3r">🏃 দৌড়: বন্ধ</button><button id="hj3s2">📋 ধাপ</button><button id="hj3g">🗺 ম্যাপ</button><button id="hj3n" style="background:#0f766e">পরের দিন ➜</button></div>';
+      '<div style="position:absolute;right:8px;bottom:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-end"><button id="hj3tw" style="display:none;background:#0f766e;font-size:15px"></button><button id="hj3th" style="display:none;background:#b45309">🪨 কঙ্কর ছুড়ি</button><div style="display:flex;gap:5px"><button id="hj3snd">🔊</button><button id="hj3tal">📣 তালবিয়া</button></div><button id="hj3f">🕊 ফ্লাই: বন্ধ</button><button id="hj3at2">🛰 সব স্থান</button><button id="hj3r">🏃 দৌড়: বন্ধ</button><button id="hj3s2">📋 ধাপ</button><button id="hj3g">🗺 ম্যাপ</button><button id="hj3n" style="background:#0f766e">পরের দিন ➜</button></div>';
     document.body.appendChild(d); return d;
   }
   function toast(t, ms) { const e = $('hj3t'); if (!e) return; e.firstChild.textContent = t; e.style.display = 'block'; V.toastT = performance.now() + (ms || 6000); }
@@ -3799,7 +3878,8 @@ const HJ3 = (function () {
     if (nx.place !== s.place) { const g = sc.gate; return { x: g ? g[0] : 0, z: g ? g[1] : 0, t: '➡ ' + HJR.places[nx.place].split(' ')[0] + '-এ যেতে সবুজ তোরণ দিয়ে হাঁটুন', how: 'পরের কাজ: ' + lab(nx) }; }
     const k = kind(nx), base = { how: HOW[k], t: '🎯 ' + lab(nx) };
     if (k === 'enter' || k === 'ritual') { const m = markFor(nx); return m ? Object.assign(base, { x: m[0], z: m[1] }) : base; }
-    if (k === 'laps') { if (T.auto) return Object.assign(base, { x: null, t: '🔄 তাওয়াফ চলছে', how: 'দাগ বরাবর স্বয়ংক্রিয় চলছে — কাবা বামে।' }); const mi = sc.mi; if (!mi) return base; if (Math.abs(Math.hypot(V.P.x - mi.kaaba[0], V.P.z - mi.kaaba[1]) - mi.R) < 2.6) return Object.assign(base, { x: null, how: '👉 "▶ তাওয়াফ শুরু" বাটন চাপুন।' }); return Object.assign(base, { x: mi.start[0], z: mi.start[1] }); }
+    if (k === 'laps') { if (T.auto) return Object.assign(base, { x: null, t: '🔄 তাওয়াফ চলছে', how: 'দাগ বরাবর স্বয়ংক্রিয় চলছে — কাবা সামনে।' }); const mi = sc.mi; if (!mi) return base; if (Math.abs(Math.hypot(V.P.x - mi.kaaba[0], V.P.z - mi.kaaba[1]) - mi.R) < 2.6) return Object.assign(base, { x: null, how: '👉 "▶ তাওয়াফ শুরু" বাটন চাপুন।' }); return Object.assign(base, { x: mi.start[0], z: mi.start[1] }); }
+    if (k === 'trips' && T.auto) return Object.assign(base, { x: null, t: '🚶 সাঈ চলছে', how: 'সাফা–মারওয়ায় নিজে নিজে ৭ বার যাতায়াত হচ্ছে — সামনের পাহাড় দেখুন।' });
     if (k === 'trips') { const sf = sc.mb.marks.safa, mw = sc.mb.marks.marwa, a = T.sai && T.sai.at; const tg = a === 'S' ? mw : (a === 'M' ? sf : sf); return Object.assign(base, { x: tg[0], z: tg[1] }); }
     if (k === 'stay') { const z = sc.zone; if (z && Math.hypot(V.P.x - z.x, V.P.z - z.z) <= z.r) return Object.assign(base, { x: null }); return z ? Object.assign(base, { x: z.x, z: z.z }) : base; }
     if (k === 'throw') { const tg = nx.id === 'ramy_aqaba' ? [2] : [0, 1, 2], i = T.th ? T.th.i : 0, p = sc.T[tg[i]]; return Object.assign(base, { x: p[0], z: p[1] }); }
@@ -3808,14 +3888,26 @@ const HJ3 = (function () {
 
   function startTawaf(e) {
     if (V.modal || V.task.auto) return; if (V.fly) setFly(false); const mi = V.sc.mi; V.task.auto = { id: e.id, a0: mi.a0, t: 0, dur: 20 }; LG.beep('ok');
-    toast('🔄 কালো পাথরের সোজা দাগ থেকে শুরু — কাবা বামে রেখে ২০ সেকেন্ডে ৭ চক্কর', 5000);
+    toast('🔄 কালো পাথরের সোজা দাগ থেকে শুরু — কাবার দিকে তাকিয়ে নিজে নিজে ২০ সেকেন্ডে ৭ চক্কর', 5000);
   }
   function autoRun(dt) {
+    if (V.task.auto.kind === 'sai') return saiRun(dt);
     const T = V.task, A = T.auto, P = V.P, mi = V.sc.mi; A.t += dt; const f = Math.min(1, A.t / A.dur), th = A.a0 - 7 * TAU * f;
-    P.x = mi.kaaba[0] + Math.cos(th) * mi.R; P.z = mi.kaaba[1] + Math.sin(th) * mi.R; P.yaw = th - .9; P.pit = -.18; P.y = 1.7;
+    P.x = mi.kaaba[0] + Math.cos(th) * mi.R; P.z = mi.kaaba[1] + Math.sin(th) * mi.R; P.yaw = Math.atan2(-Math.cos(th), Math.sin(th)); P.pit = .2; P.y = 1.7; SFX.walk(dt, 1, 'stone');
     if (f >= 1) { const id = A.id, o = mi.R + 9; T.auto = null; P.x = mi.kaaba[0] + Math.cos(A.a0) * o; P.z = mi.kaaba[1] + Math.sin(A.a0) * o; P.yaw = Math.atan2(Math.cos(A.a0), -Math.sin(A.a0)); P.pit = 0;
       const r = HJE.attempt(S(), id), g = guide(); if (g && g.x != null) P.yaw = Math.atan2(g.x - P.x, -(g.z - P.z)); say(r); return ''; }
-    return '🔄 চক্কর ' + BN(Math.min(7, Math.floor(f * 7) + 1)) + '/৭ — কাবা বামে, দাগ বরাবর (' + BN(Math.ceil(A.dur - A.t)) + ' সেকেন্ড বাকি)';
+    return '🔄 চক্কর ' + BN(Math.min(7, Math.floor(f * 7) + 1)) + '/৭ — কাবা সামনে, দাগ বরাবর ঘুরছেন (' + BN(Math.ceil(A.dur - A.t)) + ' সেকেন্ড বাকি)';
+  }
+  function startSai(e) {
+    if (V.modal || V.task.auto) return; if (V.fly) setFly(false); const P = V.P; V.task.auto = { kind: 'sai', id: e.id, t: 0, dur: 40, yaw: P.yaw }; LG.beep('ok'); V.task.sai = null;
+    toast('🚶 সাফা থেকে শুরু — সামনের পাহাড় দেখতে দেখতে নিজে নিজে ৪০ সেকেন্ডে ৭ বার (সাফা→মারওয়া = ১)', 5500);
+  }
+  function saiRun(dt) {
+    const T = V.task, A = T.auto, P = V.P, mb = V.sc.mb.marks, xs = mb.safa[0] + 2, xe = mb.marwa[0] - 2; A.t += dt; const f = Math.min(1, A.t / A.dur), s7 = f * 7, idx = Math.min(6, Math.floor(s7)), fr = f >= 1 ? 1 : s7 - idx, e = .5 * fr + .5 * fr * fr * (3 - 2 * fr), fwd = idx % 2 === 0;
+    P.x = fwd ? xs + (xe - xs) * e : xe - (xe - xs) * e; P.z = 0; P.y = 1.7; P.pit = .03;
+    const tg = fwd ? Math.PI / 2 : -Math.PI / 2; let df = tg - A.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); A.yaw += df * Math.min(1, dt * 6); P.yaw = A.yaw; SFX.walk(dt, 1, 'stone');
+    if (f >= 1) { const id = A.id; T.auto = null; T.sai = null; P.x = xe; P.yaw = Math.PI / 2; const r = HJE.attempt(S(), id), g = guide(); if (g && g.x != null) P.yaw = Math.atan2(g.x - P.x, -(g.z - P.z)); say(r); return ''; }
+    return '🚶 সাঈ: যাতায়াত ' + BN(Math.min(7, idx + 1)) + '/৭ — ' + (fwd ? 'সাফা→মারওয়া, সামনে মারওয়া পাহাড়' : 'মারওয়া→সাফা, সামনে সাফা পাহাড়') + ' (' + BN(Math.ceil(A.dur - A.t)) + ' সেকেন্ড বাকি)';
   }
   function playRitual(e) {
     if (V.modal || V.rt) return; const s = S(), k = rk(e); V.rt = 1; V.modal = 1; const tw = $('hj3tw'); if (tw) tw.style.display = 'none';
@@ -3838,6 +3930,7 @@ const HJ3 = (function () {
     const sp = (V.run || K.Shift ? 14 : 5) * (sc.atlas ? 8 : 1) * dt * (V.task.auto ? 0 : 1), cp = V.fly ? Math.cos(P.pit) : 1, dx = (Math.sin(P.yaw) * fw * cp + Math.cos(P.yaw) * st) * sp, dz = (-Math.cos(P.yaw) * fw * cp + Math.sin(P.yaw) * st) * sp;
     if (!blocked(sc, P.x + dx, P.z + dz)) { P.x += dx; P.z += dz; } else if (!blocked(sc, P.x + dx, P.z)) P.x += dx; else if (!blocked(sc, P.x, P.z + dz)) P.z += dz;
     if (V.fly && !V.task.auto) { const vv = (K.e ? 1 : 0) - (K.q ? 1 : 0) + V.vy; P.y += vv * 18 * (sc.atlas ? 4 : 1) * dt + Math.sin(P.pit) * fw * sp; P.y = Math.max(1.7, Math.min(sc.atlas ? 520 : 150, P.y)); } else P.y = 1.7;
+    if (!V.task.auto && (fw || st) && !V.fly && P.y < 5) SFX.walk(dt, V.run || K.Shift, /mina|arafah|muzdalifah/.test(V.key) ? 'sand' : 'stone');
     const now = performance.now(), T = V.task; let prog = '', act = null;
     // যাত্রা-তোরণ
     if (sc.gate && Math.hypot(P.x - sc.gate[0], P.z - sc.gate[1]) < 5 && P.y < 12) { const nx = nextStep(); if (nx && nx.place !== s.place) { return travel(nx.place); } else if (cool('gatehint', 15000)) toast('এখানকার কাজ আগে শেষ করুন — 🎯 তীর অনুসরণ করুন', 4000); }
@@ -3852,10 +3945,10 @@ const HJ3 = (function () {
     steps().forEach(e => { if (e.place !== s.place || s.done[e.id] || s.missed[e.id] || kind(e) !== 'ritual' || T.auto) return; const m = markFor(e); if (!m || P.y >= 10 || Math.hypot(P.x - m[0], P.z - m[1]) >= m[2]) return;
       if (HJE.can(s, e.id).ok) { act = act || { t: RTL[rk(e)], f: () => playRitual(e) }; if (cool('r' + e.id, 90000)) playRitual(e); } else if (cool('e' + e.id, 20000)) say(HJE.attempt(s, e.id)); });
     const sa = cand(e => kind(e) === 'trips');
-    if (sa.length && sc.mb.marks.safa) {
+    if (sa.length && sc.mb.marks.safa && !T.auto) {
       const sf = sc.mb.marks.safa, mw = sc.mb.marks.marwa, atS = Math.hypot(P.x - sf[0], P.z - sf[1]) < sf[2], atM = Math.hypot(P.x - mw[0], P.z - mw[1]) < mw[2], ok = sa.find(e => HJE.can(s, e.id).ok);
       if (!ok) { if ((atS || atM) && cool('saifail', 30000)) say(HJE.attempt(s, sa[0].id)); T.sai = null; }
-      else { if (!T.sai || T.sai.id !== ok.id) T.sai = { id: ok.id, n: 0, at: null }; const a = T.sai; if (atS && a.at !== 'S') { if (a.at === 'M') a.n++; a.at = 'S'; } if (atM && a.at === 'S') { a.n++; a.at = 'M'; }
+      else { if (!T.sai || T.sai.id !== ok.id) T.sai = { id: ok.id, n: 0, at: null }; const a = T.sai; if (atS && P.y < 10 && !a.n) act = { t: '▶ সাঈ শুরু (৪০ সেকেন্ডে ৭ বার)', f: () => startSai(ok) }; if (atS && a.at !== 'S') { if (a.at === 'M') a.n++; a.at = 'S'; } if (atM && a.at === 'S') { a.n++; a.at = 'M'; }
         prog = a.at === null ? '🚶 সাঈ: সাফায় গিয়ে শুরু করুন' : '🚶 সাঈ: ' + BN(a.n) + '/৭ যাতায়াত (সাফা→মারওয়া = ১)'; if (a.n >= 7) { const id = a.id; T.sai = null; say(HJE.attempt(s, id)); } }
     } else T.sai = null;
     const sy = cand(e => kind(e) === 'stay');
@@ -3954,7 +4047,7 @@ const HJ3 = (function () {
   }
   function loop(t) {
     if (!V.on) return; const dt = Math.min(.05, (t - (V.last || t)) / 1000); V.last = t;
-    try { update(dt); const E = env(); V.t = E.t; skyDraw(E, t / 1000); draw(E, t / 1000); labels(); if ((V.fr = (V.fr || 0) + 1) % 4 === 0) { mini($('hj3m'), 0); if (V.big && $('hj3bm')) mini($('hj3bm'), 1); } if (V.fr % 60 === 0) hud(); } catch (e) { console.error(e); }
+    try { update(dt); const E = env(); V.t = E.t; SFX.tick(E.night, dt); skyDraw(E, t / 1000); draw(E, t / 1000); labels(); if ((V.fr = (V.fr || 0) + 1) % 4 === 0) { mini($('hj3m'), 0); if (V.big && $('hj3bm')) mini($('hj3bm'), 1); } if (V.fr % 60 === 0) hud(); } catch (e) { console.error(e); }
     $('hj3').style.boxShadow = V.fade > 0 ? 'inset 0 0 0 2000px rgba(0,0,0,' + V.fade + ')' : 'none'; V.raf = requestAnimationFrame(loop);
   }
   // ---------- প্যানেল
@@ -3979,7 +4072,7 @@ const HJ3 = (function () {
       try { if (!initGL($('hj3c'))) throw 0; } catch (e) { d.remove(); V.on = 0; LG.toast('৩ডি চালু করা যায়নি — সাধারণ মোড', 3000); return HJ.start(); }
       bind(); load(S().place); autoDay(); V.raf = requestAnimationFrame(loop);
     },
-    stop(quiet) { V.on = 0; cancelAnimationFrame(V.raf); const d = $('hj3'); if (d) d.remove(); document.body.style.overflow = ''; if (API.kd) { document.removeEventListener('keydown', API.kd); document.removeEventListener('keyup', API.ku); API.kd = null; } G.gl = null; G.buf = null; },
+    stop(quiet) { V.on = 0; cancelAnimationFrame(V.raf); try { SFX.stop(); } catch (e) { } const d = $('hj3'); if (d) d.remove(); document.body.style.overflow = ''; if (API.kd) { document.removeEventListener('keydown', API.kd); document.removeEventListener('keyup', API.ku); API.kd = null; } G.gl = null; G.buf = null; },
     exit() { API.stop(); HJ.home(); }, V: V, SC: SC, HJ3: 1
   };
   function bind() {
@@ -3999,6 +4092,9 @@ const HJ3 = (function () {
     $('hj3x').onclick = () => { if (confirm('৩ডি থেকে বের হবেন? এই রাউন্ডের অগ্রগতি হারাবে।')) API.exit(); };
     $('hj3r').onclick = () => { V.run = V.run ? 0 : 1; $('hj3r').textContent = '🏃 দৌড়: ' + (V.run ? 'চালু' : 'বন্ধ'); };
     $('hj3f').onclick = () => setFly(!V.fly);
+    $('hj3snd').onclick = () => { $('hj3snd').textContent = SFX.toggle() ? '🔊' : '🔇'; }; $('hj3snd').textContent = SFX.on ? '🔊' : '🔇';
+    $('hj3tal').onclick = () => { if (SFX.talOn) { SFX.talStop(); $('hj3tal').textContent = '📣 তালবিয়া'; return; } SFX.unlock(); if (SFX.talPlay(ok => { if (!ok) { toast('🔇 তালবিয়ার অডিও ফাইল এখনো যোগ করা হয়নি (audio/talbiyah.mp3)', 5000); $('hj3tal').textContent = '📣 তালবিয়া'; } })) $('hj3tal').textContent = '⏹ তালবিয়া বন্ধ'; };
+    root.addEventListener('pointerdown', () => SFX.unlock());
     $('hj3at2').onclick = () => { if (V.modal) return; if (V.sc.atlas) { V.fly = 0; load(S().place, 0); } else load('atlas'); };
     $('hj3s2').onclick = stepsPanel; $('hj3g').onclick = mapPanel; $('hj3th').onclick = throwPebble; $('hj3tw').onclick = () => { if (V.act && !V.modal) V.act(); };
     $('hj3n').onclick = () => { if (V.modal) return; const r = HJE.advance(S()); if (S().day === 14) { API.stop(); return HJ.fin(); } hud(); toast(r.newlyMissed && r.newlyMissed.length ? '⏳ সময় পার হয়েছে: ' + r.newlyMissed.map(i => lab(HJE.entry(S(), i))).join('، ') : '📅 নতুন দিন: ' + HJE.dayName(S().day), 6000); };
@@ -4729,7 +4825,24 @@ const call0 = (fn, ...a) => (typeof google !== 'undefined' && google.script && g
   ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a))
   : fetch(window.EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: a }) })
     .then(r => r.json()).then(j => { if (j && j.e) throw new Error(j.e); return j ? j.r : null; });
-const call = (...a) => { if (window.ldBar) ldBar(1); const ae = document.activeElement, bt = ae && ae.tagName === 'BUTTON' && ae.classList.contains('btn') && !ae.disabled ? ae : null; if (bt) bt.classList.add('busy'); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); if (bt) bt.classList.remove('busy'); }; q.then(done, done); return q; };
+const call1 = (...a) => { if (window.ldBar) ldBar(1); const ae = document.activeElement, bt = ae && ae.tagName === 'BUTTON' && ae.classList.contains('btn') && !ae.disabled ? ae : null; if (bt) bt.classList.add('busy'); const q = call0(...a); const done = () => { if (window.ldBar) ldBar(-1); if (bt) bt.classList.remove('busy'); }; q.then(done, done); return q; };
+
+/* সেশনের মেয়াদ (৬ ঘণ্টা) শেষ হলে "মনে রাখো" টোকেন দিয়ে নিজে নতুন সেশন নিয়ে কাজটা আবার চালায় — বারবার লগইন লাগে না */
+let SESS_P = null;
+function sessRenew() {
+  if (AS_TOK || (typeof TBACK !== 'undefined' && TBACK)) return Promise.resolve(false);
+  const rt = rtGet(); if (!rt) return Promise.resolve(false);
+  if (!SESS_P) SESS_P = call0('resumeSession', rt).then(r => { if (r && r.ok && r.token) { TOKEN = r.token; try { sessionStorage.setItem('sems_tk', TOKEN); } catch (e) {} return true; } if (r && r.error === 'NOREM') { try { localStorage.removeItem('sems_rt'); } catch (e) {} } return false; }, () => false).then(v => { setTimeout(() => { SESS_P = null; }, 2000); return v; });
+  return SESS_P;
+}
+const call = async (...a) => {
+  const r = await call1(...a);
+  if (r && r.ok === false && r.error === 'SESSION' && TOKEN && a.indexOf(TOKEN) > 0 && !/^(studentLogin|resumeSession|forgetDevice|getPublicSettings)$/.test(a[0])) {
+    const old = TOKEN;
+    if (await sessRenew()) return call1(...a.map(x => x === old ? TOKEN : x));
+  }
+  return r;
+};
 
 function applyLang() {
   document.documentElement.lang = lang;
