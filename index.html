@@ -105,6 +105,20 @@ a.btn{text-decoration:none;display:inline-block}
 .lr-dchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.lr-dc{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.lr-dc.on{background:#0000a8;color:#fff;border-color:#0000a8}.lr-dc.td:not(.on){border-color:#ffb300}
 .lr-sum{display:flex;gap:10px;margin:8px 0;font-size:13px;flex-wrap:wrap}.lr-sum span{background:#f3f4fb;border-radius:10px;padding:3px 10px}
 .lr-tl{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.lr-cr{margin-top:8px}.lr-crs{position:relative;height:268px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:0;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#f1f5fc,#dbe4f4)}
+.cr-w{position:absolute;left:50%;top:50%;width:min(74%,420px);height:236px;border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;box-shadow:0 6px 16px rgba(10,30,60,.18);background:#fff;color:#111;border:2px solid #cfd8ea;display:flex;flex-direction:column;padding:14px 16px;box-sizing:border-box}
+.lr-crs.dg .cr-w{transition:none}
+.cr-w.kw{background:linear-gradient(145deg,#fff,#eaf1fb);border-color:#9db9e0}.cr-w.kf{background:linear-gradient(145deg,#fff,#e6f6f2);border-color:#8fd0c4}.cr-w.kr{background:linear-gradient(145deg,#fff,#faf2df);border-color:#d8c08a}
+.cr-w.ctr{cursor:default;color:#fff;border-color:#ffffff55}.cr-w.ctr.kw{background:linear-gradient(145deg,#0f2f52,#2a6fb0)}.cr-w.ctr.kf{background:linear-gradient(145deg,#00574b,#12a089)}.cr-w.ctr.kr{background:linear-gradient(145deg,#5a3f0e,#a67c28)}
+.cr-w.lv{border-color:#ffb300;box-shadow:0 0 0 4px #ffd36b99,0 10px 24px rgba(0,0,0,.3)}
+.cr-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}.cr-ic{font-size:26px}.cr-bdg{border-radius:10px;padding:2px 8px;background:#0000001a}.cr-w.ctr .cr-bdg{background:#ffffff33}.cr-w.lv .cr-bdg{background:#ffb300;color:#000;animation:lrp 1s infinite}
+.cr-tt{font-size:18px;font-weight:800;line-height:1.25;margin-top:6px;max-height:3.8em;overflow:hidden;word-break:break-word}.cr-tm{font-size:13px;opacity:.85;margin-top:2px}.cr-cd{font-size:17px;font-weight:800;margin-top:8px}
+.cr-pb{height:8px;background:#ffffff40;border-radius:6px;overflow:hidden;margin-top:6px}.cr-pb i{display:block;height:100%;background:linear-gradient(90deg,#ffd54f,#ff9800);transition:width 1s}
+.cr-ex{font-size:12px;margin-top:4px;opacity:.95}.cr-ac{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cr-w:not(.ctr) .cr-ac,.cr-w:not(.ctr) .cr-cd,.cr-w:not(.ctr) .cr-pb,.cr-w:not(.ctr) .cr-ex{display:none}
+.cr-w.ctr .btn.ghost{background:#fff;color:#17406b;border-color:#fff}.cr-w.ctr .lr-st{color:#fff}
+.lr-crn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap}.lr-crn .nv{width:44px;height:44px;border-radius:50%;font-size:22px;padding:0;line-height:1}.lr-crc{font-weight:700;min-width:58px;text-align:center}.lr-crl{background:#d32f2f;color:#fff;animation:lrp 1.6s infinite}
+.lr-lst{margin-top:10px}.lr-lst summary{cursor:pointer;font-size:13px;color:var(--mut)}
 .lr-it{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;background:#fff;border:1.5px solid var(--line);border-left:6px solid #17406b}
 .lr-it.kf{border-left-color:#d32f2f}.lr-it.kr{border-left-color:#6b4e16}.lr-it.ps{opacity:.62}.lr-it.lv{opacity:1;border-color:#ffb300;border-left-color:#ffb300;background:#fffaf0;box-shadow:0 0 0 3px #ffd36b66;animation:lrp 1.8s infinite}
 .lr-tm{min-width:58px;font-size:12px;color:var(--mut);display:flex;flex-direction:column}.lr-tm b{font-size:14px;color:#111}
@@ -6796,7 +6810,7 @@ const LR = {
     LR.setEnt(n, s, { a: s.k === 'work' ? 'skip' : 'pick', text: v }); LR.close(); LR.tick(true); if (TAB === 'plan') render();
   },
   drop(id, mode) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (!s) return; LR.setEnt(n, s, mode === 'free' ? { a: 'drop', text: '' } : { a: 'skip', text: '' }); LR.close(); LR.tick(true); },
-  undo(id) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (!s) return; LR.setEnt(n, s, { a: 'ok', text: '' }); LR.tick(true); },
+  undo(id) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (!s) return; LR.setEnt(n, s, { a: 'ok', text: '' }); LR.tick(true); LR.refreshDay(); },
   /* ---- সাপ্তাহিক গ্রিড (ট্যাব) ---- */
   ds(i) { return LR.X(['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'][i], ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'][i]); },
   id() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); },
@@ -6899,7 +6913,7 @@ const LR = {
     document.body.appendChild(ov);
   },
   chk(id) { const n = LR.now(), s = LR.slots(LR.di(n)).find(x => x.id === id); if (s) LR.chkModal(s, null, LR.dkey(n)); },
-  setChk(id, c, key) { const d = LR.load(); d.log[key] = d.log[key] || {}; d.log[key][id] = Object.assign(d.log[key][id] || {}, { c: c }); LR.save('log'); LR.close(); LR.last = ''; LR.tick(true); },
+  setChk(id, c, key) { const d = LR.load(); d.log[key] = d.log[key] || {}; d.log[key][id] = Object.assign(d.log[key][id] || {}, { c: c }); LR.save('log'); LR.close(); LR.last = ''; LR.tick(true); LR.refreshDay(); },
   setDay(i) { LR.vd = i; LR.refreshDay(); },
   refreshDay() { const el = document.getElementById('lrDay'); if (el) el.innerHTML = LR.dayHtml(); },
   dayHtml() {
@@ -6918,7 +6932,54 @@ const LR = {
       return '<div class="lr-it ' + st + ' k' + s.k[0] + '"><div class="lr-tm"><b>' + LR.fm(s.s) + '</b><span>' + LR.fm(s.e) + '</span></div><div class="lr-bd"><div class="lr-tt">' + LR.kind(s.k) + ' ' + esc(s.l || LR.kn(s.k)) + '</div><div class="lr-sub">' + LR.dur(s.e - s.s) + ' · ' + LR.kn(s.k) + '</div>' + extra + bar + '</div><div class="lr-ac">' + chip + '</div></div>';
     }).join('');
     if (isT && tot) h += '<div class="lr-prog"><i style="width:' + Math.round(done / tot * 100) + '%"></i></div><div class="help">' + LR.X('আজ সম্পন্ন: ', 'Done today: ') + dg(done) + '/' + dg(tot) + '</div>';
-    return h + '<div class="lr-tl">' + items + '</div>';
+    const C = LR.cr, ix = isT ? LR.crIdx(L, nm) : { k: 0, live: false };
+    if (C.di !== di) { C.di = di; C.follow = true; }
+    if (C.follow) C.i = ix.k; C.i = Math.max(0, Math.min(L.length - 1, C.i)); C.n = L.length; C.tgt = ix.k; C.live = ix.live ? ix.k : -1; C.isT = isT; C.sig = ix.k + ':' + ix.live; C.drag = 0;
+    const cards = L.map((s, k) => LR.crCard(s, k, isT, nm, n, isT ? LR.ent(n, s) : null, C)).join('');
+    return h + '<div class="lr-cr"><div class="lr-crs" id="lrCrS" tabindex="0">' + cards + '</div><div class="lr-crn"><button class="btn ghost nv" onclick="LR.crGo(-1)">‹</button><span id="lrCrN" class="lr-crc">' + dg(C.i + 1) + ' / ' + dg(L.length) + '</span><button class="btn ghost nv" onclick="LR.crGo(1)">›</button><button id="lrCrL" class="btn sm lr-crl" onclick="LR.crLive()" style="display:' + (isT && C.i !== C.tgt ? '' : 'none') + '">🔴 ' + (C.live >= 0 ? LR.X('বর্তমান লাইভ সেশনে ফিরুন', 'Back to live session') : LR.X('পরবর্তী সেশনে ফিরুন', 'Back to next session')) + '</button></div></div><details class="lr-lst"><summary>☰ ' + LR.X('পুরো তালিকা (লম্বা) দেখুন', 'Show full list') + '</summary><div class="lr-tl">' + items + '</div></details>';
+  },
+  /* ===== ঘূর্ণায়মান সেশন-কারুসেল ===== */
+  cr: { i: 0, n: 0, di: -1, follow: true, drag: 0, tgt: 0, live: -1, isT: true, sig: '' },
+  crIdx(L, nm) { let k = L.findIndex(s => nm >= s.s && nm < s.e); if (k >= 0) return { k, live: true }; k = L.findIndex(s => s.s > nm); return { k: k >= 0 ? k : L.length - 1, live: false }; },
+  crT(off) { const a = Math.abs(off), x = Math.sign(off) * (Math.min(a, 1) * 68 + Math.max(0, a - 1) * 30), sc = Math.max(.55, 1 - a * .17), o = a <= 1 ? 1 - a * .3 : a <= 2.6 ? Math.max(0, .7 - (a - 1) * .4) : 0; return { t: 'translate(-50%,-50%) translateX(' + x.toFixed(1) + '%) scale(' + sc.toFixed(3) + ')', o: o.toFixed(2), z: 20 - Math.round(a * 3), p: a > 2.6 ? 'none' : 'auto' }; },
+  crCd(sm, em, n) { const ns = LR.mins(n) * 60 + n.getSeconds(), a = sm * 60, b = em * 60, f = t => { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? dg(h) + LR.X(' ঘ. ', 'h ') : '') + dg(m) + LR.X(' মি. ', 'm ') + dg(s) + LR.X(' সে.', 's'); }; return ns < a ? '⏳ ' + LR.X('শুরু হবে ', 'Starts in ') + f(a - ns) : ns < b ? '⏱ ' + LR.X('বাকি ', 'Left ') + f(b - ns) : '✔ ' + LR.X('শেষ হয়েছে', 'Finished'); },
+  crCard(s, k, isT, nm, n, e, C) {
+    const st = !isT ? 'nx' : nm >= s.e ? 'ps' : nm >= s.s ? 'lv' : 'nx', T = LR.crT(k - C.i), lab = s.l || LR.kn(s.k), id = s.id;
+    const ic = /ঘুম|sleep/i.test(lab) ? '😴' : /ফজর|যোহর|আসর|মাগরিব|এশা|সালাত|নামাজ|salat|prayer|fajr/i.test(lab) ? '🕌' : /নাস্তা|খাবার|ভাত|breakfast|lunch|dinner|meal/i.test(lab) ? '🍽️' : LR.kind(s.k);
+    const bdg = !isT ? LR.kn(s.k) : st === 'lv' ? '● LIVE' : st === 'ps' ? LR.X('শেষ', 'Over') : LR.X('আসছে', 'Upcoming');
+    const stc = e && e.c ? '<span class="lr-st ' + e.c + '">' + (e.c === 'done' ? '✅ ' + LR.X('হয়েছে', 'Done') : e.c === 'part' ? '⏳ ' + LR.X('আংশিক', 'Partly') : '❌ ' + LR.X('হয়নি', 'Not done')) + '</span>' : '';
+    let ac = '';
+    if (isT && st === 'lv') {
+      if (s.k === 'work') ac = (e && e.a === 'skip') ? '<button class="btn sm" onclick="LR.undo(\'' + id + '\')">↩ ' + LR.X('আবার করছি', 'Back on task') + '</button><button class="btn sm ghost" onclick="LR.pick(\'' + id + '\',\'work\')">' + LR.X('কাজ লগ', 'Log work') + '</button>' : (stc || '<button class="btn sm" onclick="LR.crDone(\'' + id + '\')">✅ ' + LR.X('সম্পন্ন', 'Done') + '</button>') + '<button class="btn sm ghost" onclick="LR.pick(\'' + id + '\',\'work\')">' + LR.X('করছি না', 'Not doing it') + '</button>';
+      else if (s.k === 'free') ac = '<button class="btn sm" onclick="LR.pick(\'' + id + '\',\'free\')">' + LR.X(e && e.a === 'pick' ? 'বদলান' : 'কাজ বাছুন', e && e.a === 'pick' ? 'Change' : 'Pick a task') + '</button>';
+    } else if (isT && st === 'ps' && s.k !== 'rest' && !(s.k === 'free' && !(e && e.a === 'pick'))) ac = stc || '<button class="btn sm" onclick="LR.chk(\'' + id + '\')">' + LR.X('হয়েছে কি?', 'Done?') + '</button>';
+    const pct = st === 'lv' ? Math.min(100, Math.max(0, Math.round((nm - s.s) / (s.e - s.s) * 100))) : 0;
+    const ex = e && e.text ? '<div class="cr-ex">' + (e.a === 'skip' ? '⚠️ ' + LR.X('এখন করছেন: ', 'Doing: ') : '🛠 ') + esc(e.text) + '</div>' : '';
+    return '<div class="cr-w k' + s.k[0] + (st === 'lv' ? ' lv' : '') + (k === C.i ? ' ctr' : '') + '" data-k="' + k + '" style="transform:' + T.t + ';opacity:' + T.o + ';z-index:' + T.z + ';pointer-events:' + T.p + '"><div class="cr-top"><span class="cr-ic">' + ic + '</span><span class="cr-bdg">' + bdg + '</span></div><div class="cr-tt">' + esc(lab) + '</div><div class="cr-tm">' + LR.fm(s.s) + ' – ' + LR.fm(s.e) + ' · ' + LR.dur(s.e - s.s) + '</div>' +
+      (isT ? '<div class="cr-cd" data-s="' + s.s + '" data-e="' + s.e + '">' + LR.crCd(s.s, s.e, n) + '</div>' + (st === 'lv' ? '<div class="cr-pb" data-s="' + s.s + '" data-e="' + s.e + '"><i style="width:' + pct + '%"></i></div>' : '') : '') + ex + '<div class="cr-ac">' + ac + '</div></div>';
+  },
+  crPos() { const st = document.getElementById('lrCrS'); if (!st) return; const C = LR.cr; st.querySelectorAll('.cr-w').forEach(el => { const k = +el.dataset.k, T = LR.crT(k - C.i + (C.drag || 0)); el.style.transform = T.t; el.style.opacity = T.o; el.style.zIndex = T.z; el.style.pointerEvents = T.p; el.classList.toggle('ctr', k === C.i); }); },
+  crNav() { const C = LR.cr, a = document.getElementById('lrCrN'), b = document.getElementById('lrCrL'); if (a) a.textContent = dg(C.i + 1) + ' / ' + dg(C.n); if (b) { b.style.display = C.isT && C.i !== C.tgt ? '' : 'none'; b.textContent = '🔴 ' + (C.live >= 0 ? LR.X('বর্তমান লাইভ সেশনে ফিরুন', 'Back to live session') : LR.X('পরবর্তী সেশনে ফিরুন', 'Back to next session')); } },
+  crGo(n) { const C = LR.cr; C.i = Math.max(0, Math.min(C.n - 1, C.i + n)); C.follow = !!(C.isT && C.i === C.tgt); C.drag = 0; LR.crPos(); LR.crNav(); },
+  crLive() { const C = LR.cr; C.follow = true; C.i = C.tgt; C.drag = 0; LR.crPos(); LR.crNav(); },
+  crDone(id) { LR.setChk(id, 'done', LR.dkey(LR.now())); },
+  crTick() {
+    const st = document.getElementById('lrCrS'); if (!st || document.hidden) return; const C = LR.cr, n = LR.now();
+    if (C.isT) { const ix = LR.crIdx(LR.slots(LR.di(n)), LR.mins(n)), sig = ix.k + ':' + ix.live;
+      if (sig !== C.sig) { const f = C.follow; C.sig = sig; C.tgt = ix.k; C.live = ix.live ? ix.k : -1; if (f) { C.i = ix.k; LR.crPos(); LR.crNav(); setTimeout(() => { if (!LR.cr.drag) LR.refreshDay(); }, 700); } else LR.refreshDay(); return; } }
+    if (!C.isT) return;
+    st.querySelectorAll('.cr-cd').forEach(el => { el.textContent = LR.crCd(+el.dataset.s, +el.dataset.e, n); });
+    st.querySelectorAll('.cr-pb').forEach(el => { const s = +el.dataset.s, e = +el.dataset.e, ns = LR.mins(n) * 60 + n.getSeconds(), i = el.firstChild; if (i) i.style.width = Math.min(100, Math.max(0, (ns - s * 60) / ((e - s) * 60) * 100)).toFixed(1) + '%'; });
+  },
+  crInit() {
+    if (LR._ci) return; LR._ci = 1; let dr = null;
+    document.addEventListener('pointerdown', e => { const st = e.target.closest && e.target.closest('#lrCrS'); if (!st || e.target.closest('button,a,input')) return; dr = { x: e.clientX, m: 0, st }; });
+    window.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x; if (!dr.m && Math.abs(dx) > 6) { dr.m = 1; dr.st.classList.add('dg'); } if (dr.m) { const w = dr.st.querySelector('.cr-w.ctr'); LR.cr.drag = dx / ((w ? w.offsetWidth : 260) * .68); LR.crPos(); } });
+    window.addEventListener('pointerup', e => { if (!dr) return; const d = dr; dr = null; d.st.classList.remove('dg'); const C = LR.cr; if (d.m) { const n = -Math.round(C.drag * 1.5); C.drag = 0; LR.crGo(Math.max(-3, Math.min(3, n))); } else { const w = e.target.closest && e.target.closest('.cr-w'); if (w && !w.classList.contains('ctr')) LR.crGo(+w.dataset.k - C.i); } });
+    window.addEventListener('pointercancel', () => { if (!dr) return; dr.st.classList.remove('dg'); dr = null; LR.cr.drag = 0; LR.crPos(); });
+    document.addEventListener('wheel', e => { const st = e.target.closest && e.target.closest('#lrCrS'); if (!st) return; e.preventDefault(); const t = Date.now(); if (t - (LR._wt || 0) < 260) return; LR._wt = t; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (d) LR.crGo(d > 0 ? 1 : -1); }, { passive: false });
+    document.addEventListener('keydown', e => { const a = document.activeElement; if (!a || a.id !== 'lrCrS') return; if (e.key === 'ArrowRight') LR.crGo(1); else if (e.key === 'ArrowLeft') LR.crGo(-1); else if (e.key === 'Home' || e.key === 'Enter') LR.crLive(); });
+    setInterval(() => { try { LR.crTick(); } catch (x) { } }, 1000);
   },
   /* ক্যালেন্ডার (.ics) — ফোন/কম্পিউটারের ক্যালেন্ডারে অ্যালার্ম */
   ics() {
@@ -7107,6 +7168,7 @@ const LR = {
   }
 };
 setInterval(() => { try { if (!document.hidden) LR.tick(); } catch (e) {} }, 1000);
+try { LR.crInit(); } catch (e) {}
 document.addEventListener('visibilitychange', () => { try { if (!document.hidden && document.getElementById('lrBar')) LR.pull(); } catch (e) {} });
 setInterval(() => { try { if (!document.hidden && document.getElementById('lrBar') && !document.getElementById('lrOv')) LR.pull(); } catch (e) {} }, 60000);
 
