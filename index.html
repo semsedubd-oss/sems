@@ -5901,7 +5901,8 @@ function atcT(off) { return LR.crT(off); }
 function atcCard(sl, k) {
   const r = ATC.isT ? atcR(sl) : null, nm = atcNow(), lv = k === ATC.live, past = r && nm >= r.b, c = attCnt(sl);
   const bd = lv ? '🔴 LIVE' : past ? '✔ শেষ' : r ? 'আসছে' : '';
-  return '<div class="cr-w kw' + (lv ? ' lv' : '') + '" data-k="' + k + '"><div class="cr-top"><span class="cr-ic">📚</span>' + (bd ? '<span class="cr-bdg">' + bd + '</span>' : '') + '</div>' +
+  const T = atcT(k - ATC.i);
+  return '<div class="cr-w kw' + (lv ? ' lv' : '') + (k === ATC.i ? ' ctr' : '') + '" data-k="' + k + '" style="transform:' + T.t + ';opacity:' + T.o + ';z-index:' + T.z + ';pointer-events:' + T.p + '"><div class="cr-top"><span class="cr-ic">📚</span>' + (bd ? '<span class="cr-bdg">' + bd + '</span>' : '') + '</div>' +
     '<div class="cr-tt">' + esc(sl.Subject || '') + '</div><div class="cr-tm">' + esc(sl.Time || '') + ' · ' + esc(sl.Class || '') + '</div>' +
     (lv && r ? '<div class="cr-cd" data-b="' + r.b + '">⏱ ' + atcLeft(r.b) + '</div>' : '') +
     '<div class="cr-ex">' + t('attP2') + ' ' + dg(c.p) + ' • ' + t('attA2') + ' ' + dg(c.a) + ' • ' + t('attL2') + ' ' + dg(c.l) + ' • ' + t('attLeft') + ' ' + dg(c.n) + '</div></div>';
