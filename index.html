@@ -118,6 +118,7 @@ a.btn{text-decoration:none;display:inline-block}
 .cr-w:not(.ctr) .cr-ac,.cr-w:not(.ctr) .cr-cd,.cr-w:not(.ctr) .cr-pb,.cr-w:not(.ctr) .cr-ex{display:none}
 .cr-w.ctr .btn.ghost{background:#fff;color:#17406b;border-color:#fff}.cr-w.ctr .lr-st{color:#fff}
 .lr-crn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap}.lr-crn .nv{width:44px;height:44px;border-radius:50%;font-size:22px;padding:0;line-height:1}.lr-crc{font-weight:700;min-width:58px;text-align:center}.lr-crl{background:#d32f2f;color:#fff;animation:lrp 1.6s infinite}
+.lr-acc{padding:0}details.lr-ac{display:block!important;width:100%}.lr-ac>summary{box-sizing:border-box;width:100%}.lr-ac>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:8px}.lr-ac>summary::-webkit-details-marker{display:none}.lr-ac>summary::after{content:'▾';margin-left:auto;font-size:18px;color:var(--mut);transition:transform .2s}.lr-ac[open]>summary::after{transform:rotate(180deg)}.lr-ac>summary{font-weight:700;color:var(--pri,#0000b8);font-size:17px}.lr-acb{padding:0 16px 16px}
 .lr-lst{margin-top:10px}.lr-lst summary{cursor:pointer;font-size:13px;color:var(--mut)}
 .lr-it{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;background:#fff;border:1.5px solid var(--line);border-left:6px solid #17406b}
 .lr-it.kf{border-left-color:#d32f2f}.lr-it.kr{border-left-color:#6b4e16}.lr-it.ps{opacity:.62}.lr-it.lv{opacity:1;border-color:#ffb300;border-left-color:#ffb300;background:#fffaf0;box-shadow:0 0 0 3px #ffd36b66;animation:lrp 1.8s infinite}
@@ -6831,22 +6832,29 @@ const LR = {
     }
     LR.save();
   },
+  acc(k, html) {
+    const m = /^<div class="card"><h3>([\s\S]*?)<\/h3>([\s\S]*)<\/div>$/.exec(html); if (!m) return html;
+    let o = {}; try { o = JSON.parse(localStorage.getItem('sems_acc') || '{}'); } catch (e) { }
+    return '<div class="card lr-acc"><details class="lr-ac"' + (o[k] ? ' open' : '') + ' ontoggle="LR.accT(\'' + k + '\',this.open)"><summary>' + m[1] + '</summary><div class="lr-acb">' + m[2] + '</div></details></div>';
+  },
+  accT(k, v) { let o = {}; try { o = JSON.parse(localStorage.getItem('sems_acc') || '{}'); } catch (e) { } if (!!o[k] === !!v) return; o[k] = v ? 1 : 0; try { localStorage.setItem('sems_acc', JSON.stringify(o)); } catch (e) { } },
   view() {
     LR.sync(); const d = LR.load(), n = LR.now(), td = LR.di(n), nm = LR.mins(n), cs = LR.cur(n);
     let h = '<div class="card lr-dcard"><h3>📅 ' + LR.X('দৈনিক কার্যক্রম', 'Daily activity') + '</h3><div id="lrDay">' + LR.dayHtml() + '</div></div><div class="card"><h3>🛠 ' + LR.X('ফ্রি সময়ের ব্যাকআপ কাজ', 'Free-time backup tasks') + ' <span class="badge">' + dg(d.tasks.length) + '/' + dg(LR.MAXT) + '</span></h3><div class="help">' + LR.X('ফ্রি সময়ে করার জন্য ৫–৬টি কাজ ঠিক করে রাখুন (যেমন: খাতা দেখা, স্লাইড তৈরি, লেসন প্ল্যান)।', 'Set 5–6 tasks to pick from in free time (e.g. check notebooks, make slides, lesson plan).') + '</div>' +
       d.tasks.map((x, i) => '<div class="item"><div class="t">' + dg(i + 1) + '. ' + esc(x) + '</div><button class="btn sm ghost" onclick="LR.delTask(' + i + ')">✕</button></div>').join('') +
       (d.tasks.length < LR.MAXT ? '<div class="lr-row"><input id="lrNT" maxlength="80" placeholder="' + LR.X('নতুন কাজ লিখুন', 'New task') + '"><button class="btn sm" onclick="LR.addTask()">' + LR.X('যোগ', 'Add') + '</button></div>' : '') +
       '<div class="lr-row"><button class="btn sm' + (LR.isLive() ? '' : ' ghost') + '" onclick="LR.toggleLive()">📌 ' + (LR.isLive() ? LR.X('লাইভ নোটিফিকেশন চালু (বন্ধ করুন)', 'Live notification ON (turn off)') : LR.X('ফোনের নোটিফিকেশনে লাইভ রাখুন', 'Keep live in phone notifications')) + '</button><button class="btn sm' + (LR.alarmOn() ? '' : ' ghost') + '" onclick="LR.toggleAlarm()">⏰ ' + (LR.alarmOn() ? LR.X('অ্যালার্ম চালু (বন্ধ করুন)', 'Alarm ON (turn off)') : LR.X('অ্যালার্ম বন্ধ (চালু করুন)', 'Alarm OFF (turn on)')) + '</button><button class="btn sm ghost" onclick="LR.ics()">📅 ' + LR.X('ফোনের ক্যালেন্ডারে অ্যালার্ম নিন', 'Add alarms to phone calendar') + '</button></div><div class="help">' + LR.X('অ্যালার্ম ও চেক-ইন পোর্টাল খোলা থাকলে বাজে। পোর্টাল বন্ধ থাকলেও বাজাতে ক্যালেন্ডারে নিন।', 'Alarm and check-in work while the portal is open. Use the calendar option to ring even when it is closed.') + '</div></div>';
+    { const i = h.indexOf('<div class="card"><h3>🛠'); if (i > 0) h = h.slice(0, i) + LR.acc('tk', h.slice(i)); }
     const rows = d.rows.slice().sort((a, b) => a.s - b.s || a.e - b.e);
-    h += LR.tgCard();
-    h += LR.chatCard();
-    h += '<div class="card"><h3>📊 ' + LR.X('মাসিক রিপোর্ট — সময় কোথায় যাচ্ছে', 'Monthly report — where your time goes') + '</h3><div id="lrRep">' + LR.repHtml() + '</div></div>';
-    h += '<div class="card"><h3>🗓️ ' + LR.X('সাপ্তাহিক রুটিন — ২৪ ঘণ্টা × ৭ দিন', 'Weekly plan — 24 hours × 7 days') + '</h3><div class="help">' + LR.X('সারির সময় বদলাতে পারবেন। ঘরে ট্যাপ করে কাজ/ফ্রি/অবকাশ ঠিক করুন। পোর্টালের ক্লাস নিজে নিজে বসে যায়।', 'Edit row times. Tap a cell to set work / free / break. Portal classes are filled in automatically.') + '</div>' +
+    h += LR.acc('tg', LR.tgCard());
+    h += LR.acc('as', LR.chatCard());
+    h += LR.acc('rp', '<div class="card"><h3>📊 ' + LR.X('মাসিক রিপোর্ট — সময় কোথায় যাচ্ছে', 'Monthly report — where your time goes') + '</h3><div id="lrRep">' + LR.repHtml() + '</div></div>');
+    h += LR.acc('wk', '<div class="card"><h3>🗓️ ' + LR.X('সাপ্তাহিক রুটিন — ২৪ ঘণ্টা × ৭ দিন', 'Weekly plan — 24 hours × 7 days') + '</h3><div class="help">' + LR.X('সারির সময় বদলাতে পারবেন। ঘরে ট্যাপ করে কাজ/ফ্রি/অবকাশ ঠিক করুন। পোর্টালের ক্লাস নিজে নিজে বসে যায়।', 'Edit row times. Tap a cell to set work / free / break. Portal classes are filled in automatically.') + '</div>' +
       '<div id="lrSy" class="help">' + LR.syTxt() + '</div><div class="lr-leg"><span class="lr-c lr-kw">📚 ' + LR.kn('work') + '</span><span class="lr-c lr-kf">🕒 ' + LR.kn('free') + '</span><span class="lr-c lr-kr">☕ ' + LR.kn('rest') + '</span><span class="lr-c lr-ke">' + LR.X('খালি', 'Empty') + '</span></div>' +
       '<div class="lr-gw"><table class="lr-g2"><tr><th>' + LR.X('সময়', 'Time') + '</th>' + [0, 1, 2, 3, 4, 5, 6].map(i => '<th class="' + (i === td ? 'lr-td' : '') + '">' + LR.ds(i) + '</th>').join('') + '</tr>' +
       rows.map(r => '<tr><th class="lr-rh"><input type="time" value="' + LR.hhmm(r.s) + '" onchange="LR.rowT(\'' + r.id + '\',\'s\',this.value)"><input type="time" value="' + LR.hhmm(r.e) + '" onchange="LR.rowT(\'' + r.id + '\',\'e\',this.value)"><div class="lr-du">' + LR.dur(r.e - r.s) + '</div><div><button class="lr-mb" title="split" onclick="LR.split(\'' + r.id + '\')">✂</button><button class="lr-mb" title="delete" onclick="LR.delRow(\'' + r.id + '\')">✕</button></div></th>' +
         [0, 1, 2, 3, 4, 5, 6].map(i => { const c = LR.cellOf(i, r.id), on = c && cs && cs.id === c.id; return '<td' + (c ? ' data-sid="' + c.id + '"' : '') + ' class="lr-k' + (c ? c.k[0] : 'e') + (i === td ? ' lr-td' : '') + (on ? ' lr-now' : '') + '" onclick="LR.cell(\'' + r.id + '\',' + i + ')">' + (c ? esc(c.l || LR.kn(c.k)) + '<small>' + LR.dur(r.e - r.s) + '</small>' : '') + '</td>'; }).join('') + '</tr>').join('') + '</table></div>' +
-      '<div class="lr-row"><input type="time" id="lrRS" value="09:00"><input type="time" id="lrRE" value="10:00"><button class="btn sm" onclick="LR.addRow()">➕ ' + LR.X('সারি যোগ', 'Add row') + '</button><button class="btn sm ghost" onclick="LR.resync()">🔄 ' + LR.X('ক্লাস রুটিন আবার আনুন', 'Re-import classes') + '</button></div></div>';
+      '<div class="lr-row"><input type="time" id="lrRS" value="09:00"><input type="time" id="lrRE" value="10:00"><button class="btn sm" onclick="LR.addRow()">➕ ' + LR.X('সারি যোগ', 'Add row') + '</button><button class="btn sm ghost" onclick="LR.resync()">🔄 ' + LR.X('ক্লাস রুটিন আবার আনুন', 'Re-import classes') + '</button></div></div>');
     return '<div class="help" style="margin-bottom:8px">🕒 ' + LR.X('সময় বাংলাদেশ সময় (Asia/Dhaka)। সিঙ্কের অবস্থা নিচের রুটিন-কার্ডে দেখুন।', 'Times are Bangladesh time (Asia/Dhaka). See the sync status in the weekly plan card below.') + '</div>' + h;
   },
   dur(m) { const h = Math.floor(m / 60), r = m % 60; return (h ? dg(h) + LR.X(' ঘ.', ' h') : '') + (h && r ? ' ' : '') + (r || !h ? dg(r) + LR.X(' মি.', ' min') : ''); },
